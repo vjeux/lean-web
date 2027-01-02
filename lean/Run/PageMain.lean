@@ -99,7 +99,7 @@ def main (args : List String) : IO UInt32 := do
     | file :: more => pages := pages ++ [file]; rest := more
     | [] => break
   if args.isEmpty then
-    match Page.ready with
+    match Page.ready () with
     | .ok R => return ← Protocol.serve fun request => if (request.field? "served").isSome then .ok (answerServed R request) else pure <$> answer R request
     | .error why => IO.eprintln why; return 2
   let [page] := pages | IO.eprintln "lean-web-page [--throws] [--eval <expression>] <file>.html"; return 2
@@ -107,7 +107,7 @@ def main (args : List String) : IO UInt32 := do
   let some name := path.fileName | IO.eprintln s!"{page} is no file"; return 2
   let folder := path.parent.getD "."
   let folder : System.FilePath := if folder.toString.isEmpty then "." else folder
-  let R ← match Page.ready with
+  let R ← match Page.ready () with
     | .ok R => pure R
     | .error why => IO.eprintln why; return 2
   let routes ← (← filesBelow folder root).mapM fun (address, file) => return routeOf address (typeOf file) (← IO.FS.readBinFile file)

@@ -1514,7 +1514,7 @@ title = "Node: its documentation, its library sources, its tests, and the progra
 used-by = [
   "conformance node", "differential node", "differential node --parse", "conformance compression/vectors",
   "conformance compression/encoders", "conformance compression/corpora", "conformance compression/words",
-  "conformance compression/shared", "conformance shaders/cts", "differential compression/node", "differential pdf/jbig2",
+  "conformance compression/shared", "conformance shaders/cts", "conformance webgpu-cts", "differential compression/node", "differential pdf/jbig2",
   "differential pdf/jpx",
   "differential net/openssl", "differential net/quic",
   "differential net/http1", "differential net/messages", "differential net/http2", "conformance net/profiles",
@@ -1540,7 +1540,7 @@ license = "MIT, and the licenses of its parts (LICENSE)"
 # What Node's own JavaScript asks of C++: the text of spec 021 (FR1, FR24), with what its files include. `lib` is in `node`.
 [node-source]
 title = "Node's source beside its library: its C++, libuv, and the JavaScript of `deps`"
-used-by = ["gen", "conformance node", "conformance shaders/cts", "differential libraries", "differential net/quic"]
+used-by = ["gen", "conformance node", "conformance shaders/cts", "conformance webgpu-cts", "differential libraries", "differential net/quic"]
 latest = { fixed = "the version of the Node above" }
 
 [node-source.versions."26.15.1"]
@@ -1674,7 +1674,10 @@ license = "MIT"
 
 [chromium]
 title = "Chromium: Chrome for Testing, its full browser for what a page sees and its headless shell for frames (spec 004 FR19)"
-used-by = ["differential chromium", "differential raster/chromium", "differential compression/chromium", "differential net/chromium", "differential shaders/chromium", "differential shaders/firefox", "differential shaders/blocks"]
+used-by = [
+  "differential chromium", "differential raster/chromium", "differential compression/chromium", "differential net/chromium", "differential shaders/chromium", "differential shaders/firefox",
+  "differential shaders/blocks", "differential webgpu",
+]
 
 [chromium.latest]
 page = "https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions.json"
@@ -1865,7 +1868,7 @@ license = "Sun's notice for fdlibm, which permits using, copying, changing and d
 
 [firefox]
 title = "Firefox"
-used-by = ["differential firefox", "differential pdf/jbig2", "differential pdf/jpx", "differential compression/firefox", "differential net/firefox", "differential shaders/firefox", "differential shaders/blocks"]
+used-by = ["differential firefox", "differential pdf/jbig2", "differential pdf/jpx", "differential compression/firefox", "differential net/firefox", "differential shaders/firefox", "differential shaders/blocks", "differential webgpu"]
 latest = { page = "https://product-details.mozilla.org/1.0/firefox_versions.json", pattern = '"LATEST_FIREFOX_VERSION": "{version}"' }
 
 [firefox.versions."162.0.2"]
@@ -8300,7 +8303,7 @@ license = "W3C Software and Document License"
 
 [webgpu-cts]
 title = "WebGPU's conformance test suite"
-used-by = ["conformance shaders/cts"]
+used-by = ["conformance shaders/cts", "conformance webgpu-cts"]
 latest = { head = "https://github.com/gpuweb/cts" }
 
 # No releases: a version is the newest commit of the day it is named for. `src/resources/cache` has the expected values of the tests of expressions.

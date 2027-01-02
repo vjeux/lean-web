@@ -91,6 +91,32 @@ def bytesOfMemory (memory : Ref) (offset size : Value M) : StoreOp M := fun σ =
     | none => .stop (.stuck n%"BytesOfMemory" 0 n%"bytes that are not there")
   | _, _, _ => .stop (.stuck n%"BytesOfMemory" 0 n%"argument types")
 
+/-- `BytesOfASequence ( sequence, offset, size )`: a List of some bytes of a byte sequence, as far as it has them. A copy into a texture takes those of one texel block after the other, and the List of all bytes
+would be made for each of them. -/
+def bytesOfASequence (sequence : M.Str) (offset size : Value M) : StoreOp M := fun σ => match countOf offset, countOf size with
+  | some offset, some size => match bytesOf (.text (M.strSub sequence offset (offset + size))) with
+    | some bytes => match newList (bytes.map ofNat) σ with
+      | (v, σ) => .value v σ ()
+    | none => .stop (.stuck n%"BytesOfASequence" 0 n%"not a byte sequence")
+  | _, _ => .stop (.stuck n%"BytesOfASequence" 0 n%"argument types")
+
+/-- spec 026 FR9: these are the bytes at the places from `offset` on, of all that `BytesOf` gives. -/
+theorem bytes_of_a_part {sequence : M.Str} {bytes : List Nat} (h : bytesOf (.text sequence : Value M) = some bytes) (offset size : Nat) :
+    bytesOf (.text (M.strSub sequence offset (offset + size)) : Value M) = some ((bytes.drop offset).take size) := by
+  have all : (M.strUnits sequence).all (fun b => Nat.blt b 256) = true ∧ M.strUnits sequence = bytes := by
+    simp only [bytesOf] at h
+    split at h
+    · next small => exact ⟨small, Option.some.inj h⟩
+    · cases h
+  have units : M.strUnits (M.strSub sequence offset (offset + size)) = (bytes.drop offset).take size := by
+    rw [M.laws.strUnits_sub, all.2, List.drop_take, Nat.add_sub_cancel_left]
+  have small : (M.strUnits (M.strSub sequence offset (offset + size))).all (fun b => Nat.blt b 256) = true := by
+    rw [units, List.all_eq_true]
+    intro b hb
+    exact List.all_eq_true.mp (all.2 ▸ all.1) b (List.mem_of_mem_drop (List.mem_of_mem_take hb))
+  rw [units] at small
+  simp only [bytesOf, units, small]
+
 /-- `WriteToMemory ( memory, offset, bytes )`. -/
 def writeToMemory (memory : Ref) (offset : Value M) (bytes : Ref) : StoreOp M := fun σ => match memoryOf σ memory, countOf offset, (M.elems σ bytes).mapM byteOf with
   | some m, some offset, some bytes => match m.write offset bytes σ with
@@ -102,6 +128,7 @@ def writeToMemory (memory : Ref) (offset : Value M) (bytes : Ref) : StoreOp M :=
 def memoryOps : StoreOps M
   | alg, [.record memory, offset, .list bytes] => storeOps.find alg [(n%"WriteToMemory", writeToMemory memory offset bytes)]
   | alg, [.record memory, offset, size] => storeOps.find alg [(n%"BytesOfMemory", bytesOfMemory memory offset size)]
+  | alg, [.text sequence, offset, size] => storeOps.find alg [(n%"BytesOfASequence", bytesOfASequence sequence offset size)]
   | _, _ => none
 
 end Web.Gpu

@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8">
+<title>When the texture of a canvas for WebGPU is another one, over the frames of a page</title>
+<body><script>
+(async () => {
+  const say = {};
+  const device = await (await navigator.gpu.requestAdapter()).requestDevice();
+  const ask = (name, isInTheDocument, begin) => new Promise((resolve) => {
+    const canvas = document.createElement("canvas");
+    if (isInTheDocument) document.body.appendChild(canvas);
+    const context = canvas.getContext("webgpu");
+    context.configure({ device, format: "rgba8unorm" });
+    const before = [];
+    say[name] = [];
+    const frame = () => {
+      const texture = context.getCurrentTexture();
+      say[name].push(before.includes(texture) ? "the same" : "a new one");
+      before.push(texture);
+      if (before.length < 4) requestAnimationFrame(frame); else resolve();
+    };
+    begin(frame);
+  });
+  await ask("asked in a script, and then in each frame", true, (frame) => frame());
+  await ask("asked in a task, and then in each frame", true, (frame) => setTimeout(frame, 50));
+  await ask("asked in each frame", true, requestAnimationFrame);
+  await ask("of a canvas that is in no document", false, (frame) => frame());
+  document.body.appendChild(document.createElement("pre")).textContent = JSON.stringify(say, null, 2);
+})();
+</script>

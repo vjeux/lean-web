@@ -14,21 +14,14 @@ def «ModuleOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"device" (.field (.var n%"module") n%"device"),
-        .if_ 0x02
-          (.is (.call n%"MapHas" [.field (.var n%"device") n%"modules", .var n%"module"])
-            (.lit (.bool false)))
+        .if_ 0x01 (.is (.field (.var n%"module") n%"interface of its code") (.lit .null))
           [
-            .perform 0x0200
-              (.call n%"SetItemAt"
+            .set 0x0100 (.field (.var n%"module") n%"interface of its code")
+              (.call n%"TheInterfaceOfAModule"
                 [
-                  .field (.var n%"device") n%"modules",
-                  .var n%"module",
-                  .call n%"TheInterfaceOfAModule"
-                    [
-                      .call n%"ItemAt"
-                        [.call n%"DescriptorOf" [.var n%"module"], .lit (.string u%"code")]]])] [],
-        .return_ 0x03 (.call n%"ItemAt" [.field (.var n%"device") n%"modules", .var n%"module"])] }
+                  .call n%"ItemAt"
+                    [.call n%"DescriptorOf" [.var n%"module"], .lit (.string u%"code")]])] [],
+        .return_ 0x02 (.field (.var n%"module") n%"interface of its code")] }
 
 def «ErrorOfShaderModuleCreation» : Alg :=
   { id := n%"ErrorOfShaderModuleCreation",

@@ -1,0 +1,10 @@
+# not yet: chromium
+# While a buffer is mapped, a request to map it is rejected at once with an *OperationError* (WebGPU §5.2, mapAsync, step 2). Chromium asks the device first, so that an `unmap()` behind it rejects the request
+# with an *AbortError*. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["buffer","device","createBuffer",[{"size":8,"usage":9}]],["_","buffer","mapAsync",[1]],["_","buffer","#mapping",[1,"unmap"]]]}
+
+standard, firefox:
+{"error":"GPUValidationError","gives":"mapped,unmapped,OperationError,undefined,unmapped"}
+chromium:
+{"error":"GPUValidationError","gives":"mapped,unmapped,AbortError,undefined,unmapped"}

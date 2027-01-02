@@ -1,0 +1,9 @@
+# not yet: firefox
+# What commands use must not be destroyed when they are submitted (WebGPU §19.2, and row 30 of docs/spec-issues/webgpu-names.md). Firefox takes commands with a query set that is. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["queries","device","createQuerySet",[{"type":"occlusion","count":1}]],["buffer","device","createBuffer",[{"size":8,"usage":516}]],["encoder","device","createCommandEncoder",[]],["_","encoder","resolveQuerySet",[{"$":"queries"},0,1,{"$":"buffer"},0]],["commands","encoder","finish",[]],["_","queries","destroy",[]],["_","queue","submit",[[{"$":"commands"}]]]]}
+
+standard, chromium:
+{"error":"GPUValidationError","gives":"undefined"}
+firefox:
+{"gives":"undefined"}

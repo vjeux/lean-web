@@ -11,7 +11,6 @@ DestroyAChildNavigable: 4, 5, 6, 7, 8, 9, 9.1, 10
 RunTheEventLoopOnce: 6.1, 6.1.1, 6.1.2, 6.1.3, 6.2
 
 [operations]
-ASCIILowercase: TheFormatForTheType
 ActiveDocumentOfABrowsingContext: TopLevelBrowsingContextOf
 AlgorithmForExtractingACharacterEncodingFromAMetaElement: InHeadInsertionMode, PrescanAByteStreamToDetermineItsEncoding
 AnIsomorphicMockDocument: StartTheSpeculativeHTMLParser
@@ -47,13 +46,11 @@ EnsureCSPDoesNotBlockStringCompilation: TimerInitializationSteps
 FollowTheContextCreationOfWebGL: HTMLCanvasElement.getContext, OffscreenCanvas.getContext
 FollowTheHyperlink: ActivationBehaviorOfAnAOrAreaElement
 FollowTheResizingOfWebGL: WhenTheSizeOfACanvasIsSet, WhenTheSizeOfAnOffscreenCanvasIsSet
-FollowTheResizingOfWebGPU: WhenTheSizeOfACanvasIsSet, WhenTheSizeOfAnOffscreenCanvasIsSet
 GetTrustedTypeCompliantString: DOMParser.parseFromString, DocumentWriteSteps, Element.insertAdjacentHTML, Range.createContextualFragment, TimerInitializationSteps, set Element.innerHTML, set Element.outerHTML, set ShadowRoot.innerHTML
 HasATrackElementWithTheDefaultAttribute: HonorUserPreferencesForAutomaticTextTrackSelection
 HasDecodingErrors: IsFullyDecodable
 HasNoImageDimensions: CreateAnImageBitmap
 HasNoNaturalDimensions: CreateAnImageBitmap, TheSizeThatIsDrawnOf
-HasParameters: TheFormatForTheType
 HasTheLoadFailed: DetermineWhatTheObjectElementRepresents
 HideAPopover: ActivationBehaviorOfAButtonElement, AttributeChangeStepsForThePopover, PopoverTargetAttributeActivationBehavior, RemovingStepsOfHTML
 IframeLoadEventSteps: CompletelyFinishLoading
@@ -78,7 +75,6 @@ IsSuspendable: IsEligibleForMessaging
 IsTheResourceAvailable: DetermineWhatTheObjectElementRepresents
 IsUrlPotentiallyTrustworthy: IsASecureContext
 IsWebGLSupported: HTMLCanvasElement.getContext
-IsWebGPUSupported: HTMLCanvasElement.getContext
 MatchAURLPattern: DoesThePredicateMatch
 MayReportAnErrorToTheDeveloperConsole: InHeadInsertionMode
 NavigateANavigable: DetermineWhatTheObjectElementRepresents

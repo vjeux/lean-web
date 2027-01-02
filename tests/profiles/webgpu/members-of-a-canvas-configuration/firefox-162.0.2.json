@@ -1,0 +1,12 @@
+{
+  "asked for": [],
+  "has": [
+    "alphaMode",
+    "device",
+    "format",
+    "usage",
+    "viewFormats"
+  ],
+  "toneMapping": null,
+  "a mode that is none": "taken"
+}

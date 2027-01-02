@@ -16,7 +16,9 @@ def «IsValidToUseWith» : Alg :=
       [
         .if_ 0x01 (.is (.var n%"object") (.lit .null)) [.return_ 0x0100 (.lit (.bool false))] [],
         .if_ 0x02 (.is (.field (.var n%"object") n%"valid") (.lit (.bool false)))
-          [.return_ 0x0200 (.lit (.bool false))] [],
+          [
+            .perform 0x0200 (.call n%"ItWasUsedInVain" [.var n%"targetObject"]),
+            .return_ 0x0200 (.lit (.bool false))] [],
         .if_ 0x03
           (.is (.field (.field (.var n%"object") n%"device") n%"valid") (.lit (.bool false)))
           [.return_ 0x0300 (.lit (.bool false))] [],
@@ -805,26 +807,25 @@ def «SubresourcesOfATexture» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"kept" (.field (.field (.var n%"texture") n%"device") n%"subresources"),
-        .if_ 0x02 (.is (.call n%"MapHas" [.var n%"kept", .var n%"texture"]) (.lit (.bool true)))
-          [.return_ 0x0200 (.call n%"ItemAt" [.var n%"kept", .var n%"texture"])] [],
-        .let_ 0x03 n%"subresources" (.list []),
-        .forEach 0x04 n%"mipLevel"
+        .if_ 0x01 (.not (.is (.field (.var n%"texture") n%"subresources") (.lit .null)))
+          [.return_ 0x0100 (.field (.var n%"texture") n%"subresources")] [],
+        .let_ 0x02 n%"subresources" (.list []),
+        .forEach 0x03 n%"mipLevel"
           (.call n%"IntegersBetween"
             [
               .lit (.math 0 1),
               .prim .sub [.field (.var n%"texture") n%"mipLevelCount", .lit (.math 1 1)]])
           [
-            .forEach 0x0401 n%"arrayLayer"
+            .forEach 0x0301 n%"arrayLayer"
               (.call n%"IntegersBetween"
                 [
                   .lit (.math 0 1),
                   .prim .sub [.call n%"ArrayLayerCount" [.var n%"texture"], .lit (.math 1 1)]])
               [
-                .forEach 0x040101 n%"aspect"
+                .forEach 0x030101 n%"aspect"
                   (.call n%"AspectsOfTheFormat" [.field (.var n%"texture") n%"format"])
                   [
-                    .act 0x04010101 .append
+                    .act 0x03010101 .append
                       [
                         .record n%"texture subresource"
                           [n%"texture", n%"mipLevel", n%"arrayLayer", n%"aspect"]
@@ -834,8 +835,8 @@ def «SubresourcesOfATexture» : Alg :=
                             .var n%"arrayLayer",
                             .var n%"aspect"],
                         .var n%"subresources"]]]],
-        .perform 0x05 (.call n%"SetItemAt" [.var n%"kept", .var n%"texture", .var n%"subresources"]),
-        .return_ 0x06 (.var n%"subresources")] }
+        .set 0x04 (.field (.var n%"texture") n%"subresources") (.var n%"subresources"),
+        .return_ 0x05 (.var n%"subresources")] }
 
 def «AspectsOfTheFormat» : Alg :=
   { id := n%"AspectsOfTheFormat",
@@ -1327,811 +1328,814 @@ def «TexelBlockWidth» : Alg :=
     quantities := true,
     body := .steps
       [
-        .forEach 0x01 n%"row"
-          (.list
+        .if_ 0x01
+          (.not (.pred .isInTable [.lit (.enum n%"packed-formats/table-1:1"), .var n%"format"]))
+          [.return_ 0x0100 (.lit (.math 1 1))] [],
+        .return_ 0x02
+          (.call n%"ItemAt"
             [
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"rgb9e5ufloat"),
-                  .lit (.math 4 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 1 1), .lit (.math 1 1)],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc1-rgba-unorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc1-rgba-unorm-srgb"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc2-rgba-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc2-rgba-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc3-rgba-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc3-rgba-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc4-r-unorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc4-r-snorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc5-rg-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc5-rg-snorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc6h-rgb-ufloat"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc6h-rgb-float"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc7-rgba-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc7-rgba-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgb8unorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgb8unorm-srgb"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgb8a1unorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgb8a1unorm-srgb"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgba8unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgba8unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"eac-r11unorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"eac-r11snorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"eac-rg11unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"eac-rg11snorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-4x4-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-4x4-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-5x4-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 5 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-5x4-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 5 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-5x5-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 5 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-5x5-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 5 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-6x5-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 6 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-6x5-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 6 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-6x6-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 6 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-6x6-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 6 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x5-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x5-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x6-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x6-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x8-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 8 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x8-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 8 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x5-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x5-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x6-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x6-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x8-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 8 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x8-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 8 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x10-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 10 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x10-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 10 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-12x10-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 12 1), .lit (.math 10 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-12x10-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 12 1), .lit (.math 10 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-12x12-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 12 1), .lit (.math 12 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-12x12-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 12 1), .lit (.math 12 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")]])
-          [
-            .if_ 0x0101 (.is (.field (.var n%"row") n%"Format") (.var n%"format"))
-              [
-                .return_ 0x010100
-                  (.call n%"ItemAt"
-                    [.field (.var n%"row") n%"Texel block width/height", .lit (.math 0 1)])] []],
-        .return_ 0x02 (.lit (.math 1 1))] }
+              .field
+                (.find n%"row"
+                  (.list
+                    [
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"rgb9e5ufloat"),
+                          .lit (.math 4 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 1 1), .lit (.math 1 1)],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc1-rgba-unorm"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc1-rgba-unorm-srgb"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc2-rgba-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc2-rgba-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc3-rgba-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc3-rgba-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc4-r-unorm"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc4-r-snorm"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc5-rg-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc5-rg-snorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc6h-rgb-ufloat"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc6h-rgb-float"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc7-rgba-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc7-rgba-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"etc2-rgb8unorm"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"etc2-rgb8unorm-srgb"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"etc2-rgb8a1unorm"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"etc2-rgb8a1unorm-srgb"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"etc2-rgba8unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"etc2-rgba8unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"eac-r11unorm"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"eac-r11snorm"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"eac-rg11unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"eac-rg11snorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-4x4-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-4x4-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-5x4-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 5 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-5x4-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 5 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-5x5-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 5 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-5x5-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 5 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-6x5-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 6 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-6x5-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 6 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-6x6-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 6 1), .lit (.math 6 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-6x6-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 6 1), .lit (.math 6 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-8x5-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 8 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-8x5-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 8 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-8x6-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 8 1), .lit (.math 6 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-8x6-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 8 1), .lit (.math 6 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-8x8-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 8 1), .lit (.math 8 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-8x8-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 8 1), .lit (.math 8 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x5-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x5-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x6-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 6 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x6-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 6 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x8-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 8 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x8-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 8 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x10-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 10 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x10-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 10 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-12x10-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 12 1), .lit (.math 10 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-12x10-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 12 1), .lit (.math 10 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-12x12-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 12 1), .lit (.math 12 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-12x12-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 12 1), .lit (.math 12 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")]])
+                  (.is (.field (.var n%"row") n%"Format") (.var n%"format")))
+                n%"Texel block width/height",
+              .lit (.math 0 1)])] }
 
 set_option exponentiation.threshold 16777216 in
 set_option maxRecDepth 100000 in
@@ -2142,814 +2146,816 @@ def «TexelBlockHeight» : Alg :=
     quantities := true,
     body := .steps
       [
-        .forEach 0x01 n%"row"
-          (.list
+        .if_ 0x01
+          (.not (.pred .isInTable [.lit (.enum n%"packed-formats/table-1:1"), .var n%"format"]))
+          [.return_ 0x0100 (.lit (.math 1 1))] [],
+        .return_ 0x02
+          (.call n%"ItemAt"
             [
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"rgb9e5ufloat"),
-                  .lit (.math 4 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 1 1), .lit (.math 1 1)],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc1-rgba-unorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc1-rgba-unorm-srgb"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc2-rgba-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc2-rgba-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc3-rgba-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc3-rgba-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc4-r-unorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc4-r-snorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc5-rg-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc5-rg-snorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc6h-rgb-ufloat"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc6h-rgb-float"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc7-rgba-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc7-rgba-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgb8unorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgb8unorm-srgb"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgb8a1unorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgb8a1unorm-srgb"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgba8unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgba8unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"eac-r11unorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"eac-r11snorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"eac-rg11unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"eac-rg11snorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-4x4-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-4x4-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-5x4-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 5 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-5x4-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 5 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-5x5-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 5 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-5x5-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 5 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-6x5-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 6 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-6x5-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 6 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-6x6-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 6 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-6x6-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 6 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x5-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x5-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x6-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x6-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x8-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 8 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x8-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 8 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x5-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x5-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x6-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x6-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x8-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 8 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x8-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 8 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x10-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 10 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x10-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 10 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-12x10-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 12 1), .lit (.math 10 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-12x10-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 12 1), .lit (.math 10 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-12x12-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 12 1), .lit (.math 12 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-12x12-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 12 1), .lit (.math 12 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")]])
-          [
-            .if_ 0x0101 (.is (.field (.var n%"row") n%"Format") (.var n%"format"))
-              [
-                .return_ 0x010100
-                  (.call n%"ItemAt"
-                    [.field (.var n%"row") n%"Texel block width/height", .lit (.math 1 1)])] []],
-        .return_ 0x02 (.lit (.math 1 1))] }
+              .field
+                (.find n%"row"
+                  (.list
+                    [
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"rgb9e5ufloat"),
+                          .lit (.math 4 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 1 1), .lit (.math 1 1)],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc1-rgba-unorm"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc1-rgba-unorm-srgb"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc2-rgba-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc2-rgba-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc3-rgba-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc3-rgba-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc4-r-unorm"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc4-r-snorm"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc5-rg-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc5-rg-snorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc6h-rgb-ufloat"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc6h-rgb-float"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc7-rgba-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc7-rgba-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"etc2-rgb8unorm"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"etc2-rgb8unorm-srgb"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"etc2-rgb8a1unorm"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"etc2-rgb8a1unorm-srgb"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"etc2-rgba8unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"etc2-rgba8unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"eac-r11unorm"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"eac-r11snorm"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"eac-rg11unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"eac-rg11snorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-4x4-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-4x4-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-5x4-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 5 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-5x4-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 5 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-5x5-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 5 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-5x5-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 5 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-6x5-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 6 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-6x5-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 6 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-6x6-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 6 1), .lit (.math 6 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-6x6-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 6 1), .lit (.math 6 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-8x5-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 8 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-8x5-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 8 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-8x6-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 8 1), .lit (.math 6 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-8x6-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 8 1), .lit (.math 6 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-8x8-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 8 1), .lit (.math 8 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-8x8-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 8 1), .lit (.math 8 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x5-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x5-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x6-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 6 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x6-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 6 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x8-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 8 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x8-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 8 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x10-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 10 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x10-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 10 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-12x10-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 12 1), .lit (.math 10 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-12x10-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 12 1), .lit (.math 10 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-12x12-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 12 1), .lit (.math 12 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-12x12-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 12 1), .lit (.math 12 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")]])
+                  (.is (.field (.var n%"row") n%"Format") (.var n%"format")))
+                n%"Texel block width/height",
+              .lit (.math 1 1)])] }
 
 set_option exponentiation.threshold 16777216 in
-set_option maxRecDepth 100000 in
 def «TexelBlockCopyFootprint» : Alg :=
   { id := n%"TexelBlockCopyFootprint",
     clause := n%"texel-block-copy-footprint",
@@ -2957,2127 +2963,16 @@ def «TexelBlockCopyFootprint» : Alg :=
     quantities := true,
     body := .steps
       [
-        .forEach 0x01 n%"row"
-          (.list
-            [
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"rgb9e5ufloat"),
-                  .lit (.math 4 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 1 1), .lit (.math 1 1)],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc1-rgba-unorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc1-rgba-unorm-srgb"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc2-rgba-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc2-rgba-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc3-rgba-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc3-rgba-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc4-r-unorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc4-r-snorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc5-rg-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc5-rg-snorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc6h-rgb-ufloat"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc6h-rgb-float"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc7-rgba-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc7-rgba-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgb8unorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgb8unorm-srgb"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgb8a1unorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgb8a1unorm-srgb"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgba8unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgba8unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"eac-r11unorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"eac-r11snorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"eac-rg11unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"eac-rg11snorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-4x4-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-4x4-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-5x4-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 5 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-5x4-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 5 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-5x5-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 5 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-5x5-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 5 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-6x5-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 6 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-6x5-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 6 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-6x6-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 6 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-6x6-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 6 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x5-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x5-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x6-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x6-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x8-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 8 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x8-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 8 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x5-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x5-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x6-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x6-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x8-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 8 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x8-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 8 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x10-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 10 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x10-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 10 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-12x10-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 12 1), .lit (.math 10 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-12x10-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 12 1), .lit (.math 10 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-12x12-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 12 1), .lit (.math 12 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-12x12-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 12 1), .lit (.math 12 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")]])
+        .if_ 0x01 (.pred .isInTable [.lit (.enum n%"packed-formats/table-1:1"), .var n%"format"])
           [
-            .if_ 0x0101 (.is (.field (.var n%"row") n%"Format") (.var n%"format"))
-              [.return_ 0x010100 (.field (.var n%"row") n%"Texel block copy footprint (Bytes)")] []],
-        .forEach 0x02 n%"row"
-          (.list
-            [
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r8unorm"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 1 1),
-                  .lit (.math 1 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r8snorm"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 1 1),
-                  .lit (.math 1 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r8uint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"uint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 1 1),
-                  .lit (.math 1 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r8sint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"sint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 1 1),
-                  .lit (.math 1 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg8unorm"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 2 1),
-                  .lit (.math 2 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg8snorm"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 2 1),
-                  .lit (.math 2 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg8uint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"uint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 2 1),
-                  .lit (.math 2 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg8sint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"sint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 2 1),
-                  .lit (.math 2 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba8unorm"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 4 1),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba8unorm-srgb"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba8snorm"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba8uint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"uint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 4 1),
-                  .lit (.math 4 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba8sint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"sint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 4 1),
-                  .lit (.math 4 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"bgra8unorm"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"bgra8unorm-storage"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"bgra8unorm-srgb"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r16unorm"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .list [.lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 2 1),
-                  .lit (.math 2 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r16snorm"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .list [.lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 2 1),
-                  .lit (.math 2 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r16uint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"uint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 2 1),
-                  .lit (.math 2 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r16sint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"sint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 2 1),
-                  .lit (.math 2 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r16float"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 2 1),
-                  .lit (.math 2 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg16unorm"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .list [.lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 4 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg16snorm"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .list [.lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 4 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg16uint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"uint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 4 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg16sint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"sint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 4 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg16float"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 4 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba16unorm"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .list [.lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba16snorm"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .list [.lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba16uint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"uint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba16sint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"sint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba16float"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r32uint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"uint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.math 4 1),
-                  .lit (.math 4 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r32sint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"sint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.math 4 1),
-                  .lit (.math 4 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r32float"),
-                  .lit (.enum n%"empty"),
-                  .list
-                    [
-                      .record n%"Record" [n%"Value", n%"Feature"]
-                        [.lit (.string u%"float"), .lit (.string u%"float32-filterable")],
-                      .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"float32-blendable"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.math 4 1),
-                  .lit (.math 4 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg32uint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"uint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg32sint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"sint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg32float"),
-                  .lit (.enum n%"empty"),
-                  .list
-                    [
-                      .record n%"Record" [n%"Value", n%"Feature"]
-                        [.lit (.string u%"float"), .lit (.string u%"float32-filterable")],
-                      .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"float32-blendable"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba32uint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"uint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 16 1),
-                  .lit (.math 16 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba32sint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"sint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 16 1),
-                  .lit (.math 16 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba32float"),
-                  .lit (.enum n%"empty"),
-                  .list
-                    [
-                      .record n%"Record" [n%"Value", n%"Feature"]
-                        [.lit (.string u%"float"), .lit (.string u%"float32-filterable")],
-                      .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"float32-blendable"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 16 1),
-                  .lit (.math 16 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgb10a2uint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"uint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 8 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgb10a2unorm"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 8 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg11b10ufloat"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.string u%"rg11b10ufloat-renderable"),
-                  .lit (.string u%"rg11b10ufloat-renderable"),
-                  .lit (.string u%"rg11b10ufloat-renderable"),
-                  .lit (.string u%"rg11b10ufloat-renderable"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 8 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)]])
+            .return_ 0x0100
+              (.prim .tableValue [.lit (.enum n%"packed-formats/table-1:1:2"), .var n%"format"])] [],
+        .if_ 0x02
+          (.pred .isInTable [.lit (.enum n%"plain-color-formats/table-1:1"), .var n%"format"])
           [
-            .if_ 0x0201 (.is (.field (.var n%"row") n%"Format") (.var n%"format"))
-              [.return_ 0x020100 (.field (.var n%"row") n%"Texel block copy footprint (Bytes)")] []],
+            .return_ 0x0200
+              (.prim .tableValue
+                [.lit (.enum n%"plain-color-formats/table-1:1:11"), .var n%"format"])] [],
         .forEach 0x03 n%"row"
           (.list
             [
@@ -5258,8 +3153,6 @@ def «IsRenderable» : Alg :=
           [.return_ 0x0100 (.lit (.bool true))] [],
         .return_ 0x02 (.lit (.bool false))] }
 
-set_option exponentiation.threshold 16777216 in
-set_option maxRecDepth 100000 in
 def «IsAColorRenderableFormat» : Alg :=
   { id := n%"IsAColorRenderableFormat",
     clause := n%"color-renderable-format",
@@ -5268,1334 +3161,14 @@ def «IsAColorRenderableFormat» : Alg :=
     body := .steps
       [
         .if_ 0x01
-          (.exists_ n%"row"
-            (.list
-              [
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r8unorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 1 1),
-                    .lit (.math 1 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r8snorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 1 1),
-                    .lit (.math 1 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r8uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 1 1),
-                    .lit (.math 1 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r8sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 1 1),
-                    .lit (.math 1 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg8unorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg8snorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg8uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg8sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba8unorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba8unorm-srgb"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba8snorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba8uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba8sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"bgra8unorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"bgra8unorm-storage"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"bgra8unorm-srgb"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r16unorm"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .list [.lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r16snorm"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .list [.lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r16uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r16sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r16float"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg16unorm"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .list [.lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg16snorm"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .list [.lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg16uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg16sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg16float"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba16unorm"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .list [.lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba16snorm"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .list [.lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba16uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba16sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba16float"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r32uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r32sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r32float"),
-                    .lit (.enum n%"empty"),
-                    .list
-                      [
-                        .record n%"Record" [n%"Value", n%"Feature"]
-                          [.lit (.string u%"float"), .lit (.string u%"float32-filterable")],
-                        .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"float32-blendable"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg32uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg32sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg32float"),
-                    .lit (.enum n%"empty"),
-                    .list
-                      [
-                        .record n%"Record" [n%"Value", n%"Feature"]
-                          [.lit (.string u%"float"), .lit (.string u%"float32-filterable")],
-                        .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"float32-blendable"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba32uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 16 1),
-                    .lit (.math 16 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba32sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 16 1),
-                    .lit (.math 16 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba32float"),
-                    .lit (.enum n%"empty"),
-                    .list
-                      [
-                        .record n%"Record" [n%"Value", n%"Feature"]
-                          [.lit (.string u%"float"), .lit (.string u%"float32-filterable")],
-                        .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"float32-blendable"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 16 1),
-                    .lit (.math 16 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgb10a2uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgb10a2unorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg11b10ufloat"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.string u%"rg11b10ufloat-renderable"),
-                    .lit (.string u%"rg11b10ufloat-renderable"),
-                    .lit (.string u%"rg11b10ufloat-renderable"),
-                    .lit (.string u%"rg11b10ufloat-renderable"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)]])
-            (.and
-              [
-                .is (.field (.var n%"row") n%"Format") (.var n%"format"),
-                .is
-                  (.call n%"AllowsTheUse"
-                    [.field (.var n%"row") n%"RENDER_ATTACHMENT", .var n%"device"])
-                  (.lit (.bool true))])) [.return_ 0x0100 (.lit (.bool true))] [],
-        .return_ 0x02 (.lit (.bool false))] }
+          (.not (.pred .isInTable [.lit (.enum n%"plain-color-formats/table-1:1"), .var n%"format"]))
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .return_ 0x02
+          (.call n%"AllowsTheUse"
+            [
+              .prim .tableValue [.lit (.enum n%"plain-color-formats/table-1:1:4"), .var n%"format"],
+              .var n%"device"])] }
 
-set_option exponentiation.threshold 16777216 in
-set_option maxRecDepth 100000 in
 def «IsColorRenderableOnSomeDevice» : Alg :=
   { id := n%"IsColorRenderableOnSomeDevice",
     clause := n%"color-renderable-format",
@@ -6604,1332 +3177,14 @@ def «IsColorRenderableOnSomeDevice» : Alg :=
     body := .steps
       [
         .if_ 0x01
-          (.exists_ n%"row"
-            (.list
-              [
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r8unorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 1 1),
-                    .lit (.math 1 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r8snorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 1 1),
-                    .lit (.math 1 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r8uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 1 1),
-                    .lit (.math 1 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r8sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 1 1),
-                    .lit (.math 1 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg8unorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg8snorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg8uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg8sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba8unorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba8unorm-srgb"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba8snorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba8uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba8sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"bgra8unorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"bgra8unorm-storage"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"bgra8unorm-srgb"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r16unorm"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .list [.lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r16snorm"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .list [.lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r16uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r16sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r16float"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg16unorm"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .list [.lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg16snorm"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .list [.lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg16uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg16sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg16float"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba16unorm"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .list [.lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba16snorm"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .list [.lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba16uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba16sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba16float"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r32uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r32sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r32float"),
-                    .lit (.enum n%"empty"),
-                    .list
-                      [
-                        .record n%"Record" [n%"Value", n%"Feature"]
-                          [.lit (.string u%"float"), .lit (.string u%"float32-filterable")],
-                        .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"float32-blendable"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg32uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg32sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg32float"),
-                    .lit (.enum n%"empty"),
-                    .list
-                      [
-                        .record n%"Record" [n%"Value", n%"Feature"]
-                          [.lit (.string u%"float"), .lit (.string u%"float32-filterable")],
-                        .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"float32-blendable"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba32uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 16 1),
-                    .lit (.math 16 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba32sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 16 1),
-                    .lit (.math 16 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba32float"),
-                    .lit (.enum n%"empty"),
-                    .list
-                      [
-                        .record n%"Record" [n%"Value", n%"Feature"]
-                          [.lit (.string u%"float"), .lit (.string u%"float32-filterable")],
-                        .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"float32-blendable"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 16 1),
-                    .lit (.math 16 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgb10a2uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgb10a2unorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg11b10ufloat"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.string u%"rg11b10ufloat-renderable"),
-                    .lit (.string u%"rg11b10ufloat-renderable"),
-                    .lit (.string u%"rg11b10ufloat-renderable"),
-                    .lit (.string u%"rg11b10ufloat-renderable"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)]])
-            (.and
-              [
-                .is (.field (.var n%"row") n%"Format") (.var n%"format"),
-                .not (.is (.field (.var n%"row") n%"RENDER_ATTACHMENT") (.lit (.enum n%"empty")))]))
-          [.return_ 0x0100 (.lit (.bool true))] [],
-        .return_ 0x02 (.lit (.bool false))] }
+          (.not (.pred .isInTable [.lit (.enum n%"plain-color-formats/table-1:1"), .var n%"format"]))
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .if_ 0x02
+          (.is
+            (.prim .tableValue [.lit (.enum n%"plain-color-formats/table-1:1:4"), .var n%"format"])
+            (.lit (.enum n%"empty"))) [.return_ 0x0200 (.lit (.bool false))] [],
+        .return_ 0x03 (.lit (.bool true))] }
 
-set_option exponentiation.threshold 16777216 in
-set_option maxRecDepth 100000 in
 def «IsBlendable» : Alg :=
   { id := n%"IsBlendable",
     clause := n%"blendable",
@@ -7938,1333 +3193,17 @@ def «IsBlendable» : Alg :=
     body := .steps
       [
         .if_ 0x01
-          (.exists_ n%"row"
-            (.list
-              [
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r8unorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 1 1),
-                    .lit (.math 1 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r8snorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 1 1),
-                    .lit (.math 1 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r8uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 1 1),
-                    .lit (.math 1 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r8sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 1 1),
-                    .lit (.math 1 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg8unorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg8snorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg8uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg8sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba8unorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba8unorm-srgb"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba8snorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba8uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba8sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"bgra8unorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"bgra8unorm-storage"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"bgra8unorm-srgb"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 1 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r16unorm"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .list [.lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r16snorm"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .list [.lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r16uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r16sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r16float"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 2 1),
-                    .lit (.math 2 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg16unorm"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .list [.lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg16snorm"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .list [.lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg16uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg16sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg16float"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba16unorm"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .list [.lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba16snorm"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .list [.lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba16uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba16sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba16float"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 16 1),
-                    .lit (.math 2 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r32uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r32sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"r32float"),
-                    .lit (.enum n%"empty"),
-                    .list
-                      [
-                        .record n%"Record" [n%"Value", n%"Feature"]
-                          [.lit (.string u%"float"), .lit (.string u%"float32-filterable")],
-                        .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"float32-blendable"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.math 4 1),
-                    .lit (.math 4 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg32uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg32sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg32float"),
-                    .lit (.enum n%"empty"),
-                    .list
-                      [
-                        .record n%"Record" [n%"Value", n%"Feature"]
-                          [.lit (.string u%"float"), .lit (.string u%"float32-filterable")],
-                        .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"float32-blendable"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 8 1),
-                    .lit (.math 8 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba32uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 16 1),
-                    .lit (.math 16 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba32sint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"sint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 16 1),
-                    .lit (.math 16 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgba32float"),
-                    .lit (.enum n%"empty"),
-                    .list
-                      [
-                        .record n%"Record" [n%"Value", n%"Feature"]
-                          [.lit (.string u%"float"), .lit (.string u%"float32-filterable")],
-                        .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"float32-blendable"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"empty"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier2"),
-                    .lit (.math 16 1),
-                    .lit (.math 16 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgb10a2uint"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"uint")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"core-features-and-limits"),
-                    .lit (.enum n%"empty"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rgb10a2unorm"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.enum n%"yes"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)],
-                .record n%"Record"
-                  [
-                    n%"Format",
-                    n%"Required Feature",
-                    n%"GPUTextureSampleType",
-                    n%"RENDER_ATTACHMENT",
-                    n%"blendable",
-                    n%"multisampling",
-                    n%"resolve",
-                    n%"STORAGE_BINDING write-only",
-                    n%"STORAGE_BINDING read-only",
-                    n%"STORAGE_BINDING read-write",
-                    n%"Texel block copy footprint (Bytes)",
-                    n%"Render target pixel byte cost (Bytes)",
-                    n%"bits per texel",
-                    n%"byte render target component alignment"]
-                  [
-                    .lit (.string u%"rg11b10ufloat"),
-                    .lit (.enum n%"empty"),
-                    .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                    .lit (.string u%"rg11b10ufloat-renderable"),
-                    .lit (.string u%"rg11b10ufloat-renderable"),
-                    .lit (.string u%"rg11b10ufloat-renderable"),
-                    .lit (.string u%"rg11b10ufloat-renderable"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.string u%"texture-formats-tier1"),
-                    .lit (.enum n%"empty"),
-                    .lit (.math 4 1),
-                    .lit (.math 8 1),
-                    .lit (.math 32 1),
-                    .lit (.math 4 1)]])
-            (.and
-              [
-                .is (.field (.var n%"row") n%"Format") (.var n%"format"),
-                .is (.call n%"AllowsTheUse" [.field (.var n%"row") n%"blendable", .var n%"device"])
-                  (.lit (.bool true))])) [.return_ 0x0100 (.lit (.bool true))] [],
-        .return_ 0x02 (.lit (.bool false))] }
+          (.not (.pred .isInTable [.lit (.enum n%"plain-color-formats/table-1:1"), .var n%"format"]))
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .return_ 0x02
+          (.call n%"AllowsTheUse"
+            [
+              .prim .tableValue [.lit (.enum n%"plain-color-formats/table-1:1:5"), .var n%"format"],
+              .var n%"device"])] }
 
 def «AllowsTheUse» : Alg :=
   { id := n%"AllowsTheUse",
-    clause := n%"plain-color-formats",
+    clause := n%"color-renderable-format",
     params := [{ name := n%"cell" }, { name := n%"device" }],
     quantities := true,
     body := .steps
@@ -9465,2127 +3404,2134 @@ def «SampleTypesOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .forEach 0x01 n%"row"
-          (.list
-            [
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r8unorm"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 1 1),
-                  .lit (.math 1 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r8snorm"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 1 1),
-                  .lit (.math 1 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r8uint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"uint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 1 1),
-                  .lit (.math 1 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r8sint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"sint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 1 1),
-                  .lit (.math 1 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg8unorm"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 2 1),
-                  .lit (.math 2 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg8snorm"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 2 1),
-                  .lit (.math 2 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg8uint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"uint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 2 1),
-                  .lit (.math 2 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg8sint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"sint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 2 1),
-                  .lit (.math 2 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba8unorm"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 4 1),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba8unorm-srgb"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba8snorm"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba8uint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"uint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 4 1),
-                  .lit (.math 4 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba8sint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"sint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 4 1),
-                  .lit (.math 4 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"bgra8unorm"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"bgra8unorm-storage"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"bgra8unorm-srgb"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 1 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r16unorm"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .list [.lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 2 1),
-                  .lit (.math 2 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r16snorm"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .list [.lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 2 1),
-                  .lit (.math 2 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r16uint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"uint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 2 1),
-                  .lit (.math 2 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r16sint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"sint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 2 1),
-                  .lit (.math 2 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r16float"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 2 1),
-                  .lit (.math 2 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg16unorm"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .list [.lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 4 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg16snorm"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .list [.lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 4 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg16uint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"uint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 4 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg16sint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"sint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 4 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg16float"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 4 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba16unorm"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .list [.lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba16snorm"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .list [.lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba16uint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"uint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba16sint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"sint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba16float"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 16 1),
-                  .lit (.math 2 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r32uint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"uint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.math 4 1),
-                  .lit (.math 4 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r32sint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"sint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.math 4 1),
-                  .lit (.math 4 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"r32float"),
-                  .lit (.enum n%"empty"),
-                  .list
-                    [
-                      .record n%"Record" [n%"Value", n%"Feature"]
-                        [.lit (.string u%"float"), .lit (.string u%"float32-filterable")],
-                      .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"float32-blendable"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.math 4 1),
-                  .lit (.math 4 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg32uint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"uint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg32sint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"sint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg32float"),
-                  .lit (.enum n%"empty"),
-                  .list
-                    [
-                      .record n%"Record" [n%"Value", n%"Feature"]
-                        [.lit (.string u%"float"), .lit (.string u%"float32-filterable")],
-                      .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"float32-blendable"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 8 1),
-                  .lit (.math 8 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba32uint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"uint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 16 1),
-                  .lit (.math 16 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba32sint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"sint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 16 1),
-                  .lit (.math 16 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgba32float"),
-                  .lit (.enum n%"empty"),
-                  .list
-                    [
-                      .record n%"Record" [n%"Value", n%"Feature"]
-                        [.lit (.string u%"float"), .lit (.string u%"float32-filterable")],
-                      .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"float32-blendable"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"empty"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier2"),
-                  .lit (.math 16 1),
-                  .lit (.math 16 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgb10a2uint"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"uint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"core-features-and-limits"),
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 8 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rgb10a2unorm"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 8 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Required Feature",
-                  n%"GPUTextureSampleType",
-                  n%"RENDER_ATTACHMENT",
-                  n%"blendable",
-                  n%"multisampling",
-                  n%"resolve",
-                  n%"STORAGE_BINDING write-only",
-                  n%"STORAGE_BINDING read-only",
-                  n%"STORAGE_BINDING read-write",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Render target pixel byte cost (Bytes)",
-                  n%"bits per texel",
-                  n%"byte render target component alignment"]
-                [
-                  .lit (.string u%"rg11b10ufloat"),
-                  .lit (.enum n%"empty"),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .lit (.string u%"rg11b10ufloat-renderable"),
-                  .lit (.string u%"rg11b10ufloat-renderable"),
-                  .lit (.string u%"rg11b10ufloat-renderable"),
-                  .lit (.string u%"rg11b10ufloat-renderable"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.string u%"texture-formats-tier1"),
-                  .lit (.enum n%"empty"),
-                  .lit (.math 4 1),
-                  .lit (.math 8 1),
-                  .lit (.math 32 1),
-                  .lit (.math 4 1)]])
+        .if_ 0x01
+          (.pred .isInTable [.lit (.enum n%"plain-color-formats/table-1:1"), .var n%"format"])
           [
-            .if_ 0x0101 (.is (.field (.var n%"row") n%"Format") (.var n%"format"))
-              [.return_ 0x010100 (.field (.var n%"row") n%"GPUTextureSampleType")] []],
-        .forEach 0x02 n%"row"
-          (.list
-            [
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"rgb9e5ufloat"),
-                  .lit (.math 4 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 1 1), .lit (.math 1 1)],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"empty")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc1-rgba-unorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc1-rgba-unorm-srgb"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc2-rgba-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc2-rgba-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc3-rgba-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc3-rgba-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc4-r-unorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc4-r-snorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc5-rg-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc5-rg-snorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc6h-rgb-ufloat"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc6h-rgb-float"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc7-rgba-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"bc7-rgba-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-bc-sliced-3d"),
-                  .lit (.string u%"texture-compression-bc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgb8unorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgb8unorm-srgb"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgb8a1unorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgb8a1unorm-srgb"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgba8unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"etc2-rgba8unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"eac-r11unorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"eac-r11snorm"),
-                  .lit (.math 8 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"eac-rg11unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"eac-rg11snorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.enum n%"empty"),
-                  .lit (.string u%"texture-compression-etc2")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-4x4-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-4x4-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 4 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-5x4-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 5 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-5x4-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 5 1), .lit (.math 4 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-5x5-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 5 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-5x5-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 5 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-6x5-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 6 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-6x5-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 6 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-6x6-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 6 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-6x6-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 6 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x5-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x5-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x6-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x6-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x8-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 8 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-8x8-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 8 1), .lit (.math 8 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x5-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x5-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 5 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x6-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x6-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 6 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x8-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 8 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x8-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 8 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x10-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 10 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-10x10-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 10 1), .lit (.math 10 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-12x10-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 12 1), .lit (.math 10 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-12x10-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 12 1), .lit (.math 10 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-12x12-unorm"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 12 1), .lit (.math 12 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"GPUTextureSampleType",
-                  n%"Texel block width/height",
-                  n%"3d",
-                  n%"Feature"]
-                [
-                  .lit (.string u%"astc-12x12-unorm-srgb"),
-                  .lit (.math 16 1),
-                  .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
-                  .list [.lit (.math 12 1), .lit (.math 12 1)],
-                  .lit (.string u%"texture-compression-astc-sliced-3d"),
-                  .lit (.string u%"texture-compression-astc")]])
+            .return_ 0x0100
+              (.field
+                (.find n%"row"
+                  (.list
+                    [
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"r8unorm"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier2"),
+                          .lit (.math 1 1),
+                          .lit (.math 1 1),
+                          .lit (.math 8 1),
+                          .lit (.math 1 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"r8snorm"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 1 1),
+                          .lit (.math 1 1),
+                          .lit (.math 8 1),
+                          .lit (.math 1 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"r8uint"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"uint")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"core-features-and-limits"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier2"),
+                          .lit (.math 1 1),
+                          .lit (.math 1 1),
+                          .lit (.math 8 1),
+                          .lit (.math 1 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"r8sint"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"sint")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"core-features-and-limits"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier2"),
+                          .lit (.math 1 1),
+                          .lit (.math 1 1),
+                          .lit (.math 8 1),
+                          .lit (.math 1 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rg8unorm"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 2 1),
+                          .lit (.math 2 1),
+                          .lit (.math 8 1),
+                          .lit (.math 1 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rg8snorm"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 2 1),
+                          .lit (.math 2 1),
+                          .lit (.math 8 1),
+                          .lit (.math 1 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rg8uint"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"uint")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"core-features-and-limits"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 2 1),
+                          .lit (.math 2 1),
+                          .lit (.math 8 1),
+                          .lit (.math 1 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rg8sint"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"sint")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"core-features-and-limits"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 2 1),
+                          .lit (.math 2 1),
+                          .lit (.math 8 1),
+                          .lit (.math 1 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rgba8unorm"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.string u%"texture-formats-tier2"),
+                          .lit (.math 4 1),
+                          .lit (.math 8 1),
+                          .lit (.math 8 1),
+                          .lit (.math 1 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rgba8unorm-srgb"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 4 1),
+                          .lit (.math 8 1),
+                          .lit (.math 8 1),
+                          .lit (.math 1 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rgba8snorm"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 4 1),
+                          .lit (.math 8 1),
+                          .lit (.math 8 1),
+                          .lit (.math 1 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rgba8uint"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"uint")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"core-features-and-limits"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.string u%"texture-formats-tier2"),
+                          .lit (.math 4 1),
+                          .lit (.math 4 1),
+                          .lit (.math 8 1),
+                          .lit (.math 1 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rgba8sint"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"sint")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"core-features-and-limits"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.string u%"texture-formats-tier2"),
+                          .lit (.math 4 1),
+                          .lit (.math 4 1),
+                          .lit (.math 8 1),
+                          .lit (.math 1 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"bgra8unorm"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.string u%"bgra8unorm-storage"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 4 1),
+                          .lit (.math 8 1),
+                          .lit (.math 8 1),
+                          .lit (.math 1 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"bgra8unorm-srgb"),
+                          .lit (.string u%"core-features-and-limits"),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 4 1),
+                          .lit (.math 8 1),
+                          .lit (.math 8 1),
+                          .lit (.math 1 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"r16unorm"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .list [.lit (.string u%"unfilterable-float")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 2 1),
+                          .lit (.math 2 1),
+                          .lit (.math 16 1),
+                          .lit (.math 2 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"r16snorm"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .list [.lit (.string u%"unfilterable-float")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 2 1),
+                          .lit (.math 2 1),
+                          .lit (.math 16 1),
+                          .lit (.math 2 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"r16uint"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"uint")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"core-features-and-limits"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier2"),
+                          .lit (.math 2 1),
+                          .lit (.math 2 1),
+                          .lit (.math 16 1),
+                          .lit (.math 2 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"r16sint"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"sint")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"core-features-and-limits"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier2"),
+                          .lit (.math 2 1),
+                          .lit (.math 2 1),
+                          .lit (.math 16 1),
+                          .lit (.math 2 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"r16float"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier2"),
+                          .lit (.math 2 1),
+                          .lit (.math 2 1),
+                          .lit (.math 16 1),
+                          .lit (.math 2 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rg16unorm"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .list [.lit (.string u%"unfilterable-float")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 4 1),
+                          .lit (.math 4 1),
+                          .lit (.math 16 1),
+                          .lit (.math 2 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rg16snorm"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .list [.lit (.string u%"unfilterable-float")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 4 1),
+                          .lit (.math 4 1),
+                          .lit (.math 16 1),
+                          .lit (.math 2 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rg16uint"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"uint")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"core-features-and-limits"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 4 1),
+                          .lit (.math 4 1),
+                          .lit (.math 16 1),
+                          .lit (.math 2 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rg16sint"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"sint")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"core-features-and-limits"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 4 1),
+                          .lit (.math 4 1),
+                          .lit (.math 16 1),
+                          .lit (.math 2 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rg16float"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 4 1),
+                          .lit (.math 4 1),
+                          .lit (.math 16 1),
+                          .lit (.math 2 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rgba16unorm"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .list [.lit (.string u%"unfilterable-float")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 8 1),
+                          .lit (.math 8 1),
+                          .lit (.math 16 1),
+                          .lit (.math 2 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rgba16snorm"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .list [.lit (.string u%"unfilterable-float")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 8 1),
+                          .lit (.math 8 1),
+                          .lit (.math 16 1),
+                          .lit (.math 2 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rgba16uint"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"uint")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"core-features-and-limits"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.string u%"texture-formats-tier2"),
+                          .lit (.math 8 1),
+                          .lit (.math 8 1),
+                          .lit (.math 16 1),
+                          .lit (.math 2 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rgba16sint"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"sint")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"core-features-and-limits"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.string u%"texture-formats-tier2"),
+                          .lit (.math 8 1),
+                          .lit (.math 8 1),
+                          .lit (.math 16 1),
+                          .lit (.math 2 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rgba16float"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.string u%"core-features-and-limits"),
+                          .lit (.string u%"core-features-and-limits"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.string u%"texture-formats-tier2"),
+                          .lit (.math 8 1),
+                          .lit (.math 8 1),
+                          .lit (.math 16 1),
+                          .lit (.math 2 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"r32uint"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"uint")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.math 4 1),
+                          .lit (.math 4 1),
+                          .lit (.math 32 1),
+                          .lit (.math 4 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"r32sint"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"sint")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.math 4 1),
+                          .lit (.math 4 1),
+                          .lit (.math 32 1),
+                          .lit (.math 4 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"r32float"),
+                          .lit (.enum n%"empty"),
+                          .list
+                            [
+                              .record n%"Record" [n%"Value", n%"Feature"]
+                                [.lit (.string u%"float"), .lit (.string u%"float32-filterable")],
+                              .lit (.string u%"unfilterable-float")],
+                          .lit (.enum n%"yes"),
+                          .lit (.string u%"float32-blendable"),
+                          .lit (.string u%"core-features-and-limits"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.math 4 1),
+                          .lit (.math 4 1),
+                          .lit (.math 32 1),
+                          .lit (.math 4 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rg32uint"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"uint")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"core-features-and-limits"),
+                          .lit (.string u%"core-features-and-limits"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 8 1),
+                          .lit (.math 8 1),
+                          .lit (.math 32 1),
+                          .lit (.math 4 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rg32sint"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"sint")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"core-features-and-limits"),
+                          .lit (.string u%"core-features-and-limits"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 8 1),
+                          .lit (.math 8 1),
+                          .lit (.math 32 1),
+                          .lit (.math 4 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rg32float"),
+                          .lit (.enum n%"empty"),
+                          .list
+                            [
+                              .record n%"Record" [n%"Value", n%"Feature"]
+                                [.lit (.string u%"float"), .lit (.string u%"float32-filterable")],
+                              .lit (.string u%"unfilterable-float")],
+                          .lit (.enum n%"yes"),
+                          .lit (.string u%"float32-blendable"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"core-features-and-limits"),
+                          .lit (.string u%"core-features-and-limits"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 8 1),
+                          .lit (.math 8 1),
+                          .lit (.math 32 1),
+                          .lit (.math 4 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rgba32uint"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"uint")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.string u%"texture-formats-tier2"),
+                          .lit (.math 16 1),
+                          .lit (.math 16 1),
+                          .lit (.math 32 1),
+                          .lit (.math 4 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rgba32sint"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"sint")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.string u%"texture-formats-tier2"),
+                          .lit (.math 16 1),
+                          .lit (.math 16 1),
+                          .lit (.math 32 1),
+                          .lit (.math 4 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rgba32float"),
+                          .lit (.enum n%"empty"),
+                          .list
+                            [
+                              .record n%"Record" [n%"Value", n%"Feature"]
+                                [.lit (.string u%"float"), .lit (.string u%"float32-filterable")],
+                              .lit (.string u%"unfilterable-float")],
+                          .lit (.enum n%"yes"),
+                          .lit (.string u%"float32-blendable"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"empty"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.string u%"texture-formats-tier2"),
+                          .lit (.math 16 1),
+                          .lit (.math 16 1),
+                          .lit (.math 32 1),
+                          .lit (.math 4 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rgb10a2uint"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"uint")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"core-features-and-limits"),
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 4 1),
+                          .lit (.math 8 1),
+                          .lit (.math 32 1),
+                          .lit (.math 4 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rgb10a2unorm"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"yes"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 4 1),
+                          .lit (.math 8 1),
+                          .lit (.math 32 1),
+                          .lit (.math 4 1)],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Required Feature",
+                          n%"GPUTextureSampleType",
+                          n%"RENDER_ATTACHMENT",
+                          n%"blendable",
+                          n%"multisampling",
+                          n%"resolve",
+                          n%"STORAGE_BINDING write-only",
+                          n%"STORAGE_BINDING read-only",
+                          n%"STORAGE_BINDING read-write",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"Render target pixel byte cost (Bytes)",
+                          n%"bits per texel",
+                          n%"byte render target component alignment"]
+                        [
+                          .lit (.string u%"rg11b10ufloat"),
+                          .lit (.enum n%"empty"),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .lit (.string u%"rg11b10ufloat-renderable"),
+                          .lit (.string u%"rg11b10ufloat-renderable"),
+                          .lit (.string u%"rg11b10ufloat-renderable"),
+                          .lit (.string u%"rg11b10ufloat-renderable"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.string u%"texture-formats-tier1"),
+                          .lit (.enum n%"empty"),
+                          .lit (.math 4 1),
+                          .lit (.math 8 1),
+                          .lit (.math 32 1),
+                          .lit (.math 4 1)]])
+                  (.is (.field (.var n%"row") n%"Format") (.var n%"format")))
+                n%"GPUTextureSampleType")] [],
+        .if_ 0x02 (.pred .isInTable [.lit (.enum n%"packed-formats/table-1:1"), .var n%"format"])
           [
-            .if_ 0x0201 (.is (.field (.var n%"row") n%"Format") (.var n%"format"))
-              [.return_ 0x020100 (.field (.var n%"row") n%"GPUTextureSampleType")] []],
+            .return_ 0x0200
+              (.field
+                (.find n%"row"
+                  (.list
+                    [
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"rgb9e5ufloat"),
+                          .lit (.math 4 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 1 1), .lit (.math 1 1)],
+                          .lit (.enum n%"yes"),
+                          .lit (.enum n%"empty")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc1-rgba-unorm"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc1-rgba-unorm-srgb"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc2-rgba-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc2-rgba-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc3-rgba-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc3-rgba-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc4-r-unorm"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc4-r-snorm"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc5-rg-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc5-rg-snorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc6h-rgb-ufloat"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc6h-rgb-float"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc7-rgba-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"bc7-rgba-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-bc-sliced-3d"),
+                          .lit (.string u%"texture-compression-bc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"etc2-rgb8unorm"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"etc2-rgb8unorm-srgb"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"etc2-rgb8a1unorm"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"etc2-rgb8a1unorm-srgb"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"etc2-rgba8unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"etc2-rgba8unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"eac-r11unorm"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"eac-r11snorm"),
+                          .lit (.math 8 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"eac-rg11unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"eac-rg11snorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.enum n%"empty"),
+                          .lit (.string u%"texture-compression-etc2")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-4x4-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-4x4-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 4 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-5x4-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 5 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-5x4-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 5 1), .lit (.math 4 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-5x5-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 5 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-5x5-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 5 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-6x5-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 6 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-6x5-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 6 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-6x6-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 6 1), .lit (.math 6 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-6x6-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 6 1), .lit (.math 6 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-8x5-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 8 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-8x5-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 8 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-8x6-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 8 1), .lit (.math 6 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-8x6-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 8 1), .lit (.math 6 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-8x8-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 8 1), .lit (.math 8 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-8x8-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 8 1), .lit (.math 8 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x5-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x5-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 5 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x6-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 6 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x6-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 6 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x8-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 8 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x8-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 8 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x10-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 10 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-10x10-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 10 1), .lit (.math 10 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-12x10-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 12 1), .lit (.math 10 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-12x10-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 12 1), .lit (.math 10 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-12x12-unorm"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 12 1), .lit (.math 12 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")],
+                      .record n%"Record"
+                        [
+                          n%"Format",
+                          n%"Texel block copy footprint (Bytes)",
+                          n%"GPUTextureSampleType",
+                          n%"Texel block width/height",
+                          n%"3d",
+                          n%"Feature"]
+                        [
+                          .lit (.string u%"astc-12x12-unorm-srgb"),
+                          .lit (.math 16 1),
+                          .list [.lit (.string u%"float"), .lit (.string u%"unfilterable-float")],
+                          .list [.lit (.math 12 1), .lit (.math 12 1)],
+                          .lit (.string u%"texture-compression-astc-sliced-3d"),
+                          .lit (.string u%"texture-compression-astc")]])
+                  (.is (.field (.var n%"row") n%"Format") (.var n%"format")))
+                n%"GPUTextureSampleType")] [],
         .forEach 0x03 n%"row"
           (.list
             [
@@ -12304,173 +6250,176 @@ def «AspectSpecificFormat» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"meant" (.call n%"SetOfAspects" [.var n%"aspect"]),
-        .forEach 0x02 n%"row"
-          (.list
-            [
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"NOTE: Texel block memory cost (Bytes)",
-                  n%"Aspect",
-                  n%"GPUTextureSampleType",
-                  n%"Valid texel copy source",
-                  n%"Valid texel copy destination",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Aspect-specific format"]
-                [
-                  .lit (.string u%"stencil8"),
-                  .list [.lit (.math 1 1), .lit (.math 4 1)],
-                  .lit (.string u%"stencil"),
-                  .list [.lit (.string u%"uint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.math 1 1),
-                  .lit (.string u%"stencil8")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"NOTE: Texel block memory cost (Bytes)",
-                  n%"Aspect",
-                  n%"GPUTextureSampleType",
-                  n%"Valid texel copy source",
-                  n%"Valid texel copy destination",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Aspect-specific format"]
-                [
-                  .lit (.string u%"depth16unorm"),
-                  .list [.lit (.math 2 1)],
-                  .lit (.string u%"depth"),
-                  .list [.lit (.string u%"depth"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.math 2 1),
-                  .lit (.string u%"depth16unorm")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"NOTE: Texel block memory cost (Bytes)",
-                  n%"Aspect",
-                  n%"GPUTextureSampleType",
-                  n%"Valid texel copy source",
-                  n%"Valid texel copy destination",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Aspect-specific format"]
-                [
-                  .lit (.string u%"depth24plus"),
-                  .list [.lit (.math 4 1)],
-                  .lit (.string u%"depth"),
-                  .list [.lit (.string u%"depth"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"no"),
-                  .lit (.enum n%"no"),
-                  .lit (.enum n%"not applicable"),
-                  .lit (.string u%"depth24plus")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"NOTE: Texel block memory cost (Bytes)",
-                  n%"Aspect",
-                  n%"GPUTextureSampleType",
-                  n%"Valid texel copy source",
-                  n%"Valid texel copy destination",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Aspect-specific format"]
-                [
-                  .lit (.string u%"depth24plus-stencil8"),
-                  .list [.lit (.math 4 1), .lit (.math 8 1)],
-                  .lit (.string u%"depth"),
-                  .list [.lit (.string u%"depth"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"no"),
-                  .lit (.enum n%"no"),
-                  .lit (.enum n%"not applicable"),
-                  .lit (.string u%"depth24plus")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"NOTE: Texel block memory cost (Bytes)",
-                  n%"Aspect",
-                  n%"GPUTextureSampleType",
-                  n%"Valid texel copy source",
-                  n%"Valid texel copy destination",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Aspect-specific format"]
-                [
-                  .lit (.string u%"depth24plus-stencil8"),
-                  .list [.lit (.math 4 1), .lit (.math 8 1)],
-                  .lit (.string u%"stencil"),
-                  .list [.lit (.string u%"uint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.math 1 1),
-                  .lit (.string u%"stencil8")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"NOTE: Texel block memory cost (Bytes)",
-                  n%"Aspect",
-                  n%"GPUTextureSampleType",
-                  n%"Valid texel copy source",
-                  n%"Valid texel copy destination",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Aspect-specific format"]
-                [
-                  .lit (.string u%"depth32float"),
-                  .list [.lit (.math 4 1)],
-                  .lit (.string u%"depth"),
-                  .list [.lit (.string u%"depth"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"no"),
-                  .lit (.math 4 1),
-                  .lit (.string u%"depth32float")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"NOTE: Texel block memory cost (Bytes)",
-                  n%"Aspect",
-                  n%"GPUTextureSampleType",
-                  n%"Valid texel copy source",
-                  n%"Valid texel copy destination",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Aspect-specific format"]
-                [
-                  .lit (.string u%"depth32float-stencil8"),
-                  .list [.lit (.math 5 1), .lit (.math 8 1)],
-                  .lit (.string u%"depth"),
-                  .list [.lit (.string u%"depth"), .lit (.string u%"unfilterable-float")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"no"),
-                  .lit (.math 4 1),
-                  .lit (.string u%"depth32float")],
-              .record n%"Record"
-                [
-                  n%"Format",
-                  n%"NOTE: Texel block memory cost (Bytes)",
-                  n%"Aspect",
-                  n%"GPUTextureSampleType",
-                  n%"Valid texel copy source",
-                  n%"Valid texel copy destination",
-                  n%"Texel block copy footprint (Bytes)",
-                  n%"Aspect-specific format"]
-                [
-                  .lit (.string u%"depth32float-stencil8"),
-                  .list [.lit (.math 5 1), .lit (.math 8 1)],
-                  .lit (.string u%"stencil"),
-                  .list [.lit (.string u%"uint")],
-                  .lit (.enum n%"yes"),
-                  .lit (.enum n%"yes"),
-                  .lit (.math 1 1),
-                  .lit (.string u%"stencil8")]])
+        .if_ 0x01
+          (.not (.pred .isInTable [.lit (.enum n%"plain-color-formats/table-1:1"), .var n%"format"]))
           [
-            .if_ 0x0201
-              (.and
+            .let_ 0x0101 n%"meant" (.call n%"SetOfAspects" [.var n%"aspect"]),
+            .forEach 0x0102 n%"row"
+              (.list
                 [
-                  .is (.field (.var n%"row") n%"Format") (.var n%"format"),
-                  .is (.call n%"IsAnItemOf" [.field (.var n%"row") n%"Aspect", .var n%"meant"])
-                    (.lit (.bool true))])
-              [.return_ 0x020100 (.field (.var n%"row") n%"Aspect-specific format")] []],
-        .if_ 0x03 (.is (.var n%"aspect") (.lit (.string u%"all")))
-          [.return_ 0x0300 (.var n%"format")] [],
-        .return_ 0x04 (.lit .null)] }
+                  .record n%"Record"
+                    [
+                      n%"Format",
+                      n%"NOTE: Texel block memory cost (Bytes)",
+                      n%"Aspect",
+                      n%"GPUTextureSampleType",
+                      n%"Valid texel copy source",
+                      n%"Valid texel copy destination",
+                      n%"Texel block copy footprint (Bytes)",
+                      n%"Aspect-specific format"]
+                    [
+                      .lit (.string u%"stencil8"),
+                      .list [.lit (.math 1 1), .lit (.math 4 1)],
+                      .lit (.string u%"stencil"),
+                      .list [.lit (.string u%"uint")],
+                      .lit (.enum n%"yes"),
+                      .lit (.enum n%"yes"),
+                      .lit (.math 1 1),
+                      .lit (.string u%"stencil8")],
+                  .record n%"Record"
+                    [
+                      n%"Format",
+                      n%"NOTE: Texel block memory cost (Bytes)",
+                      n%"Aspect",
+                      n%"GPUTextureSampleType",
+                      n%"Valid texel copy source",
+                      n%"Valid texel copy destination",
+                      n%"Texel block copy footprint (Bytes)",
+                      n%"Aspect-specific format"]
+                    [
+                      .lit (.string u%"depth16unorm"),
+                      .list [.lit (.math 2 1)],
+                      .lit (.string u%"depth"),
+                      .list [.lit (.string u%"depth"), .lit (.string u%"unfilterable-float")],
+                      .lit (.enum n%"yes"),
+                      .lit (.enum n%"yes"),
+                      .lit (.math 2 1),
+                      .lit (.string u%"depth16unorm")],
+                  .record n%"Record"
+                    [
+                      n%"Format",
+                      n%"NOTE: Texel block memory cost (Bytes)",
+                      n%"Aspect",
+                      n%"GPUTextureSampleType",
+                      n%"Valid texel copy source",
+                      n%"Valid texel copy destination",
+                      n%"Texel block copy footprint (Bytes)",
+                      n%"Aspect-specific format"]
+                    [
+                      .lit (.string u%"depth24plus"),
+                      .list [.lit (.math 4 1)],
+                      .lit (.string u%"depth"),
+                      .list [.lit (.string u%"depth"), .lit (.string u%"unfilterable-float")],
+                      .lit (.enum n%"no"),
+                      .lit (.enum n%"no"),
+                      .lit (.enum n%"not applicable"),
+                      .lit (.string u%"depth24plus")],
+                  .record n%"Record"
+                    [
+                      n%"Format",
+                      n%"NOTE: Texel block memory cost (Bytes)",
+                      n%"Aspect",
+                      n%"GPUTextureSampleType",
+                      n%"Valid texel copy source",
+                      n%"Valid texel copy destination",
+                      n%"Texel block copy footprint (Bytes)",
+                      n%"Aspect-specific format"]
+                    [
+                      .lit (.string u%"depth24plus-stencil8"),
+                      .list [.lit (.math 4 1), .lit (.math 8 1)],
+                      .lit (.string u%"depth"),
+                      .list [.lit (.string u%"depth"), .lit (.string u%"unfilterable-float")],
+                      .lit (.enum n%"no"),
+                      .lit (.enum n%"no"),
+                      .lit (.enum n%"not applicable"),
+                      .lit (.string u%"depth24plus")],
+                  .record n%"Record"
+                    [
+                      n%"Format",
+                      n%"NOTE: Texel block memory cost (Bytes)",
+                      n%"Aspect",
+                      n%"GPUTextureSampleType",
+                      n%"Valid texel copy source",
+                      n%"Valid texel copy destination",
+                      n%"Texel block copy footprint (Bytes)",
+                      n%"Aspect-specific format"]
+                    [
+                      .lit (.string u%"depth24plus-stencil8"),
+                      .list [.lit (.math 4 1), .lit (.math 8 1)],
+                      .lit (.string u%"stencil"),
+                      .list [.lit (.string u%"uint")],
+                      .lit (.enum n%"yes"),
+                      .lit (.enum n%"yes"),
+                      .lit (.math 1 1),
+                      .lit (.string u%"stencil8")],
+                  .record n%"Record"
+                    [
+                      n%"Format",
+                      n%"NOTE: Texel block memory cost (Bytes)",
+                      n%"Aspect",
+                      n%"GPUTextureSampleType",
+                      n%"Valid texel copy source",
+                      n%"Valid texel copy destination",
+                      n%"Texel block copy footprint (Bytes)",
+                      n%"Aspect-specific format"]
+                    [
+                      .lit (.string u%"depth32float"),
+                      .list [.lit (.math 4 1)],
+                      .lit (.string u%"depth"),
+                      .list [.lit (.string u%"depth"), .lit (.string u%"unfilterable-float")],
+                      .lit (.enum n%"yes"),
+                      .lit (.enum n%"no"),
+                      .lit (.math 4 1),
+                      .lit (.string u%"depth32float")],
+                  .record n%"Record"
+                    [
+                      n%"Format",
+                      n%"NOTE: Texel block memory cost (Bytes)",
+                      n%"Aspect",
+                      n%"GPUTextureSampleType",
+                      n%"Valid texel copy source",
+                      n%"Valid texel copy destination",
+                      n%"Texel block copy footprint (Bytes)",
+                      n%"Aspect-specific format"]
+                    [
+                      .lit (.string u%"depth32float-stencil8"),
+                      .list [.lit (.math 5 1), .lit (.math 8 1)],
+                      .lit (.string u%"depth"),
+                      .list [.lit (.string u%"depth"), .lit (.string u%"unfilterable-float")],
+                      .lit (.enum n%"yes"),
+                      .lit (.enum n%"no"),
+                      .lit (.math 4 1),
+                      .lit (.string u%"depth32float")],
+                  .record n%"Record"
+                    [
+                      n%"Format",
+                      n%"NOTE: Texel block memory cost (Bytes)",
+                      n%"Aspect",
+                      n%"GPUTextureSampleType",
+                      n%"Valid texel copy source",
+                      n%"Valid texel copy destination",
+                      n%"Texel block copy footprint (Bytes)",
+                      n%"Aspect-specific format"]
+                    [
+                      .lit (.string u%"depth32float-stencil8"),
+                      .list [.lit (.math 5 1), .lit (.math 8 1)],
+                      .lit (.string u%"stencil"),
+                      .list [.lit (.string u%"uint")],
+                      .lit (.enum n%"yes"),
+                      .lit (.enum n%"yes"),
+                      .lit (.math 1 1),
+                      .lit (.string u%"stencil8")]])
+              [
+                .if_ 0x010201
+                  (.and
+                    [
+                      .is (.field (.var n%"row") n%"Format") (.var n%"format"),
+                      .is (.call n%"IsAnItemOf" [.field (.var n%"row") n%"Aspect", .var n%"meant"])
+                        (.lit (.bool true))])
+                  [.return_ 0x01020100 (.field (.var n%"row") n%"Aspect-specific format")] []]] [],
+        .if_ 0x02 (.is (.var n%"aspect") (.lit (.string u%"all")))
+          [.return_ 0x0200 (.var n%"format")] [],
+        .return_ 0x03 (.lit .null)] }
 
 set_option exponentiation.threshold 16777216 in
 def «get GPUAdapter.features» : Alg :=
@@ -12565,6 +6514,26 @@ def «TheLimitOf» : Alg :=
 def «the first messages of GPUCompilationInfo» : Alg :=
   { id := n%"the first messages of GPUCompilationInfo",
     clause := n%"gpucompilationinfo",
+    quantities := true,
+    body := .steps [.return_ 0x01 (.list [])] }
+
+def «ItWasUsedInVain» : Alg :=
+  { id := n%"ItWasUsedInVain",
+    clause := n%"abstract-opdef-valid-to-use-with",
+    params := [{ name := n%"user" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.isA (.var n%"user") .object)
+          [
+            .if_ 0x0101 (.hasSlot (.var n%"user") n%"was used in vain")
+              [.set 0x010100 (.field (.var n%"user") n%"was used in vain") (.lit (.bool true))] []]
+          [],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «the first passes that never began of GPUCommandEncoder» : Alg :=
+  { id := n%"the first passes that never began of GPUCommandEncoder",
+    clause := n%"encoder-state-locked",
     quantities := true,
     body := .steps [.return_ 0x01 (.list [])] }
 

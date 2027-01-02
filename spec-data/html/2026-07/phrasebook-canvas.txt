@@ -6,6 +6,9 @@
 # operation with that sentence as its words: `HasNoPixels(bitmap)`. An operation that builds a path is given the object that has it, for the
 # points are transformed by the current transformation matrix of an object that has one (§4.12.5.1.6).
 
+[host]
+dom-canvas-getcontext: host operation IsWebGPUSupported()
+
 [atom]
 thisObject
   this `canvas` element
@@ -73,11 +76,11 @@ set options = ? ConvertAnyToJavaScript(options)
   Set _options_ to the result of converting _options_ to a JavaScript value.
 if HasNoPixels(thisObject.[[bitmap]]) is true then return "data:,"
   If this `canvas` element's bitmap has no pixels (i.e. either its horizontal dimension or its vertical dimension is zero), then return the string *"data:,"*. (This is the shortest `data:` URL; it represents the empty string in a `text/plain` resource.)
-let file = SerializeTheBitmapAsAFile(thisObject.[[bitmap]], type, quality)
+let file = SerializeTheBitmapAsAFile(TheBitmapOf(thisObject), type, quality)
   Let _file_ be a serialization of this `canvas` element's bitmap as a file, passing _type_ and _quality_ if given.
 return DataURLRepresenting(file)
   Return a `data:` URL representing _file_.
-if HasNoPixels(thisObject.[[bitmap]]) is false then set result = CopyOfABitmap(thisObject.[[bitmap]])
+if HasNoPixels(thisObject.[[bitmap]]) is false then set result = CopyOfABitmap(TheBitmapOf(thisObject))
   If this `canvas` element's bitmap has pixels (i.e., neither its horizontal dimension nor its vertical dimension is zero), then set _result_ to a copy of this `canvas` element's bitmap.
 if result is not null then set result = SerializeTheBitmapAsAFile(result, type, quality)
   If _result_ is non-null, then set _result_ to a serialization of _result_ as a file with _type_ and _quality_ if given.
@@ -371,7 +374,7 @@ if IsNotOriginClean(image) is true then set pattern.[[not origin-clean]] = true
   If _image_ is not origin-clean, then mark _pattern_ as not origin-clean.
 set thisObject.[[transformation matrix]] = The2DMatrixOf(matrix)
   Reset the pattern's transformation matrix to _matrix_.
-let bitmap = CopyOfABitmap(thisObject.[[bitmap]])
+let bitmap = CopyOfABitmap(TheBitmapOf(thisObject))
   Let _bitmap_ be a copy of this's bitmap.
 set serialized.[[BitmapData]] = CopyOfABitmap(value.[[bitmap]])
   Set _serialized_.[[BitmapData]] to a copy of _value_'s bitmap data.
@@ -481,11 +484,11 @@ if thisObject.[[context mode]] is ~2d~ and thisObject.[[bitmap]].[[origin-clean]
   If this's context mode is 2d and the rendering context's output bitmap's origin-clean flag is set to false, then return a promise rejected with a *"SecurityError"* `DOMException`.
 if HasNoPixels(thisObject.[[bitmap]]) is true then return ? APromiseRejectedWith(NewDOMException("IndexSizeError"), #currentRealm())
   If this's bitmap has no pixels (i.e., either its horizontal dimension or its vertical dimension is zero), then return a promise rejected with an *"IndexSizeError"* `DOMException`.
-let file = SerializeTheBitmapAsAFile(bitmap, options["type"], MapGet(options, "quality"))
+let file = SerializeTheBitmapAsAFile(bitmap, options["type"], MapGet(options, "quality", null))
   Let _file_ be a serialization of _bitmap_ as a file, with _options_'s `type` and `quality` if present.
 else perform Resolve(result, NewBlobRepresenting(file, global.[[Realm]]))
   Otherwise, resolve _result_ with a new `Blob` object, created in _global_'s relevant realm, representing _file_.
-let image = NewImageBitmapWithTheDataOf(thisObject.[[bitmap]])
+let image = NewImageBitmapWithTheDataOf(TheBitmapOf(thisObject))
   Let _image_ be a newly created `ImageBitmap` object that references the same underlying bitmap data as this `OffscreenCanvas` object's bitmap.
 set thisObject.[[bitmap]] = NewBlankBitmapLike(thisObject)
   Set this `OffscreenCanvas` object's bitmap to reference a newly created bitmap of the same dimensions and color space as the previous bitmap, and with its pixels initialized to transparent black, or opaque black if the rendering context's alpha is false.
@@ -682,7 +685,7 @@ perform QueueAGlobalTask(~bitmap task source~, thisObject, steps(perform Resolve
   Queue a global task, using the bitmap task source, to resolve _promise_ with _imageBitmap_.
 set imageBitmap.[[bitmap]] = CroppedToTheSourceRectangleWithFormatting(CopyOfABitmap(TheFrameAtTheCurrentPlaybackPosition(image)), image, sx, sy, sw, sh, options)
   Set _imageBitmap_'s bitmap data to a copy of the frame at the current playback position, at the media resource's natural width and natural height (i.e., after any aspect-ratio correction has been applied), cropped to the source rectangle with formatting.
-set imageBitmap.[[bitmap]] = CroppedToTheSourceRectangleWithFormatting(CopyOfABitmap(image.[[bitmap]]), image, sx, sy, sw, sh, options)
+set imageBitmap.[[bitmap]] = CroppedToTheSourceRectangleWithFormatting(CopyOfABitmap(TheBitmapOf(image)), image, sx, sy, sw, sh, options)
   Set _imageBitmap_'s bitmap data to a copy of _image_'s bitmap data, cropped to the source rectangle with formatting.
 set imageBitmap.[[bitmap]].[[origin-clean]] = image.[[bitmap]].[[origin-clean]]
   Set the origin-clean flag of the _imageBitmap_'s bitmap to the same value as the origin-clean flag of _image_'s bitmap. {the}
@@ -759,7 +762,6 @@ return TheHeightOfTheBitmap(thisObject.[[bitmap]])
 # rasterizer that has to, which renders a shape or an image with its style.
 
 [callers]
-WhenTheSizeOfACanvasIsSet: dom#concept-element-attributes-change-ext
 WhatACanvasRepresents: html#embedded-content-rendering-rules
 AsShownOnTheOutputDevice: html#embedded-content-rendering-rules
 ThePaintSourceOfACanvas: css-images-4#paint-source

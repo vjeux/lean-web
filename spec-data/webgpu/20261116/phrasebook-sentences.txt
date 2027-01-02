@@ -1230,11 +1230,11 @@ if IncludesTheBits(texture.[[usage]], 16) is false or IncludesTheBits(texture.[[
   • _texture_.`usage` must include both `RENDER_ATTACHMENT` and `COPY_DST`.
 if IsAnUnormOrFloatColorFormatForRendering(texture.[[format]], texture) is false then return false
   • _texture_.`format` must be a plain color format supporting `RENDER_ATTACHMENT` and be a `unorm`/`unorm-srgb` or `float`/`ufloat` format (not `snorm`, `uint`, or `sint`).
-assert TexelBlockWidth(destination["texture"].[[format]]) is 1 and TexelBlockHeight(destination["texture"].[[format]]) is 1 and DepthOrArrayLayersOfAnExtent(copySize) is 1
+assert TexelBlockWidth(destination["texture"].[[format]]) is 1 and TexelBlockHeight(destination["texture"].[[format]]) is 1 and DepthOrArrayLayersOfAnExtent(copySize) is 1; let picture = ThePictureOfTheSource(source["source"])
   Assert that the texel block width of _destination_.`texture` is 1, the texel block height of _destination_.`texture` is 1, and that _copySize_.depthOrArrayLayers is 1.
 if source["flipY"] is false then let srcY = y else let srcY = HeightOfAnExtent(copySize) - 1 - y
   Let _srcY_ be _y_ if _source_.`flipY` is `false` and (_copySize_.height − 1 − _y_) otherwise.
-let srcColor = ColorManagedColorOfThePixel(source["source"], XOfAnOrigin(srcOrigin) + x, YOfAnOrigin(srcOrigin) + srcY)
+let srcColor = ColorManagedColorOfThePixel(picture, XOfAnOrigin(srcOrigin) + x, YOfAnOrigin(srcOrigin) + srcY)
   Let _srcColor_ be the color-managed color value of the pixel at (_srcOrigin_.x + _x_, _srcOrigin_.y + _srcY_) of _source_.`source`.
 let dstColor = WithTheColorEncodingOf(srcColor, destination["colorSpace"], destination["premultipliedAlpha"])
   Let _dstColor_ be the numeric RGBA value resulting from applying any color encoding required by _destination_.`colorSpace` and _destination_.`premultipliedAlpha` to _srcColor_.

@@ -93,6 +93,14 @@ correction webgpu-names
 
 correction webgpu-names
   in dom-gpucommandencoder-beginrenderpass GPUCommandEncoder.beginRenderPass
+  step 1
+    for each colorAttachment in descriptor["colorAttachments"] satisfying (colorAttachment is not null) …
+  becomes
+    set descriptor = WithViewsAsItsAttachments(descriptor)
+    for each colorAttachment in descriptor["colorAttachments"] satisfying (colorAttachment is not null) …
+
+correction webgpu-names
+  in dom-gpucommandencoder-beginrenderpass GPUCommandEncoder.beginRenderPass
   step 2
     let pass = NewObject(TheInterface("GPURenderPassEncoder"))
   becomes
@@ -312,7 +320,6 @@ correction webgpu-names
     set thisObject.[[state]] = "locked"
   becomes
     set thisObject.[[state]] = "locked"; set thisObject.[[pass that locks it]] = pass
-    set descriptor = WithViewsAsItsAttachments(descriptor)
 
 correction webgpu-names
   in dom-gpurenderbundleencoder-finish GPURenderBundleEncoder.finish
@@ -638,6 +645,44 @@ correction webgpu-names
   becomes
     #append(thisObject.[[endTimestampWrite]], parentEncoder.[[commands]])
 
+# The end of a pass that could not begin makes no second error where its encoder had been used before while another pass had locked it (row 72).
+correction webgpu-names
+  in abstract-opdef-validate-the-encoder-state ValidateTheEncoderState
+  step 1.2.1
+    perform Invalidate(encoder); return false
+  becomes
+    perform ItWasUsedInVain(encoder)
+    perform Invalidate(encoder); return false
+
+correction webgpu-names
+  in abstract-opdef-valid-to-use-with IsValidToUseWith
+  step 2
+    if object.[[valid]] is false then return false
+  becomes
+    if object.[[valid]] is false then perform ItWasUsedInVain(targetObject); return false
+
+correction webgpu-names
+  in dom-gpucomputepassencoder-end GPUComputePassEncoder.end
+  step 1.1
+    let parentEncoder = thisObject.[[command_encoder]]
+  becomes
+    let parentEncoder = thisObject.[[command_encoder]]
+    if thisObject.[[was used in vain]] is true then perform ItWasUsedInVain(parentEncoder)
+    if parentEncoder.[[passes that never began]] contains thisObject and thisObject.[[state]] is "open" then
+      set thisObject.[[state]] = "ended"
+      return ~unused~
+
+correction webgpu-names
+  in dom-gpurenderpassencoder-end GPURenderPassEncoder.end
+  step 1.1
+    let parentEncoder = thisObject.[[command_encoder]]
+  becomes
+    let parentEncoder = thisObject.[[command_encoder]]
+    if thisObject.[[was used in vain]] is true then perform ItWasUsedInVain(parentEncoder)
+    if parentEncoder.[[passes that never began]] contains thisObject and thisObject.[[state]] is "open" then
+      set thisObject.[[state]] = "ended"
+      return ~unused~
+
 correction webgpu-names
   in dom-gpucomputepassencoder-end GPUComputePassEncoder.end
   step 1.2.2
@@ -768,4 +813,23 @@ correction webgpu-names
     set object.[[device]] = device
   becomes
     set object.[[device]] = device
-    set device.[[descriptors]][object] = descriptor
+    perform KeepTheDescriptor(device, object, descriptor)
+
+# A component of a clear color that its type has not is the nearest one that it has (row 73).
+
+correction webgpu-names
+  in abstract-opdef-to-a-texel-value-of-texture-format ToATexelValueOfTextureFormat
+  step 2
+    let wgslColor = WGSLVec4Of(T, « ? ToWGSLType(RedOfAColor(color), T), ? ToWGSLType(GreenOfAColor(color), T), ? ToWGSLType(BlueOfAColor(color), T), ? ToWGSLType(AlphaOfAColor(color), T) »)
+  becomes
+    let wgslColor = WGSLVec4Of(T, « NearestInTheType(RedOfAColor(color), T), NearestInTheType(GreenOfAColor(color), T), NearestInTheType(BlueOfAColor(color), T), NearestInTheType(AlphaOfAColor(color), T) »)
+
+# No requirement asks whether two entries of a bind group have one binding (row 71).
+
+correction webgpu-names
+  in dom-gpudevice-createbindgroup GPUDevice.createBindGroup
+  step 2.2.2
+    if #listLength(descriptor["layout"].[[descriptor]]["entries"]) is not #listLength(descriptor["entries"]) then return false
+  becomes
+    if #listLength(descriptor["layout"].[[descriptor]]["entries"]) is not #listLength(descriptor["entries"]) then return false
+    if HasDuplicates(TheBindingsOfTheEntries(descriptor["entries"])) is true then return false

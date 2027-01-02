@@ -395,3 +395,9 @@ root = "JpegXl.Run.Main"
 name = "lean-web-rust"
 srcDir = "subprojects/rust/lean"
 root = "Rust.Run.Main"
+
+# Programs of WebGPU in a window or a worker without a page, for WebGPU's conformance suite (spec 026 FR17).
+[[lean_exe]]
+name = "lean-web-gpu"
+srcDir = "lean"
+root = "Run.Gpu"

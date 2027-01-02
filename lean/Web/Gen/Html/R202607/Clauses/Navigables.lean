@@ -358,4 +358,35 @@ def «SetTheUrlOfAHyperlink» : Alg :=
           [.set 0x0400 (.field (.var n%"element") n%"url") (.var n%"url")] [],
         .return_ 0x05 (.lit (.enum n%"unused"))] }
 
+set_option exponentiation.threshold 16777216 in
+def «PopulateWithHtmlHeadBody» : Alg :=
+  { id := n%"PopulateWithHtmlHeadBody",
+    clause := n%"populate-with-html/head/body",
+    params := [{ name := n%"document" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"html"
+          (.call n%"CreateAnElement"
+            [
+              .var n%"document",
+              .lit (.string u%"html"),
+              .lit (.string u%"http://www.w3.org/1999/xhtml")]),
+        .let_ 0x02 n%"head"
+          (.call n%"CreateAnElement"
+            [
+              .var n%"document",
+              .lit (.string u%"head"),
+              .lit (.string u%"http://www.w3.org/1999/xhtml")]),
+        .let_ 0x03 n%"body"
+          (.call n%"CreateAnElement"
+            [
+              .var n%"document",
+              .lit (.string u%"body"),
+              .lit (.string u%"http://www.w3.org/1999/xhtml")]),
+        .perform 0x04 (.returnIfAbrupt (.call n%"AppendNode" [.var n%"html", .var n%"document"])),
+        .perform 0x05 (.returnIfAbrupt (.call n%"AppendNode" [.var n%"head", .var n%"html"])),
+        .perform 0x06 (.returnIfAbrupt (.call n%"AppendNode" [.var n%"body", .var n%"html"])),
+        .return_ 0x07 (.lit (.enum n%"unused"))] }
+
 end Web.Gen.Html.R202607

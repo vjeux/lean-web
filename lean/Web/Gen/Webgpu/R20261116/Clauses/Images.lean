@@ -351,12 +351,7 @@ def «CreateATextureOverTheDrawingBuffer» : Alg :=
           (.mustBeNormal
             (.apply (.lit (.algorithm n%"GPUDevice.createTexture"))
               [.var n%"device", .var n%"descriptor"])),
-        .perform 0x02
-          (.call n%"SetItemAt"
-            [
-              .field (.field (.var n%"device") n%"device") n%"drawing buffers",
-              .var n%"texture",
-              .var n%"drawingBuffer"]),
+        .set 0x02 (.field (.var n%"texture") n%"drawing buffer") (.var n%"drawingBuffer"),
         .return_ 0x03 (.var n%"texture")] }
 
 def «DestroyWithoutTheDrawingBuffer» : Alg :=
@@ -366,11 +361,7 @@ def «DestroyWithoutTheDrawingBuffer» : Alg :=
     quantities := true,
     body := .steps
       [
-        .assert 0x01
-          (.is
-            (.call n%"ItemAt"
-              [.field (.field (.var n%"texture") n%"device") n%"drawing buffers", .var n%"texture"])
-            (.var n%"drawingBuffer")),
+        .assert 0x01 (.is (.field (.var n%"texture") n%"drawing buffer") (.var n%"drawingBuffer")),
         .perform 0x02 (.call n%"WriteTheTextureToItsDrawingBuffer" [.var n%"texture"]),
         .perform 0x03
           (.mustBeNormal (.apply (.lit (.algorithm n%"GPUTexture.destroy")) [.var n%"texture"])),
@@ -397,15 +388,9 @@ def «ExternalSourceDimensions» : Alg :=
           [
             .return_ 0x0100
               (.list [.field (.var n%"source") n%"width", .field (.var n%"source") n%"height"])] [],
-        .if_ 0x02 (.isA (.var n%"source") (.withSlot n%"HTMLImageElement"))
-          [
-            .return_ 0x0200
-              (.list
-                [
-                  .call n%"TheNaturalWidthOf" [.var n%"source"],
-                  .call n%"TheNaturalHeightOf" [.var n%"source"]])] [],
-        .return_ 0x03 (.call n%"TheSourceDimensionsOf" [.var n%"source"])] }
+        .return_ 0x02 (.call n%"TheSourceDimensionsOf" [.var n%"source"])] }
 
+set_option exponentiation.threshold 16777216 in
 def «CheckTheUsabilityOfTheSource» : Alg :=
   { id := n%"CheckTheUsabilityOfTheSource",
     clause := n%"dom-gpuqueue-copyexternalimagetotexture",
@@ -417,14 +402,22 @@ def «CheckTheUsabilityOfTheSource» : Alg :=
       [
         .let_ 0x01 n%"usability"
           (.returnIfAbrupt (.call n%"CheckTheUsabilityOfTheImageArgument" [.var n%"source"])),
-        .if_ 0x02 (.isA (.var n%"source") (.withSlot n%"ImageData"))
+        .if_ 0x02 (.isA (.var n%"source") (.withSlot n%"canvas context mode"))
           [
             .if_ 0x0201
+              (.is (.field (.var n%"source") n%"canvas context mode") (.lit (.enum n%"placeholder")))
+              [
+                .return_ 0x020100
+                  (.call n%"ThrowCompletion"
+                    [.call n%"NewDOMException" [.lit (.string u%"InvalidStateError")]])] []] [],
+        .if_ 0x03 (.isA (.var n%"source") (.withSlot n%"ImageData"))
+          [
+            .if_ 0x0301
               (.is
                 (.call n%"IsDetachedBuffer"
                   [.field (.field (.var n%"source") n%"data") n%"ViewedArrayBuffer"])
-                (.lit (.bool true))) [.throw_ 0x020100 n%"TypeError"] []] [],
-        .return_ 0x03 (.var n%"usability")] }
+                (.lit (.bool true))) [.throw_ 0x030100 n%"TypeError"] []] [],
+        .return_ 0x04 (.var n%"usability")] }
 
 def «IsACanvasWithoutAContext» : Alg :=
   { id := n%"IsACanvasWithoutAContext",
@@ -461,15 +454,19 @@ def «WasWrittenToInThisPass» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"begun" (.field (.field (.var n%"pass") n%"device") n%"queries"),
-        .if_ 0x02 (.is (.call n%"MapHas" [.var n%"begun", .var n%"pass"]) (.lit (.bool false)))
-          [.perform 0x0200 (.call n%"SetItemAt" [.var n%"begun", .var n%"pass", .list []])] [],
-        .if_ 0x03
+        .if_ 0x01
           (.is
-            (.call n%"IsAnItemOf" [.var n%"index", .call n%"ItemAt" [.var n%"begun", .var n%"pass"]])
-            (.lit (.bool true))) [.return_ 0x0300 (.lit (.bool true))] [],
-        .act 0x04 .append [.var n%"index", .call n%"ItemAt" [.var n%"begun", .var n%"pass"]],
-        .return_ 0x05 (.lit (.bool false))] }
+            (.call n%"IsAnItemOf"
+              [.var n%"index", .field (.var n%"pass") n%"queries that were begun"])
+            (.lit (.bool true))) [.return_ 0x0100 (.lit (.bool true))] [],
+        .act 0x02 .append [.var n%"index", .field (.var n%"pass") n%"queries that were begun"],
+        .return_ 0x03 (.lit (.bool false))] }
+
+def «the first queries that were begun of GPURenderPassEncoder» : Alg :=
+  { id := n%"the first queries that were begun of GPURenderPassEncoder",
+    clause := n%"dom-gpurenderpassencoder-beginocclusionquery",
+    quantities := true,
+    body := .steps [.return_ 0x01 (.list [])] }
 
 def «WorkgroupStorageUsedBy» : Alg :=
   { id := n%"WorkgroupStorageUsedBy",
@@ -498,15 +495,10 @@ def «UnmapAllBuffersOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .forEach 0x01 n%"object"
-          (.call n%"PairsOf" [.field (.field (.var n%"device") n%"device") n%"descriptors"])
+        .forEach 0x01 n%"buffer" (.field (.field (.var n%"device") n%"device") n%"buffers")
           [
-            .lets 0x01 [n%"object", n%"descriptor"] (.var n%"object"),
-            .if_ 0x0101 (.isA (.var n%"object") (.withSlot n%"GPUBuffer"))
-              [
-                .perform 0x010100
-                  (.mustBeNormal (.apply (.lit (.algorithm n%"GPUBuffer.unmap")) [.var n%"object"]))]
-              []],
+            .perform 0x0100
+              (.mustBeNormal (.apply (.lit (.algorithm n%"GPUBuffer.unmap")) [.var n%"buffer"]))],
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «RoundUp» : Alg :=
@@ -820,6 +812,40 @@ def «TheErrorThatWasCaptured» : Alg :=
         .if_ 0x02 (.is (.call n%"HasNoItems" [.var n%"errors"]) (.lit (.bool true)))
           [.return_ 0x0200 (.lit .null)] [],
         .return_ 0x03 (.call n%"ItemAt" [.var n%"errors", .lit (.math 0 1)])] }
+
+set_option exponentiation.threshold 16777216 in
+def «NearestInTheType» : Alg :=
+  { id := n%"NearestInTheType",
+    clause := n%"abstract-opdef-to-a-texel-value-of-texture-format",
+    params := [{ name := n%"component" }, { name := n%"T" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"v" (.mustBeNormal (.call n%"ConvertToAnECMAScriptValue" [.var n%"component"])),
+        .if_ 0x02 (.is (.var n%"T") (.lit (.string u%"f32")))
+          [
+            .return_ 0x0200
+              (.call n%"WGSLValueOf"
+                [
+                  .lit (.string u%"f32"),
+                  .mustBeNormal
+                    (.call n%"ConvertToIDL"
+                      [.var n%"v", .call n%"TheIDLType" [.lit (.string u%"unrestricted float")]])])]
+          [],
+        .let_ 0x03 n%"whole" (.call n%"IntegerPart" [.var n%"v"]),
+        .if_ 0x04 (.is (.var n%"T") (.lit (.string u%"i32")))
+          [
+            .return_ 0x0400
+              (.call n%"WGSLValueOf"
+                [
+                  .lit (.string u%"i32"),
+                  .prim .clamp
+                    [.var n%"whole", .lit (.math (-2147483648) 1), .lit (.math 2147483647 1)]])] [],
+        .return_ 0x05
+          (.call n%"WGSLValueOf"
+            [
+              .lit (.string u%"u32"),
+              .prim .clamp [.var n%"whole", .lit (.math 0 1), .lit (.math 4294967295 1)]])] }
 
 def «ConvertedToTheFormat» : Alg :=
   { id := n%"ConvertedToTheFormat",

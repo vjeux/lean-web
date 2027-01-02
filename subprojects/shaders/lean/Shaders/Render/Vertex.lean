@@ -61,7 +61,7 @@ def fetchIndex (i : Nat) (b : IndexBuffer) : Option Nat :=
 
 /-- `resolve indices`: “At the first stage of rendering, the pipeline builds a list of vertices to process for each instance.” A draw whose indices are not all there has none: “If relativeVertexIndex has the
 special value "out of bounds", return the empty list.” The list is split where `strip` says so (§23.2.3): “the vertexIndexList is split into sub-lists using the maximum value of desc.stripIndexFormat as a
-separator.” Reading (the same page): that is asked of the numbers in the buffer, before `baseVertex` is added to them. -/
+separator.” Reading (the same page): that is asked of the numbers in the buffer, before `baseVertex` is added to them. And what shaders get is a `u32` (WGSL §13.3.1.1.14), so the number behind 4,294,967,295 is 0. -/
 def resolveIndices (call : DrawCall) (buffer : Option IndexBuffer) (strip : Option IndexFormat) : List (List Nat) :=
   if call.isIndexed then
     match buffer.bind fun b => (List.range call.count).mapM fun i => fetchIndex (i + call.first) b with
@@ -72,7 +72,10 @@ def resolveIndices (call : DrawCall) (buffer : Option IndexBuffer) (strip : Opti
         | first :: rest => if isEnd n then [] :: first :: rest else (n :: first) :: rest
         | [] => [[n]]
       lists.map fun list => list.map fun (n : Nat) => ((call.baseVertex + n) % 2 ^ 32).toNat
-  else [(List.range call.count).map (call.first + ·)]
+  else [(List.range call.count).map fun i => (call.first + i) % 2 ^ 32]
+
+/-- The number that a shader gets for an instance of a draw, a `u32` like that of a vertex. -/
+def DrawCall.instance (call : DrawCall) (i : Nat) : Nat := (call.firstInstance + i) % 2 ^ 32
 
 /-! ## Primitives (§23.2.3) -/
 

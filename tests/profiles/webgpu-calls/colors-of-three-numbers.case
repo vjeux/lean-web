@@ -1,0 +1,9 @@
+# not yet: firefox
+# A color that is given as a list has four numbers, or there is a *TypeError* (WebGPU §24.1, validate GPUColor shape). Firefox takes a list of any length. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["texture","device","createTexture",[{"size":[1],"format":"rgba8unorm","usage":16}]],["encoder","device","createCommandEncoder",[]],["_","encoder","beginRenderPass",[{"colorAttachments":[{"view":{"$":"texture"},"loadOp":"clear","storeOp":"store","clearValue":[1,0,1]}]}]]]}
+
+standard, chromium:
+{"throws":"TypeError"}
+firefox:
+{"gives":{"is":"GPURenderPassEncoder","label":""}}

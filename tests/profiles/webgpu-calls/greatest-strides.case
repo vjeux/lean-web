@@ -1,0 +1,9 @@
+# not yet: chromium
+# A stride is no more than a number that is large enough (WebGPU §11.2.1). Chromium makes an error for 4,294,967,295, the greatest one, as if no stride were given, and takes 4,294,967,294. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 2 2027.
+
+{"features":[],"calls":[["texture","device","createTexture",[{"size":[1],"format":"rgba8unorm","usage":2}]],["_","queue","writeTexture",[{"texture":{"$":"texture"}},{"bytes":"00000000"},{"bytesPerRow":256,"rowsPerImage":4294967295},[1]]]]}
+
+standard, firefox:
+{"gives":"undefined"}
+chromium:
+{"error":"GPUValidationError","gives":"undefined"}

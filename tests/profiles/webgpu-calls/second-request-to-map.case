@@ -1,0 +1,9 @@
+# not yet: chromium
+# While a request to map a buffer waits, another one makes an error of the device and is rejected with an *OperationError* (WebGPU §5.2, mapAsync, early-reject steps). Chromium only rejects it. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["buffer","device","createBuffer",[{"size":8,"usage":9}]],["_","buffer","#mapping",[1,"mapAsync"]]]}
+
+standard, firefox:
+{"error":"GPUValidationError","gives":"pending,pending,mapped,OperationError,mapped"}
+chromium:
+{"gives":"pending,pending,mapped,OperationError,mapped"}

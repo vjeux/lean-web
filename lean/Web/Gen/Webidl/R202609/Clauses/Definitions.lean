@@ -165,10 +165,20 @@ def «TheBytesOfTheBuffer» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"found" (.list []),
-        .forEach 0x02 n%"i" (.call n%"TheExclusiveRange" [.var n%"from", .var n%"to"])
+        .if_ 0x01 (.isA (.field (.var n%"buffer") n%"ArrayBufferData") (.kind .dataBlock))
           [
-            .act 0x0201 .append
+            .return_ 0x0100
+              (.call n%"ByteSequenceOf"
+                [
+                  .prim .bytesAt
+                    [
+                      .field (.var n%"buffer") n%"ArrayBufferData",
+                      .var n%"from",
+                      .prim .sub [.var n%"to", .var n%"from"]]])] [],
+        .let_ 0x02 n%"found" (.list []),
+        .forEach 0x03 n%"i" (.call n%"TheExclusiveRange" [.var n%"from", .var n%"to"])
+          [
+            .act 0x0301 .append
               [
                 .prim .toMath
                   [
@@ -180,7 +190,7 @@ def «TheBytesOfTheBuffer» : Alg :=
                         .lit (.bool true),
                         .lit (.enum n%"unordered")]],
                 .var n%"found"]],
-        .return_ 0x03 (.call n%"ByteSequenceOf" [.var n%"found"])] }
+        .return_ 0x04 (.call n%"ByteSequenceOf" [.var n%"found"])] }
 
 def «TheNumberOfBytesOf» : Alg :=
   { id := n%"TheNumberOfBytesOf",

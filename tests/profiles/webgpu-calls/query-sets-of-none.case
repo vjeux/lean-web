@@ -1,0 +1,9 @@
+# not yet: firefox
+# A query set can have a count of 0: only more than 4096 is an error (WebGPU §20.1.1). Firefox makes an error of 0 too. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["_","device","createQuerySet",[{"type":"occlusion","count":0}]]]}
+
+standard, chromium:
+{"gives":{"count":0,"is":"GPUQuerySet","label":"","type":"occlusion"}}
+firefox:
+{"error":"GPUValidationError","gives":{"count":0,"is":"GPUQuerySet","label":"","type":"occlusion"}}

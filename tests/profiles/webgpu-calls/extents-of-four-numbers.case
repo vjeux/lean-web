@@ -1,0 +1,9 @@
+# not yet: firefox
+# An extent that is given as a list has one to three numbers, or there is a *TypeError* (WebGPU §24.1, validate GPUExtent3D shape). Firefox takes a list of any length. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["_","device","createTexture",[{"size":[1,1,1,1],"format":"rgba8unorm","usage":4}]]]}
+
+standard, chromium:
+{"throws":"TypeError"}
+firefox:
+{"gives":{"depthOrArrayLayers":1,"dimension":"2d","format":"rgba8unorm","height":1,"is":"GPUTexture","label":"","mipLevelCount":1,"sampleCount":1,"usage":4,"width":1}}

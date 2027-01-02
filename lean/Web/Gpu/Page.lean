@@ -166,7 +166,7 @@ def newDictionary : Alg := alg n%"NewDictionary" [n%"name", n%"members"] [
 def theIDLType : Alg :=
   let type (written : Utf16) (kind : Name) (attributes : List Utf16) : Step := .if_ 1 (.is (x n%"name") (str written))
     [.return_ 2 (.record n%"Record" [n%"kind", n%"dictionary", n%"annotations"] [enum kind, x n%"name", .list (attributes.map str)])] []
-  alg n%"TheIDLType" [n%"name"] [type u%"GPUBufferBinding" n%"dictionary type" [], type u%"any" n%"any" [], type u%"boolean" n%"boolean" [], type u%"float" n%"float" [],
+  alg n%"TheIDLType" [n%"name"] [type u%"GPUBufferBinding" n%"dictionary type" [], type u%"any" n%"any" [], type u%"boolean" n%"boolean" [], type u%"float" n%"float" [], type u%"unrestricted float" n%"unrestricted float" [],
     type u%"[EnforceRange] long" n%"long" [u%"EnforceRange"], type u%"[EnforceRange] unsigned long" n%"unsigned long" [u%"EnforceRange"], .return_ 3 (enum n%"not-declared")]
 
 /-- `IsAValueOfTheIDLType ( value, type )`, for the dictionaries of this page. -/

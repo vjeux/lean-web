@@ -1,0 +1,10 @@
+# not yet: firefox
+# A copy that reaches beyond its buffer makes its encoder invalid, whatever has become of the texture (WebGPU §11.2.2, validating linear texture data). Firefox makes no error when the texture was destroyed
+# before. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["texture","device","createTexture",[{"size":[1,2],"format":"rgba8unorm","usage":2}]],["_","texture","destroy",[]],["buffer","device","createBuffer",[{"size":256,"usage":4}]],["encoder","device","createCommandEncoder",[]],["_","encoder","copyBufferToTexture",[{"buffer":{"$":"buffer"},"bytesPerRow":256},{"texture":{"$":"texture"}},[1,2]]],["_","encoder","finish",[]]]}
+
+standard, chromium:
+{"error":"GPUValidationError","gives":{"is":"GPUCommandBuffer","label":""}}
+firefox:
+{"gives":{"is":"GPUCommandBuffer","label":""}}

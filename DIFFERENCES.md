@@ -162,7 +162,7 @@ Each entry gives: the reference and the clause or API, what the reference does, 
 - **Here** ([attributes-of-a-union-member](docs/spec-issues/attributes-of-a-union-member.md)): a member type keeps its attributes unless the type inside is a nullable type or a union, which the next two steps take apart. The correction is in `spec-data/webidl/2026-09/corrections.txt`, and holds in every profile.
 - **Why**: read as written, `[EnforceRange]` has no effect in `record<DOMString, (GPUSize64 or undefined)>` of WebGPU, and a limit of −1 would be a large number. Chromium and Firefox give a TypeError, and WebGPU's conformance suite asks for it. `[AllowShared]` has no effect in `AllowSharedBufferSource`, and a view of a SharedArrayBuffer would be refused, which all three JavaScript engines take for a module of WebAssembly (Jan 1 2027).
 - **Approval**: vjeux's rule for the web above, Dec 28 2026: what the browsers agree on where a text's steps lose what it says elsewhere.
-- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite idl`, `held/a_union_keeps_the_attributes_of_its_types`.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite idl`, `held/a_union_keeps_the_attributes_of_its_types`; the case `api/operation/adapter/requestDevice/limit/out_of_range` of `webgpu-cts`.
 
 ### The bytes of a view are those that it has now (Web IDL §2.13.34, get a copy of the bytes held by the buffer source, steps 5.3 and 6.2, byte length, step 2, and write, step 2)
 
@@ -3016,6 +3016,24 @@ The reference is RFC 6386, and in it the program of §20, which defines the form
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
 
+### A canvas without pixels has none to transfer (HTML §4.12.5.3, `transferToImageBitmap`, step 3)
+
+- **The reference**: the result is an `ImageBitmap` with the canvas's bitmap, also where that has a width or a height of 0.
+- **Here** ([canvas-transfer-without-pixels](docs/spec-issues/canvas-transfer-without-pixels.md)): an "UnknownError" `DOMException`. The correction is in `spec-data/html/2026-07/corrections.txt`, and holds in every profile.
+- **Why**: WebGPU's conformance suite asks for an exception, and an `ImageBitmap` without pixels can be made in no other way.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, which ran the page's program on Dec 31 2026, throw this one.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
+
+### An image can be asked for without an orientation (HTML §8.11.2, `ImageOrientation`)
+
+- **The reference**: the enumeration has *"from-image"* and *"flipY"*, so `createImageBitmap(image, { imageOrientation: "none" })` gives a promise that is rejected with a *TypeError*.
+- **Here** ([image-orientation-none](docs/spec-issues/image-orientation-none.md)): the enumeration has *"none"*, too, which does what *"from-image"* does. The correction is in `spec-data/html/2026-07/corrections-idl.txt`, and holds in every profile.
+- **Why**: web-platform-tests have a page that asks for *"none"*, WebGPU's conformance suite does in most of its tests with an `ImageBitmap`, and both browsers take it.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, which ran the page's program on Jan 1 2027, make the bitmap, and give a JPEG with an orientation the same pixels with both values.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`, `corrections_of_the_idl_are_about_what_is_there`.
+
 ### A translation keeps the elements that it doesn't change (Geometry Interfaces 1 §6.6, `translateSelf`, step 1, `scaleSelf`, step 3)
 
 - **The reference**: the matrix is multiplied by that of a translation or a scaling. When an element is infinite or NaN, the products with 0 make others NaN.
@@ -4066,6 +4084,15 @@ The reference is the W3C Candidate Recommendation Draft of Nov 16 2026. The corr
 - **Approval**: the rule for the web at the top of this page: "the standards profile does what WPT asserts, and follows the text where WPT is silent". Coordinator's decision that the conformance suite of WebGPU is what counts here, Dec 30 2026.
 - **Tests**: `Shaders.Test.Render.tests_decide_what_is_written`.
 
+### Points and lines write the stencil also where front-facing polygons are culled (§10.3, §23.2.7)
+
+- **The reference**: a pipeline with `cullMode` *"front"* whose operations are only those of `stencilFront` does not write the stencil, whatever it draws.
+- **Here** ([webgpu-rasterization](docs/spec-issues/webgpu-rasterization.md), row 7): a point or a line, which nothing culls, does the operation of `stencilFront`, with every profile.
+- **Why**: both browsers do so, and the conformance suite has no such draw.
+- **Who does so**: Chromium 159.0.8154.112 and Firefox 162.0.2, run on SwiftShader on Jan 2 2027 with points, lines and triangles and each `cullMode`. Safari has WebGPU, and was not run: WebKit's build for Linux has none.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec."
+- **Tests**: `Shaders.Test.Render.points_write_the_stencil`.
+
 ### What no step gives an object though others ask for it, an object that is made twice, and a usage scope that a pass has not (§4.3, §6.2.1, §8.2.1, §10.1, §10.3, §13.3, §13.7, §14, §15, §16.1, §17, §18.1.3, §19.2, §22.2)
 
 - **The reference**: `beginRenderPass()` and `beginComputePass()` make an encoder without its device, its label and the slots that only their descriptions explain; `finish()` returns one object and invalidates another; `getBindGroupLayout()` gives a layout without a device; a `GPUDevice` has no queue; `createView()` makes a second view, which is lost; `dispatchWorkgroups()` puts what the bind groups use into a scope that a compute pass has not, and asks about an empty one; `requestDevice()` marks the adapter of the adapter as consumed; the second loop of `createBindGroup()` uses names of the first; a default layout gives the access of a storage texture to a sampled one, and forgets each first entry of a binding; a render bundle has no layout; two assertions can be broken with the name of an entry point; and `submit()` asks only bind groups whether something was destroyed.
@@ -4084,11 +4111,38 @@ The reference is the W3C Candidate Recommendation Draft of Nov 16 2026. The corr
 - **Approval**: vjeux's rule above, Dec 28 2026, which the decisions inbox applied to the web the same day. Nobody has decided on these seven by themselves.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
 
+### An image is copied by its pixels (§11.2.5)
+
+- **The reference**: the external source dimensions of an image are its `naturalWidth` and `naturalHeight`, which its density divides: 2 × 2 for an image of 4 × 4 pixels in a `srcset` with `2x`.
+- **Here** ([webgpu-names](docs/spec-issues/webgpu-names.md), row 70): they are the numbers of its pixels, in every profile.
+- **Why**: “the pixel at” a place of the source has no meaning for a size that is not the number of pixels, and both browsers copy the pixels.
+- **Who does so**: Chromium 159.0.8154.112 and Firefox 162.0.2, run on SwiftShader on Dec 31 2026: of that image both copy 4 × 4 texels, each pixel once, and refuse 5 × 5. WebKit's build for Linux has no WebGPU.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec."
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`. An image that is loaded in a page is still to come (`TheNaturalWidthOf`).
+
+### A clear color is held to the numbers of its type (§17.1.1.1, §24.2)
+
+- **The reference**: a component of `clearValue` that can't be converted to the type of the format makes a validation error: −1 for *"rgba8uint"*, 1.5 · 10¹⁰ for *"rgba32sint"*, and 10³⁹ for every format with floats.
+- **Here** ([webgpu-names](docs/spec-issues/webgpu-names.md), row 73): it is the nearest number that the type has, in every profile. An integer loses its fraction.
+- **Why**: both browsers do so, and the conformance suite has no such color.
+- **Who does so**: Chromium 159.0.8154.112 and Firefox 162.0.2, run on SwiftShader on Jan 2 2027 with nine colors in six formats. WebKit's build for Linux has no WebGPU.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec."
+- **Tests**: `Web.Gpu.Page.clear_colors_are_held_to_their_type`; `corrections_of_the_web_standards_have_a_page_and_fit`.
+
+### The views of a pass are got first, and a pass that never began ends without a second error (§16.1.3, §17.1.1.1, §17.1.2)
+
+- **The reference**: `beginRenderPass()` looks at the shape of its colors before anything else. And `end()` makes an error for a pass whose encoder was locked by another one when it was asked for.
+- **Here** ([webgpu-names](docs/spec-issues/webgpu-names.md), rows 35 and 72): the views of the attachments are got before that, so that a texture that is invalid makes an error of the device beside the *TypeError* for a color. And where the encoder had been used before while it was locked, or with an object that is invalid, the end of a pass that was asked for after that does nothing.
+- **Why**: both browsers do so, and the conformance suite asks for neither.
+- **Who does so**: Chromium 159.0.8154.112 and Firefox 162.0.2, run on SwiftShader on Jan 2 2027, 70 programs of passes, other commands and `finish()`, and 5 with a color of three or four numbers.
+- **Approval**: vjeux, Jan 1 2027, the same words.
+- **Tests**: `Web.Gpu.Page.passes_that_never_began_end`; `corrections_of_the_web_standards_have_a_page_and_fit`.
+
 ### Requirements that no step asks for, and what is counted, compared or thrown in the wrong place (§3.4.3, §3.6.1.2, §5.2, §8.1.1, §8.3.1, §10.1.2, §10.3.1, §10.3.7.1, §11.2.3, §13.5, §14.1, §16.1, §17.1.2, §19.2)
 
 - **The reference**: a buffer whose request to map was taken back stays unavailable. No requirement asks whether the textures and buffers of a copy are of the same device, whether a format has the aspect that is copied, whether a binding is visible to the stage that uses it, whether two attributes have one location, or which of two open passes has locked the encoder. The slots of a stage are added to those of the stages before it. One layer of a texture with a depth can't be copied, a stencil has the bytes of its whole format, and no layout with *"depth"* fits a depth texture that has a dimension. `createRenderPipelineAsync()` lets an exception out on the device timeline, and `copyExternalImageToTexture()` asks a closed image for its size.
-- **Here** ([webgpu-names](docs/spec-issues/webgpu-names.md), rows 45 to 53, 55 to 57, 60 to 62 and 64 to 69): what the descriptions of the text say, or what the conformance suite asks for.
-- **Why**: read as written, valid programs would be refused (45, 48, 50, 60 and 62), and wrong ones taken (46, 47, 49, 52, 53, 55 to 57, 61 and 67). The suite of WebGPU has cases for most of them: `unmap,state,mappingPending`, `texture,device_mismatch`, `bind_group_layouts,device_mismatch`, `max_resources_per_stage,in_bind_group_layout`, `copy_aspects`, `depth_stencil_copy_restrictions`, `max_dynamic_buffers`, `buffer_dynamic_offsets`, `bgl_visibility_mismatch`, `pass_end_invalid_order`, `subresources,multiple_bind_groups`, `unused_bindings_in_pipeline`, `vertex_shader_input_location_in_vertex_state`, `source_canvas,state` and `texture_compression_bc_sliced_3d`.
-- **Who does so**: Chromium 159.0.8154.112 and Firefox 162.0.2, run on SwiftShader on Dec 31 2026, but for a canvas without a context, from which Firefox copies when it is not empty, and *"bc1-rgba-unorm"* without its feature, for which Firefox has no *TypeError*. WebKit's build for Linux has no WebGPU.
+- **Here** ([webgpu-names](docs/spec-issues/webgpu-names.md), rows 45 to 53, 55 to 57, 60 to 62, 64 to 69 and 71): what the descriptions of the text say, or what the conformance suite asks for.
+- **Why**: read as written, valid programs would be refused (45, 48, 50, 60 and 62), and wrong ones taken (46, 47, 49, 52, 53, 55 to 57, 61, 67 and 71). The suite of WebGPU has cases for most of them: `unmap,state,mappingPending`, `texture,device_mismatch`, `bind_group_layouts,device_mismatch`, `max_resources_per_stage,in_bind_group_layout`, `copy_aspects`, `depth_stencil_copy_restrictions`, `max_dynamic_buffers`, `buffer_dynamic_offsets`, `bgl_visibility_mismatch`, `pass_end_invalid_order`, `subresources,multiple_bind_groups`, `unused_bindings_in_pipeline`, `vertex_shader_input_location_in_vertex_state`, `source_canvas,state` and `texture_compression_bc_sliced_3d`.
+- **Who does so**: Chromium 159.0.8154.112 and Firefox 162.0.2, run on SwiftShader on Dec 31 2026, but for a canvas without a context, and one whose control was transferred to an `OffscreenCanvas`, from which Firefox copies when it is not empty, and *"bc1-rgba-unorm"* without its feature, for which Firefox has no *TypeError*. WebKit's build for Linux has no WebGPU.
 - **Approval**: the rule for the web at the top of this page: "the standards profile does what WPT asserts, and follows the text where WPT is silent". Coordinator's decision that the conformance suite of WebGPU is what counts here, Dec 30 2026.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.

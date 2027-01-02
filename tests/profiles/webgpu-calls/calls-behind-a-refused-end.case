@@ -1,0 +1,10 @@
+# not yet: firefox
+# The `end()` of a pass whose encoder was locked when it began makes an error and returns, so the pass is still open, and a call on it makes no error of its own (WebGPU §13.1, §16.1.3). In Firefox the pass has
+# ended, and each call on it makes an error. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["texture","device","createTexture",[{"size":[1],"format":"rgba8unorm","usage":16}]],["encoder","device","createCommandEncoder",[]],["_","encoder","beginRenderPass",[{"colorAttachments":[{"view":{"$":"texture"},"loadOp":"clear","storeOp":"store"}]}]],["second","encoder","beginComputePass",[]],["_","second","end",[]],["_","second","popDebugGroup",[]]]}
+
+standard, chromium:
+{"gives":"undefined"}
+firefox:
+{"error":"GPUValidationError","gives":"undefined"}

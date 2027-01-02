@@ -231,14 +231,16 @@ helper shorthands: “_map_.`key`?.`name`”: “if Foo is null or undefined or 
 helper shorthands: “_map_.`key` ?? null”: “x, if x is not null or undefined, and y otherwise”
 
   operation ItsValueOrNull(map, key)
-    if MapHas(map, key) is false or map[key] is undefined then return null
-    return map[key]
+    let entry = EntryWithKey(map, key)
+    if entry is ~none~ or entry.[[value]] is undefined then return null
+    return entry.[[value]]
 
 helper shorthands: “_map_.`key` ?? 0”
 
   operation ItsValueOrZero(map, key)
-    if ItsValueOrNull(map, key) is null then return 0
-    return map[key]
+    let value = ItsValueOrNull(map, key)
+    if value is null then return 0
+    return value
 
 # Colors, origins and extents are a sequence or a dictionary (§24.1).
 
@@ -445,59 +447,53 @@ helper dom-gpuqueue-submit: “For each `GPUBindingResource` in _bindGroup_”: 
 
 # Formats (§26.1), by the tables of the page.
 
-helper plain-color-formats: “must be listed in § 26.1.1 Plain color formats with RENDER_ATTACHMENT capability”
+helper abstract-opdef-validating-gpufragmentstate: “must be listed in § 26.1.1 Plain color formats with RENDER_ATTACHMENT capability”
 
   operation SupportsRenderAttachment(format, device)
     return IsAColorRenderableFormat(format, device)
 
-helper plain-color-formats: “must support resolve according to § 26.1.1 Plain color formats”
+helper abstract-opdef-gpurenderpasscolorattachment-gpurenderpasscolorattachment-valid-usage: “must support resolve according to § 26.1.1 Plain color formats”
 
   operation SupportsResolve(format, device)
-    if some row in #tableRows(~plain-color-formats/table-1~) satisfies (row.[[Format]] is format and AllowsTheUse(row.[[resolve]], device) is true) then return true
-    return false
+    if not #isInTable(~plain-color-formats/table-1~, "Format", format) then return false
+    return AllowsTheUse(#tableValue(~plain-color-formats/table-1~, "Format", format, "resolve"), device)
 
-helper texture-format-caps: “must support multisampling according to § 26.1 Texture Format Capabilities”: of the depth-or-stencil formats “All of these formats support multisampling.” (§26.1.2)
+helper abstract-opdef-validating-gputexturedescriptor: “must support multisampling according to § 26.1 Texture Format Capabilities”: of the depth-or-stencil formats “All of these formats support multisampling.” (§26.1.2)
 
   operation SupportsMultisampling(format, device)
     if IsADepthOrStencilFormat(format) is true then return true
-    if some row in #tableRows(~plain-color-formats/table-1~) satisfies (row.[[Format]] is format and AllowsTheUse(row.[[multisampling]], device) is true) then return true
-    return false
+    if not #isInTable(~plain-color-formats/table-1~, "Format", format) then return false
+    return AllowsTheUse(#tableValue(~plain-color-formats/table-1~, "Format", format, "multisampling"), device)
 
-helper plain-color-formats: “listed … with STORAGE_BINDING capability for at least one access mode”
+helper abstract-opdef-validating-gputexturedescriptor: “listed … with STORAGE_BINDING capability for at least one access mode”
 
   operation SupportsStorageBinding(format, device)
     if some access in « "write-only", "read-only", "read-write" » satisfies (SupportsStorageUsage(format, access, device) is true) then return true
     return false
 
-helper plain-color-formats: “a format which can support storage usage for the given … `access` according to the § 26.1.1 Plain color formats table”
+helper dom-gpudevice-createbindgrouplayout: “a format which can support storage usage for the given … `access` according to the § 26.1.1 Plain color formats table”
 
   operation SupportsStorageUsage(format, access, device)
-    for each row in #tableRows(~plain-color-formats/table-1~)
-      if row.[[Format]] is format then
-        if access is "write-only" then return AllowsTheUse(row.[[STORAGE_BINDING write-only]], device)
-        if access is "read-only" then return AllowsTheUse(row.[[STORAGE_BINDING read-only]], device)
-        return AllowsTheUse(row.[[STORAGE_BINDING read-write]], device)
-    return false
+    if not #isInTable(~plain-color-formats/table-1~, "Format", format) then return false
+    if access is "write-only" then return AllowsTheUse(#tableValue(~plain-color-formats/table-1~, "Format", format, "STORAGE_BINDING write-only"), device)
+    if access is "read-only" then return AllowsTheUse(#tableValue(~plain-color-formats/table-1~, "Format", format, "STORAGE_BINDING read-only"), device)
+    return AllowsTheUse(#tableValue(~plain-color-formats/table-1~, "Format", format, "STORAGE_BINDING read-write"), device)
 
-helper texture-format-caps: “must support "3d" textures according to § 26.1 Texture Format Capabilities”: plain color formats do, depth-or-stencil formats don't, and packed ones by their table
+helper abstract-opdef-validating-gputexturedescriptor: “must support "3d" textures according to § 26.1 Texture Format Capabilities”: plain color formats do, depth-or-stencil formats don't, and packed ones by their table
 
   operation Supports3DTextures(format, device)
     if IsADepthOrStencilFormat(format) is true then return false
-    for each row in #tableRows(~packed-formats/table-1~)
-      if row.[[Format]] is format then
-        return AllowsTheUse(row.[[3d]], device)
+    if #isInTable(~packed-formats/table-1~, "Format", format) then return AllowsTheUse(#tableValue(~packed-formats/table-1~, "Format", format, "3d"), device)
     return true
 
-helper plain-color-formats: “_format_ requires a feature and _device_.[[features]] does not contain the feature”, for the format of a texture and for a `GPUBlendFactor`, whose table asks for "dual-source-blending" where the name has “src1”
+helper abstract-opdef-validate-texture-format-required-features: “_format_ requires a feature and _device_.[[features]] does not contain the feature”, for the format of a texture and for a `GPUBlendFactor`, whose table asks for "dual-source-blending" where the name has “src1”
 
   operation RequiresAFeatureThatIsNotIn(name, features)
     let feature = ~empty~
     if name is one of ("src1", "one-minus-src1", "src1-alpha", "one-minus-src1-alpha") then set feature = "dual-source-blending"
     if name is "depth32float-stencil8" then set feature = "depth32float-stencil8"
-    for each row in #tableRows(~plain-color-formats/table-1~)
-      if row.[[Format]] is name then set feature = row.[[Required Feature]]
-    for each row in #tableRows(~packed-formats/table-1~)
-      if row.[[Format]] is name then set feature = row.[[Feature]]
+    if #isInTable(~plain-color-formats/table-1~, "Format", name) then set feature = #tableValue(~plain-color-formats/table-1~, "Format", name, "Required Feature")
+    if #isInTable(~packed-formats/table-1~, "Format", name) then set feature = #tableValue(~packed-formats/table-1~, "Format", name, "Feature")
     if feature is ~empty~ or features contains feature then return false
     return true
 
@@ -509,13 +505,13 @@ helper dom-gpudevice-createbindgroup: “is compatible with _textureView_'s `for
       if type is a Record and type.[[Value]] is sampleType and AllowsTheUse(type.[[Feature]], device) is true then return true
     return false
 
-helper depth-formats: “must be a valid texel copy source according to § 26.1.2 Depth-stencil formats”
+helper abstract-opdef-validating-texture-buffer-copy: “must be a valid texel copy source according to § 26.1.2 Depth-stencil formats”
 
   operation IsAValidTexelCopySource(format, aspect)
     if some row in #tableRows(~depth-formats/table-1~) satisfies (row.[[Format]] is format and SetOfAspects(aspect) contains row.[[Aspect]] and row.[[Valid texel copy source]] is ~yes~) then return true
     return false
 
-helper depth-formats: “must be a valid texel copy destination according to § 26.1.2 Depth-stencil formats”
+helper abstract-opdef-validating-texture-buffer-copy: “must be a valid texel copy destination according to § 26.1.2 Depth-stencil formats”
 
   operation IsAValidTexelCopyDestination(format, aspect)
     if some row in #tableRows(~depth-formats/table-1~) satisfies (row.[[Format]] is format and SetOfAspects(aspect) contains row.[[Aspect]] and row.[[Valid texel copy destination]] is ~yes~) then return true
@@ -764,3 +760,10 @@ helper abstract-opdef-validating-gpuvertexstate: “there must be exactly one pa
 
   operation NumberOfAttributesWithTheLocation(buffers, location)
     return #listLength(AttributesWithTheLocation(buffers, location))
+
+helper dom-gpudevice-createbindgroup: the bindings that the entries of a bind group are for (docs/spec-issues/webgpu-names.md, row 71)
+
+  operation TheBindingsOfTheEntries(entries)
+    let bindings = « »
+    for each entry in entries do #append(entry["binding"], bindings)
+    return bindings

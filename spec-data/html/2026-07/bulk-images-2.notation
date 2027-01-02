@@ -105,7 +105,7 @@ clause dom-createimagebitmap: The `createImageBitmap`(_image_, _options_) and `c
         if IsNotOriginClean(image) is true then set imageBitmap.[[bitmap]].[[origin-clean]] = false
         perform QueueAGlobalTask(~bitmap task source~, thisObject, steps(perform Resolve(promise, imageBitmap)))
       else if IsAnHTMLElementNamed(image, "canvas") is true then
-        set imageBitmap.[[bitmap]] = CroppedToTheSourceRectangleWithFormatting(CopyOfABitmap(image.[[bitmap]]), image, sx, sy, sw, sh, options)
+        set imageBitmap.[[bitmap]] = CroppedToTheSourceRectangleWithFormatting(CopyOfABitmap(TheBitmapOf(image)), image, sx, sy, sw, sh, options)
         set imageBitmap.[[bitmap]].[[origin-clean]] = image.[[bitmap]].[[origin-clean]]
         perform QueueAGlobalTask(~bitmap task source~, thisObject, steps(perform Resolve(promise, imageBitmap)))
       else if image is an Object with slot [[Blob]] then
@@ -123,7 +123,7 @@ clause dom-createimagebitmap: The `createImageBitmap`(_image_, _options_) and `c
         set imageBitmap.[[bitmap]] = CroppedToTheSourceRectangleWithFormatting(TheBitmapOfAnImageData(image), image, sx, sy, sw, sh, options)
         perform QueueAGlobalTask(~bitmap task source~, thisObject, steps(perform Resolve(promise, imageBitmap)))
       else if image is an Object with slot [[ImageBitmap]] then
-        set imageBitmap.[[bitmap]] = CroppedToTheSourceRectangleWithFormatting(CopyOfABitmap(image.[[bitmap]]), image, sx, sy, sw, sh, options)
+        set imageBitmap.[[bitmap]] = CroppedToTheSourceRectangleWithFormatting(CopyOfABitmap(TheBitmapOf(image)), image, sx, sy, sw, sh, options)
         set imageBitmap.[[bitmap]].[[origin-clean]] = image.[[bitmap]].[[origin-clean]]
         perform QueueAGlobalTask(~bitmap task source~, thisObject, steps(perform Resolve(promise, imageBitmap)))
       else if image is an Object with slot [[VideoFrame]] then

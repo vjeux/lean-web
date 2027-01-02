@@ -1,0 +1,9 @@
+# not yet: firefox
+# The member `textureBindingViewDimension` of a texture is a `GPUTextureViewDimension`, and another text is a *TypeError* (WebGPU §6.1.1). Firefox has no such member, and passes over it. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["_","device","createTexture",[{"size":[4,4],"format":"rgba8unorm","usage":4,"textureBindingViewDimension":"other"}]]]}
+
+standard, chromium:
+{"throws":"TypeError"}
+firefox:
+{"gives":{"depthOrArrayLayers":1,"dimension":"2d","format":"rgba8unorm","height":4,"is":"GPUTexture","label":"","mipLevelCount":1,"sampleCount":1,"usage":4,"width":4}}

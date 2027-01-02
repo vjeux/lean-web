@@ -188,3 +188,15 @@ clause api-for-a-and-area-elements:concept-hyperlink-url-set-2: The set the url 
     if HasContentAttribute(element, "href") is false then return ~unused~
     let url = EncodingParseAURL(AttributeValue(element, "href"), element.[[node document]])
     if url is not ~failure~ then set element.[[url]] = url
+
+# The elements of a document that nothing is parsed into (§7.5.1).
+
+clause populate-with-html/head/body: To populate with `html`/`head`/`body` given a `Document` _document_:
+
+  operation PopulateWithHtmlHeadBody(document)
+    let html = CreateAnElement(document, "html", "http://www.w3.org/1999/xhtml")
+    let head = CreateAnElement(document, "head", "http://www.w3.org/1999/xhtml")
+    let body = CreateAnElement(document, "body", "http://www.w3.org/1999/xhtml")
+    perform ? AppendNode(html, document)
+    perform ? AppendNode(head, html)
+    perform ? AppendNode(body, html)

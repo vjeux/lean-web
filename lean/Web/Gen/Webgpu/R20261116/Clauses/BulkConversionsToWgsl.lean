@@ -104,14 +104,10 @@ def «ToATexelValueOfTextureFormat» : Alg :=
               .var n%"T",
               .list
                 [
-                  .returnIfAbrupt
-                    (.call n%"ToWGSLType" [.call n%"RedOfAColor" [.var n%"color"], .var n%"T"]),
-                  .returnIfAbrupt
-                    (.call n%"ToWGSLType" [.call n%"GreenOfAColor" [.var n%"color"], .var n%"T"]),
-                  .returnIfAbrupt
-                    (.call n%"ToWGSLType" [.call n%"BlueOfAColor" [.var n%"color"], .var n%"T"]),
-                  .returnIfAbrupt
-                    (.call n%"ToWGSLType" [.call n%"AlphaOfAColor" [.var n%"color"], .var n%"T"])]]),
+                  .call n%"NearestInTheType" [.call n%"RedOfAColor" [.var n%"color"], .var n%"T"],
+                  .call n%"NearestInTheType" [.call n%"GreenOfAColor" [.var n%"color"], .var n%"T"],
+                  .call n%"NearestInTheType" [.call n%"BlueOfAColor" [.var n%"color"], .var n%"T"],
+                  .call n%"NearestInTheType" [.call n%"AlphaOfAColor" [.var n%"color"], .var n%"T"]]]),
         .return_ 0x03 (.call n%"ConvertedToTheFormat" [.var n%"wgslColor", .var n%"format"])] }
 
 end Web.Gen.Webgpu.R20261116

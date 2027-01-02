@@ -17,7 +17,7 @@ def noted (R : Ready) (source : String) : Except String String := do
   let r ← (Live.new R "Window").mapError (·.why)
   let (_, _, r) ← (r.run R ("const log = [], note = (...all) => log.push(all.map(String).join(' ')), make = (name) => document.createElement(name ?? 'div'), svg = (name) => document.createElementNS('http://www.w3.org/2000/svg', name);
     const fire = (target, type, init) => { const e = new Event(type, init); return target.dispatchEvent(e) + ' ' + e.defaultPrevented; };
-    const html = document.appendChild(make('html')); html.append(make('head'), make('body'));" ++ source)).mapError (·.why)
+    const html = document.documentElement;" ++ source)).mapError (·.why)
   match ← (r.run R "log.join(', ')").mapError (·.why) with
   | (_, .str s, _) => return Host.Test.textOf s
   | _ => throw "no String"

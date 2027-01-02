@@ -1,0 +1,26 @@
+{
+  "asked in a script, and then in each frame": [
+    "a new one",
+    "the same",
+    "the same",
+    "the same"
+  ],
+  "asked in a task, and then in each frame": [
+    "a new one",
+    "the same",
+    "the same",
+    "the same"
+  ],
+  "asked in each frame": [
+    "a new one",
+    "the same",
+    "the same",
+    "the same"
+  ],
+  "of a canvas that is in no document": [
+    "a new one",
+    "the same",
+    "the same",
+    "the same"
+  ]
+}

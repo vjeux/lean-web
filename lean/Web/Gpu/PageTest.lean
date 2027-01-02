@@ -107,8 +107,8 @@ def passes_write_their_times : Bool :=
 #guard passes_write_their_times
 
 /-- spec 026 FR8, FR11: what is required is asked of what a page has made, and an error scope has the first error: a buffer without a usage and one of a size over the limit (WebGPU §5.1.3), a copy of a texture of another
-device's and one of a stencil that the format has not (§13.5, docs/spec-issues/webgpu-names.md, rows 46 and 49), and a dispatch of a shader whose binding only fragments see (row 55). The same lines with nothing wrong in
-them give no error. -/
+device's and one of a stencil that the format has not (§13.5, docs/spec-issues/webgpu-names.md, rows 46 and 49), a dispatch of a shader whose binding only fragments see (row 55), and two entries for one binding (row 71).
+The same lines with nothing wrong in them give no error. -/
 def requirements_make_errors : Bool :=
   let buffer (size usage : Nat) : List Line := [.call "x" "GPUDevice.createBuffer" "device" [.m "GPUBufferDescriptor" [("size", size), ("usage", usage)]]]
   let texture (name on format : String) : Line := .call name "GPUDevice.createTexture" on [.m "GPUTextureDescriptor" [("size", .xs [1, 1]), ("format", format), ("usage", 3)]]
@@ -121,15 +121,35 @@ def requirements_make_errors : Bool :=
       [("binding", 0), ("visibility", visibility), ("buffer", .m "GPUBufferBindingLayout" [])]])]],
     .call "all" "GPUDevice.createPipelineLayout" "device" [.m "GPUPipelineLayoutDescriptor" [("bindGroupLayouts", .xs [.x "layout"])]],
     .call "_" "GPUDevice.createComputePipeline" "device" [.m "GPUComputePipelineDescriptor" [("layout", .x "all"), ("compute", .m "GPUProgrammableStage" [("module", .x "module")])]]]
+  let group (bindings : List Nat) : List Line := [.call "both" "GPUDevice.createBindGroupLayout" "device" [.m "GPUBindGroupLayoutDescriptor" [("entries", .xs ([0, 1].map fun (n : Nat) =>
+      .m "GPUBindGroupLayoutEntry" [("binding", n), ("visibility", 4), ("buffer", .m "GPUBufferBindingLayout" [])]))]],
+    .call "uniform" "GPUDevice.createBuffer" "device" [.m "GPUBufferDescriptor" [("size", 16), ("usage", 64)]],
+    .call "_" "GPUDevice.createBindGroup" "device" [.m "GPUBindGroupDescriptor" [("layout", .x "both"), ("entries", .xs (bindings.map fun (n : Nat) =>
+      .m "GPUBindGroupEntry" [("binding", n), ("resource", .m "GPUBufferBinding" [("buffer", .x "uniform")])]))]]]
   let other : List Line := [.call "p" "GPU.requestAdapter" "gpu" [.m "GPURequestAdapterOptions" []], .await "adapter" "p",
     .call "q" "GPUAdapter.requestDevice" "adapter" [.m "GPUDeviceDescriptor" []], .await "other" "q"]
   let cases : List (List Line × Bool) := [(buffer 4 4, true), (buffer 4 0, false), (buffer 268435456 4, true), (buffer 268435460 4, false), (copy "device" "rgba8unorm" "all", true),
-    (copy "other" "rgba8unorm" "all", false), (copy "device" "depth24plus-stencil8" "all", true), (copy "device" "depth16unorm" "stencil-only", false), (pipeline 4, true), (pipeline 2, false)]
+    (copy "other" "rgba8unorm" "all", false), (copy "device" "depth24plus-stencil8" "all", true), (copy "device" "depth16unorm" "stencil-only", false), (pipeline 4, true), (pipeline 2, false), (group [0, 1], true), (group [1, 1], false)]
   let names := (List.range cases.length).map (s!"e{·}")
   answer (device ++ other ++ (cases.zip names).flatMap fun ((lines, _), name) => withScope name lines) names ==
     "[" ++ String.intercalate "," (cases.map fun (_, isFine) => if isFine then "null" else "\"GPUValidationError\"") ++ "]"
 
 #guard requirements_make_errors
+
+/-- spec 026 FR9: a pass that is asked for while another one is open makes an error at its end, but for an encoder that was used before in that state (WebGPU §13.1, §16.1.3, docs/spec-issues/webgpu-names.md, row 72):
+there its first end does nothing, and its second one is an error. So it is where an invalid buffer was used before. -/
+def passes_that_never_began_end : Bool :=
+  let pass (name : String) : Line := .call name "GPUCommandEncoder.beginComputePass" "encoder" [.m "GPUComputePassDescriptor" []]
+  let clear : Line := .call "_" "GPUCommandEncoder.clearBuffer" "encoder" [.x "x", 0]
+  let ends (name : String) : Line := .call "_" "GPUComputePassEncoder.end" name []
+  let start : List Line := [.call "x" "GPUDevice.createBuffer" "device" [.m "GPUBufferDescriptor" [("size", 8), ("usage", 8)]], encoder, pass "first"]
+  let ended (to : String) (lines : List Line) : List Line := start ++ lines ++ withScope to [ends "second"]
+  let invalid : List Line := withScope "_" [.call "x" "GPUDevice.createBuffer" "device" [.m "GPUBufferDescriptor" [("size", 8), ("usage", 15)]]] ++ [encoder, clear, pass "first", pass "second"] ++
+    withScope "d" [ends "second"]
+  answer (device ++ ended "a" [pass "second"] ++ ended "b" [clear, pass "second"] ++ withScope "c" [ends "second"] ++ invalid) ["a", "b", "c", "d"] ==
+    "[\"GPUValidationError\",null,\"GPUValidationError\",null]"
+
+#guard passes_that_never_began_end
 
 def texture (name format : String) (size : List J) (usage : Nat) (more : List (String × J) := []) : Line :=
   .call name "GPUDevice.createTexture" "device" [.m "GPUTextureDescriptor" (("size", J.xs size) :: ("format", J.s format) :: ("usage", J.n usage) :: more)]
@@ -149,6 +169,17 @@ def views_clear_in_their_format : Bool :=
   cleared "2d" [] == "[[188,0,255,128]]" ∧ cleared "3d" [("depthSlice", 0)] == "[[188,0,255,128]]"
 
 #guard views_clear_in_their_format
+
+/-- spec 026 FR8: a component of a clear color that the format's type has not is the nearest one that it has (WebGPU §24.2, docs/spec-issues/webgpu-names.md, row 73): without its fraction, and no less and no more than
+what the type has. Before that a page got an error for it. -/
+def clear_colors_are_held_to_their_type : Bool :=
+  let cleared (format : String) (size : Nat) (color : List J) : String := answer (device ++ [texture "t" format [1, 1] 17, encoder,
+    .call "pass" "GPUCommandEncoder.beginRenderPass" "encoder" [.m "GPURenderPassDescriptor" [("colorAttachments", .xs [.m "GPURenderPassColorAttachment"
+      [("view", .x "t"), ("loadOp", "clear"), ("storeOp", "store"), ("clearValue", .xs color)]])]],
+    .call "_" "GPURenderPassEncoder.end" "pass"] ++ submit ++ ofTexture "t" size) ["read"]
+  cleared "rgba8uint" 4 [.d (-1) 1, .d (-1), .d 7 2, .d 300] == "[[0,0,1,255]]" ∧ cleared "rg32sint" 8 [.d 2147483648, .d (-2147483649), .d 0, .d 0] == "[[255,255,255,127,0,0,0,128]]"
+
+#guard clear_colors_are_held_to_their_type
 
 /-- spec 026 FR12: a pixel of a canvas goes into a texture without its alpha, divided by it, or as it is (WebGPU §19.2). It is that of `rgba(200, 100, 50, 0.3)`: 60 of 77 is 198.7 of 255, which is 199 here and in
 Chromium, and 198 in Firefox. The same in linear light for a texture of sRGB, whose bytes are the same again. -/

@@ -19,6 +19,7 @@ dom-gpurendercommandsmixin-draw: host operation TheSamplesThatADrawPasses(job)
 dom-gpucomputepassencoder-dispatchworkgroups: host operation RunTheWorkgroups(job)
 dom-gpubuffer-mapasync: host operation BytesOfMemory(memory, offset, size)
 dom-gpuqueue-writebuffer: host operation WriteToMemory(memory, offset, bytes)
+dom-gpuqueue-writebuffer: host operation BytesOfASequence(sequence, offset, size)
 
 [definitions]
 content-timeline: nothing
@@ -138,7 +139,6 @@ renderable: condition IsRenderable(format, device)
 blendable: condition IsBlendable(format, device)
 depth-or-stencil-format: kind depth-or-stencil format
 compressed-format: kind compressed format
-plain-color-formats: kind plain color format
 group-equivalent: condition IsGroupEquivalent(a, b)
 buffer-binding-aliasing: condition AreBufferBindingAliasing(a, b)
 texture-view-aliasing: condition AreTextureViewAliasing(a, b)

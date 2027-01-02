@@ -81,6 +81,8 @@ def openAPage : Alg := operation n%"Page.Open" [n%"context", n%"address", n%"htm
   .let_ 3 n%"document" (.field (var n%"global") n%"associated Document"),
   .set 4 (.field (var n%"document") n%"URL") (.call n%"URLParser" [var n%"address"]),
   .set 5 (.field (.field (.field (var n%"global") n%"Realm") n%"HostDefined") n%"API base URL") (steps [] [n%"document"] [.return_ 1 (.call n%"DocumentBaseURL" [var n%"document"])]),
+  -- What a window has that nobody has navigated is no part of the page (`PopulateWithHtmlHeadBody`): its tree is what the parser makes.
+  .perform 0x0501 (.call n%"ReplaceAll" [null, var n%"document"]),
   .set 6 (.field (var n%"document") n%"current document readiness") (text u%"loading"),
   .perform 7 (.call n%"QueueAGlobalTask" [source n%"networking task source", var n%"global",
     steps [] [n%"document", n%"html"] [.perform 1 (.call n%"ParseHTMLFromAString" [var n%"document", var n%"html"]), .return_ 2 unused]]),
@@ -135,8 +137,8 @@ def shell : Except String Program := do
     algs := ← withoutTwice ((Interfaces.shell.algs.toList.filter fun (id, _) => !own.any (·.id == id)) ++ own.map fun a => (a.id, a))
     fills := Interfaces.shell.fills.filter (·.id != defineGlobalProperties.id) ++ [defineGlobalProperties] }
 
-/-- The program of a page. -/
-def ready : Except String Ready := do
+/-- The program of a page, made when somebody asks for it (`Interfaces.ready`). -/
+def ready (_ : Unit) : Except String Ready := do
   match Program.link (language :: (← shell) :: webs) with
   | .error (.definedTwice n) => .error s!"{Name.toString n} is defined twice"
   | .error (.notDeclared n) => .error s!"{Name.toString n} is not declared"

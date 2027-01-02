@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8">
+<title>What a browser takes of the configuration of a canvas for WebGPU, and gives of it</title>
+<body><script>
+(async () => {
+  const say = {};
+  const device = await (await navigator.gpu.requestAdapter()).requestDevice();
+  const context = new OffscreenCanvas(4, 4).getContext("webgpu");
+  const asked = [];
+  const configuration = { device, format: "rgba8unorm" };
+  for (const [name, value] of [["colorSpace", "display-p3"], ["toneMapping", { mode: "extended" }]]) {
+    Object.defineProperty(configuration, name, { get() { asked.push(name); return value; } });
+  }
+  context.configure(configuration);
+  say["asked for"] = asked;
+  const given = context.getConfiguration();
+  say["has"] = Object.keys(given).sort();
+  say["toneMapping"] = given.toneMapping ?? null;
+  try { context.configure({ device, format: "rgba8unorm", toneMapping: { mode: "none" } }); say["a mode that is none"] = "taken"; } catch (error) { say["a mode that is none"] = error.name; }
+  document.body.appendChild(document.createElement("pre")).textContent = JSON.stringify(say);
+})();
+</script>

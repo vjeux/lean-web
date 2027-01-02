@@ -332,6 +332,7 @@ def mergeSample (m : MergeState) (p : Primitive) (f : Fragment) (sample : Nat) (
         let d := compareFragment face.compare (read state.readMask reference) (read state.readMask (stored a))
         if isFront.isSure ∨ state.front = state.back then d else { d with isSure := false }
       | none => { holds := true }
+    -- Whether the pipeline is one that “writesStencil” is not asked: a point that is culled by no `cullMode` is written too (`docs/spec-issues/webgpu-rasterization.md`, row 7).
     let stencil := stencil.map fun a =>
       let old := stored a
       -- “If fragment.stencilPassed is false: Let stencilOp be stencilState.failOp. Otherwise, if fragment.depthPassed is false: Let stencilOp be stencilState.depthFailOp. Otherwise: Let stencilOp be stencilState.passOp.”

@@ -150,6 +150,18 @@ helper dom-gpuqueue-submit: the textures and the query sets that a pass begins w
     if ItsValueOrNull(descriptor, "timestampWrites") is not null then #append(descriptor["timestampWrites"]["querySet"], resources)
     return resources
 
+helper abstract-opdef-gpurenderpassdescriptor-valid-usage: what a pass is asked for with, of which one may be invalid
+
+  operation ViewsAndQuerySetsOfAPass(descriptor)
+    let found = « »
+    for each attachment in NonNullValuesOf(ItsValueOrNoItems(descriptor, "colorAttachments"))
+      #append(attachment["view"], found)
+      if ItsValueOrNull(attachment, "resolveTarget") is not null then #append(attachment["resolveTarget"], found)
+    if ItsValueOrNull(descriptor, "depthStencilAttachment") is not null then #append(descriptor["depthStencilAttachment"]["view"], found)
+    if ItsValueOrNull(descriptor, "occlusionQuerySet") is not null then #append(descriptor["occlusionQuerySet"], found)
+    if ItsValueOrNull(descriptor, "timestampWrites") is not null then #append(descriptor["timestampWrites"]["querySet"], found)
+    return found
+
 helper dom-gpurenderpasscolorattachment-view: “The subresource is determined by calling get as texture view(`view`).”, and so for `resolveTarget` and the `view` of the depth and stencil: a descriptor whose attachments have views only
 
   operation WithViewsAsItsAttachments(descriptor)
@@ -169,7 +181,7 @@ helper dom-gpurenderpasscolorattachment-view: a copy of one attachment, with vie
     if ItsValueOrNull(own, "resolveTarget") is not null then set own["resolveTarget"] = GetAsTextureView(own["resolveTarget"])
     return own
 
-# Memory. The device keeps an allocation for each buffer, texture and query set that it has made: a memory for a buffer, a number for each query, and for a texture an image
+# Memory. Each buffer, texture and query set has its allocation in a slot of our own: a memory for a buffer, a number for each query, and for a texture an image
 # for each subresource, with a memory of its own. `BytesOfMemory` and `WriteToMemory` are operations of the host (`lean/Web/Gpu/Memory.lean`): a memory has its size and pages, which
 # are made when something else than zeros is written to them.
 
@@ -178,7 +190,7 @@ helper dom-gpudevice-createbuffer: “Create a device allocation for _b_ where e
   operation CreateADeviceAllocationOfZeros(object)
     let allocation = AnAllocationOfZeros(object)
     if allocation is ~failure~ then return ~failure~
-    set object.[[device]].[[allocations]][object] = allocation
+    set object.[[allocation]] = allocation
 
 helper dom-gpudevice-createbuffer: the zeros of a new allocation
 
@@ -219,7 +231,23 @@ helper texel-block-copy-footprint: the bytes that a texel block has here: its co
 helper gpubuffer: the allocation of a buffer, a texture or a query set
 
   operation AllocationOf(object)
-    return object.[[device]].[[allocations]][object]
+    return object.[[allocation]]
+
+helper dom-gpudevice-createbuffer: “a device allocation”: null for an object without one, which is invalid
+
+  fields GPUBuffer
+    [[allocation]]: (null | Record) default null
+
+helper dom-gpudevice-createtexture: “a device allocation”, and the subresources of the texture, which are the same ones each time that a step asks for them
+
+  fields GPUTexture
+    [[allocation]]: (null | List) default null
+    [[subresources]]: (null | List) default null
+
+helper dom-gpudevice-createqueryset: “a device allocation”
+
+  fields GPUQuerySet
+    [[allocation]]: (null | List) default null
 
 helper dom-gpubuffer-mapasync: “the contents of _this_ starting at offset _offset_, for _rangeSize_ bytes”
 
@@ -283,7 +311,7 @@ helper dom-gpuqueue-writebuffer: “the _contentsSize_ elements of _dataContents
 
   operation BytesOfTheElements(sequence, offset, count, elementType)
     let size = SizeOfTheElementType(elementType)
-    return #listPrefix(#listFrom(BytesOf(sequence), offset * size), count * size)
+    return BytesOfASequence(sequence, offset * size, count * size)
 
 # Parts of a texture (§11.2, §17.1).
 
@@ -402,7 +430,7 @@ helper equivalent-texel-representation: “Set texel block (_x_, _y_) of _region
     if block is a texel block and block.[[source]] is an Object then
       set block = ContentsOfTheBuffer(block.[[source]], block.[[offset]], image.[[size]])
     else if block is a texel block then
-      set block = #listPrefix(#listFrom(BytesOf(block.[[source]]), block.[[offset]]), image.[[size]])
+      set block = BytesOfASequence(block.[[source]], block.[[offset]], image.[[size]])
     perform WriteToMemory(image.[[data]], PlaceOfATexelBlock(region, x, y), block)
 
 helper equivalent-texel-representation: “Set _buffer_ at offset _blockOffset_ to be an equivalent texel representation to texel block …”: here the same bytes
@@ -479,7 +507,7 @@ helper device: “_device_.[[features]]”, also where _device_ is the `GPUDevic
 helper device: “a new device”, “a device object”: with the promise that is “created with the device” (§22.1), and with what it keeps for its objects
 
   operation ADeviceObject()
-    let device = device { [[valid]]: true, [[executing]]: null, [[content device]]: null, [[allocations]]: MapOf(), [[subresources]]: MapOf(), [[modules]]: MapOf(), [[descriptors]]: MapOf(), [[drawing buffers]]: MapOf(), [[queries]]: MapOf(), [[imports]]: MapOf(), [[external images]]: MapOf(), [[steps that wait]]: « », [[Realm]]: #currentRealm(), [[features]]: « », [[limits]]: NewSupportedLimitsWithTheDefaultsOf("core"), [[lost]]: ! ANewPromise(#currentRealm()) }
+    let device = device { [[valid]]: true, [[executing]]: null, [[content device]]: null, [[buffers]]: « », [[imports]]: MapOf(), [[steps that wait]]: « », [[Realm]]: #currentRealm(), [[features]]: « », [[limits]]: NewSupportedLimitsWithTheDefaultsOf("core"), [[lost]]: ! ANewPromise(#currentRealm()) }
     set device.[[device]] = device
     return device
 
@@ -503,6 +531,8 @@ helper dom-gpurenderpassencoder-command_encoder-slot: “The `GPUCommandEncoder`
     perform MakeItOfTheDeviceOf(pass, commandEncoder, descriptor)
     set pass.[[command_encoder]] = commandEncoder
     perform GiveTheFirstValuesOfTheirDescriptions(pass)
+    if commandEncoder.[[state]] is "locked" and commandEncoder.[[was used in vain]] is true then #append(pass, commandEncoder.[[passes that never began]])
+    if some own in ViewsAndQuerySetsOfAPass(descriptor) satisfies (own.[[valid]] is false) then perform ItWasUsedInVain(pass)
     if pass has slot [[occlusion_query_set]] then
       set pass.[[occlusion_query_set]] = null
       set pass.[[attachment_size]] = Record { [[width]]: 0, [[height]]: 0 }
@@ -611,10 +641,21 @@ helper dom-gpupipelinebase-getbindgrouplayout: “Initialize _layout_ so it is a
       set layout.[[dynamicOffsetCount]] = other.[[dynamicOffsetCount]]
       set layout.[[exclusivePipeline]] = other.[[exclusivePipeline]]
 
-helper abstract-opdef-default-pipeline-layout: “the descriptor used to create _pipeline_”, which its device keeps (docs/spec-issues/webgpu-names.md, row 69)
+helper abstract-opdef-default-pipeline-layout: “the descriptor used to create _pipeline_”, which each object keeps (docs/spec-issues/webgpu-names.md, row 69)
 
   operation DescriptorOf(object)
-    return object.[[device]].[[descriptors]][object]
+    return object.[[descriptor of its creation]]
+
+helper abstract-opdef-create-a-new-webgpu-object: “To create a new WebGPU object(`GPUObjectBase` _parent_, interface _T_, `GPUObjectDescriptorBase` _descriptor_)”: what it is created with, for the steps that ask for it later
+
+  fields GPUObjectBase
+    [[descriptor of its creation]]: anything default null
+
+helper abstract-opdef-create-a-new-webgpu-object: the object keeps its descriptor, and the device keeps each buffer that it has made, for “`unmap()` all `GPUBuffer`s from this device”
+
+  operation KeepTheDescriptor(device, object, descriptor)
+    set object.[[descriptor of its creation]] = descriptor
+    if object is an Object with slot [[GPUBuffer]] then #append(object, device.[[buffers]])
 # What the steps wait for is over when they ask. Each of these says what it was.
 
 helper device-timeline: “the Device timeline of _object_”: the steps of every device run where they are issued

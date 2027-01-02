@@ -1,0 +1,7 @@
+# What is wrong in the IDL of the HTML Standard. The page of each correction is `docs/spec-issues/<name>.md`.
+
+# Every browser takes `none`, which a later version of the text has removed from the list.
+correction image-orientation-none
+enum ImageOrientation { "from-image", "flipY" };
+becomes
+enum ImageOrientation { "none", "from-image", "flipY" };

@@ -68,7 +68,7 @@ def «TheUserAgentExpiresTheCurrentTextureByItself» : Alg :=
     clause := n%"dom-gpucanvascontext-getcurrenttexture#5",
     params := [{ name := n%"device" }],
     quantities := true,
-    body := .steps [.return_ 0x01 (.lit (.bool false))] }
+    body := .steps [.return_ 0x01 (.lit (.bool true))] }
 
 def «TheUserAgentKeepsTheLastPresentedImage» : Alg :=
   { id := n%"TheUserAgentKeepsTheLastPresentedImage",

@@ -73,14 +73,14 @@ clause dom-gpuqueue-copyexternalimagetotexture: Content timeline steps:
         if texture.[[sampleCount]] is not 1 then return false
         if IsAnUnormOrFloatColorFormatForRendering(texture.[[format]], texture) is false then return false
       if DepthOrArrayLayersOfAnExtent(copySize) > 0 then perform IssueSteps(TheQueueTimelineOf(thisObject), closure())
-        assert TexelBlockWidth(destination["texture"].[[format]]) is 1 and TexelBlockHeight(destination["texture"].[[format]]) is 1 and DepthOrArrayLayersOfAnExtent(copySize) is 1
+        assert TexelBlockWidth(destination["texture"].[[format]]) is 1 and TexelBlockHeight(destination["texture"].[[format]]) is 1 and DepthOrArrayLayersOfAnExtent(copySize) is 1; let picture = ThePictureOfTheSource(source["source"])
         let srcOrigin = source["origin"]
         let dstOrigin = destination["origin"]
         let dstSubregion = TextureCopySubRegion(ZOfAnOrigin(dstOrigin), destination)
         for each y in IntegersBetween(0, HeightOfAnExtent(copySize) - 1)
           if source["flipY"] is false then let srcY = y else let srcY = HeightOfAnExtent(copySize) - 1 - y
           for each x in IntegersBetween(0, WidthOfAnExtent(copySize) - 1)
-            let srcColor = ColorManagedColorOfThePixel(source["source"], XOfAnOrigin(srcOrigin) + x, YOfAnOrigin(srcOrigin) + srcY)
+            let srcColor = ColorManagedColorOfThePixel(picture, XOfAnOrigin(srcOrigin) + x, YOfAnOrigin(srcOrigin) + srcY)
             let dstColor = WithTheColorEncodingOf(srcColor, destination["colorSpace"], destination["premultipliedAlpha"])
             if IsAnSRGBFormat(texture.[[format]]) is true then
               set dstColor = SRGBNonLinearToLinear(dstColor)

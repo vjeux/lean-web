@@ -278,9 +278,10 @@ helper dom-offscreencanvas-transfertoimagebitmap: “a newly created `ImageBitma
     set image.[[bitmap]] = bitmap
     return image
 
-helper dom-offscreencanvas-transfertoimagebitmap: “a newly created bitmap of the same dimensions and color space as the previous bitmap, and with its pixels initialized to transparent black, or opaque black if the rendering context's alpha is false”
+helper dom-offscreencanvas-transfertoimagebitmap: “a newly created bitmap of the same dimensions and color space as the previous bitmap, and with its pixels initialized to transparent black, or opaque black if the rendering context's alpha is false”. WebGPU's contexts have their images elsewhere, and WebGPU §21.3 says what happens there
 
   operation NewBlankBitmapLike(canvas)
+    if canvas.[[context mode]] is ~webgpu~ then perform TransferToImageBitmapFromWebGPU(canvas.[[rendering context]])
     let before = canvas.[[bitmap]]
     let bitmap = NewTransparentBlackBitmap(before.[[width]], before.[[height]], before.[[color type]], before.[[color space]])
     if canvas.[[rendering context]] has field [[alpha]] then perform FixTheAlphaOf(bitmap, canvas.[[rendering context]].[[alpha]])
@@ -1284,7 +1285,7 @@ prose image-sources-for-2d-rendering-contexts: When a `CanvasImageSource` object
     if IsAValueOfTheIDLType(image, TheIDLType("HTMLOrSVGImageElement")) is true then return TheDefaultImageOf(TheMediaDataOf(image))
     if image is an Object with slot [[HTMLVideoElement]] then return TheFrameAtTheCurrentPlaybackPosition(image)
     if image is an Object with slot [[VideoFrame]] then return ThePixelDataOfAVideoFrame(image)
-    return image.[[bitmap]]
+    return TheBitmapOf(image)
 
 prose image-sources-for-2d-rendering-contexts: When a `CanvasImageSource` object represents an `HTMLVideoElement`, then the frame at the current playback position when the method with the argument is invoked must be used as the source image when rendering the image for `CanvasRenderingContext2D` APIs, and the source image's dimensions must be the natural width and natural height of the media resource (i.e., after any aspect-ratio correction has been applied).
 
@@ -1581,8 +1582,8 @@ prose a-serialisation-of-the-bitmap-as-a-file: When a user agent is to create a 
 prose serialising-bitmaps-to-a-file: If _type_ is supplied, then it must be interpreted as a MIME type giving the format to use. If the type has any parameters, then it must be treated as not supported.
 
   operation TheFormatForTheType(type)
-    let lower = ASCIILowercase(type)
-    if HasParameters(lower) is true then return "image/png"
+    let lower = AsciiLowercase(type)
+    if lower contains ";" then return "image/png"
     if TheUserAgentSupportsTheImageType(lower) is true then return lower
     return "image/png"
 

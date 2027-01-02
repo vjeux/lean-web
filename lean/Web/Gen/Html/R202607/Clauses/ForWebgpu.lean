@@ -103,4 +103,45 @@ def «FollowTheCanvasRenderingOfWebGPU» : Alg :=
     quantities := true,
     body := .steps [.return_ 0x01 (.call n%"CreateAWebgpuContextOnACanvas" [.var n%"canvas"])] }
 
+def «TheBitmapOf» : Alg :=
+  { id := n%"TheBitmapOf",
+    clause := n%"dom-context-2d-drawimage",
+    params := [{ name := n%"object" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.isA (.var n%"object") (.withSlot n%"rendering context"))
+          [
+            .if_ 0x0101
+              (.isA (.field (.var n%"object") n%"rendering context")
+                (.withSlot n%"GPUCanvasContext"))
+              [
+                .return_ 0x010100
+                  (.call n%"HTMLSpecificationHooks" [.field (.var n%"object") n%"rendering context"])]
+              []] [],
+        .return_ 0x02 (.field (.var n%"object") n%"bitmap")] }
+
+def «FollowTheResizingOfWebGPU» : Alg :=
+  { id := n%"FollowTheResizingOfWebGPU",
+    clause := n%"the-canvas-element",
+    params := [{ name := n%"canvas" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.isA (.var n%"canvas") (.withSlot n%"OffscreenCanvas"))
+          [
+            .set 0x0100 (.field (.var n%"canvas") n%"bitmap")
+              (.call n%"TheBitmapOfANewObject"
+                [.field (.var n%"canvas") n%"width", .field (.var n%"canvas") n%"height"])]
+          [
+            .set 0x0200 (.field (.var n%"canvas") n%"bitmap")
+              (.call n%"TheBitmapOfANewObject"
+                [
+                  .call n%"TheNumericValueOf" [.var n%"canvas", .lit (.string u%"width")],
+                  .call n%"TheNumericValueOf" [.var n%"canvas", .lit (.string u%"height")]])],
+        .perform 0x03
+          (.call n%"UpdateTheCanvasSize"
+            [.var n%"canvas", .field (.var n%"canvas") n%"rendering context"]),
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
+
 end Web.Gen.Html.R202607

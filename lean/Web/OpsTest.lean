@@ -45,7 +45,7 @@ def operations : List (Name × List (Value M)) :=
   let n : Value M := .math 0
   let b : Value M := .bool true
   let source : Value M := .enum n%"timer task source"
-  [(n%"NextWork", []), (n%"IsAnyTaskRunnable", []), (n%"TheChosenTaskQueue", []), (n%"TakeTheFirstRunnableTask", [source]),
+  [(n%"NextWork", []), (n%"IsAnyTaskRunnable", []), (n%"IsWebGPUSupported", []), (n%"TheChosenTaskQueue", []), (n%"TakeTheFirstRunnableTask", [source]),
    (n%"AppendToTaskQueue", [source, .record 0]), (n%"TheJustQueuedTask", []), (n%"RemoveFromItsTaskQueue", [.record 0]),
    (n%"AddToThePortMessageQueue", [.obj 0, .record 0, b, b]), (n%"ThePortMessageQueueIsEnabled", [.obj 0]),
    (n%"ThePortHasBeenShipped", [.obj 0]), (n%"MoveTheTasksOfAPort", [.obj 0, .obj 0]), (n%"EnqueueAMicrotask", [.record 0]), (n%"HasAMicrotask", []),
@@ -146,7 +146,7 @@ theorem unknown_tasks_stop :
     let queue (source : Name) (document : Value M) :=
       let (t, σ) := taskRecord document
       stopOf (appendToTaskQueue source t) σ page
-    queue n%"rendering task source" .null = some (.unsupported n%"rendering task source") ∧
+    queue n%"a task source that nobody has" .null = some (.unsupported n%"a task source that nobody has") ∧
       queue n%"timer task source" (.obj 8) = some (.unsupported n%"a task of a document that is not the page's") ∧
       queue n%"timer task source" (.obj 7) = none ∧ queue n%"timer task source" .null = none := by decide +kernel
 

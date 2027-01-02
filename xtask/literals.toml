@@ -306,8 +306,8 @@ modules = ["lean/NodeProgram/Gen/Variables*.lean", "lean/Web/Gen/Svg11/R20110816
 why = "the name of a property of regular expressions, for their flag `u` (ECMA-262 §22.2.6.18), a label of UTF-16LE (Encoding §4.2), an attribute of `glyph` (SVG 1.1 §20.4), and a name in `process.versions`, by Node's `node_metadata.h`"
 
 [suites.wasm]
-modules = ["lean/Run/PageMain.lean", "subprojects/rust/lean/Rust/Gen/Reference/Features.lean"]
-why = "the end of the name of a file with a WebAssembly module, by which `lean-web-page` knows its type (`application/wasm`); and an architecture whose features Rust's Reference lists (attributes.codegen.target_feature.wasm)"
+modules = ["lean/Run/PageMain.lean", "lean/Run/LongPage.lean", "subprojects/rust/lean/Rust/Gen/Reference/Features.lean"]
+why = "the end of the name of a file with a WebAssembly module, by which `lean-web-page` and `lean-web-gpu` know its type (`application/wasm`); and an architecture whose features Rust's Reference lists (attributes.codegen.target_feature.wasm)"
 
 [suites.wuffs]
 modules = ["subprojects/compression/lean/Compression/Run/Main.lean"]

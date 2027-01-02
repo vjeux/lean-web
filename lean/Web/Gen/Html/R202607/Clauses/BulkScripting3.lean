@@ -286,7 +286,7 @@ def «HTMLCanvasElement.toDataURL» : Alg :=
           [.return_ 0x0200 (.lit (.string u%"data:,"))] [],
         .let_ 0x03 n%"file"
           (.call n%"SerializeTheBitmapAsAFile"
-            [.field (.var n%"thisObject") n%"bitmap", .var n%"type", .var n%"quality"]),
+            [.call n%"TheBitmapOf" [.var n%"thisObject"], .var n%"type", .var n%"quality"]),
         .if_ 0x04 (.is (.var n%"file") (.lit .null)) [.return_ 0x0400 (.lit (.string u%"data:,"))]
           [],
         .return_ 0x05 (.call n%"DataURLRepresenting" [.var n%"file"])] }
@@ -317,7 +317,7 @@ def «HTMLCanvasElement.toBlob» : Alg :=
             (.lit (.bool false)))
           [
             .set 0x0300 (.field (.var n%"result") n%"value")
-              (.call n%"CopyOfABitmap" [.field (.var n%"thisObject") n%"bitmap"])] [],
+              (.call n%"CopyOfABitmap" [.call n%"TheBitmapOf" [.var n%"thisObject"]])] [],
         .perform 0x04
           (.call n%"InParallel"
             [
@@ -3565,7 +3565,8 @@ def «OffscreenCanvas.convertToBlob» : Alg :=
                   [
                     .call n%"NewDOMException" [.lit (.string u%"IndexSizeError")],
                     .prim .currentRealm []]))] [],
-        .let_ 0x04 n%"bitmap" (.call n%"CopyOfABitmap" [.field (.var n%"thisObject") n%"bitmap"]),
+        .let_ 0x04 n%"bitmap"
+          (.call n%"CopyOfABitmap" [.call n%"TheBitmapOf" [.var n%"thisObject"]]),
         .let_ 0x05 n%"result" (.returnIfAbrupt (.call n%"ANewPromise" [.prim .currentRealm []])),
         .let_ 0x06 n%"global" (.field (.field (.var n%"thisObject") n%"Realm") n%"GlobalObject"),
         .perform 0x07
@@ -3578,7 +3579,7 @@ def «OffscreenCanvas.convertToBlob» : Alg :=
                       [
                         .var n%"bitmap",
                         .call n%"ItemAt" [.var n%"options", .lit (.string u%"type")],
-                        .call n%"MapGet" [.var n%"options", .lit (.string u%"quality")]]),
+                        .call n%"MapGet" [.var n%"options", .lit (.string u%"quality"), .lit .null]]),
                   .perform 0x0702
                     (.call n%"QueueAGlobalTask"
                       [
@@ -3624,8 +3625,15 @@ def «OffscreenCanvas.transferToImageBitmap» : Alg :=
             .return_ 0x0200
               (.call n%"ThrowCompletion"
                 [.call n%"NewDOMException" [.lit (.string u%"InvalidStateError")]])] [],
+        .if_ 0x03
+          (.is (.call n%"HasNoPixels" [.call n%"TheBitmapOf" [.var n%"thisObject"]])
+            (.lit (.bool true)))
+          [
+            .return_ 0x0300
+              (.call n%"ThrowCompletion"
+                [.call n%"NewDOMException" [.lit (.string u%"UnknownError")]])] [],
         .let_ 0x03 n%"image"
-          (.call n%"NewImageBitmapWithTheDataOf" [.field (.var n%"thisObject") n%"bitmap"]),
+          (.call n%"NewImageBitmapWithTheDataOf" [.call n%"TheBitmapOf" [.var n%"thisObject"]]),
         .set 0x04 (.field (.var n%"thisObject") n%"bitmap")
           (.call n%"NewBlankBitmapLike" [.var n%"thisObject"]),
         .if_ 0x04 (.is (.field (.var n%"thisObject") n%"context mode") (.lit (.enum n%"2d")))

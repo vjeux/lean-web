@@ -35,11 +35,11 @@ open error-scopes/2#3.1: If the user agent chooses, queue a global task for GPUD
     return true
 
 open dom-gpucanvascontext-getcurrenttexture#5: Optionally, queue an automatic expiry task with device _device_ and the following steps:
-  chosen: it does not. The texture expires when the canvas is shown, or when it is configured or resized
+  chosen: it does, as Chromium, so that a program finds out soon whose texture is from another task. The conformance suite asks for it: each frame has another texture (`multiple_frames` in `web_platform/canvas/getCurrentTexture.spec.ts`, gpuweb/cts of Dec 30 2026)
   ignores device: it does so for each
 
   operation TheUserAgentExpiresTheCurrentTextureByItself(device)
-    return false
+    return true
 
 open abstract-opdef-get-a-copy-of-the-image-contents-of-a-context#6.1: Optionally, set _snapshot_ to a copy of _context_.[[lastPresentedImage]].
   chosen: it does

@@ -1,0 +1,9 @@
+# not yet: firefox
+# A canvas keeps (60, 30, 15, 77) for its pixel, each number multiplied by the alpha. A copy into a texture divides them again, and the texel is the nearest one of 198.7, 99.4 and 49.7 (WebGPU §19.2, "an equivalent texel representation"). Firefox cuts them. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["texture","device","createTexture",[{"size":[1],"format":"rgba8unorm","usage":23}]],["_","texture","#pixel",[[60,30,15,77]]],["_","texture","#texels",[4,{},{},[1]]]]}
+
+standard, chromium:
+{"gives":"c763324d"}
+firefox:
+{"gives":"c663314d"}

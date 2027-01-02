@@ -19,6 +19,7 @@ def «ValidateTheEncoderState» : Alg :=
           [
             .if_ 0x0102 (.is (.field (.var n%"encoder") n%"state") (.lit (.string u%"locked")))
               [
+                .perform 0x010201 (.call n%"ItWasUsedInVain" [.var n%"encoder"]),
                 .perform 0x010201 (.call n%"Invalidate" [.var n%"encoder"]),
                 .return_ 0x010201 (.lit (.bool false))]
               [

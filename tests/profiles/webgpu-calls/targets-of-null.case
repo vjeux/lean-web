@@ -1,0 +1,9 @@
+# not yet: chromium
+# A pipeline needs at least one attachment: a target that is not `null`, or a depth/stencil state (WebGPU §10.3.1). Chromium makes an error for no targets, and none for `[null]`. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["module","device","createShaderModule",[{"code":"@vertex fn v() -> @builtin(position) vec4f { return vec4f(0, 0, 0, 1); } @fragment fn f() -> @location(0) vec4f { return vec4f(1); }"}]],["_","device","createRenderPipeline",[{"layout":"auto","vertex":{"module":{"$":"module"}},"fragment":{"module":{"$":"module"},"targets":[null]}}]]]}
+
+standard, firefox:
+{"error":"GPUValidationError","gives":{"is":"GPURenderPipeline","label":""}}
+chromium:
+{"gives":{"is":"GPURenderPipeline","label":""}}

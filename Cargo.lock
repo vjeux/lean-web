@@ -1102,6 +1102,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "webgpu-tests"
+version = "0.0.0"
+dependencies = [
+ "anyhow",
+ "browsers",
+ "conformance",
+ "notation",
+ "numbers",
+ "processors",
+ "serde",
+ "serde_json",
+ "versions",
+]
+
+[[package]]
 name = "wgsl-gen"
 version = "0.0.0"
 dependencies = [

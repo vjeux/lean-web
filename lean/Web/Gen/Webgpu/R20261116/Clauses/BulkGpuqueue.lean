@@ -485,6 +485,9 @@ def «GPUQueue.copyExternalImageToTexture» : Alg :=
                                       .is
                                         (.call n%"DepthOrArrayLayersOfAnExtent" [.var n%"copySize"])
                                         (.lit (.math 1 1))]),
+                                .let_ 0x08030001 n%"picture"
+                                  (.call n%"ThePictureOfTheSource"
+                                    [.call n%"ItemAt" [.var n%"source", .lit (.string u%"source")]]),
                                 .let_ 0x08030002 n%"srcOrigin"
                                   (.call n%"ItemAt" [.var n%"source", .lit (.string u%"origin")]),
                                 .let_ 0x08030003 n%"dstOrigin"
@@ -531,8 +534,7 @@ def «GPUQueue.copyExternalImageToTexture» : Alg :=
                                         .let_ 0x080300050201 n%"srcColor"
                                           (.call n%"ColorManagedColorOfThePixel"
                                             [
-                                              .call n%"ItemAt"
-                                                [.var n%"source", .lit (.string u%"source")],
+                                              .var n%"picture",
                                               .prim .add
                                                 [
                                                   .call n%"XOfAnOrigin" [.var n%"srcOrigin"],

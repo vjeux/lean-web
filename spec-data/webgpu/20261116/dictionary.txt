@@ -1204,7 +1204,7 @@ assert IsPending($a) is true
 assert IsRejected($a) is true
   ⟦Assert⟧(infra#assert) $a is already rejected.
   ⟦Assert⟧(infra#assert) $a is rejected.
-assert TexelBlockWidth($a["texture"].[[format]]) is 1 and TexelBlockHeight($a["texture"].[[format]]) is 1 and DepthOrArrayLayersOfAnExtent($b) is 1
+assert TexelBlockWidth($a["texture"].[[format]]) is 1 and TexelBlockHeight($a["texture"].[[format]]) is 1 and DepthOrArrayLayersOfAnExtent($b) is 1; let picture = ThePictureOfTheSource(source["source"])
   ⟦Assert⟧(infra#assert) that the ⟦texel block width⟧(#texel-block-width) of $a.⟦`texture`⟧(#dom-gputexelcopytextureinfo-texture) is 1, the ⟦texel block height⟧(#texel-block-height) of $a.⟦`texture`⟧(#dom-gputexelcopytextureinfo-texture) is 1, and that $b.⟦depthOrArrayLayers⟧(#gpuextent3d-depthorarraylayers) is 1.
 assert every input in UserDefinedInputsOf($a["fragment"]) satisfies (LocationOf(input) < LimitsOf($b)["maxInterStageShaderVariables"])
   ⟦Assert⟧(infra#assert) that the ⟦location⟧(wgsl#input-output-locations) of each user-defined input of $a.⟦`fragment`⟧(#dom-gpurenderpipelinedescriptor-fragment) is less than $b.limits.⟦`maxInterStageShaderVariables`⟧(#dom-supported-limits-maxinterstageshadervariables).
@@ -2316,6 +2316,8 @@ let $d = BoundBufferRanges($a, $b.[[dynamic_offsets]][$c])
   Let _$d_ be the ⟦bound buffer ranges⟧(#gpubindgroup-bound-buffer-ranges) of $a, given dynamic offsets $b.⟦[[dynamic_offsets]]⟧(#dom-gpubindingcommandsmixin-dynamic_offsets-slot)[$c]
 let $d = BytesOfTheElements($b, $c, $a, elementType)
   Let _$d_ be the $a elements of $b starting at an offset of $c elements.
+let $d = ColorManagedColorOfThePixel(picture, XOfAnOrigin($a) + $b, YOfAnOrigin($a) + $c)
+  Let _$d_ be the ⟦color-managed color value⟧(#color-spaces) of the pixel at ($a.⟦x⟧(#gpuorigin2d-x) + $b, $a.⟦y⟧(#gpuorigin2d-y) + $c) of _source_.⟦`source`⟧(#dom-gpucopyexternalimagesourceinfo-source).
 let $d = ContentsOfTheBuffer($a, $b, $c)
   Let _$d_ be the contents of $a starting at offset $b, for $c bytes.
 let $d = ElementsOfTheRange($c, $a, $b)
@@ -2324,8 +2326,6 @@ let $d = InitializeAnActiveBufferMapping($a, « $b, $b + $c »)
   Let _$d_ be ⟦initialize an active buffer mapping⟧(#abstract-opdef-initialize-an-active-buffer-mapping) with mode $a and range [$b, $b + $c].
 let $d = TheOnlyEntryWithTheBinding($b["layout"].[[descriptor]]["entries"], $c["binding"]); if $a is null then return false
   • There is exactly one ⟦`GPUBindGroupLayoutEntry`⟧(#dictdef-gpubindgrouplayoutentry) $a in $b.⟦`layout`⟧(#dom-gpubindgroupdescriptor-layout).⟦`entries`⟧(#dom-gpubindgrouplayoutdescriptor-entries) such that _$d_.⟦`binding`⟧(#dom-gpubindgrouplayoutentry-binding) equals to $c.⟦`binding`⟧(#dom-gpubindgroupentry-binding).
-let $e = ColorManagedColorOfThePixel($d["source"], XOfAnOrigin($a) + $b, YOfAnOrigin($a) + $c)
-  Let _$e_ be the ⟦color-managed color value⟧(#color-spaces) of the pixel at ($a.⟦x⟧(#gpuorigin2d-x) + $b, $a.⟦y⟧(#gpuorigin2d-y) + $c) of $d.⟦`source`⟧(#dom-gpucopyexternalimagesourceinfo-source).
 let $f = TexelBlockByteOffset($a, $b, $c, $d, $e["texture"])
   Let _$f_ be the ⟦texel block byte offset⟧(#abstract-opdef-texel-block-byte-offset) of $a for ($b, $c, $d) of $e.⟦`texture`⟧(#dom-gputexelcopytextureinfo-texture).
 let $f = WidthOfAnExtent($b) / TexelBlockWidth($c); assert AreIntegers(« $a ») is true; let heightInBlocks = HeightOfAnExtent($b) / TexelBlockHeight($c); assert AreIntegers(« $d ») is true; let $e = $a * TexelBlockCopyFootprint($c)

@@ -1,0 +1,9 @@
+# What a newer HTML Standard than this one declares, and another text here takes from it: as web-platform-tests keeps it at the commit that `external.toml` pins (`wpt-interfaces`).
+
+# from wpt-interfaces, interfaces/html.idl, The 2D rendering context
+enum CanvasToneMappingMode { "standard", "extended" };
+
+dictionary CanvasToneMapping {
+  CanvasToneMappingMode mode = "standard";
+};
+# not the rest: it comes with the next version of this text; WebGPU, §21.4 takes `CanvasToneMapping` from HTML

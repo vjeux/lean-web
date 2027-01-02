@@ -80,15 +80,19 @@ struct More {
     definitions: Vec<String>,
     /// The names that it adds and that are not wanted here, each with its reason in the file.
     left_out: Vec<String>,
+    /// Nothing else of it is wanted: the document is a newer version of the text itself.
+    is_newer: bool,
 }
 
 /// What some IDL declares, as `Idl::declared` says it.
 type Declared = BTreeSet<(String, String)>;
 
-/// The file with what proposals add: under a line `# from <input>, <file>, <section>` the definitions that stand there, and a line `# not <name>: <why>` for each name of that file that is left out.
+/// The file with what proposals add: under a line `# from <input>, <file>, <section>` the definitions that stand there, and a line `# not <name>: <why>` for each name of that file that is left out, or
+/// `# not the rest: <why>` for all of them.
 fn more_in(text: &str) -> Result<Vec<More>> {
     const FROM: &str = "# from ";
     const NOT: &str = "# not ";
+    const REST: &str = "the rest";
     let mut out: Vec<(More, String)> = Vec::new();
     for line in text.lines() {
         if let Some(from) = line.strip_prefix(FROM) {
@@ -97,12 +101,16 @@ fn more_in(text: &str) -> Result<Vec<More>> {
                 bail!("`{line}` is not `{FROM}<input>, <file>, <section>`");
             };
             let (input, file) = (input.to_string(), file.to_string());
-            out.push((More { input, file, definitions: vec![], left_out: vec![] }, String::new()));
+            let more = More { input, file, definitions: vec![], left_out: vec![], is_newer: false };
+            out.push((more, String::new()));
         } else if let Some(name) = line.strip_prefix(NOT) {
             let (name, why) = name.split_once(": ").unwrap_or_default();
             ensure!(!name.is_empty() && !why.trim().is_empty(), "`{line}` is not `{NOT}<name>: <why>`");
             let (more, _) = out.last_mut().with_context(|| format!("`{line}` stands under no `{FROM}…`"))?;
-            more.left_out.push(name.to_string());
+            match name == REST {
+                true => more.is_newer = true,
+                false => more.left_out.push(name.to_string()),
+            }
         } else if !line.starts_with('#') {
             match out.last_mut() {
                 Some((_, part)) => part.push_str(&format!("{line}\n")),
@@ -143,7 +151,15 @@ fn declared_by(all: &[More]) -> Result<Declared> {
     Ok(out)
 }
 
-/// The IDL in the source of a document that is written for Bikeshed.
+/// The IDL of a document: all of a file `.idl`, and what stands in the blocks of one that is written for Bikeshed.
+fn idl_of_a_document(path: &Path) -> Result<Idl> {
+    let text = edition::read(path)?;
+    match path.extension().is_some_and(|extension| extension == "idl") {
+        true => Idl::of(&text),
+        false => idl_of_a_source(&text),
+    }
+}
+
 fn idl_of_a_source(source: &str) -> Result<Idl> {
     let blocks = source.split("<pre class=\"idl\">").skip(1);
     let mut out = Idl::default();
@@ -178,12 +194,18 @@ fn wrongly_more(
         return Ok(Some(format!("{name} is no name that the document adds and that is not here")));
     }
     let is_forgotten = |one: &&(String, String)| {
-        !has(page, &one.0) && !written.contains(one) && !more.left_out.contains(&one.0)
+        !more.is_newer && !has(page, &one.0) && !written.contains(one) && !more.left_out.contains(&one.0)
     };
-    let forgotten = document.iter().find(is_forgotten);
-    Ok(forgotten.map(|(name, says)| {
-        format!("the document declares {name} ({says}), and neither the page nor {MORE} has that")
-    }))
+    let forgotten: Vec<&(String, String)> = document.iter().filter(is_forgotten).collect();
+    let [(name, says), ..] = forgotten[..] else { return Ok(None) };
+    let others: BTreeSet<&str> = forgotten.iter().map(|(name, _)| name.as_str()).collect();
+    let others = match others.len() {
+        1 => String::new(),
+        _ => format!("; all of that kind: {}", others.into_iter().collect::<Vec<_>>().join(", ")),
+    };
+    Ok(Some(format!(
+        "the document declares {name} ({says}), and neither the page nor {MORE} has that{others}"
+    )))
 }
 
 /// The definitions of a block of IDL, each as it is written: they end at a semicolon that is in no braces, no string and no comment.
@@ -266,8 +288,7 @@ pub fn idl_of(library: &Library, web: &Web) -> Result<(String, Vec<String>)> {
     let (page, written) = (Idl::of(&out)?.declared(), declared_by(&all)?);
     for more in &all {
         let path = library.versions.directory(&more.input)?.join(&more.file);
-        let document = idl_of_a_source(&edition::read(&path)?)
-            .with_context(|| format!("the IDL in {}", path.display()))?;
+        let document = idl_of_a_document(&path).with_context(|| format!("the IDL in {}", path.display()))?;
         if let Some(why) = wrongly_more(more, &written, &page, &document.declared())? {
             bail!("{}, {}: {why}", web.name, more.input);
         }
@@ -893,6 +914,9 @@ mod tests {
         let i = "[Exposed=*] interface I { constructor(any x); };";
         assert_eq!(wrong(&[b, g, i]), None);
         assert_eq!(wrong(&[b, "# not N.g: nobody has it", i]), None);
+        // A newer version of the text is there for one definition.
+        assert_eq!(wrong(&[i, "# not the rest: the page comes to it with its next version"]), None);
+        assert!(wrong(&[b, i]).unwrap().ends_with("has that") && wrong(&[i]).unwrap().ends_with("D.b, N.g"));
         for (lines, says) in [
             // Another default value, another argument, another place where it is, and a member that nobody has.
             ([b, g, i, "partial dictionary D { boolean b = true; };"], "D.b does not stand so"),

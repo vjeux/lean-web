@@ -18,8 +18,7 @@ def «CreateANewWebGPUObject» : Alg :=
         .let_ 0x02 n%"object" (.call n%"NewObject" [.var n%"T"]),
         .set 0x03 (.field (.var n%"object") n%"device") (.var n%"device"),
         .perform 0x03
-          (.call n%"SetItemAt"
-            [.field (.var n%"device") n%"descriptors", .var n%"object", .var n%"descriptor"]),
+          (.call n%"KeepTheDescriptor" [.var n%"device", .var n%"object", .var n%"descriptor"]),
         .set 0x04 (.field (.var n%"object") n%"label")
           (.call n%"ItemAt" [.var n%"descriptor", .lit (.string u%"label")]),
         .return_ 0x05 (.var n%"object")] }

@@ -1,0 +1,9 @@
+# not yet: firefox
+# A buffer that is mapped from its creation on has a size that is a multiple of 4, or `createBuffer()` throws a *RangeError* (WebGPU §5.1.3). Firefox gives a buffer and makes an error of the device. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["_","device","createBuffer",[{"size":3,"usage":8,"mappedAtCreation":true}]]]}
+
+standard, chromium:
+{"throws":"RangeError"}
+firefox:
+{"error":"GPUValidationError","gives":{"is":"GPUBuffer","label":"","mapState":"mapped","size":3,"usage":8}}

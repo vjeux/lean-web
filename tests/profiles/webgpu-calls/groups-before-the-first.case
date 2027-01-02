@@ -1,0 +1,9 @@
+# not yet: chromium
+# The index of `getBindGroupLayout()` is an `unsigned long` without [EnforceRange], so -1 is 4294967295, and the device has an error for it (WebGPU §10.1; Web IDL §3.2.4.6). Chromium throws a *TypeError*. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["module","device","createShaderModule",[{"code":"@compute @workgroup_size(1) fn main() {}"}]],["pipeline","device","createComputePipeline",[{"layout":"auto","compute":{"module":{"$":"module"}}}]],["_","pipeline","getBindGroupLayout",[-1]]]}
+
+standard, firefox:
+{"error":"GPUValidationError","gives":{"is":"GPUBindGroupLayout","label":""}}
+chromium:
+{"throws":"TypeError"}

@@ -150,7 +150,8 @@ and a task of another source stops the run. The queue of the JavaScript engine h
 today, since what `Atomics.waitAsync` needs of a page stops the run too. -/
 def sources : List Name :=
   [n%"DOM manipulation task source", n%"user interaction task source", n%"networking task source", n%"timer task source",
-   n%"JavaScript engine task source", n%"posted message task source"]
+   n%"JavaScript engine task source", n%"posted message task source", n%"bitmap task source", n%"rendering task source", n%"WebGPU task source",
+   n%"automatic expiry task source"]
 
 def isSource (source : Name) : Bool := sources.any (Nat.beq source)
 

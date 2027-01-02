@@ -1,0 +1,9 @@
+# not yet: firefox
+# The `immediateSize` of a pipeline layout is a multiple of 4 (WebGPU §8.3.1). Firefox has no immediate data, and passes over the member. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["_","device","createPipelineLayout",[{"bindGroupLayouts":[],"immediateSize":17}]]]}
+
+standard, chromium:
+{"error":"GPUValidationError","gives":{"is":"GPUPipelineLayout","label":""}}
+firefox:
+{"gives":{"is":"GPUPipelineLayout","label":""}}

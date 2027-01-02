@@ -18,6 +18,8 @@ def «GPUCommandEncoder.beginRenderPass» : Alg :=
     body := .steps
       [
         .set 0x00 (.var n%"descriptor") (.record n%"Record" [n%"value"] [.var n%"descriptor"]),
+        .set 0x01 (.field (.var n%"descriptor") n%"value")
+          (.call n%"WithViewsAsItsAttachments" [.field (.var n%"descriptor") n%"value"]),
         .forEach 0x01 n%"colorAttachment"
           (.call n%"ItemAt"
             [.field (.var n%"descriptor") n%"value", .lit (.string u%"colorAttachments")])
@@ -52,8 +54,6 @@ def «GPUCommandEncoder.beginRenderPass» : Alg :=
                   .return_ 0x030100 (.lit (.enum n%"unused"))] [],
               .set 0x0302 (.field (.var n%"thisObject") n%"state") (.lit (.string u%"locked")),
               .set 0x0302 (.field (.var n%"thisObject") n%"pass that locks it") (.var n%"pass"),
-              .set 0x0302 (.field (.var n%"descriptor") n%"value")
-                (.call n%"WithViewsAsItsAttachments" [.field (.var n%"descriptor") n%"value"]),
               .let_ 0x0303 n%"attachmentRegions" (.list []),
               .note 0x0303,
               .forEach 0x0304 n%"colorAttachment"

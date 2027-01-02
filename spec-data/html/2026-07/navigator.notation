@@ -1,0 +1,27 @@
+# The `Navigator` of a window (§8.10.1), and the one of a worker (§10.3.1).
+
+prose associated-navigator: Each `Window` has an associated `Navigator`, which is a `Navigator` object. Upon creation of the `Window` object, its associated `Navigator` must be set to a new `Navigator` object created in the `Window` object's relevant realm.
+
+  operation TheAssociatedNavigator(window)
+    if window.[[associated Navigator]] is null then set window.[[associated Navigator]] = NewObject(TheInterface("Navigator"), window.[[Realm]])
+    return window.[[associated Navigator]]
+
+helper associated-navigator: a realm has its window only when that is made, and no program can see when the `Navigator` was: it is there from the first time that somebody asks for it
+
+  fields Window
+    [[associated Navigator]]: (null | Object with slot [[Navigator]]) default null
+
+prose dom-navigator: The `navigator` and `clientInformation` getter steps are to return this's associated `Navigator`.
+
+  operation get Window.navigator(thisObject)
+    return TheAssociatedNavigator(thisObject)
+
+prose dom-clientinformation: The `navigator` and `clientInformation` getter steps are to return this's associated `Navigator`.
+
+  operation get Window.clientInformation(thisObject)
+    return TheAssociatedNavigator(thisObject)
+
+prose dom-navigator-useragent: The `userAgent` getter steps are to return this's relevant settings object's environment default ``User-Agent`` value.
+
+  operation get NavigatorID.userAgent(thisObject)
+    return IsomorphicDecode(EnvironmentDefaultUserAgentValue(thisObject.[[Realm]].[[HostDefined]]))

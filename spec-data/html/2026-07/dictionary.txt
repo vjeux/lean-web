@@ -3390,7 +3390,7 @@ if HasNoNaturalDimensions(TheMediaDataOf($a)) is true then let media = RenderedT
   If $a's media data has no ⟦natural dimensions⟧(css-images#natural-dimensions) (e.g., it's a vector graphic with no specified content size), it should be rendered to a bitmap of the size specified by the ⟦`resizeWidth`⟧(#dom-imagebitmapoptions-resizewidth) and the ⟦`resizeHeight`⟧(#dom-imagebitmapoptions-resizeheight) options.
 if HasNoPixels($a.[[bitmap]]) is true then return ThrowCompletion(NewDOMException("InvalidStateError"))
   If $a has either a horizontal dimension or a vertical dimension equal to zero, then throw an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
-if HasNoPixels(thisObject.[[bitmap]]) is false then set $a = CopyOfABitmap(thisObject.[[bitmap]])
+if HasNoPixels(thisObject.[[bitmap]]) is false then set $a = CopyOfABitmap(TheBitmapOf(thisObject))
   If this ⟦`canvas`⟧(#canvas) element's bitmap has pixels (i.e., neither its horizontal dimension nor its vertical dimension is zero), then set $a to a copy of this ⟦`canvas`⟧(#canvas) element's bitmap.
 if HasNoPixels(thisObject.[[bitmap]]) is true then return $a
   If this ⟦`canvas`⟧(#canvas) element's bitmap has no pixels (i.e. either its horizontal dimension or its vertical dimension is zero), then return the string $a. (This is the shortest ⟦`data:` URL⟧(https://www.rfc-editor.org/rfc/rfc2397#section-2); it represents the empty string in a `text/plain` resource.)
@@ -4136,7 +4136,7 @@ let $a = AppropriatePlaceForInsertingANode()
   Let the _$a_ be the ⟦appropriate place for inserting a node⟧(#appropriate-place-for-inserting-a-node).
 let $a = AppropriateTemplateContentsOwnerDocument(element.[[node document]])
   Let _$a_ be the ⟦`template`⟧(#the-template-element) element's ⟦node document⟧(dom#concept-node-document)'s ⟦appropriate template contents owner document⟧(#appropriate-template-contents-owner-document).
-let $a = CopyOfABitmap(thisObject.[[bitmap]])
+let $a = CopyOfABitmap(TheBitmapOf(thisObject))
   Let _$a_ be a copy of ⟦this⟧(webidl#this)'s ⟦bitmap⟧(#offscreencanvas-bitmap).
 let $a = CreateAConstructedCSSStyleSheet(MapOf())
   Let _$a_ be the result of running the steps to ⟦create a constructed `CSSStyleSheet`⟧(cssom-1#create-a-constructed-cssstylesheet) with an empty dictionary as the argument.
@@ -4170,7 +4170,7 @@ let $a = MapOf(« "colorSpace", thisObject.[[colorSpace]] », « "pixelFormat", 
   Let _$a_ be the ⟦`ImageDataSettings`⟧(#imagedatasettings) object «[ ⟦*"colorSpace"*⟧(#dom-imagedatasettings-colorspace) → ⟦this⟧(webidl#this)'s ⟦colorSpace⟧(#dom-imagedata-colorspace), ⟦*"pixelFormat"*⟧(#dom-imagedatasettings-pixelformat) → ⟦this⟧(webidl#this)'s ⟦pixelFormat⟧(#dom-imagedata-pixelformat) ]».
 let $a = NewAnchorPoint()
   The _$a_ is a point on the ⟦inline box⟧(css2#inline-box), and the _physicalAlignment_ is one of the values left, right, and center. These variables are determined by the ⟦`textAlign`⟧(#dom-context-2d-textalign) and ⟦`textBaseline`⟧(#dom-context-2d-textbaseline) values as follows: Horizontal position:
-let $a = NewImageBitmapWithTheDataOf(thisObject.[[bitmap]])
+let $a = NewImageBitmapWithTheDataOf(TheBitmapOf(thisObject))
   Let _$a_ be a newly created ⟦`ImageBitmap`⟧(#imagebitmap) object that references the same underlying bitmap data as this ⟦`OffscreenCanvas`⟧(#offscreencanvas) object's ⟦bitmap⟧(#offscreencanvas-bitmap).
 let $a = NewOffscreenCanvasWithTheSizeOf(thisObject)
   Let _$a_ be a new ⟦`OffscreenCanvas`⟧(#offscreencanvas) object with its width and height equal to the values of the ⟦`width`⟧(#attr-canvas-width) and ⟦`height`⟧(#attr-canvas-height) content attributes of this ⟦`canvas`⟧(#canvas) element.
@@ -4540,9 +4540,9 @@ let $c = NamedObjectsOfTheWindow($a, $b)
   Let _$c_ be the list of ⟦named objects⟧(#dom-window-nameditem-filter) of $a with the name $b.
 let $c = NewCanvasPattern($a, $b)
   Let _$c_ be a new ⟦`CanvasPattern`⟧(#canvaspattern) object with the image $a and the repetition behavior given by $b.
-let $c = SerializeTheBitmapAsAFile($a, $b["type"], MapGet($b, "quality"))
+let $c = SerializeTheBitmapAsAFile($a, $b["type"], MapGet($b, "quality", null))
   Let _$c_ be ⟦a serialization of $a as a file⟧(#a-serialisation-of-the-bitmap-as-a-file), with $b's ⟦`type`⟧(=image-encode-options-type) and ⟦`quality`⟧(=image-encode-options-quality) if present.
-let $c = SerializeTheBitmapAsAFile(thisObject.[[bitmap]], $a, $b)
+let $c = SerializeTheBitmapAsAFile(TheBitmapOf(thisObject), $a, $b)
   Let _$c_ be ⟦a serialization of this `canvas` element's bitmap as a file⟧(#a-serialisation-of-the-bitmap-as-a-file), passing $a and $b if given.
 let $c = TheDoubleClosestTo($a, $b)
   Let _$c_ be the number in $a that is closest to $b, selecting the number with an even significand if there are two equally close values. (The two special values 2<sup>1024</sup> and −2<sup>1024</sup> are considered to have even significands for this purpose.)
@@ -5934,7 +5934,7 @@ set $a.[[at the end]] = true; perform RunTheParser($a)
   Start $a and let it run until it has consumed all the characters just inserted into the input stream.
 set $a.[[base URL]] = null; set $a.[[fetch options]] = null
   Set $a's ⟦base URL⟧(#concept-script-base-url) and ⟦fetch options⟧(#concept-script-script-fetch-options) to null.
-set $a.[[bitmap]] = CroppedToTheSourceRectangleWithFormatting(CopyOfABitmap($b.[[bitmap]]), $b, sx, sy, sw, sh, options)
+set $a.[[bitmap]] = CroppedToTheSourceRectangleWithFormatting(CopyOfABitmap(TheBitmapOf($b)), $b, sx, sy, sw, sh, options)
   Set $a's ⟦bitmap data⟧(#concept-imagebitmap-bitmap-data) to a copy of $b's ⟦bitmap data⟧(#concept-imagebitmap-bitmap-data), ⟦cropped to the source rectangle with formatting⟧(#cropped-to-the-source-rectangle-with-formatting).
 set $a.[[bitmap]] = CroppedToTheSourceRectangleWithFormatting(CopyOfABitmap(TheDefaultImageOf(media)), $b, sx, sy, sw, sh, options)
   Set $a's ⟦bitmap data⟧(#concept-imagebitmap-bitmap-data) to a copy of $b's media data, ⟦cropped to the source rectangle with formatting⟧(#cropped-to-the-source-rectangle-with-formatting). If this is an animated image, $a's ⟦bitmap data⟧(#concept-imagebitmap-bitmap-data) must only be taken from the default image of the animation (the one that the format defines is to be used when animation is not supported or is disabled), or, if there is no such image, the first frame of the animation.

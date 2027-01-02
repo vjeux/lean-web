@@ -1,0 +1,10 @@
+# not yet: firefox
+# An encoder of a bundle that is invalid, here for the format `rg8snorm`, which nobody can draw to, is open all the same: its commands make no error, and `finish()` makes one (WebGPU §18.1.1, §13.1). Firefox
+# makes one for each command too. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["bundle","device","createRenderBundleEncoder",[{"colorFormats":["rg8snorm"]}]],["buffer","device","createBuffer",[{"size":16,"usage":16}]],["_","bundle","setIndexBuffer",[{"$":"buffer"},"uint16"]]]}
+
+standard, chromium:
+{"gives":"undefined"}
+firefox:
+{"error":"GPUValidationError","gives":"undefined"}

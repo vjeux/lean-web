@@ -13,14 +13,16 @@ open Shaders.Wgsl Shaders.Render Raster.Real
 
 /-! ## Vertices and primitives -/
 
-/-- spec 067 FR5: the primitives of each topology are those of the examples in §23.2.3, and a restart value splits a strip. -/
+/-- spec 067 FR5: the primitives of each topology are those of the examples in §23.2.3, and a restart value splits a strip. The number of a vertex or of an instance behind the last `u32` is 0. -/
 def primitives_are_assembled : Bool :=
   let buffer (words : List Nat) : IndexBuffer := { contents := (words.map Cell.bits).toArray, format := .uint16, size := 2 * words.length }
   let lists := resolveIndices { count := 6, isIndexed := true, baseVertex := 10 } (some (buffer [1, 2, 65535, 4, 5, 6])) (some .uint16)
   assemble .lineList [0, 1, 2, 3, 4] = [[0, 1], [2, 3]] ∧ assemble .lineStrip [0, 1, 2] = [[0, 1], [1, 2]] ∧ assemble .triangleList [0, 1, 2, 3] = [[0, 1, 2]] ∧
   assemble .triangleStrip [0, 1, 2, 3, 4, 5] = [[0, 1, 2], [2, 1, 3], [2, 3, 4], [4, 3, 5]] ∧ assemble .pointList [7, 8] = [[7], [8]] ∧
   lists = [[11, 12], [14, 15, 16]] ∧ resolveIndices { count := 2, first := 5, isIndexed := true } (some (buffer [1, 2, 3, 4, 5, 6])) none = [] ∧
-  resolveIndices { count := 3, first := 4 } none none = [[4, 5, 6]]
+  resolveIndices { count := 3, first := 4 } none none = [[4, 5, 6]] ∧
+  resolveIndices { count := 3, first := 0xFFFFFFFE } none none = [[0xFFFFFFFE, 0xFFFFFFFF, 0]] ∧
+  [0, 1].map ({ count := 1, firstInstance := 0xFFFFFFFF } : DrawCall).instance = [0xFFFFFFFF, 0]
 
 #guard primitives_are_assembled
 
@@ -164,6 +166,19 @@ def tests_decide_what_is_written : Bool :=
     some [some (1 / 2), some (1 / 2), some (1 / 2), some (1 / 2)]
 
 #guard tests_decide_what_is_written
+
+/-- spec 067 FR7: a point is never culled, and so its operation on the stencil is done with every `cullMode` (`docs/spec-issues/webgpu-rasterization.md`, row 7). Of a triangle it is done where the triangle is not culled. -/
+def points_write_the_stencil : Bool :=
+  let stencil := target (.of [('r', .«8uint»)] (.u32, [.channel 'r', .constant 0, .constant 0, .constant 1])) 4 1 3
+  let left (topology : Topology) (cull : Cull) (state : DepthStencilState) : Option Nat :=
+    ((drawn square one 3 (fun p => { p with topology, cull, depthStencil := some state }) { stencil := some stencil } id (fun s => { s with stencilReference := 7 })).bind (·.attachments.depthStencil.stencil)).bind fun a =>
+      some ((bitsIn a).foldl max 0)
+  let front : DepthStencilState := { front := { pass := .replace } }
+  let back : DepthStencilState := { back := { pass := .replace } }
+  ([.none, .front, .back] : List Cull).all (fun cull => left .pointList cull front = some 7 ∧ left .pointList cull back = some 3) ∧
+  left .triangleList .none front = some 7 ∧ left .triangleList .front front = some 3 ∧ left .triangleList .back front = some 7 ∧ left .triangleList .none back = some 3
+
+#guard points_write_the_stencil
 
 /-- spec 067 FR6: of two triangles beside each other every pixel runs the shader once, also where both could have it: what only another rasterizer has writes nothing. -/
 def edges_run_once : Bool :=

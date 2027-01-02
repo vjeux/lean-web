@@ -104,7 +104,7 @@ def held? (R : Ready) (j : Json) : Except String (Option Json) := do
   return some (.obj [("holds", .bool (holds R))])
 
 def main (args : List String) : IO UInt32 := do
-  match args, ready with
+  match args, ready () with
   | _, .error why => IO.eprintln why; return 2
   | [], .ok R => Protocol.serveFrom ([] : Kept) fun kept j => do
     if let some said := ← held? R j then return pure (said, kept)

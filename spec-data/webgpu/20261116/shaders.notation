@@ -1,13 +1,17 @@
 # What WebGPU's steps ask of a shader (spec 010 FR2, spec 026): entry points, resources, inputs and outputs, constants (§10.1, WGSL §13).
 #
-# `TheInterfaceOfAModule` has all of it, an operation of the host over `Shaders.Wgsl.describe`. A module keeps it in the device's list, so it is made once.
+# `TheInterfaceOfAModule` has all of it, an operation of the host over `Shaders.Wgsl.describe`. A module keeps it, so it is made once.
 
 helper shader-module-creation: “shader module creation” with a WGSL source (WGSL §2.1): what is asked of the module is made once and kept
 
   operation ModuleOf(module)
-    let device = module.[[device]]
-    if MapHas(device.[[modules]], module) is false then set device.[[modules]][module] = TheInterfaceOfAModule(DescriptorOf(module)["code"])
-    return device.[[modules]][module]
+    if module.[[interface of its code]] is null then set module.[[interface of its code]] = TheInterfaceOfAModule(DescriptorOf(module)["code"])
+    return module.[[interface of its code]]
+
+helper shader-module-creation: what the steps above keep, null until somebody asks
+
+  fields GPUShaderModule
+    [[interface of its code]]: (null | Record) default null
 
 helper dom-gpudevice-createshadermodule: “any error that results from shader module creation with the WGSL source _code_, or null if no errors occurred”
 

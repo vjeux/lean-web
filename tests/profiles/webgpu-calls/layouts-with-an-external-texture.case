@@ -1,0 +1,9 @@
+# not yet: firefox
+# A bind group layout can have an external texture (WebGPU §8.1). Firefox has none, and makes an error for each such layout. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 2 2027.
+
+{"features":[],"calls":[["_","device","createBindGroupLayout",[{"entries":[{"binding":0,"visibility":2,"externalTexture":{}}]}]]]}
+
+standard, chromium:
+{"gives":{"is":"GPUBindGroupLayout","label":""}}
+firefox:
+{"error":"GPUValidationError","gives":{"is":"GPUBindGroupLayout","label":""}}

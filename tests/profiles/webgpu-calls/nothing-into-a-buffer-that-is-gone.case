@@ -1,0 +1,9 @@
+# not yet: firefox
+# A buffer that is written to must not be destroyed, also where nothing is written (WebGPU §19.2, writeBuffer). Firefox makes no error when there are no bytes. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["buffer","device","createBuffer",[{"size":8,"usage":8}]],["_","buffer","destroy",[]],["_","queue","writeBuffer",[{"$":"buffer"},0,{"bytes":""}]]]}
+
+standard, chromium:
+{"error":"GPUValidationError","gives":"undefined"}
+firefox:
+{"gives":"undefined"}

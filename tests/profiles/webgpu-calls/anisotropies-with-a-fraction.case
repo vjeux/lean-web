@@ -1,0 +1,9 @@
+# not yet: chromium
+# The `maxAnisotropy` of a sampler is `[Clamp] unsigned short` (WebGPU §7.1.1), so a number with a fraction becomes the integer that is nearest, and of two the even one (Web IDL, §3.3.3 and §3.2.4.9): 1.5 is 2, for which the filters have to be linear. Chromium cuts the fraction off: 1.5 is 1 there, and 0.6 is 0 and an error, where it is 1. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 2 2027.
+
+{"features":[],"calls":[["_","device","createSampler",[{"maxAnisotropy":1.5}]]]}
+
+standard, firefox:
+{"error":"GPUValidationError","gives":{"is":"GPUSampler","label":""}}
+chromium:
+{"gives":{"is":"GPUSampler","label":""}}

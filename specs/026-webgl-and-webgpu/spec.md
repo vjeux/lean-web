@@ -92,17 +92,17 @@ theorem invalid_executes_nothing (d : Device) (cb : CommandBuffer) :
 | FR4 | `TODO suite webgl-cts/conformance/textures`, `TODO suite webgl-cts/conformance/reading` | conformance |
 | FR5 | `TODO suite webgl-cts/conformance/extensions`, `TODO suite webgl-cts/conformance2/extensions` | conformance |
 | FR6 | `TODO suite webgl-cts/conformance/context` (context loss); `TODO theorem Web.Gpu.lost_draws_nothing` | conformance, proof |
-| FR7 | `Web.Gpu.Page.buffers_are_mapped_and_copied` (an adapter gives one device); `TODO suite webgpu-cts/api/operation/adapter`, `TODO suite webgpu-cts/api/operation/device` | unit, conformance |
-| FR8 | `Web.InfraTest.requirements_are_run` (what is required is asked, met and unmet, with the steps of §3.1.2), `Web.Gpu.Page.requirements_make_errors`, `Web.Gpu.Page.ranges_end_and_do_not_overlap`, `Web.Gpu.NamesTest.names_are_those_of_the_interface`; `theorem Web.Gpu.Memory.write_eq`, `theorem Web.Gpu.Memory.read_eq` (the pages of a buffer are its bytes); `TODO suite webgpu-cts/api/validation`; `TODO theorem Web.Gpu.mapping_exclusive` | unit, conformance, proof |
-| FR9 | `Web.Gpu.Page.dispatches_run_their_shader`, `Web.Gpu.Page.passes_draw_triangles`, `Web.Gpu.Page.views_clear_in_their_format`, `Web.Gpu.Page.passes_write_their_times`; `TODO suite webgpu-cts/api/operation`; `TODO theorem Web.Gpu.invalid_executes_nothing` | unit, conformance, proof |
+| FR7 | `Web.Gpu.Page.buffers_are_mapped_and_copied` (an adapter gives one device); `suite webgpu-cts` (api/operation/adapter and api/operation/device) | unit, conformance |
+| FR8 | `Web.InfraTest.requirements_are_run` (what is required is asked, met and unmet, with the steps of §3.1.2), `Web.Gpu.Page.requirements_make_errors`, `Web.Gpu.Page.ranges_end_and_do_not_overlap`, `Web.Gpu.NamesTest.names_are_those_of_the_interface`; `Web.Gpu.Page.clear_colors_are_held_to_their_type`; `theorem Web.Gpu.Memory.write_eq`, `theorem Web.Gpu.Memory.read_eq` (the pages of a buffer are its bytes); `suite webgpu-cts` (api/validation); `TODO theorem Web.Gpu.mapping_exclusive` | unit, conformance, proof |
+| FR9 | `Web.Gpu.Page.dispatches_run_their_shader`, `Web.Gpu.Page.passes_draw_triangles`, `Web.Gpu.Page.views_clear_in_their_format`, `Web.Gpu.Page.passes_write_their_times`, `Web.Gpu.Page.passes_that_never_began_end`; `theorem Web.Gpu.bytes_of_a_part`; `suite webgpu-cts` (api/operation; cases of it and of web_platform that have not run yet say so); `TODO theorem Web.Gpu.invalid_executes_nothing` | unit, conformance, proof |
 | FR10 | `TODO promise_ordering_cases` | unit |
-| FR11 | `TODO suite webgpu-cts/api/validation/error_scope` | conformance |
-| FR12 | `Web.Gpu.Page.canvases_have_textures`, `Web.Gpu.Page.pixels_are_divided_by_their_alpha`, `Web.Gpu.Page.frames_are_imported`, `Web.Gpu.Page.frames_have_the_size_in_which_they_are_shown`; `TODO suite webgpu-cts/web_platform` | unit, conformance |
-| FR13 | `TODO suite webgpu-cts/api/validation/capability_checks` | conformance |
+| FR11 | `suite webgpu-cts` (api/validation/error_scope) | conformance |
+| FR12 | `Web.Gpu.Page.canvases_have_textures`, `Web.Gpu.Page.pixels_are_divided_by_their_alpha`, `Web.Gpu.Page.frames_are_imported`, `Web.Gpu.Page.frames_have_the_size_in_which_they_are_shown`; `suite webgpu-cts` (web_platform) | unit, conformance |
+| FR13 | `suite webgpu-cts` (api/validation/capability_checks) | conformance |
 | FR14 | `TODO theorem Web.Gpu.draws_logged` | proof |
-| FR15 | `TODO profiles_expose_their_browsers` (each browser run on the pinned build) | differential |
+| FR15 | `xtask conformance webgpu-calls`, `calls_of_a_profile_are_held_to_their_file`, `browsers_are_held_to_the_files_of_calls`, `each_row_is_found_by_its_own_case` (what each browser does otherwise than the text, by running it); `TODO profiles_expose_their_browsers` (each browser run on the pinned build) | conformance, differential, unit |
 | FR16 | `review: phase order; getContext answers null where the API is not yet on main` | review |
-| FR17 | `TODO xtask conformance webgl-cts`, `TODO xtask conformance webgpu-cts`, `TODO suite wpt/webgpu`, `TODO suite wpt/webgl` | conformance |
+| FR17 | `xtask conformance webgpu-cts`, `xtask differential webgpu` (programs of calls that nobody wrote, in Chromium, Firefox and our page), `other_answers_are_refused`, `programs_name_what_there_is`; `TODO xtask conformance webgl-cts`, `TODO suite wpt/webgpu`, `TODO suite wpt/webgl` | conformance, differential, unit |
 | FR18 | `TODO theorem Web.Gpu.gl_errors_sticky`, `TODO theorem Web.Gpu.invalid_executes_nothing`, `TODO theorem Web.Gpu.mapping_exclusive`, `TODO theorem Web.Gpu.draws_logged`, `TODO theorem Web.Gpu.lost_draws_nothing` | proof |
 
 ## Decision log

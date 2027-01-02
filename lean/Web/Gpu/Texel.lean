@@ -24,11 +24,20 @@ def componentOf (v : Value M) : Option Dyadic := match scalarOf.dyadicOf v, v wi
   | none, .math (.frac q _) => some (Raster.Real.quotient 64 (q.num : Dyadic) (q.den : Dyadic)).high
   | none, _ => none
 
+/-- The same for a component that can be an infinity, as one of a clear color beyond `f32` is. -/
+def floatOf (v : Value M) : Option Approx := match componentOf v, v with
+  | some x, _ => some (.ofFloat x)
+  | none, .num x => match Ecma.Machine.extendedValue x with
+    | some .posInf => some (.float (.infinity false) none none)
+    | some .negInf => some (.float (.infinity true) none none)
+    | _ => none
+  | none, _ => none
+
 /-- The four numbers of a WGSL value of the steps. -/
 def componentsOf (σ : M.Store) (v : Ref) : Option (List Approx) := match M.field σ v n%"type", M.field σ v n%"components" with
   | .str type, .list r => (M.elems σ r).mapM fun
     | n => match text type with
-      | "f32" => (componentOf n).map .ofFloat
+      | "f32" => floatOf n
       | _ => (scalarOf.integerOf n).map .ofInt
   | _, _ => none
 

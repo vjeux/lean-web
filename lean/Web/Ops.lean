@@ -189,6 +189,9 @@ def nextWork : Op M (State M) := fun _ σ s => match s.turn with
 
 /-! ## The task queues (HTML §8.1.7) -/
 
+/-- `IsWebGPUSupported ( )`: “the user agent supports the WebGPU feature in its current configuration” (HTML §4.12.5), as Chromium 159 and Firefox 162 do. -/
+def isWebGPUSupported : Op M (State M) := fun _ σ s => .value (.bool true) σ s
+
 /-- `IsAnyTaskRunnable ( )`: “If the event loop has a task queue with at least one runnable task” (event loop processing model,
 step 2) -/
 def isAnyTaskRunnable : Op M (State M) := fun _ σ s => .value (.bool (!s.tasks.isEmpty || s.mail.any (·.box.enabled))) σ s
@@ -622,7 +625,7 @@ def named (alg : AlgId) : List (Name × Op M (State M)) → Option (Op M (State 
 
 /-- The operations without arguments. -/
 def noArgs : List (Name × Op M (State M)) :=
-  [(n%"NextWork", nextWork), (n%"IsAnyTaskRunnable", isAnyTaskRunnable), (n%"TheChosenTaskQueue", theChosenTaskQueue),
+  [(n%"NextWork", nextWork), (n%"IsAnyTaskRunnable", isAnyTaskRunnable), (n%"IsWebGPUSupported", isWebGPUSupported), (n%"TheChosenTaskQueue", theChosenTaskQueue),
    (n%"HasAMicrotask", hasAMicrotask), (n%"DequeueAMicrotask", dequeueAMicrotask), (n%"LeaveTheCause", leaveTheCause),
    (n%"UnsafeSharedCurrentTime", unsafeSharedCurrentTime), (n%"TheJustQueuedTask", theJustQueuedTask),
    (n%"ThePageToOpen", thePageToOpen), (n%"#registersForCleanup", registersForCleanup), (n%"#currentTime", currentTime),

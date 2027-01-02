@@ -147,14 +147,13 @@ prose allowed-texture-usages: A `GPUDevice`'s allowed texture usages are:
 prose texture-subresources: One texture consists of one or more texture subresources, each uniquely identified by a mipmap level and, for `2d` textures only, array layer and aspect.
 
   operation SubresourcesOfATexture(texture)
-    let kept = texture.[[device]].[[subresources]]
-    if MapHas(kept, texture) is true then return kept[texture]
+    if texture.[[subresources]] is not null then return texture.[[subresources]]
     let subresources = « »
     for each mipLevel in IntegersBetween(0, texture.[[mipLevelCount]] - 1)
       for each arrayLayer in IntegersBetween(0, ArrayLayerCount(texture) - 1)
         for each aspect in AspectsOfTheFormat(texture.[[format]])
           #append(texture subresource { [[texture]]: texture, [[mipLevel]]: mipLevel, [[arrayLayer]]: arrayLayer, [[aspect]]: aspect }, subresources)
-    set kept[texture] = subresources
+    set texture.[[subresources]] = subresources
     return subresources
 
 prose aspect: Each subresource has an aspect. Color textures have just one aspect: color. Depth-or-stencil format textures may have multiple aspects: a depth aspect, a stencil aspect, or both, and may be used in special ways, such as in `depthStencilAttachment` and in *"depth"* bindings.
@@ -226,24 +225,20 @@ prose texture-view-aliasing: Two `GPUTextureView` objects are texture-view-alias
 prose texel-block-width: The texel block width and texel block height specifies the dimension of one texel block.
 
   operation TexelBlockWidth(format)
-    for each row in #tableRows(~packed-formats/table-1~)
-      if row.[[Format]] is format then return row.[[Texel block width/height]][0]
-    return 1
+    if not #isInTable(~packed-formats/table-1~, "Format", format) then return 1
+    return (the row in #tableRows(~packed-formats/table-1~) satisfying (row.[[Format]] is format)).[[Texel block width/height]][0]
 
 prose texel-block-height: The texel block width and texel block height specifies the dimension of one texel block.
 
   operation TexelBlockHeight(format)
-    for each row in #tableRows(~packed-formats/table-1~)
-      if row.[[Format]] is format then return row.[[Texel block width/height]][1]
-    return 1
+    if not #isInTable(~packed-formats/table-1~, "Format", format) then return 1
+    return (the row in #tableRows(~packed-formats/table-1~) satisfying (row.[[Format]] is format)).[[Texel block width/height]][1]
 
 prose texel-block-copy-footprint: The texel block copy footprint of an aspect of a `GPUTextureFormat` is the number of bytes one texel block occupies during a texel copy, if applicable.
 
   operation TexelBlockCopyFootprint(format)
-    for each row in #tableRows(~packed-formats/table-1~)
-      if row.[[Format]] is format then return row.[[Texel block copy footprint (Bytes)]]
-    for each row in #tableRows(~plain-color-formats/table-1~)
-      if row.[[Format]] is format then return row.[[Texel block copy footprint (Bytes)]]
+    if #isInTable(~packed-formats/table-1~, "Format", format) then return #tableValue(~packed-formats/table-1~, "Format", format, "Texel block copy footprint (Bytes)")
+    if #isInTable(~plain-color-formats/table-1~, "Format", format) then return #tableValue(~plain-color-formats/table-1~, "Format", format, "Texel block copy footprint (Bytes)")
     for each row in #tableRows(~depth-formats/table-1~)
       if row.[[Format]] is format and row.[[Aspect-specific format]] is format then return row.[[Texel block copy footprint (Bytes)]]
     return ~not applicable~
@@ -260,22 +255,23 @@ prose renderable: A format is renderable if it is either a color renderable form
 prose color-renderable-format: If a format is listed in § 26.1.1 Plain color formats with `RENDER_ATTACHMENT` capability, it is a color renderable format. Any other format is not a color renderable format.
 
   operation IsAColorRenderableFormat(format, device)
-    if some row in #tableRows(~plain-color-formats/table-1~) satisfies (row.[[Format]] is format and AllowsTheUse(row.[[RENDER_ATTACHMENT]], device) is true) then return true
-    return false
+    if not #isInTable(~plain-color-formats/table-1~, "Format", format) then return false
+    return AllowsTheUse(#tableValue(~plain-color-formats/table-1~, "Format", format, "RENDER_ATTACHMENT"), device)
 
 helper color-renderable-format: “Assert: _format_ is a color renderable format.”, where no device is given (§17.1.1.1): whoever asks has held it against the device before
 
   operation IsColorRenderableOnSomeDevice(format)
-    if some row in #tableRows(~plain-color-formats/table-1~) satisfies (row.[[Format]] is format and row.[[RENDER_ATTACHMENT]] is not ~empty~) then return true
-    return false
+    if not #isInTable(~plain-color-formats/table-1~, "Format", format) then return false
+    if #tableValue(~plain-color-formats/table-1~, "Format", format, "RENDER_ATTACHMENT") is ~empty~ then return false
+    return true
 
 prose blendable: A renderable format is also blendable if it can be used with render pipeline blending. See § 26.1 Texture Format Capabilities.
 
   operation IsBlendable(format, device)
-    if some row in #tableRows(~plain-color-formats/table-1~) satisfies (row.[[Format]] is format and AllowsTheUse(row.[[blendable]], device) is true) then return true
-    return false
+    if not #isInTable(~plain-color-formats/table-1~, "Format", format) then return false
+    return AllowsTheUse(#tableValue(~plain-color-formats/table-1~, "Format", format, "blendable"), device)
 
-helper plain-color-formats: what a cell of the table says of a capability: “✓”, nothing, or “If *"texture-formats-tier1"* is enabled”, which is the name of the feature here
+helper color-renderable-format: what a cell of the table in §26.1.1 says of a capability: “✓”, nothing, or “If *"texture-formats-tier1"* is enabled”, which is the name of the feature here
 
   operation AllowsTheUse(cell, device)
     if cell is ~empty~ then return false
@@ -312,10 +308,8 @@ prose filterable: A format is filterable if it supports the `GPUTextureSampleTyp
 helper filterable: “the `GPUTextureSampleType`s for _format_ (defined in § 26.1 Texture Format Capabilities)”
 
   operation SampleTypesOf(format)
-    for each row in #tableRows(~plain-color-formats/table-1~)
-      if row.[[Format]] is format then return row.[[GPUTextureSampleType]]
-    for each row in #tableRows(~packed-formats/table-1~)
-      if row.[[Format]] is format then return row.[[GPUTextureSampleType]]
+    if #isInTable(~plain-color-formats/table-1~, "Format", format) then return (the row in #tableRows(~plain-color-formats/table-1~) satisfying (row.[[Format]] is format)).[[GPUTextureSampleType]]
+    if #isInTable(~packed-formats/table-1~, "Format", format) then return (the row in #tableRows(~packed-formats/table-1~) satisfying (row.[[Format]] is format)).[[GPUTextureSampleType]]
     for each row in #tableRows(~depth-formats/table-1~)
       if row.[[Format]] is format then return row.[[GPUTextureSampleType]]
     return « »
@@ -562,9 +556,10 @@ prose compressed-format: A compressed format is any format with a block size gre
 prose aspect-specific-format: Aspect-specific format
 
   operation AspectSpecificFormat(format, aspect)
-    let meant = SetOfAspects(aspect)
-    for each row in #tableRows(~depth-formats/table-1~)
-      if row.[[Format]] is format and meant contains row.[[Aspect]] then return row.[[Aspect-specific format]]
+    if not #isInTable(~plain-color-formats/table-1~, "Format", format) then
+      let meant = SetOfAspects(aspect)
+      for each row in #tableRows(~depth-formats/table-1~)
+        if row.[[Format]] is format and meant contains row.[[Aspect]] then return row.[[Aspect-specific format]]
     if aspect is "all" then return format
     return null
 
@@ -639,6 +634,32 @@ prose encoder-state-locked: The encoder cannot be used, because it is locked by 
 
   fields GPUCommandEncoder
     [[pass that locks it]]: (null | Object) default null
+
+helper encoder-state-locked: “Any command issued in this state invalidates the encoder.”, and whether one was, or one with something that is invalid (docs/spec-issues/webgpu-names.md, row 72)
+
+  fields GPUCommandEncoder
+    [[was used in vain]]: Boolean default false
+
+helper encoder-state-locked: the same of a pass, whose end tells it to its encoder
+
+  fields GPUComputePassEncoder
+    [[was used in vain]]: Boolean default false
+
+helper encoder-state-locked: and of a render pass
+
+  fields GPURenderPassEncoder
+    [[was used in vain]]: Boolean default false
+
+helper abstract-opdef-valid-to-use-with: what an encoder or a pass keeps of an object that is invalid
+
+  operation ItWasUsedInVain(user)
+    if user is an Object then
+      if user has slot [[was used in vain]] then set user.[[was used in vain]] = true
+
+helper encoder-state-locked: the passes that were asked for after that, while another one had locked the encoder
+
+  fields GPUCommandEncoder
+    [[passes that never began]]: List of Object default « »
 
 prose dom-gpu-wgsllanguagefeatures: The names of supported WGSL language extensions. Supported language extensions are automatically enabled.
 

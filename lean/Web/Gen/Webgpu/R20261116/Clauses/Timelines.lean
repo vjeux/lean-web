@@ -351,6 +351,70 @@ def «ResourcesOfAPass» : Alg :=
         .return_ 0x06 (.var n%"resources")] }
 
 set_option exponentiation.threshold 16777216 in
+def «ViewsAndQuerySetsOfAPass» : Alg :=
+  { id := n%"ViewsAndQuerySetsOfAPass",
+    clause := n%"abstract-opdef-gpurenderpassdescriptor-valid-usage",
+    params := [{ name := n%"descriptor" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"found" (.list []),
+        .forEach 0x02 n%"attachment"
+          (.call n%"NonNullValuesOf"
+            [.call n%"ItsValueOrNoItems" [.var n%"descriptor", .lit (.string u%"colorAttachments")]])
+          [
+            .act 0x0201 .append
+              [.call n%"ItemAt" [.var n%"attachment", .lit (.string u%"view")], .var n%"found"],
+            .if_ 0x0202
+              (.not
+                (.is
+                  (.call n%"ItsValueOrNull" [.var n%"attachment", .lit (.string u%"resolveTarget")])
+                  (.lit .null)))
+              [
+                .act 0x020200 .append
+                  [
+                    .call n%"ItemAt" [.var n%"attachment", .lit (.string u%"resolveTarget")],
+                    .var n%"found"]] []],
+        .if_ 0x03
+          (.not
+            (.is
+              (.call n%"ItsValueOrNull"
+                [.var n%"descriptor", .lit (.string u%"depthStencilAttachment")]) (.lit .null)))
+          [
+            .act 0x0300 .append
+              [
+                .call n%"ItemAt"
+                  [
+                    .call n%"ItemAt"
+                      [.var n%"descriptor", .lit (.string u%"depthStencilAttachment")],
+                    .lit (.string u%"view")],
+                .var n%"found"]] [],
+        .if_ 0x04
+          (.not
+            (.is
+              (.call n%"ItsValueOrNull" [.var n%"descriptor", .lit (.string u%"occlusionQuerySet")])
+              (.lit .null)))
+          [
+            .act 0x0400 .append
+              [
+                .call n%"ItemAt" [.var n%"descriptor", .lit (.string u%"occlusionQuerySet")],
+                .var n%"found"]] [],
+        .if_ 0x05
+          (.not
+            (.is
+              (.call n%"ItsValueOrNull" [.var n%"descriptor", .lit (.string u%"timestampWrites")])
+              (.lit .null)))
+          [
+            .act 0x0500 .append
+              [
+                .call n%"ItemAt"
+                  [
+                    .call n%"ItemAt" [.var n%"descriptor", .lit (.string u%"timestampWrites")],
+                    .lit (.string u%"querySet")],
+                .var n%"found"]] [],
+        .return_ 0x06 (.var n%"found")] }
+
+set_option exponentiation.threshold 16777216 in
 def «WithViewsAsItsAttachments» : Alg :=
   { id := n%"WithViewsAsItsAttachments",
     clause := n%"dom-gpurenderpasscolorattachment-view",
@@ -423,12 +487,7 @@ def «CreateADeviceAllocationOfZeros» : Alg :=
         .let_ 0x01 n%"allocation" (.call n%"AnAllocationOfZeros" [.var n%"object"]),
         .if_ 0x02 (.is (.var n%"allocation") (.lit (.enum n%"failure")))
           [.return_ 0x0200 (.lit (.enum n%"failure"))] [],
-        .perform 0x03
-          (.call n%"SetItemAt"
-            [
-              .field (.field (.var n%"object") n%"device") n%"allocations",
-              .var n%"object",
-              .var n%"allocation"]),
+        .set 0x03 (.field (.var n%"object") n%"allocation") (.var n%"allocation"),
         .return_ 0x04 (.lit (.enum n%"unused"))] }
 
 def «AnAllocationOfZeros» : Alg :=
@@ -577,11 +636,7 @@ def «AllocationOf» : Alg :=
     clause := n%"gpubuffer",
     params := [{ name := n%"object" }],
     quantities := true,
-    body := .steps
-      [
-        .return_ 0x01
-          (.call n%"ItemAt"
-            [.field (.field (.var n%"object") n%"device") n%"allocations", .var n%"object"])] }
+    body := .steps [.return_ 0x01 (.field (.var n%"object") n%"allocation")] }
 
 def «ContentsOfTheBuffer» : Alg :=
   { id := n%"ContentsOfTheBuffer",
@@ -737,10 +792,10 @@ def «BytesOfTheElements» : Alg :=
       [
         .let_ 0x01 n%"size" (.call n%"SizeOfTheElementType" [.var n%"elementType"]),
         .return_ 0x02
-          (.prim .listPrefix
+          (.call n%"BytesOfASequence"
             [
-              .prim .listFrom
-                [.call n%"BytesOf" [.var n%"sequence"], .prim .mul [.var n%"offset", .var n%"size"]],
+              .var n%"sequence",
+              .prim .mul [.var n%"offset", .var n%"size"],
               .prim .mul [.var n%"count", .var n%"size"]])] }
 
 def «ArrayLayerOf» : Alg :=
@@ -999,12 +1054,10 @@ def «SetTexelBlock» : Alg :=
             .if_ 0x04 (.isA (.var n%"block") (.record n%"texel block"))
               [
                 .set 0x0401 (.var n%"block")
-                  (.prim .listPrefix
+                  (.call n%"BytesOfASequence"
                     [
-                      .prim .listFrom
-                        [
-                          .call n%"BytesOf" [.field (.var n%"block") n%"source"],
-                          .field (.var n%"block") n%"offset"],
+                      .field (.var n%"block") n%"source",
+                      .field (.var n%"block") n%"offset",
                       .field (.var n%"image") n%"size"])] []],
         .perform 0x05
           (.call n%"WriteToMemory"
@@ -1177,14 +1230,8 @@ def «ADeviceObject» : Alg :=
               n%"valid",
               n%"executing",
               n%"content device",
-              n%"allocations",
-              n%"subresources",
-              n%"modules",
-              n%"descriptors",
-              n%"drawing buffers",
-              n%"queries",
+              n%"buffers",
               n%"imports",
-              n%"external images",
               n%"steps that wait",
               n%"Realm",
               n%"features",
@@ -1194,13 +1241,7 @@ def «ADeviceObject» : Alg :=
               .lit (.bool true),
               .lit .null,
               .lit .null,
-              .call n%"MapOf" [],
-              .call n%"MapOf" [],
-              .call n%"MapOf" [],
-              .call n%"MapOf" [],
-              .call n%"MapOf" [],
-              .call n%"MapOf" [],
-              .call n%"MapOf" [],
+              .list [],
               .call n%"MapOf" [],
               .list [],
               .prim .currentRealm [],
@@ -1244,12 +1285,24 @@ def «PrepareAPassEncoder» : Alg :=
             [.var n%"pass", .var n%"commandEncoder", .var n%"descriptor"]),
         .set 0x02 (.field (.var n%"pass") n%"command_encoder") (.var n%"commandEncoder"),
         .perform 0x03 (.call n%"GiveTheFirstValuesOfTheirDescriptions" [.var n%"pass"]),
-        .if_ 0x04 (.hasSlot (.var n%"pass") n%"occlusion_query_set")
+        .if_ 0x04
+          (.and
+            [
+              .is (.field (.var n%"commandEncoder") n%"state") (.lit (.string u%"locked")),
+              .is (.field (.var n%"commandEncoder") n%"was used in vain") (.lit (.bool true))])
           [
-            .set 0x0401 (.field (.var n%"pass") n%"occlusion_query_set") (.lit .null),
-            .set 0x0402 (.field (.var n%"pass") n%"attachment_size")
+            .act 0x0400 .append
+              [.var n%"pass", .field (.var n%"commandEncoder") n%"passes that never began"]] [],
+        .if_ 0x05
+          (.exists_ n%"own" (.call n%"ViewsAndQuerySetsOfAPass" [.var n%"descriptor"])
+            (.is (.field (.var n%"own") n%"valid") (.lit (.bool false))))
+          [.perform 0x0500 (.call n%"ItWasUsedInVain" [.var n%"pass"])] [],
+        .if_ 0x06 (.hasSlot (.var n%"pass") n%"occlusion_query_set")
+          [
+            .set 0x0601 (.field (.var n%"pass") n%"occlusion_query_set") (.lit .null),
+            .set 0x0602 (.field (.var n%"pass") n%"attachment_size")
               (.record n%"Record" [n%"width", n%"height"] [.lit (.math 0 1), .lit (.math 0 1)])] [],
-        .return_ 0x05 (.lit (.enum n%"unused"))] }
+        .return_ 0x07 (.lit (.enum n%"unused"))] }
 
 def «MakeItOfTheDeviceOf» : Alg :=
   { id := n%"MakeItOfTheDeviceOf",
@@ -1455,11 +1508,19 @@ def «DescriptorOf» : Alg :=
     clause := n%"abstract-opdef-default-pipeline-layout",
     params := [{ name := n%"object" }],
     quantities := true,
+    body := .steps [.return_ 0x01 (.field (.var n%"object") n%"descriptor of its creation")] }
+
+def «KeepTheDescriptor» : Alg :=
+  { id := n%"KeepTheDescriptor",
+    clause := n%"abstract-opdef-create-a-new-webgpu-object",
+    params := [{ name := n%"device" }, { name := n%"object" }, { name := n%"descriptor" }],
+    quantities := true,
     body := .steps
       [
-        .return_ 0x01
-          (.call n%"ItemAt"
-            [.field (.field (.var n%"object") n%"device") n%"descriptors", .var n%"object"])] }
+        .set 0x01 (.field (.var n%"object") n%"descriptor of its creation") (.var n%"descriptor"),
+        .if_ 0x02 (.isA (.var n%"object") (.withSlot n%"GPUBuffer"))
+          [.act 0x0200 .append [.var n%"object", .field (.var n%"device") n%"buffers"]] [],
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
 
 def «TheDeviceTimelineOf» : Alg :=
   { id := n%"TheDeviceTimelineOf",

@@ -1,0 +1,9 @@
+# not yet: firefox
+# A bundle that says `depthReadOnly` takes no pipeline that writes a depth, and with `stencilReadOnly` none that writes a stencil (WebGPU §17.2.1, `setPipeline()`, and §18.1.1). Firefox takes both. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 2 2027.
+
+{"features":[],"calls":[["module","device","createShaderModule",[{"code":"@vertex fn v() -> @builtin(position) vec4f { return vec4f(0, 0, 0, 1); }"}]],["pipeline","device","createRenderPipeline",[{"layout":"auto","vertex":{"module":{"$":"module"}},"depthStencil":{"format":"depth24plus","depthCompare":"always","depthWriteEnabled":true}}]],["bundles","device","createRenderBundleEncoder",[{"colorFormats":[],"depthStencilFormat":"depth24plus","depthReadOnly":true}]],["_","bundles","setPipeline",[{"$":"pipeline"}]],["bundle","bundles","finish",[]]]}
+
+standard, chromium:
+{"error":"GPUValidationError","gives":{"is":"GPURenderBundle","label":""}}
+firefox:
+{"gives":{"is":"GPURenderBundle","label":""}}

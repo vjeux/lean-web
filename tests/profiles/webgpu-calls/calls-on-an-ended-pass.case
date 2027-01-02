@@ -1,0 +1,10 @@
+# not yet: chromium
+# A pass that has ended makes an error of every further call, at once (WebGPU §13.1, validate the encoder state). Chromium makes one only for a second `end()`. It keeps the others until `finish()` of the
+# encoder. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["encoder","device","createCommandEncoder",[]],["pass","encoder","beginComputePass",[]],["_","pass","end",[]],["_","pass","pushDebugGroup",["a"]]]}
+
+standard, firefox:
+{"error":"GPUValidationError","gives":"undefined"}
+chromium:
+{"gives":"undefined"}

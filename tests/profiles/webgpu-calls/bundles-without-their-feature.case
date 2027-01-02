@@ -1,0 +1,9 @@
+# not yet: firefox
+# A format whose feature the device has not is a *TypeError* for an encoder of a bundle too (WebGPU §18.1.1, §6.3.1). Firefox gives an encoder and makes an error of the device. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["_","device","createRenderBundleEncoder",[{"colorFormats":["etc2-rgb8unorm"]}]]]}
+
+standard, chromium:
+{"throws":"TypeError"}
+firefox:
+{"error":"GPUValidationError","gives":{"is":"GPURenderBundleEncoder","label":""}}

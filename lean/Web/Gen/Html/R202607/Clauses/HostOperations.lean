@@ -7,6 +7,12 @@ namespace Web.Gen.Html.R202607
 
 open Ecma Ecma.Notation
 
+def «IsWebGPUSupported» : Alg :=
+  { id := n%"IsWebGPUSupported",
+    clause := n%"dom-canvas-getcontext",
+    quantities := true,
+    body := .hostDefined }
+
 def «TheJustQueuedTask» : Alg :=
   { id := n%"TheJustQueuedTask",
     clause := n%"queue-a-details-toggle-event-task",

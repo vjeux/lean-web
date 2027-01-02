@@ -1,0 +1,9 @@
+# not yet: firefox
+# A pipeline that makes its coverage of the alpha of the first target needs a format with an alpha there (WebGPU §10.3.1). Firefox takes `r8unorm`. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["module","device","createShaderModule",[{"code":"@vertex fn v() -> @builtin(position) vec4f { return vec4f(0, 0, 0, 1); } @fragment fn f() -> @location(0) vec4f { return vec4f(1); }"}]],["_","device","createRenderPipeline",[{"layout":"auto","vertex":{"module":{"$":"module"}},"multisample":{"count":4,"alphaToCoverageEnabled":true},"fragment":{"module":{"$":"module"},"targets":[{"format":"r8unorm"}]}}]]]}
+
+standard, chromium:
+{"error":"GPUValidationError","gives":{"is":"GPURenderPipeline","label":""}}
+firefox:
+{"gives":{"is":"GPURenderPipeline","label":""}}

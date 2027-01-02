@@ -318,8 +318,7 @@ prose ordered-map: An ordered map, or sometimes just *"map"*, is a specification
 helper map-entry: the entry of a map with a key
 
   operation EntryWithKey(map, key)
-    for each entry in map.[[entries]] satisfying (entry.[[key]] is key)
-      return entry
+    if some entry in map.[[entries]] satisfies (entry.[[key]] is key) then return the entry in map.[[entries]] satisfying (entry.[[key]] is key)
     if key is a List or key is a tuple then
       for each entry in map.[[entries]]
         if AreTheSame(entry.[[key]], key) is true then return entry

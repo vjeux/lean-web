@@ -1,0 +1,9 @@
+# not yet: firefox
+# A view in a format whose feature the device has not is a *TypeError* (WebGPU §6.2.1, §6.3.1). Firefox gives a view and makes an error of the device. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["texture","device","createTexture",[{"size":[4,4],"format":"rgba8unorm","usage":4}]],["_","texture","createView",[{"format":"etc2-rgb8unorm"}]]]}
+
+standard, chromium:
+{"throws":"TypeError"}
+firefox:
+{"error":"GPUValidationError","gives":{"is":"GPUTextureView","label":""}}

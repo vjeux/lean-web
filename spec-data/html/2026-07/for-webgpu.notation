@@ -126,3 +126,17 @@ helper dom-canvas-getcontext: “the result of following the instructions given 
 
   operation FollowTheCanvasRenderingOfWebGPU(canvas, options)
     return CreateAWebgpuContextOnACanvas(canvas)
+
+helper dom-context-2d-drawimage: the bitmap of a canvas or of an `ImageBitmap`, for who reads it: “When the "bitmap" is read from an `HTMLCanvasElement` or `OffscreenCanvas` with a `GPUCanvasContext` context” (WebGPU §21.3), WebGPU says what is there
+
+  operation TheBitmapOf(object)
+    if object is an Object with slot [[rendering context]] then
+      if object.[[rendering context]] is an Object with slot [[GPUCanvasContext]] then return HTMLSpecificationHooks(object.[[rendering context]])
+    return object.[[bitmap]]
+
+helper the-canvas-element: “Follow the behavior defined in WebGPU”, where the size of a canvas is set (WebGPU §21.4). The blank bitmap that the canvas has of its own only keeps its size
+
+  operation FollowTheResizingOfWebGPU(canvas)
+    if canvas is an Object with slot [[OffscreenCanvas]] then set canvas.[[bitmap]] = TheBitmapOfANewObject(canvas.[[width]], canvas.[[height]])
+    else set canvas.[[bitmap]] = TheBitmapOfANewObject(TheNumericValueOf(canvas, "width"), TheNumericValueOf(canvas, "height"))
+    perform UpdateTheCanvasSize(canvas, canvas.[[rendering context]])

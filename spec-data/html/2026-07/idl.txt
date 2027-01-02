@@ -2679,7 +2679,7 @@ typedef (CanvasImageSource or
          Blob or
          ImageData) ImageBitmapSource;
 
-enum ImageOrientation { "from-image", "flipY" };
+enum ImageOrientation { "none", "from-image", "flipY" };
 
 enum PremultiplyAlpha { "none", "premultiply", "default" };
 
@@ -3253,4 +3253,10 @@ partial interface Window {
 interface External {
   undefined AddSearchProvider();
   undefined IsSearchProviderInstalled();
+};
+
+enum CanvasToneMappingMode { "standard", "extended" };
+
+dictionary CanvasToneMapping {
+  CanvasToneMappingMode mode = "standard";
 };

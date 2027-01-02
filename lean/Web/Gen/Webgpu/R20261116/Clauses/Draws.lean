@@ -468,7 +468,7 @@ def «ImageToDrawInto» : Alg :=
 
 def «FormatOfTheAspect» : Alg :=
   { id := n%"FormatOfTheAspect",
-    clause := n%"depth-formats",
+    clause := n%"abstract-opdef-resolving-gputextureaspect",
     params := [{ name := n%"format" }, { name := n%"aspect" }],
     quantities := true,
     body := .steps
@@ -486,14 +486,9 @@ def «WriteTheTextureToItsDrawingBuffer» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
-          (.is
-            (.call n%"MapHas"
-              [.field (.field (.var n%"texture") n%"device") n%"allocations", .var n%"texture"])
-            (.lit (.bool false))) [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
-        .let_ 0x02 n%"drawingBuffer"
-          (.call n%"ItemAt"
-            [.field (.field (.var n%"texture") n%"device") n%"drawing buffers", .var n%"texture"]),
+        .if_ 0x01 (.is (.field (.var n%"texture") n%"allocation") (.lit .null))
+          [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
+        .let_ 0x02 n%"drawingBuffer" (.field (.var n%"texture") n%"drawing buffer"),
         .if_ 0x03 (.is (.field (.var n%"drawingBuffer") n%"data") (.lit (.enum n%"none")))
           [.return_ 0x0300 (.lit (.enum n%"unused"))] [],
         .let_ 0x04 n%"data"
@@ -549,42 +544,40 @@ def «FormatOfABitmap» : Alg :=
           [.return_ 0x0100 (.lit (.string u%"rgba16float"))] [],
         .return_ 0x02 (.lit (.string u%"rgba8unorm"))] }
 
-def «ColorManagedColorOfThePixel» : Alg :=
-  { id := n%"ColorManagedColorOfThePixel",
+def «ThePictureOfTheSource» : Alg :=
+  { id := n%"ThePictureOfTheSource",
     clause := n%"dom-gpuqueue-copyexternalimagetotexture",
-    params := [{ name := n%"source" }, { name := n%"x" }, { name := n%"y" }],
+    params := [{ name := n%"source" }],
     quantities := true,
     body := .steps
       [
         .if_ 0x01 (.isA (.var n%"source") (.withSlot n%"ImageData"))
           [
-            .if_ 0x0101
+            .let_ 0x0101 n%"array" (.field (.var n%"source") n%"data"),
+            .let_ 0x0102 n%"buffer" (.field (.var n%"array") n%"ViewedArrayBuffer"),
+            .if_ 0x0103
               (.is (.field (.var n%"source") n%"pixelFormat") (.lit (.string u%"rgba-float16")))
-              [.let_ 0x010100 n%"format" (.lit (.string u%"rgba16float"))]
-              [.let_ 0x010100 n%"format" (.lit (.string u%"rgba8unorm"))],
-            .let_ 0x0102 n%"size" (.call n%"BytesOfATexelBlock" [.var n%"format"]),
-            .let_ 0x0103 n%"array" (.field (.var n%"source") n%"data"),
-            .let_ 0x0104 n%"bytes"
-              (.prim .bytesAt
+              [.let_ 0x010300 n%"type" (.lit (.string u%"float16"))]
+              [.let_ 0x010300 n%"type" (.lit (.string u%"unorm8"))],
+            .let_ 0x0104 n%"bitmap"
+              (.record n%"bitmap"
                 [
-                  .field (.field (.var n%"array") n%"ViewedArrayBuffer") n%"ArrayBufferData",
-                  .prim .add
-                    [
-                      .field (.var n%"array") n%"ByteOffset",
-                      .prim .mul
-                        [
-                          .prim .add
-                            [
-                              .prim .mul [.var n%"y", .field (.var n%"source") n%"width"],
-                              .var n%"x"],
-                          .var n%"size"]],
-                  .var n%"size"]),
-            .return_ 0x0105
-              (.record n%"color-managed color" [n%"components", n%"color space", n%"premultiplied"]
+                  n%"width",
+                  n%"height",
+                  n%"color type",
+                  n%"data",
+                  n%"color space",
+                  n%"premultiplied"]
                 [
-                  .call n%"ComponentsOfATexel" [.var n%"bytes", .var n%"format"],
+                  .field (.var n%"source") n%"width",
+                  .field (.var n%"source") n%"height",
+                  .var n%"type",
+                  .field (.var n%"buffer") n%"ArrayBufferData",
                   .field (.var n%"source") n%"colorSpace",
-                  .lit (.bool false)])] [],
+                  .lit (.bool false)]),
+            .return_ 0x0105
+              (.record n%"source picture" [n%"bitmap", n%"first byte"]
+                [.var n%"bitmap", .field (.var n%"array") n%"ByteOffset"])] [],
         .if_ 0x02
           (.or
             [
@@ -593,11 +586,26 @@ def «ColorManagedColorOfThePixel» : Alg :=
               .isA (.var n%"source") (.withSlot n%"VideoFrame")])
           [
             .return_ 0x0201
-              (.call n%"ColorOfThePixelOfABitmap"
-                [.call n%"ThePictureInTheSizeOf" [.var n%"source"], .var n%"x", .var n%"y"])] [],
+              (.record n%"source picture" [n%"bitmap", n%"first byte"]
+                [.call n%"ThePictureInTheSizeOf" [.var n%"source"], .lit (.math 0 1)])] [],
         .return_ 0x03
+          (.record n%"source picture" [n%"bitmap", n%"first byte"]
+            [.call n%"TheSourceImageOf" [.var n%"source"], .lit (.math 0 1)])] }
+
+def «ColorManagedColorOfThePixel» : Alg :=
+  { id := n%"ColorManagedColorOfThePixel",
+    clause := n%"dom-gpuqueue-copyexternalimagetotexture",
+    params := [{ name := n%"picture" }, { name := n%"x" }, { name := n%"y" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
           (.call n%"ColorOfThePixelOfABitmap"
-            [.call n%"TheSourceImageOf" [.var n%"source"], .var n%"x", .var n%"y"])] }
+            [
+              .field (.var n%"picture") n%"bitmap",
+              .field (.var n%"picture") n%"first byte",
+              .var n%"x",
+              .var n%"y"])] }
 
 def «ThePictureInTheSizeOf» : Alg :=
   { id := n%"ThePictureInTheSizeOf",
@@ -621,7 +629,7 @@ def «ThePictureInTheSizeOf» : Alg :=
 def «ColorOfThePixelOfABitmap» : Alg :=
   { id := n%"ColorOfThePixelOfABitmap",
     clause := n%"dom-gpuqueue-copyexternalimagetotexture",
-    params := [{ name := n%"image" }, { name := n%"x" }, { name := n%"y" }],
+    params := [{ name := n%"image" }, { name := n%"firstByte" }, { name := n%"x" }, { name := n%"y" }],
     quantities := true,
     body := .steps
       [
@@ -633,11 +641,14 @@ def «ColorOfThePixelOfABitmap» : Alg :=
               .prim .bytesAt
                 [
                   .field (.var n%"image") n%"data",
-                  .prim .mul
+                  .prim .add
                     [
-                      .prim .add
-                        [.prim .mul [.var n%"y", .field (.var n%"image") n%"width"], .var n%"x"],
-                      .var n%"size"],
+                      .var n%"firstByte",
+                      .prim .mul
+                        [
+                          .prim .add
+                            [.prim .mul [.var n%"y", .field (.var n%"image") n%"width"], .var n%"x"],
+                          .var n%"size"]],
                   .var n%"size"],
               .var n%"format"]),
         .return_ 0x04
@@ -815,6 +826,7 @@ def «CurrentImageContentsConvertedTo» : Alg :=
               (.call n%"ColorOfThePixelOfABitmap"
                 [
                   .var n%"image",
+                  .lit (.math 0 1),
                   .prim .modulo [.var n%"i", .field (.var n%"image") n%"width"],
                   .prim .floor [.prim .div [.var n%"i", .field (.var n%"image") n%"width"]]]),
             .act 0x0402 .storeBytes
@@ -843,12 +855,7 @@ def «NewGPUExternalTextureWrapping» : Alg :=
           (.call n%"NewObject" [.call n%"TheInterface" [.lit (.string u%"GPUExternalTexture")]]),
         .set 0x03 (.field (.var n%"result") n%"device") (.field (.var n%"device") n%"device"),
         .set 0x04 (.field (.var n%"result") n%"descriptor") (.var n%"descriptor"),
-        .perform 0x05
-          (.call n%"SetItemAt"
-            [
-              .field (.field (.var n%"device") n%"device") n%"external images",
-              .var n%"result",
-              .var n%"data"]),
+        .set 0x05 (.field (.var n%"result") n%"image") (.var n%"data"),
         .perform 0x06
           (.call n%"SetItemAt"
             [
@@ -879,9 +886,7 @@ def «ReleaseOwnershipOfTheResourceOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .perform 0x01
-          (.call n%"MapRemove"
-            [.field (.field (.var n%"texture") n%"device") n%"external images", .var n%"texture"]),
+        .set 0x01 (.field (.var n%"texture") n%"image") (.lit .null),
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «RenewOwnershipOfTheResourceOf» : Alg :=
@@ -897,12 +902,8 @@ def «RenewOwnershipOfTheResourceOf» : Alg :=
             .lets 0x01 [n%"source", n%"import"] (.var n%"source"),
             .if_ 0x0101 (.is (.field (.var n%"import") n%"result") (.var n%"texture"))
               [
-                .perform 0x010100
-                  (.call n%"SetItemAt"
-                    [
-                      .field (.field (.var n%"texture") n%"device") n%"external images",
-                      .var n%"texture",
-                      .field (.var n%"import") n%"image"])] []],
+                .set 0x010100 (.field (.var n%"texture") n%"image")
+                  (.field (.var n%"import") n%"image")] []],
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 end Web.Gen.Webgpu.R20261116

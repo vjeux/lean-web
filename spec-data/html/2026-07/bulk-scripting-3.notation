@@ -83,7 +83,7 @@ clause dom-canvas-todataurl: The `toDataURL`(_type_, _quality_) method, when inv
   operation HTMLCanvasElement.toDataURL(thisObject, type, optional quality)
     if thisObject.[[bitmap]].[[origin-clean]] is false then return ThrowCompletion(NewDOMException("SecurityError"))
     if HasNoPixels(thisObject.[[bitmap]]) is true then return "data:,"
-    let file = SerializeTheBitmapAsAFile(thisObject.[[bitmap]], type, quality)
+    let file = SerializeTheBitmapAsAFile(TheBitmapOf(thisObject), type, quality)
     if file is null then return "data:,"
     return DataURLRepresenting(file)
 
@@ -92,7 +92,7 @@ clause dom-canvas-toblob: The `toBlob`(_callback_, _type_, _quality_) method, wh
   operation HTMLCanvasElement.toBlob(thisObject, callback, type, optional quality)
     if thisObject.[[bitmap]].[[origin-clean]] is false then return ThrowCompletion(NewDOMException("SecurityError"))
     let result = null
-    if HasNoPixels(thisObject.[[bitmap]]) is false then set result = CopyOfABitmap(thisObject.[[bitmap]])
+    if HasNoPixels(thisObject.[[bitmap]]) is false then set result = CopyOfABitmap(TheBitmapOf(thisObject))
     perform InParallel(closure())
       if result is not null then set result = SerializeTheBitmapAsAFile(result, type, quality)
       perform QueueAnElementTask(CanvasBlobSerializationTaskSource(), thisObject, closure())
@@ -873,11 +873,11 @@ clause dom-offscreencanvas-converttoblob: The `convertToBlob`(_options_) method 
     if thisObject.[[Detached]] is true then return ? APromiseRejectedWith(NewDOMException("InvalidStateError"), #currentRealm())
     if thisObject.[[context mode]] is ~2d~ and thisObject.[[bitmap]].[[origin-clean]] is false then return ? APromiseRejectedWith(NewDOMException("SecurityError"), #currentRealm())
     if HasNoPixels(thisObject.[[bitmap]]) is true then return ? APromiseRejectedWith(NewDOMException("IndexSizeError"), #currentRealm())
-    let bitmap = CopyOfABitmap(thisObject.[[bitmap]])
+    let bitmap = CopyOfABitmap(TheBitmapOf(thisObject))
     let result = ? ANewPromise(#currentRealm())
     let global = thisObject.[[Realm]].[[GlobalObject]]
     perform InParallel(closure())
-      let file = SerializeTheBitmapAsAFile(bitmap, options["type"], MapGet(options, "quality"))
+      let file = SerializeTheBitmapAsAFile(bitmap, options["type"], MapGet(options, "quality", null))
       perform QueueAGlobalTask(CanvasBlobSerializationTaskSource(), global, closure())
         if file is null then perform Reject(result, NewDOMException("EncodingError"))
         else perform Resolve(result, NewBlobRepresenting(file, global.[[Realm]]))
@@ -888,7 +888,7 @@ clause dom-offscreencanvas-transfertoimagebitmap: The `transferToImageBitmap()` 
   operation OffscreenCanvas.transferToImageBitmap(thisObject)
     if thisObject.[[Detached]] is true then return ThrowCompletion(NewDOMException("InvalidStateError"))
     if thisObject.[[context mode]] is ~none~ then return ThrowCompletion(NewDOMException("InvalidStateError"))
-    let image = NewImageBitmapWithTheDataOf(thisObject.[[bitmap]])
+    let image = NewImageBitmapWithTheDataOf(TheBitmapOf(thisObject))
     set thisObject.[[bitmap]] = NewBlankBitmapLike(thisObject)
     return image
 

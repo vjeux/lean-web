@@ -783,21 +783,26 @@ def «NewBlankBitmapLike» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"before" (.field (.var n%"canvas") n%"bitmap"),
-        .let_ 0x02 n%"bitmap"
+        .if_ 0x01 (.is (.field (.var n%"canvas") n%"context mode") (.lit (.enum n%"webgpu")))
+          [
+            .perform 0x0100
+              (.call n%"TransferToImageBitmapFromWebGPU"
+                [.field (.var n%"canvas") n%"rendering context"])] [],
+        .let_ 0x02 n%"before" (.field (.var n%"canvas") n%"bitmap"),
+        .let_ 0x03 n%"bitmap"
           (.call n%"NewTransparentBlackBitmap"
             [
               .field (.var n%"before") n%"width",
               .field (.var n%"before") n%"height",
               .field (.var n%"before") n%"color type",
               .field (.var n%"before") n%"color space"]),
-        .if_ 0x03 (.hasField (.field (.var n%"canvas") n%"rendering context") n%"alpha")
+        .if_ 0x04 (.hasField (.field (.var n%"canvas") n%"rendering context") n%"alpha")
           [
-            .perform 0x0300
+            .perform 0x0400
               (.call n%"FixTheAlphaOf"
                 [.var n%"bitmap", .field (.field (.var n%"canvas") n%"rendering context") n%"alpha"])]
           [],
-        .return_ 0x04 (.var n%"bitmap")] }
+        .return_ 0x05 (.var n%"bitmap")] }
 
 def «NewAnchorPoint» : Alg :=
   { id := n%"NewAnchorPoint",
@@ -3219,7 +3224,7 @@ def «TheSourceImageOf» : Alg :=
           [.return_ 0x0200 (.call n%"TheFrameAtTheCurrentPlaybackPosition" [.var n%"image"])] [],
         .if_ 0x03 (.isA (.var n%"image") (.withSlot n%"VideoFrame"))
           [.return_ 0x0300 (.call n%"ThePixelDataOfAVideoFrame" [.var n%"image"])] [],
-        .return_ 0x04 (.field (.var n%"image") n%"bitmap")] }
+        .return_ 0x04 (.call n%"TheBitmapOf" [.var n%"image"])] }
 
 def «TheSourceDimensionsOf» : Alg :=
   { id := n%"TheSourceDimensionsOf",
@@ -3969,8 +3974,9 @@ def «TheFormatForTheType» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"lower" (.call n%"ASCIILowercase" [.var n%"type"]),
-        .if_ 0x02 (.is (.call n%"HasParameters" [.var n%"lower"]) (.lit (.bool true)))
+        .let_ 0x01 n%"lower" (.call n%"AsciiLowercase" [.var n%"type"]),
+        .if_ 0x02
+          (.is (.call n%"IsAnItemOf" [.lit (.string u%";"), .var n%"lower"]) (.lit (.bool true)))
           [.return_ 0x0200 (.lit (.string u%"image/png"))] [],
         .if_ 0x03
           (.is (.call n%"TheUserAgentSupportsTheImageType" [.var n%"lower"]) (.lit (.bool true)))

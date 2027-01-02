@@ -401,6 +401,23 @@ def «GPUComputePassEncoder.end» : Alg :=
               .closure false [] [n%"thisObject"]
                 [
                   .let_ 0x0101 n%"parentEncoder" (.field (.var n%"thisObject") n%"command_encoder"),
+                  .if_ 0x0101
+                    (.is (.field (.var n%"thisObject") n%"was used in vain") (.lit (.bool true)))
+                    [.perform 0x010100 (.call n%"ItWasUsedInVain" [.var n%"parentEncoder"])] [],
+                  .if_ 0x0101
+                    (.and
+                      [
+                        .is
+                          (.call n%"IsAnItemOf"
+                            [
+                              .var n%"thisObject",
+                              .field (.var n%"parentEncoder") n%"passes that never began"])
+                          (.lit (.bool true)),
+                        .is (.field (.var n%"thisObject") n%"state") (.lit (.string u%"open"))])
+                    [
+                      .set 0x010101 (.field (.var n%"thisObject") n%"state")
+                        (.lit (.string u%"ended")),
+                      .return_ 0x010102 (.lit (.enum n%"unused"))] [],
                   .let_ 0x0102 n%"it"
                     (.call n%"RequirementsAreMet"
                       [

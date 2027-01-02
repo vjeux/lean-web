@@ -176,7 +176,9 @@ def store (c : ChannelLayout) (x : Approx) : Code := match c.stored, x with
           else let r := flushed f ⟨f.down low, f.up high⟩; ⟨value, code r.low, code r.high⟩
         else ⟨value, below low, above high⟩
       | .finite x, none => c.any (code (greatest (-f.greatest) (least f.greatest (f.nearest (c.limit x)))))
-      | _, _ => c.any
+      -- A channel without a sign has no infinity below 0.
+      | .infinity isNegative, _ => c.any (if !isNegative then infinity else if stored matches .unsignedFloat _ _ then 0 else -infinity)
+      | .nan _, _ => c.any
   | _, _ => c.any
 
 end ChannelLayout

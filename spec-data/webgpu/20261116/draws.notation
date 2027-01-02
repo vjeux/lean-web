@@ -135,7 +135,7 @@ helper dom-gpucommandencoder-beginrenderpass: a region that is drawn into
   operation ImageToDrawInto(region, view)
     return Record { [[image]]: ImageOf(region), [[slice]]: region.[[slice]], [[format]]: FormatOfTheAspect(view.[[descriptor]]["format"], region.[[aspect]]) }
 
-helper depth-formats: “Aspect-specific format” of the aspect of a subresource; the format itself for a color
+helper abstract-opdef-resolving-gputextureaspect: the aspect-specific format (§26.1.2) of the aspect of a subresource; the format itself for a color
 
   operation FormatOfTheAspect(format, aspect)
     if aspect is "color" then return format
@@ -146,8 +146,8 @@ helper depth-formats: “Aspect-specific format” of the aspect of a subresourc
 helper abstract-opdef-get-a-copy-of-the-image-contents-of-a-context: what the texture holds goes to the drawing buffer, which is “the `GPUTexture`'s underlying storage”. An invalid texture has no memory, and an image that is too large for the page has no pixels: nothing was drawn there
 
   operation WriteTheTextureToItsDrawingBuffer(texture)
-    if MapHas(texture.[[device]].[[allocations]], texture) is false then return ~unused~
-    let drawingBuffer = texture.[[device]].[[drawing buffers]][texture]
+    if texture.[[allocation]] is null then return ~unused~
+    let drawingBuffer = texture.[[drawing buffer]]
     if drawingBuffer.[[data]] is ~none~ then return ~unused~
     let data = AllocationOf(texture)[0].[[data]]
     let bytes = BytesOfMemory(data, 0, data.[[size]])
@@ -162,19 +162,24 @@ helper dom-gpuqueue-copyexternalimagetotexture: the format whose texels the pixe
     if image.[[color type]] is "float16" then return "rgba16float"
     return "rgba8unorm"
 
+helper dom-gpuqueue-copyexternalimagetotexture: “the pixel at … of _source_.`source`”: the picture that the source has before the first pixel is written, for a canvas can be copied into its own texture
+
+  operation ThePictureOfTheSource(source)
+    if source is an Object with slot [[ImageData]] then
+      let array = source.[[data]]
+      let buffer = array.[[ViewedArrayBuffer]]
+      if source.[[pixelFormat]] is "rgba-float16" then let type = "float16" else let type = "unorm8"
+      let bitmap = bitmap { [[width]]: source.[[width]], [[height]]: source.[[height]], [[color type]]: type, [[data]]: buffer.[[ArrayBufferData]], [[color space]]: source.[[colorSpace]], [[premultiplied]]: false }
+      return source picture { [[bitmap]]: bitmap, [[first byte]]: array.[[ByteOffset]] }
+    if source is an Object with slot [[HTMLImageElement]] or source is an Object with slot [[HTMLVideoElement]] or source is an Object with slot [[VideoFrame]] then
+      return source picture { [[bitmap]]: ThePictureInTheSizeOf(source), [[first byte]]: 0 }
+    return source picture { [[bitmap]]: TheSourceImageOf(source), [[first byte]]: 0 }
+
 helper dom-gpuqueue-copyexternalimagetotexture: “the color-managed color value of the pixel at (_srcOrigin_.x + _x_, _srcOrigin_.y + _srcY_) of _source_.`source`”: its numbers, with what they mean
 
-  operation ColorManagedColorOfThePixel(source, x, y)
-    if source is an Object with slot [[ImageData]] then
-      if source.[[pixelFormat]] is "rgba-float16" then let format = "rgba16float" else let format = "rgba8unorm"
-      let size = BytesOfATexelBlock(format)
-      let array = source.[[data]]
-      let bytes = #bytesAt(array.[[ViewedArrayBuffer]].[[ArrayBufferData]], array.[[ByteOffset]] + (y * source.[[width]] + x) * size, size)
-      return color-managed color { [[components]]: ComponentsOfATexel(bytes, format), [[color space]]: source.[[colorSpace]], [[premultiplied]]: false }
-    if source is an Object with slot [[HTMLImageElement]] or source is an Object with slot [[HTMLVideoElement]] or source is an Object with slot [[VideoFrame]] then
-      return ColorOfThePixelOfABitmap(ThePictureInTheSizeOf(source), x, y)
-    return ColorOfThePixelOfABitmap(TheSourceImageOf(source), x, y)
-helper dom-gpuqueue-copyexternalimagetotexture: the picture of a source in its “external source dimensions” (§11.2.5). A frame has the size in which it is shown, and an image the one that its density gives, whatever the number of their pixels (docs/open-points.md, §11.2.5, for how it is scaled)
+  operation ColorManagedColorOfThePixel(picture, x, y)
+    return ColorOfThePixelOfABitmap(picture.[[bitmap]], picture.[[first byte]], x, y)
+helper dom-gpuqueue-copyexternalimagetotexture: the picture of a source in its “external source dimensions” (§11.2.5). A frame has the size in which it is shown, whatever the number of its pixels (docs/open-points.md, §11.2.5, for how it is scaled)
 
   operation ThePictureInTheSizeOf(source)
     let image = TheSourceImageOf(source)
@@ -184,10 +189,10 @@ helper dom-gpuqueue-copyexternalimagetotexture: the picture of a source in its �
 
 helper dom-gpuqueue-copyexternalimagetotexture: the same for a bitmap, which has its color space and its alpha with it
 
-  operation ColorOfThePixelOfABitmap(image, x, y)
+  operation ColorOfThePixelOfABitmap(image, firstByte, x, y)
     let format = FormatOfABitmap(image)
     let size = BytesOfATexelBlock(format)
-    let components = ComponentsOfATexel(#bytesAt(image.[[data]], (y * image.[[width]] + x) * size, size), format)
+    let components = ComponentsOfATexel(#bytesAt(image.[[data]], firstByte + (y * image.[[width]] + x) * size, size), format)
     return color-managed color { [[components]]: components, [[color space]]: image.[[color space]], [[premultiplied]]: image.[[premultiplied]] }
 
 helper dom-gpuqueue-copyexternalimagetotexture: “the numeric RGBA value resulting from applying any color encoding required by _destination_.`colorSpace` and _destination_.`premultipliedAlpha` to _srcColor_”
@@ -224,7 +229,7 @@ helper dom-gpuqueue-copyexternalimagetotexture: “an equivalent texel represent
   operation TexelBlockOfTheColor(components, format)
     return TexelOfTheValue(WGSL value { [[type]]: "f32", [[components]]: components }, format)
 
-# External textures (§6.3). The device keeps the last import of each source, and the image of each external texture that has not expired.
+# External textures (§6.3). The device keeps the last import of each source, and an external texture its image until it expires.
 
 helper dom-gpudevice-importexternaltexture: “the current image contents of _source_ are the same as the most recent `importExternalTexture()` call with the same _descriptor_ (ignoring `label`)”
 
@@ -248,7 +253,7 @@ helper dom-gpudevice-importexternaltexture: “converting the current image cont
     let format = FormatOfABitmap(image)
     let size = BytesOfATexelBlock(format)
     for each i in IntegersBetween(0, image.[[width]] * image.[[height]] - 1)
-      let color = ColorOfThePixelOfABitmap(image, i modulo image.[[width]], #floor(i / image.[[width]]))
+      let color = ColorOfThePixelOfABitmap(image, 0, i modulo image.[[width]], #floor(i / image.[[width]]))
       #storeBytes(TexelBlockOfTheColor(WithTheColorEncodingOf(color, colorSpace, false), format), image.[[data]], i * size)
     set image.[[color space]] = colorSpace
     set image.[[premultiplied]] = false
@@ -261,7 +266,7 @@ helper dom-gpudevice-importexternaltexture: “a new `GPUExternalTexture` object
     let result = NewObject(TheInterface("GPUExternalTexture"))
     set result.[[device]] = device.[[device]]
     set result.[[descriptor]] = descriptor
-    set device.[[device]].[[external images]][result] = data
+    set result.[[image]] = data
     set device.[[device]].[[imports]][source] = Record { [[contents]]: CopyOfABitmap(TheSourceImageOf(source)), [[color space]]: data.[[color space]], [[image]]: data, [[result]]: result }
     return result
 
@@ -273,10 +278,15 @@ helper dom-gpudevice-importexternaltexture: “when _source_ is closed, run the 
 helper dom-gpudevice-importexternaltexture: “releasing ownership of the underlying resource”
 
   operation ReleaseOwnershipOfTheResourceOf(texture)
-    perform MapRemove(texture.[[device]].[[external images]], texture)
+    set texture.[[image]] = null
+
+helper dom-gpudevice-importexternaltexture: “ownership of the underlying resource”: null for a texture that has released it
+
+  fields GPUExternalTexture
+    [[image]]: (null | Record) default null
 
 helper dom-gpudevice-importexternaltexture: “renewing ownership of the underlying resource”
 
   operation RenewOwnershipOfTheResourceOf(texture)
     for each (source, import) in texture.[[device]].[[imports]]
-      if import.[[result]] is texture then set texture.[[device]].[[external images]][texture] = import.[[image]]
+      if import.[[result]] is texture then set texture.[[image]] = import.[[image]]

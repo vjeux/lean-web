@@ -104,9 +104,10 @@ def giveADocument : Alg := operation n%"Idl.GiveADocument" [n%"global"] [
   .set 3 (.field (var n%"document") n%"content type") (text u%"text/html"),
   .set 4 (.field (var n%"global") n%"associated Document") (var n%"document"),
   .set 5 (.field (var n%"document") n%"origin") origin,
-  .perform 6 (.call n%"KeepTheDocument" [var n%"document"]),
-  .perform 7 (.call n%"Idl.GiveANavigable" [var n%"document"]),
-  .return_ 8 unused]
+  .perform 6 (.call n%"PopulateWithHtmlHeadBody" [var n%"document"]),
+  .perform 7 (.call n%"KeepTheDocument" [var n%"document"]),
+  .perform 8 (.call n%"Idl.GiveANavigable" [var n%"document"]),
+  .return_ 9 unused]
 
 /-- What HTML says of that document: it is the active one of a top-level traversable (§7.3.1), so scripts run in it. Its browsing context has the global object itself for the `WindowProxy`, as `this` is that object here
 (`requiresGlobalThis`), and nobody has opened it. Without HTML's fields of a document nobody asks. -/
@@ -419,15 +420,15 @@ def textOf (v : Value M) : String := match v with
 /-- The operations on the store that the texts here ask for. -/
 def onTheStore (S : Web.Bindings.Source) (agent : Ref) : Web.StoreOps M := fun alg args => Web.Bindings.bindings S agent alg args <|> Web.Indexes.own alg args
 
-/-- The host of the shell. -/
-def host (S : Web.Bindings.Source) (agent : Ref) : HostOps M where
+/-- The host of the shell. `more` has operations on the store for what a program runs beside the texts' interfaces, such as a GPU. -/
+def host (S : Web.Bindings.Source) (agent : Ref) (more : Web.StoreOps M := fun _ _ => none) : HostOps M where
   State := State
   Choice := Host.Choice
   op alg args step σ s := match alg, args with
     | n%"HostPrint", [text] => .value (.enum n%"unused") σ { s with printed := textOf text :: s.printed }
     | n%"Idl.TheGlobal", [] => .value (.str (M.strLit s.global)) σ s
     | n%"Idl.ANewNumber", [] => .value (.math (.int (.ofNat s.numbers))) σ { s with numbers := s.numbers + 1 }
-    | alg, args => match (Web.environment M (onTheStore S agent) Web.Assembly.own).op alg args step σ s.page with
+    | alg, args => match (Web.environment M (fun alg args => onTheStore S agent alg args <|> more alg args) Web.Assembly.own).op alg args step σ s.page with
       | .value v σ page => .value v σ { s with page }
       | .call alg args σ page => .call alg args σ { s with page }
       | .choose answer => .choose fun x => (answer x).map fun (v, σ, page) => (v, σ, { s with page })
@@ -464,7 +465,8 @@ def readyFor (language : Program) (parser : ParserOps) : Except String Ready := 
   | .error (.notDeclared n) => .error s!"{Name.toString n} is not declared"
   | .ok p => .ok { program := lower p parser, source := ← sourceOf p.algs }
 
-def ready : Except String Ready := readyFor Ecma.Gen.Es2026.AnnexB.program EcmaParse.Es2026.AnnexB.edition.ops
+/-- It is made when somebody asks for it: a constant would be made again by every program that has this module somewhere, before it reads anything. -/
+def ready (_ : Unit) : Except String Ready := readyFor Ecma.Gen.Es2026.AnnexB.program EcmaParse.Es2026.AnnexB.edition.ops
 
 /-- How many steps an algorithm of the shell may take. -/
 def budget : Nat := 200000000

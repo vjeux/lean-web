@@ -602,11 +602,13 @@ def «EntryWithKey» : Alg :=
     quantities := true,
     body := .steps
       [
-        .forEach 0x01 n%"entry" (.field (.var n%"map") n%"entries")
+        .if_ 0x01
+          (.exists_ n%"entry" (.field (.var n%"map") n%"entries")
+            (.is (.field (.var n%"entry") n%"key") (.var n%"key")))
           [
-            .if_ 0x01 (.not (.is (.field (.var n%"entry") n%"key") (.var n%"key")))
-              [.continue_ 0x01] [],
-            .return_ 0x0101 (.var n%"entry")],
+            .return_ 0x0100
+              (.find n%"entry" (.field (.var n%"map") n%"entries")
+                (.is (.field (.var n%"entry") n%"key") (.var n%"key")))] [],
         .if_ 0x02 (.or [.isA (.var n%"key") (.kind .list), .isA (.var n%"key") (.record n%"tuple")])
           [
             .forEach 0x0201 n%"entry" (.field (.var n%"map") n%"entries")

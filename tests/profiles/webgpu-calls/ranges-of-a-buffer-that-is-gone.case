@@ -1,0 +1,10 @@
+# not yet: firefox
+# The size and the place of a copy or of a clear have to be in the buffer, whether that is destroyed or not, or `finish()` makes an error (WebGPU §13.4, §13.6). Firefox looks at neither once the buffer is
+# destroyed, and makes an error at `submit()`. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["buffer","device","createBuffer",[{"size":8,"usage":8}]],["_","buffer","destroy",[]],["encoder","device","createCommandEncoder",[]],["_","encoder","clearBuffer",[{"$":"buffer"},12,8]],["_","encoder","finish",[]]]}
+
+standard, chromium:
+{"error":"GPUValidationError","gives":{"is":"GPUCommandBuffer","label":""}}
+firefox:
+{"gives":{"is":"GPUCommandBuffer","label":""}}

@@ -90,4 +90,11 @@ def «WriteToMemory» : Alg :=
     quantities := true,
     body := .hostDefined }
 
+def «BytesOfASequence» : Alg :=
+  { id := n%"BytesOfASequence",
+    clause := n%"dom-gpuqueue-writebuffer",
+    params := [{ name := n%"sequence" }, { name := n%"offset" }, { name := n%"size" }],
+    quantities := true,
+    body := .hostDefined }
+
 end Web.Gen.Webgpu.R20261116

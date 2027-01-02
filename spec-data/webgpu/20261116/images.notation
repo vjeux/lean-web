@@ -142,13 +142,18 @@ helper dom-gpucanvascontext-getcurrenttexture: “calling _device_.`createTextur
 
   operation CreateATextureOverTheDrawingBuffer(device, descriptor, drawingBuffer)
     let texture = ! algorithm "GPUDevice.createTexture".(device, descriptor)
-    set device.[[device]].[[drawing buffers]][texture] = drawingBuffer
+    set texture.[[drawing buffer]] = drawingBuffer
     return texture
+
+helper dom-gpucanvascontext-getcurrenttexture: “the `GPUTexture`'s underlying storage pointing to _drawingBuffer_”, null for a texture of no canvas
+
+  fields GPUTexture
+    [[drawing buffer]]: (null | Record) default null
 
 helper abstract-opdef-expire-the-current-texture: “Call _texture_.`destroy()` (without destroying _drawingBuffer_) to terminate write access to the image.”
 
   operation DestroyWithoutTheDrawingBuffer(texture, drawingBuffer)
-    assert texture.[[device]].[[drawing buffers]][texture] is drawingBuffer
+    assert texture.[[drawing buffer]] is drawingBuffer
     perform WriteTheTextureToItsDrawingBuffer(texture)
     perform ! algorithm "GPUTexture.destroy".(texture)
 
@@ -159,17 +164,18 @@ helper dom-gpuqueue-copyexternalimagetotexture: “the width of _sourceImage_”
   operation WidthOfTheSource(source)
     return ExternalSourceDimensions(source)[0]
 
-helper dom-gpuqueue-copyexternalimagetotexture: the “external source dimensions” (§11.2.5), by the table: `naturalWidth` and `naturalHeight` of an image, `displayWidth` and `displayHeight` of a frame. Both browsers take the pixels of an image instead (docs/spec-issues/webgpu-names.md, row 70)
+helper dom-gpuqueue-copyexternalimagetotexture: the “external source dimensions” (§11.2.5), by the table: `displayWidth` and `displayHeight` of a frame, and so on. Of an image it has `naturalWidth` and `naturalHeight`, and both browsers take its pixels instead, which are others where its density is not 1 (docs/spec-issues/webgpu-names.md, row 70)
 
   operation ExternalSourceDimensions(source)
     if source is an Object with slot [[ImageData]] then return « source.[[width]], source.[[height]] »
-    if source is an Object with slot [[HTMLImageElement]] then return « TheNaturalWidthOf(source), TheNaturalHeightOf(source) »
     return TheSourceDimensionsOf(source)
 
-helper dom-gpuqueue-copyexternalimagetotexture: “check the usability of the image argument”, and what both browsers do with an `ImageData` whose buffer was detached (docs/spec-issues/webgpu-names.md, row 65)
+helper dom-gpuqueue-copyexternalimagetotexture: “check the usability of the image argument”, what both browsers do with an `ImageData` whose buffer was detached, and a canvas whose control was transferred (docs/spec-issues/webgpu-names.md, rows 65 and 66)
 
   operation CheckTheUsabilityOfTheSource(source): normal | throw
     let usability = ? CheckTheUsabilityOfTheImageArgument(source)
+    if source is an Object with slot [[canvas context mode]] then
+      if source.[[canvas context mode]] is ~placeholder~ then return ThrowCompletion(NewDOMException("InvalidStateError"))
     if source is an Object with slot [[ImageData]] then
       if IsDetachedBuffer(source.[[data]].[[ViewedArrayBuffer]]) is true then throw TypeError
     return usability
@@ -190,14 +196,17 @@ helper dom-gpuqueue-copyexternalimagetotexture: “the height of _sourceImage_�
 
 # Passes.
 
-helper dom-gpurenderpassencoder-beginocclusionquery: “must not have been previously written to in this pass”: the pass keeps the queries that it has begun with its device
+helper dom-gpurenderpassencoder-beginocclusionquery: “must not have been previously written to in this pass”: the pass keeps the queries that it has begun
 
   operation WasWrittenToInThisPass(pass, index)
-    let begun = pass.[[device]].[[queries]]
-    if MapHas(begun, pass) is false then set begun[pass] = « »
-    if begun[pass] contains index then return true
-    #append(index, begun[pass])
+    if pass.[[queries that were begun]] contains index then return true
+    #append(index, pass.[[queries that were begun]])
     return false
+
+helper dom-gpurenderpassencoder-beginocclusionquery: what the steps above keep
+
+  fields GPURenderPassEncoder
+    [[queries that were begun]]: List of integer default « »
 
 # Pipelines (§10.2, §10.3).
 
@@ -209,11 +218,10 @@ helper dom-gpudevice-createcomputepipeline: “the sum of roundUp(16, SizeOf(_T_
       set sum = sum + RoundedUpToAMultipleOf(size, 16)
     return sum
 
-helper lose-the-device: “`unmap()` all `GPUBuffer`s from this device.” The device has the descriptor of each object that it has made. An allocation has only a buffer that is valid, and one that is not can be mapped too
+helper lose-the-device: “`unmap()` all `GPUBuffer`s from this device.” The device has each buffer that it has made. One that is not valid can be mapped too
 
   operation UnmapAllBuffersOf(device)
-    for each (object, descriptor) in device.[[device]].[[descriptors]]
-      if object is an Object with slot [[GPUBuffer]] then perform ! algorithm "GPUBuffer.unmap".(object)
+    for each buffer in device.[[device]].[[buffers]] do perform ! algorithm "GPUBuffer.unmap".(buffer)
 
 helper abstract-opdef-default-pipeline-layout: “roundUp(_k_, SizeOf(_T_))” (WGSL §14.4.1)
 
@@ -327,6 +335,15 @@ helper dom-gpudevice-createcomputepipelineasync: the first error of these scopes
     return errors[0]
 
 # Texels (§17.1, §24.2). `TexelOfTheValue` gives the bytes of a color in a format, and `ComponentsOfATexel` the numbers of a texel (`lean/Web/Gpu/Texel.lean`).
+
+helper abstract-opdef-to-a-texel-value-of-texture-format: a component of a color in a type, in the place of “each ? converted to WGSL type _T_”: an integer without its fraction, held between the least and the greatest one that the type has, and for a number beyond `f32` its infinity (docs/spec-issues/webgpu-names.md, row 73)
+
+  operation NearestInTheType(component, T)
+    let v = ! ConvertToAnECMAScriptValue(component)
+    if T is "f32" then return WGSLValueOf("f32", ! ConvertToIDL(v, TheIDLType("unrestricted float")))
+    let whole = IntegerPart(v)
+    if T is "i32" then return WGSLValueOf("i32", #clamp(whole, -2147483648, 2147483647))
+    return WGSLValueOf("u32", #clamp(whole, 0, 4294967295))
 
 helper abstract-opdef-to-a-texel-value-of-texture-format: “Convert _wgslColor_ to _format_ using the same conversion rules as the § 23.2.7 Output Merging step”
 

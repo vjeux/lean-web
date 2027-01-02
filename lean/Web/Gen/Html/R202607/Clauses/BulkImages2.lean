@@ -452,7 +452,7 @@ def «CreateAnImageBitmap» : Alg :=
                     .set 0x060301 (.field (.var n%"imageBitmap") n%"bitmap")
                       (.call n%"CroppedToTheSourceRectangleWithFormatting"
                         [
-                          .call n%"CopyOfABitmap" [.field (.var n%"image") n%"bitmap"],
+                          .call n%"CopyOfABitmap" [.call n%"TheBitmapOf" [.var n%"image"]],
                           .var n%"image",
                           .var n%"sx",
                           .var n%"sy",
@@ -605,7 +605,8 @@ def «CreateAnImageBitmap» : Alg :=
                                 .set 0x060601 (.field (.var n%"imageBitmap") n%"bitmap")
                                   (.call n%"CroppedToTheSourceRectangleWithFormatting"
                                     [
-                                      .call n%"CopyOfABitmap" [.field (.var n%"image") n%"bitmap"],
+                                      .call n%"CopyOfABitmap"
+                                        [.call n%"TheBitmapOf" [.var n%"image"]],
                                       .var n%"image",
                                       .var n%"sx",
                                       .var n%"sy",

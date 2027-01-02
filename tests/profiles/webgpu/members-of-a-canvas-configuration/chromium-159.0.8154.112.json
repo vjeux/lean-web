@@ -1,0 +1,19 @@
+{
+  "asked for": [
+    "colorSpace",
+    "toneMapping"
+  ],
+  "has": [
+    "alphaMode",
+    "colorSpace",
+    "device",
+    "format",
+    "toneMapping",
+    "usage",
+    "viewFormats"
+  ],
+  "toneMapping": {
+    "mode": "extended"
+  },
+  "a mode that is none": "TypeError"
+}

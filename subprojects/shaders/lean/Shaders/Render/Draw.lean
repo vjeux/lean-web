@@ -157,12 +157,13 @@ def Drawn.and (drawn : Drawn) (p : RenderPipeline) (s : RenderState) (l : Latitu
 /-- `render`: “Resolve indices.” “Process vertices.” “Assemble primitives.” “Clip primitives.” “Rasterize.” “Process fragments.” “Write pixels.” The fragment shader has the bindings as they are before the draw, for a vertex shader writes nothing:
 “If entry.visibility includes VERTEX”, “entry.buffer.type must be "uniform" or "read-only-storage"” and “entry.storageTexture.access must be "read-only"” (§8.1.1). -/
 def draw (p : RenderPipeline) (s : RenderState) (call : DrawCall) (attachments : Attachments) (l : Latitude := {}) (choices : Choices := {}) : RenderOutcome :=
-  let lists := resolveIndices call s.indexBuffer (if p.topology.isStrip then p.stripIndexFormat else none)
+  let lists := if call.instanceCount = 0 then [] else resolveIndices call s.indexBuffer (if p.topology.isStrip then p.stripIndexFormat else none)
   let batches := batchesOf p.topology lists
-  let instances := (List.range call.instanceCount).map (call.firstInstance + ·)
+  -- An instance without a vertex does nothing, and a draw can ask for 4,294,967,295 of them.
+  let instanceCount := if batches.isEmpty then 0 else call.instanceCount
   let types := (locatedOf p.vertex.types p.vertex.entry .input).map fun (n, d) => (n, d.type)
   -- “Optionally (implementation-defined), empty vertexIndexList and return, cancelling the draw call.”
-  let isOutside := instances.any fun i => batches.any fun b => b.indices.any fun v => s.vertexBuffers.any (·.isOutside v i)
+  let isOutside := instanceCount.any fun i _ => batches.any fun b => b.indices.any fun v => s.vertexBuffers.any (·.isOutside v (call.instance i))
   let start (stage : ShaderStage) : Ran := let (buffers, handles) := resourcesOf stage s.bindings s.immediates; Ran.start stage buffers handles choices
   let state : MergeState := {
     targets := p.targets, depthStencil := p.depthStencil, sampleMask := p.sampleMask, alphaToCoverage := p.alphaToCoverage
@@ -170,8 +171,8 @@ def draw (p : RenderPipeline) (s : RenderState) (call : DrawCall) (attachments :
   let painting : Painting := {
     state, samples := p.samples, scissor := s.scissor
     shading := p.fragment.map fun stage => { stage, choices, input := fun one place => fragmentInput stage one s.viewport place.covered place.sample place.isCovered } }
-  let drawn := instances.foldl (init := ({ vertices := start p.vertex, painted := { attachments, ran := p.fragment.map start } } : Drawn)) fun drawn i =>
-    batches.foldl (init := drawn) fun drawn b => drawn.and p s l choices painting types i b
+  let drawn := instanceCount.fold (init := ({ vertices := start p.vertex, painted := { attachments, ran := p.fragment.map start } } : Drawn)) fun i _ drawn =>
+    batches.foldl (init := drawn) fun drawn b => drawn.and p s l choices painting types (call.instance i) b
   let first := outcomeOf p.vertex drawn.vertices
   let errors := first.errors ++ if drawn.hasNoPosition then [.noPosition] else []
   let bindings := s.bindings.after p.vertex first

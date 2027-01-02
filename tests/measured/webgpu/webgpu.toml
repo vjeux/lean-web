@@ -1,0 +1,13 @@
+# Written by `cargo xtask measure webgpu` (spec 006 FR16), and by nobody else.
+lean = "0d5c80d2b90b82cac8979c62d7907424"
+seed = "1798855086495"
+seconds = 600
+cases = 34138
+differ = 0
+known = 2212
+kinds = 36
+time = 1798856145
+
+[inputs]
+chromium = "159.0.8154.112 sha256:030b6920141bad181d4f7909220246a34c70465cac5ac4479a58ea043c17ebc8"
+firefox = "162.0.2 sha256:5b9d1307037ba244711b02a81fe4f6b4d80305a5eb6db15c3065a0edb30149d9"

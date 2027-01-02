@@ -368,8 +368,15 @@ def runDraw (σ : M.Store) (job : Ref) : Except String (Nat × M.Store) := do
   let σ ← putBack stencil out.attachments.depthStencil.stencil σ
   return (out.attachments.passed.1.toNat, ← storeBindings (vertex :: fragment.toList) bound out.bindings σ)
 
+/-- The most vertices of all its instances that a draw computes here: a program can ask for 4,294,967,295 of each. -/
+def mostVertices : Nat := 2 ^ 24
+
+/-- Whether a draw asks for more. -/
+def hasTooManyVertices (σ : M.Store) (job : Ref) : Bool :=
+  ((recordOf (M.field σ job n%"call")).bind (drawCallOf σ)).any fun call => mostVertices < call.count * call.instanceCount
+
 /-- `TheSamplesThatADrawPasses ( job )`: draw, and tell how many samples passed all tests. -/
-def theSamplesThatADrawPasses (job : Ref) : StoreOp M := fun σ => match runDraw σ job with
+def theSamplesThatADrawPasses (job : Ref) : StoreOp M := fun σ => if hasTooManyVertices σ job then .stop (.limit n%"vertices of a draw") else match runDraw σ job with
   | .ok (passed, σ) => .value (ofNat passed) σ ()
   | .error what => .stop (.unsupported (Ecma.Name.ofString what))
 

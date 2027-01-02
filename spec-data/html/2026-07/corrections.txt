@@ -153,12 +153,12 @@ correction canvas-image-bitmap-of-an-offscreen-canvas
   in dom-createimagebitmap CreateAnImageBitmap
   step 6.3
     else if IsAnHTMLElementNamed(image, "canvas") is true then
-      set imageBitmap.[[bitmap]] = CroppedToTheSourceRectangleWithFormatting(CopyOfABitmap(image.[[bitmap]]), image, sx, sy, sw, sh, options)
+      set imageBitmap.[[bitmap]] = CroppedToTheSourceRectangleWithFormatting(CopyOfABitmap(TheBitmapOf(image)), image, sx, sy, sw, sh, options)
       set imageBitmap.[[bitmap]].[[origin-clean]] = image.[[bitmap]].[[origin-clean]]
       perform QueueAGlobalTask(~bitmap task source~, thisObject, steps(perform Resolve(promise, imageBitmap)))
   becomes
     else if IsAnHTMLElementNamed(image, "canvas") is true or image is an Object with slot [[OffscreenCanvas]] then
-      set imageBitmap.[[bitmap]] = CroppedToTheSourceRectangleWithFormatting(CopyOfABitmap(image.[[bitmap]]), image, sx, sy, sw, sh, options)
+      set imageBitmap.[[bitmap]] = CroppedToTheSourceRectangleWithFormatting(CopyOfABitmap(TheBitmapOf(image)), image, sx, sy, sw, sh, options)
       set imageBitmap.[[bitmap]].[[origin-clean]] = image.[[bitmap]].[[origin-clean]]
       perform QueueAGlobalTask(~bitmap task source~, thisObject, steps(perform Resolve(promise, imageBitmap)))
 
@@ -795,3 +795,11 @@ correction radio-buttons-that-change-together
     if IsConnected(element) is false then return ~unused~
   becomes
     if IsConnected(element) is false or WhatWasBeforeTheActivation(element).[[checkedness]] is true then return ~unused~
+
+correction canvas-transfer-without-pixels
+  in dom-offscreencanvas-transfertoimagebitmap OffscreenCanvas.transferToImageBitmap
+  step 3
+    let image = NewImageBitmapWithTheDataOf(TheBitmapOf(thisObject))
+  becomes
+    if HasNoPixels(TheBitmapOf(thisObject)) is true then return ThrowCompletion(NewDOMException("UnknownError"))
+    let image = NewImageBitmapWithTheDataOf(TheBitmapOf(thisObject))

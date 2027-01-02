@@ -341,7 +341,7 @@ idl_fragment declarations :=
   "[Exposed=(Window,Worker),\n Serializable]\ninterface ImageData {\n  constructor(unsigned long sw, unsigned long sh, optional ImageDataSettings settings = {});\n  constructor(ImageDataArray data, unsigned long sw, optional unsigned long sh, optional ImageDataSettings settings = {});\n\n  readonly attribute unsigned long width;\n  readonly attribute unsigned long height;\n  readonly attribute ImageDataArray data;\n  readonly attribute ImageDataPixelFormat pixelFormat;\n  readonly attribute PredefinedColorSpace colorSpace;\n};"
   "[Exposed=(Window,Worker), Serializable, Transferable]\ninterface ImageBitmap {\n  readonly attribute unsigned long width;\n  readonly attribute unsigned long height;\n  undefined close();\n};"
   "typedef (CanvasImageSource or\n         Blob or\n         ImageData) ImageBitmapSource;"
-  "enum ImageOrientation { \"from-image\", \"flipY\" };"
+  "enum ImageOrientation { \"none\", \"from-image\", \"flipY\" };"
   "enum PremultiplyAlpha { \"none\", \"premultiply\", \"default\" };"
   "enum ColorSpaceConversion { \"none\", \"default\" };"
   "enum ResizeQuality { \"pixelated\", \"low\", \"medium\", \"high\" };"
@@ -432,6 +432,8 @@ idl_fragment declarations :=
   "partial interface Document {\n  [CEReactions] attribute [LegacyNullToEmptyString] DOMString fgColor;\n  [CEReactions] attribute [LegacyNullToEmptyString] DOMString linkColor;\n  [CEReactions] attribute [LegacyNullToEmptyString] DOMString vlinkColor;\n  [CEReactions] attribute [LegacyNullToEmptyString] DOMString alinkColor;\n  [CEReactions] attribute [LegacyNullToEmptyString] DOMString bgColor;\n\n  [SameObject] readonly attribute HTMLCollection anchors;\n  [SameObject] readonly attribute HTMLCollection applets;\n\n  undefined clear();\n  undefined captureEvents();\n  undefined releaseEvents();\n\n  [SameObject] readonly attribute HTMLAllCollection all;\n};"
   "partial interface Window {\n  undefined captureEvents();\n  undefined releaseEvents();\n\n  [Replaceable, SameObject] readonly attribute External external;\n};"
   "[Exposed=Window]\ninterface External {\n  undefined AddSearchProvider();\n  undefined IsSearchProviderInstalled();\n};"
+  "enum CanvasToneMappingMode { \"standard\", \"extended\" };"
+  "dictionary CanvasToneMapping {\n  CanvasToneMappingMode mode = \"standard\";\n};"
 
 /-- The algorithms that have the steps of a member and another name than the member's own. -/
 def otherNames : List (Name × Name) :=

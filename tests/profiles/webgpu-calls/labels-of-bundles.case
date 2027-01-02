@@ -1,0 +1,9 @@
+# not yet: firefox
+# A new object has the `label` of its descriptor (WebGPU §3.5.2, create a new WebGPU object). The bundle that `finish()` gives in Firefox has none. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["encoder","device","createRenderBundleEncoder",[{"colorFormats":["rgba8unorm"]}]],["_","encoder","finish",[{"label":"a"}]]]}
+
+standard, chromium:
+{"gives":{"is":"GPURenderBundle","label":"a"}}
+firefox:
+{"gives":{"is":"GPURenderBundle","label":""}}

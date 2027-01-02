@@ -320,6 +320,21 @@ lean = ["Shaders.Wgsl", "Shaders.Syntax", "Shaders.Render"]
 "shaders/chromium" = "modules by chance in Chromium: constant expressions over 60 functions and operators, programs that run and whose numbers are held to what the text allows, and both with changed tokens"
 "shaders/firefox" = "the same in Firefox, which computes on the SwiftShader of Chromium"
 
+# The rest of the suite, `src/webgpu/shader`, is WGSL's.
+[webgpu]
+lean = ["Web.Gpu", "Web.Gen.Webgpu"]
+
+[webgpu.suites]
+"webgpu-cts/api/validation" = "44,099 cases of WebGPU's conformance test suite: what a device refuses"
+"webgpu-cts/api/operation" = "10,754 cases of WebGPU's conformance test suite: what commands, passes, buffers and textures do"
+"webgpu-cts/idl" = "130 cases of WebGPU's conformance test suite: its interfaces and constants"
+"webgpu-cts/web_platform" = "3,179 cases of WebGPU's conformance test suite: canvases, external textures and copies of images"
+"webgpu-cts/compat" = "608 cases of WebGPU's conformance test suite: the compatibility mode"
+"webgpu-calls" = "135 cases of our own: 45 programs of a few calls, in each of which a browser does something else than the text, with what each of three profiles gives"
+
+[webgpu.comparisons]
+"webgpu" = "calls that a program makes one after the other on a device, its buffers, textures, pipelines and passes, with the errors that they give and the bytes that they leave, in Chromium and Firefox"
+
 [khronos-data-format]
 lean = ["Shaders.DataFormat"]
 suites = "none: Khronos publishes no tests of the text itself; the conformance suites of WebGPU and WebGL read compressed textures, and run for those texts"

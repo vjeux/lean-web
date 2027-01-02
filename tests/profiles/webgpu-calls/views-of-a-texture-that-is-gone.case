@@ -1,0 +1,9 @@
+# not yet: firefox
+# A texture that was destroyed still has views: only what uses them is an error (WebGPU §6.1.4, §6.2.1). Firefox makes an error of `createView()`. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["texture","device","createTexture",[{"size":[4,4],"format":"rgba8unorm","usage":4}]],["_","texture","destroy",[]],["_","texture","createView",[]]]}
+
+standard, chromium:
+{"gives":{"is":"GPUTextureView","label":""}}
+firefox:
+{"error":"GPUValidationError","gives":{"is":"GPUTextureView","label":""}}

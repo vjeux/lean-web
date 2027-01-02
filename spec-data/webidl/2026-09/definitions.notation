@@ -71,6 +71,7 @@ helper arraybufferview-create: “the element size of _type_”, for a type and 
 helper dfn-get-buffer-source-copy: “For _i_ in the range _offset_ to _offset_ + _length_, exclusive, set _bytes_[_i_ − _offset_] to GetValueFromBuffer(…)”. Each byte of the new sequence is set once, so it is made from the List of them
 
   operation TheBytesOfTheBuffer(buffer, from, to)
+    if buffer.[[ArrayBufferData]] is a Data Block then return ByteSequenceOf(#bytesAt(buffer.[[ArrayBufferData]], from, to - from))
     let found = « »
     for each i in TheExclusiveRange(from, to)
       #append(#toMath(GetValueFromBuffer(buffer, i, ~uint8~, true, ~unordered~)), found)

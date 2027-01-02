@@ -103,6 +103,15 @@ def «GPUDevice.createBindGroup» : Alg :=
                               (.call n%"SizeOf"
                                 [.call n%"ItemAt" [.var n%"descriptor", .lit (.string u%"entries")]])))
                           [.return_ 0x02020200 (.lit (.bool false))] [],
+                        .if_ 0x020202
+                          (.is
+                            (.call n%"HasDuplicates"
+                              [
+                                .call n%"TheBindingsOfTheEntries"
+                                  [
+                                    .call n%"ItemAt"
+                                      [.var n%"descriptor", .lit (.string u%"entries")]]])
+                            (.lit (.bool true))) [.return_ 0x02020200 (.lit (.bool false))] [],
                         .forEach 0x020203 n%"bindingDescriptor"
                           (.call n%"ItemAt" [.var n%"descriptor", .lit (.string u%"entries")])
                           [

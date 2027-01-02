@@ -1,0 +1,44 @@
+[package]
+name = "webgpu-tests"
+description = "WebGPU's conformance suite, for everything that is not about shaders alone (spec 026 FR17)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+browsers.workspace = true
+conformance.workspace = true
+notation.workspace = true
+numbers.workspace = true
+processors.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+versions.workspace = true
+
+[lints]
+workspace = true
+
+# WebGPU in a browser computes on SwiftShader, which comes with Chromium.
+[package.metadata.comparisons.webgpu]
+runner = "lean-web-gpu"
+inputs = ["chromium", "firefox"]
+refuses = "other_answers_are_refused"
+
+[package.metadata.suites.webgpu-calls]
+subsystem = "WebGL and WebGPU"
+runner = "lean-web-gpu"
+reads = ["tests/profiles/webgpu-calls/"]
+seconds = 120
+
+[package.metadata.suites.webgpu-cts]
+subsystem = "WebGL and WebGPU"
+runner = "lean-web-gpu"
+inputs = ["webgpu-cts", "node", "node-source"]
+# A runner loads a file of the suite in a minute or more, and its cases take a few seconds each. Those that took more than two minutes are for a release: loops of theirs go through the bytes of images, one by one (Jan 1 2027).
+landing = ["idl", "api/validation/error_scope", "api/validation/debugMarker", "api/validation/queue/submit", "api/operation/labels", "api/operation/queue/writeBuffer"]
+seconds = 150
+release = 3_600
+megabytes = 6_144

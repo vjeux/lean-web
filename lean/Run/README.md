@@ -13,7 +13,7 @@ import Run.Interfaces
 open Run.Interfaces
 
 /-- What a script prints in a new realm, and the error that ends it, if one does. -/
-def runs (global : String) (script : String) : String := match ready with
+def runs (global : String) (script : String) : String := match ready () with
   | .error why => why
   | .ok R => match runScripts R global [script] with
     | (printed, none) => "\n".intercalate printed
@@ -48,7 +48,7 @@ list.firstChild.remove();
 print(list.textContent);
 list.firstChild.append(list);"
 
-#eval match ready with
+#eval match ready () with
   | .error why => IO.println why
   | .ok R => match runScripts R "Window" [script] with
     | (printed, why) => (printed ++ why.toList).forM IO.println
@@ -76,7 +76,7 @@ const show = (node, depth) => {
 };
 show(new DOMParser().parseFromString('<table><b>one<tr><td>two', 'text/html'), 0);"
 
-#eval match ready with
+#eval match ready () with
   | .error why => IO.println why
   | .ok R => match runScripts R "Window" [parsed] with
     | (printed, why) => (printed ++ why.toList).forM IO.println
@@ -106,7 +106,7 @@ def page := "<!DOCTYPE html><title>Tea</title><p id=a>green</p><script>a.append(
 def route (url type body : String) : Web.Route :=
   { method := .ofString "GET", url := .ofString url, responses := [.response { status := 200, headers := [("Content-Type".toUTF8, type.toUTF8)], body := body.toUTF8 }] }
 
-#eval match Page.ready with
+#eval match Page.ready () with
   | .error why => IO.println why
   | .ok R => match Page.openAt R "http://localhost/tea.html" page [route "http://localhost/b.js" "text/javascript" "document.write('<b>black</b>')"] with
     | .error over => IO.println over.why
@@ -141,6 +141,10 @@ def route (url type body : String) : Web.Route :=
 From the command line `lake build lean-web-page`, and then `.lake/build/bin/lean-web-page page.html` opens a page from a file, with the other files of its folder beside it, and prints what its scripts print and its tree. `--eval "document.title"` prints what an expression gives at the end in place of the tree, and
 `--throws` names the steps that throw an error.
 
+**A page that runs for hours.** `Run.LongPage` has the same page for a program that reads its files as it goes: modules come from a folder that the page's server shows, steps that are behind it let go of what nothing refers to any
+more, and a frame comes when somebody waits for it and nothing else is to be done. `lake build lean-web-gpu` makes the program for WebGPU, whose shaders and draws run in Lean. `.lake/build/bin/lean-web-gpu --folder <folder>
+a.js b.mjs` runs scripts and modules one after the other in one window. Before the files `--calls <algorithm>` prints what an algorithm calls, `--unmet` which requirement of WebGPU isn't met, `--throws` where an error
+begins, and `--profile` which algorithms the time of the last file goes into, with their steps.
 **What a name has by the texts:** `namesUnder` gives the members that the IDL declares under a name, those of mixins and partial interfaces among them.
 
 ```lean
@@ -149,7 +153,7 @@ import Run.Interfaces
 open Run.Interfaces
 
 /-- The members of an interface, a callback interface or a namespace, by the texts that are here. -/
-def members (name : String) : List String := match ready with
+def members (name : String) : List String := match ready () with
   | .error why => [why]
   | .ok R => ((namesUnder R.source.declared.all (textOfString name)).getD []).map fun one => String.ofList (one.map Char.ofNat)
 

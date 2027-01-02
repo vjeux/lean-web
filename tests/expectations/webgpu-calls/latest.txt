@@ -1,0 +1,59 @@
+# webgpu-calls with the version set `latest`: the slices that run, and every run in them that does not
+# pass, or not while a landing waits (spec 004 FR4, FR5, FR10), under what it says.
+# `cargo xtask conformance webgpu-calls --update` writes this file from a run with the cycle's budget;
+# a commit that adds runs says why in its message.
+#
+# <status>: <why>
+# <status> (<what explains it>): <why>
+#   <test> [<modes>], or only the name of a case that has none
+#   <directory>/ (<all its runs> runs)
+#
+# What explains a run is a page of this repository, a requirement, or `after <version>` for a test
+# of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
+# run says the same.
+
+run anisotropies-with-a-fraction
+run blend-constants-that-nobody-set
+run blending-with-two-sources
+run buffers-of-great-size
+run bundles-of-two-samples
+run bundles-that-only-read
+run bundles-without-their-feature
+run calls-behind-a-refused-end
+run calls-on-an-ended-pass
+run colors-divided-by-their-alpha
+run colors-of-three-numbers
+run commands-of-an-invalid-bundle
+run coverage-without-an-alpha
+run depths-behind-the-first-color
+run dimensions-that-nobody-has
+run end-of-a-second-pass
+run extents-of-four-numbers
+run greatest-strides
+run groups-before-the-first
+run immediate-data-of-odd-size
+run labels-of-bundles
+run layouts-with-an-external-texture
+run layouts-without-their-feature
+run mapped-buffers-of-unused-groups
+run more-draws-than-the-most
+run names-of-swizzles
+run nothing-into-a-buffer-that-is-gone
+run nulls-behind-the-last-target
+run pipelines-without-their-feature
+run query-sets-of-none
+run query-sets-that-are-gone
+run ranges-of-a-buffer-that-is-gone
+run references-in-bundles
+run requests-to-map-what-is-mapped
+run resolving-into-three-dimensions
+run second-request-to-map
+run sizes-of-mapped-buffers
+run targets-of-null
+run textures-of-great-size
+run textures-without-their-feature
+run usages-of-chromium
+run vertices-of-ten-bits
+run views-of-a-texture-that-is-gone
+run views-without-their-feature
+run wrong-copies-into-what-is-gone
