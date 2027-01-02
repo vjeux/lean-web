@@ -1,5 +1,65 @@
 # What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
 # (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+duration-time-component/intro out it asks something of authors, and nothing of who reads what they make
+  #c94c0b7af2f759f6
+duration-time-component/item-1 out it asks something of authors, and nothing of who reads what they make
+  #557a6037b6d813eb
+duration-time-component/item-2 out it asks something of authors, and nothing of who reads what they make
+  #dc34c4bc832d838d
+duration-time-component/item-3 out it asks something of authors, and nothing of who reads what they make
+  #9c6d38df9c2a1b6b
+duration-time-component/item-4 out it asks something of authors, and nothing of who reads what they make
+  #557a6037b6d813eb
+duration-time-component/item-5 out it asks something of authors, and nothing of who reads what they make
+  #1fa53b1ce929c51f
+duration-time-component/item-6 out it asks something of authors, and nothing of who reads what they make
+  #9fcdf7e0d6186640
+duration-time-component/item-7 out it asks something of authors, and nothing of who reads what they make
+  #8f8de1b0e23088fb
+duration-time-component/item-8 out it asks something of authors, and nothing of who reads what they make
+  #19b5c7693e7b1ce0
+duration-time-component/item-9 out it asks something of authors, and nothing of who reads what they make
+  #3950bf54dfc8e3a9
+duration-time-component/item-10 out it asks something of authors, and nothing of who reads what they make
+  #59030b1f75a00ab8
+duration-time-component/item-11 out it asks something of authors, and nothing of who reads what they make
+  #9c462ad6833293fc
+duration-time-component/item-12 out it asks something of authors, and nothing of who reads what they make
+  #8a8c8a341320edd8
+duration-time-component/item-13 out it asks something of authors, and nothing of who reads what they make
+  #7b55d2c4eda2522b
+duration-time-component/item-14 out it asks something of authors, and nothing of who reads what they make
+  #43b3cfb63ee07e98
+duration-time-component/item-15 out it asks something of authors, and nothing of who reads what they make
+  #6c36993fbf72fb56
+duration-time-component/item-16 out it asks something of authors, and nothing of who reads what they make
+  #557a6037b6d813eb
+rel-alternate:rel-alternate+1/intro head
+  #3586ca04d7401639
+rel-alternate:rel-alternate+1/item-1 head
+  #94ce49317b3c0f15
+rel-alternate:rel-alternate+1/item-3 head
+  #95d127e95b9856e3
+rel-alternate:rel-alternate+1/item-5 head
+  #653d9661243e5fc5
+the-source-element:the-picture-element-7/intro head
+  #5bba7106928ba6cd
+the-source-element:the-picture-element-7/item-1 head
+  #ef2d84cfd84d9623
+the-source-element:the-picture-element-7/item-3 head
+  #ab85b1ad9010f439
+image-candidate-string/intro out it asks something of authors, and nothing of who reads what they make
+  #184534fe6159bc89
+image-candidate-string/item-1 out it asks something of authors, and nothing of who reads what they make
+  #557a6037b6d813eb
+image-candidate-string/item-2 out it asks something of authors, and nothing of who reads what they make
+  #5a3c64ff57390f84
+image-candidate-string/item-3 out it asks something of authors, and nothing of who reads what they make
+  #557a6037b6d813eb
+image-candidate-string/item-4 out it asks something of authors, and nothing of who reads what they make
+  #a4359e57cc6d0408
+image-candidate-string/item-5 out it asks something of authors, and nothing of who reads what they make
+  #557a6037b6d813eb
 start/prose-1 reader
   HTML Standard Review Draft July 2026
 start/prose-2 reader
@@ -30,16 +90,24 @@ terminology/requirement-1 reader
   For simplicity, terms such as shown, displayed, and visible might
 parallelism/prose-1 reader
   To avoid race conditions between different in parallel algorithms that
+resources/prose-1 reader
+  #f798db616d63e31e
 resources/prose-2 reader
   What some specifications, in particular the HTTP specifications, refer to
 resources/prose-4 reader
   This definition is not fully interoperable; furthermore, some user agents
+xml/prose-1 reader
+  #7b834fd17d4c5cd4
+dom-trees/prose-2 reader
+  #150be4523b8f6566
 scripting-2/prose-1 reader
   The construction *"a `Foo` object"*, where `Foo` is actually an
 scripting-2/prose-2 reader
   An IDL attribute is said to be getting when its value is being retrieved
 plugins/prose-1 reader
   Typically such content handlers are provided by third parties, though a
+plugins/prose-2 out it says what others may consider
+  #e4ffe5d486804a2e
 conformance-classes/prose-1 reader
   This specification describes the conformance criteria for user agents
 conforming-documents out it asks something of authors, and nothing of who reads what they make
@@ -502,12 +570,16 @@ other-applicable-specifications out it says how standards are to be written
   When vendor-neutral extensions to this specification are needed, either
 interactions-with-xpath-and-xslt/prose-1 head
   First, remove this paragraph:
+interactions-with-xpath-and-xslt/prose-2 reader
+  #cb62e79d5cfc8e9f
 interactions-with-xpath-and-xslt/prose-3 head
   Then, insert in its place the following:
 interactions-with-xpath-and-xslt/prose-4 head
   XSLT 1.0 processors outputting to a DOM when the output method is
 interactions-with-xpath-and-xslt/prose-5 reader
   This specification does not specify how XSLT interacts with the
+policy-controlled-features/prose-1 head
+  #99ed42810bf942fa
 common-microsyntaxes/prose-1 reader
   There are various places in HTML that accept particular data types, such
 common-parser-idioms/prose-1 reader
@@ -580,11 +652,13 @@ about:html-kind reader
   This specification defines the URL `about:html-kind` as a reserved,
 resolving-urls/prose-1 reader
   Parsing a URL is the process of taking a string and obtaining the URL
+content-type-sniffing/prose-1 reader
+  #fa41bdae544ebabf
 cors-settings-attributes/prose-1 reader
   The majority of fetches governed by CORS settings attributes will be done
-referrer-policy-attribute steps helper:StateOfAValue
+referrer-policy-attribute steps helper:TheEnumeratedAttribute
   #1e92f8514bb59b0f
-referrer-policy-attributes/prose-1 steps helper:StateOfAValue
+referrer-policy-attributes/prose-1 steps helper:TheEnumeratedAttribute
   #d6821ef0240558e9
 referrer-policy-attributes/prose-2 reader
   The impact of these states on the processing model of various fetches is
@@ -814,6 +888,14 @@ the-documentorshadowroot-interface/prose-1 reader
   DOM defines the `DocumentOrShadowRoot` mixin, which this specification
 resource-metadata-management/prose-3 reader
   The `cookie` attribute's getter and setter synchronously access shared
+render-blocking-mechanism/prose-1 steps render-blocked
+  #5c2092aa958c93d3
+dom-tree-accessors/prose-2 steps helper:ContributesItsNameToTheDocument
+  #01475655d2289d59
+dom-tree-accessors/prose-3 steps helper:ContributesItsIdToTheDocument
+  #c1486c51412ed0b1
+dom-tree-accessors/prose-4 steps helper:ContributesItsIdToTheDocument
+  #d5b06bd685f566a1
 semantics-2/prose-1 reader
   Elements, attributes, and attribute values in HTML are defined (by this
 semantics-2/prose-2 reader
@@ -900,6 +982,8 @@ metadata-content/prose-3 out it asks something of authors, and nothing of who re
   `meta`
 metadata-content/prose-4 out it asks something of authors, and nothing of who reads what they make
   `noscript`
+metadata-content/prose-5 out it asks something of authors, and nothing of who reads what they make
+  #c624bbca1e5db658
 metadata-content/prose-6 out it asks something of authors, and nothing of who reads what they make
   `style`
 metadata-content/prose-7 out it asks something of authors, and nothing of who reads what they make
@@ -934,6 +1018,8 @@ flow-content/prose-11 out it asks something of authors, and nothing of who reads
   `blockquote`
 flow-content/prose-12 out it asks something of authors, and nothing of who reads what they make
   `br`
+flow-content/prose-13 out it asks something of authors, and nothing of who reads what they make
+  #f63bb93eb324849d
 flow-content/prose-14 out it asks something of authors, and nothing of who reads what they make
   `canvas`
 flow-content/prose-15 out it asks something of authors, and nothing of who reads what they make
@@ -958,6 +1044,8 @@ flow-content/prose-24 out it asks something of authors, and nothing of who reads
   `dl`
 flow-content/prose-25 out it asks something of authors, and nothing of who reads what they make
   `em`
+flow-content/prose-26 out it asks something of authors, and nothing of who reads what they make
+  #aecb1e2e8e79c968
 flow-content/prose-27 out it asks something of authors, and nothing of who reads what they make
   `fieldset`
 flow-content/prose-28 out it asks something of authors, and nothing of who reads what they make
@@ -1018,6 +1106,8 @@ flow-content/prose-55 out it asks something of authors, and nothing of who reads
   `nav`
 flow-content/prose-56 out it asks something of authors, and nothing of who reads what they make
   `noscript`
+flow-content/prose-57 out it asks something of authors, and nothing of who reads what they make
+  #cb8049afd62d7274
 flow-content/prose-58 out it asks something of authors, and nothing of who reads what they make
   `ol`
 flow-content/prose-59 out it asks something of authors, and nothing of who reads what they make
@@ -1038,6 +1128,8 @@ flow-content/prose-66 out it asks something of authors, and nothing of who reads
   `s`
 flow-content/prose-67 out it asks something of authors, and nothing of who reads what they make
   `samp`
+flow-content/prose-68 out it asks something of authors, and nothing of who reads what they make
+  #c624bbca1e5db658
 flow-content/prose-69 out it asks something of authors, and nothing of who reads what they make
   `search`
 flow-content/prose-70 out it asks something of authors, and nothing of who reads what they make
@@ -1078,6 +1170,8 @@ flow-content/prose-87 out it asks something of authors, and nothing of who reads
   `wbr`
 flow-content/prose-88 out it asks something of authors, and nothing of who reads what they make
   autonomous custom elements
+flow-content/prose-89 out it asks something of authors, and nothing of who reads what they make
+  #fa04f4ef1995407e
 sectioning-content-2 reader
   Sectioning content is content that defines the scope of `header` and
 sectioning-content/prose-1 out it asks something of authors, and nothing of who reads what they make
@@ -1122,6 +1216,8 @@ phrasing-content/prose-7 out it asks something of authors, and nothing of who re
   `bdo`
 phrasing-content/prose-8 out it asks something of authors, and nothing of who reads what they make
   `br`
+phrasing-content/prose-9 out it asks something of authors, and nothing of who reads what they make
+  #f63bb93eb324849d
 phrasing-content/prose-10 out it asks something of authors, and nothing of who reads what they make
   `canvas`
 phrasing-content/prose-11 out it asks something of authors, and nothing of who reads what they make
@@ -1138,6 +1234,8 @@ phrasing-content/prose-16 out it asks something of authors, and nothing of who r
   `dfn`
 phrasing-content/prose-17 out it asks something of authors, and nothing of who reads what they make
   `em`
+phrasing-content/prose-18 out it asks something of authors, and nothing of who reads what they make
+  #aecb1e2e8e79c968
 phrasing-content/prose-19 out it asks something of authors, and nothing of who reads what they make
   `i`
 phrasing-content/prose-20 out it asks something of authors, and nothing of who reads what they make
@@ -1166,6 +1264,8 @@ phrasing-content/prose-31 out it asks something of authors, and nothing of who r
   `meter`
 phrasing-content/prose-32 out it asks something of authors, and nothing of who reads what they make
   `noscript`
+phrasing-content/prose-33 out it asks something of authors, and nothing of who reads what they make
+  #cb8049afd62d7274
 phrasing-content/prose-34 out it asks something of authors, and nothing of who reads what they make
   `output`
 phrasing-content/prose-35 out it asks something of authors, and nothing of who reads what they make
@@ -1180,6 +1280,8 @@ phrasing-content/prose-39 out it asks something of authors, and nothing of who r
   `s`
 phrasing-content/prose-40 out it asks something of authors, and nothing of who reads what they make
   `samp`
+phrasing-content/prose-41 out it asks something of authors, and nothing of who reads what they make
+  #c624bbca1e5db658
 phrasing-content/prose-42 out it asks something of authors, and nothing of who reads what they make
   `select`
 phrasing-content/prose-43 out it asks something of authors, and nothing of who reads what they make
@@ -1214,6 +1316,8 @@ phrasing-content/prose-57 out it asks something of authors, and nothing of who r
   `wbr`
 phrasing-content/prose-58 out it asks something of authors, and nothing of who reads what they make
   autonomous custom elements
+phrasing-content/prose-59 out it asks something of authors, and nothing of who reads what they make
+  #fa04f4ef1995407e
 text-content out it asks something of authors, and nothing of who reads what they make
   Text, in the context of content models, means either nothing, or `Text`
 phrasing-content/requirement-1 out it asks something of authors, and nothing of who reads what they make
@@ -1224,12 +1328,16 @@ embedded-content-2/prose-1 out it asks something of authors, and nothing of who 
   `audio`
 embedded-content-2/prose-2 out it asks something of authors, and nothing of who reads what they make
   `canvas`
+embedded-content-2/prose-3 out it asks something of authors, and nothing of who reads what they make
+  #aecb1e2e8e79c968
 embedded-content-2/prose-4 out it asks something of authors, and nothing of who reads what they make
   `iframe`
 embedded-content-2/prose-5 out it asks something of authors, and nothing of who reads what they make
   `img`
 embedded-content-2/prose-6 out it asks something of authors, and nothing of who reads what they make
   MathML `math`
+embedded-content-2/prose-7 out it asks something of authors, and nothing of who reads what they make
+  #cb8049afd62d7274
 embedded-content-2/prose-8 out it asks something of authors, and nothing of who reads what they make
   `picture`
 embedded-content-2/prose-9 out it asks something of authors, and nothing of who reads what they make
@@ -1240,6 +1348,30 @@ embedded-content-2/prose-11 out it asks something of authors, and nothing of who
   Elements that are from namespaces other than the HTML namespace and that
 interactive-content-2 reader
   Interactive content is content that is specifically intended for user
+interactive-content/prose-1 steps interactive-content-2
+  #7dc07b429d475f7f
+interactive-content/prose-2 steps interactive-content-2
+  #a3f7410acf25d55b
+interactive-content/prose-3 steps interactive-content-2
+  #f63bb93eb324849d
+interactive-content/prose-4 steps interactive-content-2
+  #7939e834a30ed515
+interactive-content/prose-5 steps interactive-content-2
+  #aecb1e2e8e79c968
+interactive-content/prose-6 steps interactive-content-2
+  #7271f09affe55729
+interactive-content/prose-7 steps interactive-content-2
+  #8e01669b28df23cc
+interactive-content/prose-8 steps interactive-content-2
+  #7d57b79189cb84e2
+interactive-content/prose-9 steps interactive-content-2
+  #f8d6dc379648fa85
+interactive-content/prose-10 steps interactive-content-2
+  #450cbd0e0d5ac61d
+interactive-content/prose-11 steps interactive-content-2
+  #2704e896b0466f53
+interactive-content/prose-12 steps interactive-content-2
+  #336cab31be0465ce
 palpable-content/prose-1 out it asks something of authors, and nothing of who reads what they make
   This requirement is not a hard requirement, however, as there are many
 palpable-content/prose-2 out it asks something of authors, and nothing of who reads what they make
@@ -1266,6 +1398,8 @@ palpable-content/prose-12 out it asks something of authors, and nothing of who r
   `bdo`
 palpable-content/prose-13 out it asks something of authors, and nothing of who reads what they make
   `blockquote`
+palpable-content/prose-14 out it asks something of authors, and nothing of who reads what they make
+  #f63bb93eb324849d
 palpable-content/prose-15 out it asks something of authors, and nothing of who reads what they make
   `canvas`
 palpable-content/prose-16 out it asks something of authors, and nothing of who reads what they make
@@ -1286,6 +1420,8 @@ palpable-content/prose-23 out it asks something of authors, and nothing of who r
   `dl` (if the element's children include at least one name-value group)
 palpable-content/prose-24 out it asks something of authors, and nothing of who reads what they make
   `em`
+palpable-content/prose-25 out it asks something of authors, and nothing of who reads what they make
+  #aecb1e2e8e79c968
 palpable-content/prose-26 out it asks something of authors, and nothing of who reads what they make
   `fieldset`
 palpable-content/prose-27 out it asks something of authors, and nothing of who reads what they make
@@ -1338,6 +1474,8 @@ palpable-content/prose-50 out it asks something of authors, and nothing of who r
   `meter`
 palpable-content/prose-51 out it asks something of authors, and nothing of who reads what they make
   `nav`
+palpable-content/prose-52 out it asks something of authors, and nothing of who reads what they make
+  #cb8049afd62d7274
 palpable-content/prose-53 out it asks something of authors, and nothing of who reads what they make
   `ol` (if the element's children include at least one `li` element)
 palpable-content/prose-54 out it asks something of authors, and nothing of who reads what they make
@@ -1398,6 +1536,8 @@ script-supporting-elements-2 reader
   Script-supporting elements are those that do not represent anything
 script-supporting-elements/prose-1 out it asks something of authors, and nothing of who reads what they make
   The following elements are script-supporting elements:
+script-supporting-elements/prose-2 out it asks something of authors, and nothing of who reads what they make
+  #c624bbca1e5db658
 script-supporting-elements/prose-3 out it asks something of authors, and nothing of who reads what they make
   `template`
 transparent out it asks something of authors, and nothing of who reads what they make
@@ -1650,10 +1790,38 @@ the-lang-and-xml:lang-attributes/requirement-3 out it asks something of authors,
   Authors must not use the `lang` attribute in the XML namespace on HTML
 the-lang-and-xml:lang-attributes/requirement-5 out it says what others may consider
   User agents may use the element's language to determine proper processing
+the-translate-attribute/prose-1 out it is about a user interface, which no program can see
+  #6c00e0813871c308
+the-translate-attribute/prose-2 out it is about a user interface, which no program can see
+  #12e61acc2530ec75
+the-translate-attribute/prose-3 out it is about a user interface, which no program can see
+  #f3b1f02caae05b2b
+the-translate-attribute/prose-4 out it is about a user interface, which no program can see
+  #de20a20e8bb651aa
+the-translate-attribute/prose-5 out it is about a user interface, which no program can see
+  #d1ad6f93e5fbf11c
+the-translate-attribute/prose-6 out it is about a user interface, which no program can see
+  #b26b4dbe5734bd5f
+the-translate-attribute/prose-7 out it is about a user interface, which no program can see
+  #8e64b9e8cb5fca9f
+the-translate-attribute/prose-8 out it is about a user interface, which no program can see
+  #1fee2ff9fbb97c84
 the-translate-attribute/requirement-4 out it says how standards are to be written
   Other specifications may define other attributes that are also
+the-dir-attribute/prose-3 steps directionality-capable-attribute
+  #6c00e0813871c308
+the-dir-attribute/prose-4 steps directionality-capable-attribute
+  #12e61acc2530ec75
+the-dir-attribute/prose-5 steps directionality-capable-attribute
+  #bcdfa8e9588a774e
+the-dir-attribute/prose-6 steps directionality-capable-attribute
+  #d1ad6f93e5fbf11c
+the-dir-attribute/prose-7 steps directionality-capable-attribute
+  #b26b4dbe5734bd5f
 the-style-attribute/requirement-3 out it asks something of authors, and nothing of who reads what they make
   Documents that use `style` attributes on any of their elements must still
+the-style-attribute/prose-1 reader
+  #ef274d879b8447bb
 attr-data-* out it asks something of authors, and nothing of who reads what they make
   A custom data attribute is an attribute in no namespace whose name starts
 embedding-custom-non-visible-data-with-the-data-*-attributes/prose-1 out it asks something of authors, and nothing of who reads what they make
@@ -1672,6 +1840,20 @@ authoring-conformance-criteria-for-bidirectional-algorithm-formatting-characters
   Text content in HTML elements with `Text` nodes in their contents, and
 user-agent-conformance-criteria/prose-1 head
   The following elements and attributes have requirements defined by the
+user-agent-conformance-criteria/prose-2 reader
+  #ff95aeedc125193a
+user-agent-conformance-criteria/prose-3 reader
+  #76c1a11c3cc8a258
+user-agent-conformance-criteria/prose-4 reader
+  #bf13164c77dab30a
+user-agent-conformance-criteria/prose-5 reader
+  #3d24e3d5ca83c7e9
+user-agent-conformance-criteria/prose-6 reader
+  #0884e4fde977c8d0
+user-agent-conformance-criteria/prose-7 reader
+  #5123b8b59afc39cb
+user-agent-conformance-criteria/prose-8 reader
+  #81507f27416885dc
 wai-aria/prose-1 reader
   For an example of this in action, see the custom elements section.
 wai-aria/prose-2 out it asks something of tools that check or write documents, or of user agents that are no browser
@@ -1704,6 +1886,8 @@ the-html-element/prose-13 head
   Accessibility considerations:
 the-html-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-html-element/prose-15 reader
+  #6427895452f48527
 the-html-element/prose-16 head
   Sanitization:
 the-html-element/prose-18 head
@@ -1740,6 +1924,8 @@ the-head-element/prose-13 head
   Accessibility considerations:
 the-head-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-head-element/prose-15 reader
+  #6427895452f48527
 the-head-element/prose-16 head
   Sanitization:
 the-head-element/prose-18 head
@@ -1770,6 +1956,8 @@ the-title-element/prose-11 head
   Accessibility considerations:
 the-title-element/prose-12 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-title-element/prose-13 reader
+  #6427895452f48527
 the-title-element/prose-14 head
   Sanitization:
 the-title-element/prose-16 head
@@ -1810,6 +1998,8 @@ the-base-element/prose-13 head
   Accessibility considerations:
 the-base-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-base-element/prose-15 reader
+  #6427895452f48527
 the-base-element/prose-16 head
   Sanitization:
 the-base-element/prose-18 head
@@ -1824,6 +2014,10 @@ the-base-element/requirement-3 out it asks something of authors, and nothing of 
   A `base` element, if it has an `href` attribute, must come before any
 the-base-element/requirement-4 out it asks something of authors, and nothing of who reads what they make
   A `base` element, if it has a `target` attribute, must come before any
+the-base-element/prose-20 steps helper:TheBaseElementsHaveChanged
+  #db0b2f49ffc05c75
+the-base-element/prose-21 steps helper:TheBaseElementsHaveChanged
+  #2a9f7f4894053674
 the-link-element/prose-1 head
   Categories:
 the-link-element/prose-2 out it asks something of authors, and nothing of who reads what they make
@@ -1890,8 +2084,12 @@ the-link-element/prose-32 head
   Accessibility considerations:
 the-link-element/prose-33 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-link-element/prose-34 reader
+  #6427895452f48527
 the-link-element/prose-35 head
   Sanitization:
+the-link-element/prose-36 text html#sanitization-constants
+  #44397fe8178e7e45
 the-link-element/prose-37 head
   DOM interface:
 the-link-element/prose-38 reader
@@ -1900,6 +2098,8 @@ the-link-element/requirement-2 out it asks something of authors, and nothing of 
   A `link` element must have either a `rel` attribute or an `itemprop`
 the-link-element/prose-40 reader
   Hyperlinks created with the `link` element and its `rel` attribute apply
+the-link-element/prose-41 out it is about a user interface, which no program can see
+  #e8c8aa468fdc9e9c
 the-link-element/prose-42 reader
   The exact behavior for links to external resources depends on the exact
 the-link-element/prose-43 reader
@@ -1912,6 +2112,8 @@ the-link-element/prose-45 reader
   The processing model for how the `as` attribute is used is given in an
 processing-the-media-attribute/prose-1 out it asks something of authors, and nothing of who reads what they make
   If the link is a hyperlink then the `media` attribute is purely advisory,
+processing-the-media-attribute/prose-2 steps matches-the-environment
+  #42c254a5d220abd3
 fetching-and-processing-a-resource-from-a-link-element/prose-1 reader
   The specification that defines a link type's critical subresources (e.g.,
 fetching-and-processing-a-resource-from-a-link-element/prose-2 reader
@@ -1982,8 +2184,12 @@ the-meta-element/prose-23 head
   Accessibility considerations:
 the-meta-element/prose-24 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-meta-element/prose-25 reader
+  #6427895452f48527
 the-meta-element/prose-26 head
   Sanitization:
+the-meta-element/prose-27 text html#sanitization-constants
+  #44397fe8178e7e45
 the-meta-element/prose-28 head
   DOM interface:
 the-meta-element/prose-29 reader
@@ -2254,6 +2460,8 @@ the-body-element/prose-30 head
   Accessibility considerations:
 the-body-element/prose-31 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-body-element/prose-32 reader
+  #6427895452f48527
 the-body-element/prose-33 head
   Sanitization:
 the-body-element/prose-35 head
@@ -2262,6 +2470,10 @@ the-body-element/prose-36 reader
   The `body` element represents the contents of the document.
 the-body-element/prose-37 reader
   In conforming documents, there is only one `body` element. The
+the-body-element/prose-38 steps determining-the-target-of-an-event-handler
+  #6aa67d56f695d7d5
+the-body-element/prose-39 steps determining-the-target-of-an-event-handler
+  #94fe0f3fd69ef426
 the-article-element/prose-1 head
   Categories:
 the-article-element/prose-2 out it asks something of authors, and nothing of who reads what they make
@@ -2290,10 +2502,14 @@ the-article-element/prose-13 head
   Accessibility considerations:
 the-article-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-article-element/prose-15 reader
+  #6427895452f48527
 the-article-element/prose-16 head
   Sanitization:
 the-article-element/prose-18 head
   DOM interface:
+the-article-element/prose-19 reader
+  #a9617f3fc095853a
 the-article-element/prose-20 reader
   The `article` element represents a complete, or self-contained,
 the-article-element/prose-21 out it asks something of authors, and nothing of who reads what they make
@@ -2330,10 +2546,14 @@ the-section-element/prose-13 head
   Accessibility considerations:
 the-section-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-section-element/prose-15 reader
+  #6427895452f48527
 the-section-element/prose-16 head
   Sanitization:
 the-section-element/prose-18 head
   DOM interface:
+the-section-element/prose-19 reader
+  #a9617f3fc095853a
 the-section-element/prose-20 reader
   The `section` element represents a generic section of a document or
 the-nav-element/prose-1 head
@@ -2364,10 +2584,14 @@ the-nav-element/prose-13 head
   Accessibility considerations:
 the-nav-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-nav-element/prose-15 reader
+  #6427895452f48527
 the-nav-element/prose-16 head
   Sanitization:
 the-nav-element/prose-18 head
   DOM interface:
+the-nav-element/prose-19 reader
+  #a9617f3fc095853a
 the-nav-element/prose-20 reader
   The `nav` element represents a section of a page that links to other
 the-aside-element/prose-1 head
@@ -2398,10 +2622,14 @@ the-aside-element/prose-13 head
   Accessibility considerations:
 the-aside-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-aside-element/prose-15 reader
+  #6427895452f48527
 the-aside-element/prose-16 head
   Sanitization:
 the-aside-element/prose-18 head
   DOM interface:
+the-aside-element/prose-19 reader
+  #a9617f3fc095853a
 the-aside-element/prose-20 reader
   The `aside` element represents a section of a page that consists of
 the-aside-element/prose-21 out it asks something of authors, and nothing of who reads what they make
@@ -2436,6 +2664,8 @@ the-h1,-h2,-h3,-h4,-h5,-and-h6-elements/prose-14 head
   Accessibility considerations:
 the-h1,-h2,-h3,-h4,-h5,-and-h6-elements/prose-15 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-h1,-h2,-h3,-h4,-h5,-and-h6-elements/prose-16 reader
+  #6427895452f48527
 the-h1,-h2,-h3,-h4,-h5,-and-h6-elements/prose-17 head
   Sanitization:
 the-h1,-h2,-h3,-h4,-h5,-and-h6-elements/prose-19 head
@@ -2444,6 +2674,8 @@ the-h1,-h2,-h3,-h4,-h5,-and-h6-elements/prose-20 reader
   These elements represent headings for their sections.
 the-h1,-h2,-h3,-h4,-h5,-and-h6-elements/prose-21 reader
   The semantics and meaning of these elements are defined in the section on
+the-h1,-h2,-h3,-h4,-h5,-and-h6-elements/prose-22 steps get-an-element's-computed-heading-level
+  #569d730381031af5
 the-hgroup-element/prose-1 head
   Categories:
 the-hgroup-element/prose-2 out it asks something of authors, and nothing of who reads what they make
@@ -2472,10 +2704,14 @@ the-hgroup-element/prose-13 head
   Accessibility considerations:
 the-hgroup-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-hgroup-element/prose-15 reader
+  #6427895452f48527
 the-hgroup-element/prose-16 head
   Sanitization:
 the-hgroup-element/prose-18 head
   DOM interface:
+the-hgroup-element/prose-19 reader
+  #a9617f3fc095853a
 the-header-element/prose-1 head
   Categories:
 the-header-element/prose-2 out it asks something of authors, and nothing of who reads what they make
@@ -2500,10 +2736,16 @@ the-header-element/prose-11 out it asks something of authors, and nothing of who
   Global attributes
 the-header-element/prose-12 head
   Accessibility considerations:
+the-header-element/prose-13 reader
+  #9b5320fa5b9869a6
+the-header-element/prose-14 reader
+  #1194c7e615cb281f
 the-header-element/prose-15 head
   Sanitization:
 the-header-element/prose-17 head
   DOM interface:
+the-header-element/prose-18 reader
+  #a9617f3fc095853a
 the-header-element/prose-19 reader
   The `header` element represents a group of introductory or navigational
 the-footer-element/prose-1 head
@@ -2530,10 +2772,16 @@ the-footer-element/prose-11 out it asks something of authors, and nothing of who
   Global attributes
 the-footer-element/prose-12 head
   Accessibility considerations:
+the-footer-element/prose-13 reader
+  #9b5320fa5b9869a6
+the-footer-element/prose-14 reader
+  #1194c7e615cb281f
 the-footer-element/prose-15 head
   Sanitization:
 the-footer-element/prose-17 head
   DOM interface:
+the-footer-element/prose-18 reader
+  #a9617f3fc095853a
 the-footer-element/prose-19 reader
   The `footer` element represents a footer for its nearest ancestor
 the-footer-element/prose-20 out it asks something of authors, and nothing of who reads what they make
@@ -2568,10 +2816,14 @@ the-address-element/prose-12 head
   Accessibility considerations:
 the-address-element/prose-13 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-address-element/prose-14 reader
+  #6427895452f48527
 the-address-element/prose-15 head
   Sanitization:
 the-address-element/prose-17 head
   DOM interface:
+the-address-element/prose-18 reader
+  #a9617f3fc095853a
 the-address-element/prose-19 reader
   The `address` element represents the contact information for its nearest
 the-address-element/requirement-1 out it asks something of authors, and nothing of who reads what they make
@@ -2622,6 +2874,8 @@ the-p-element/prose-13 head
   Accessibility considerations:
 the-p-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-p-element/prose-15 reader
+  #6427895452f48527
 the-p-element/prose-16 head
   Sanitization:
 the-p-element/prose-18 head
@@ -2656,6 +2910,8 @@ the-hr-element/prose-12 head
   Accessibility considerations:
 the-hr-element/prose-13 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-hr-element/prose-14 reader
+  #6427895452f48527
 the-hr-element/prose-15 head
   Sanitization:
 the-hr-element/prose-17 head
@@ -2688,6 +2944,8 @@ the-pre-element/prose-12 head
   Accessibility considerations:
 the-pre-element/prose-13 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-pre-element/prose-14 reader
+  #6427895452f48527
 the-pre-element/prose-15 head
   Sanitization:
 the-pre-element/prose-17 head
@@ -2732,6 +2990,8 @@ the-blockquote-element/prose-13 head
   Accessibility considerations:
 the-blockquote-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-blockquote-element/prose-15 reader
+  #6427895452f48527
 the-blockquote-element/prose-16 head
   Sanitization:
 the-blockquote-element/prose-18 head
@@ -2774,6 +3034,8 @@ the-ol-element/prose-15 head
   Accessibility considerations:
 the-ol-element/prose-16 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-ol-element/prose-17 reader
+  #6427895452f48527
 the-ol-element/prose-18 head
   Sanitization:
 the-ol-element/prose-20 head
@@ -2808,6 +3070,8 @@ the-ul-element/prose-12 head
   Accessibility considerations:
 the-ul-element/prose-13 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-ul-element/prose-14 reader
+  #6427895452f48527
 the-ul-element/prose-15 head
   Sanitization:
 the-ul-element/prose-17 head
@@ -2842,6 +3106,8 @@ the-menu-element/prose-12 head
   Accessibility considerations:
 the-menu-element/prose-13 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-menu-element/prose-14 reader
+  #6427895452f48527
 the-menu-element/prose-15 head
   Sanitization:
 the-menu-element/prose-17 head
@@ -2878,6 +3144,8 @@ the-li-element/prose-14 head
   Accessibility considerations:
 the-li-element/prose-15 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-li-element/prose-16 reader
+  #6427895452f48527
 the-li-element/prose-17 head
   Sanitization:
 the-li-element/prose-19 head
@@ -2912,6 +3180,8 @@ the-dl-element/prose-13 head
   Accessibility considerations:
 the-dl-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-dl-element/prose-15 reader
+  #6427895452f48527
 the-dl-element/prose-16 head
   Sanitization:
 the-dl-element/prose-18 head
@@ -2950,10 +3220,14 @@ the-dt-element/prose-12 head
   Accessibility considerations:
 the-dt-element/prose-13 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-dt-element/prose-14 reader
+  #6427895452f48527
 the-dt-element/prose-15 head
   Sanitization:
 the-dt-element/prose-17 head
   DOM interface:
+the-dt-element/prose-18 reader
+  #a9617f3fc095853a
 the-dt-element/prose-19 reader
   The `dt` element represents the term, or name, part of a term-description
 the-dd-element/prose-1 head
@@ -2982,10 +3256,14 @@ the-dd-element/prose-12 head
   Accessibility considerations:
 the-dd-element/prose-13 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-dd-element/prose-14 reader
+  #6427895452f48527
 the-dd-element/prose-15 head
   Sanitization:
 the-dd-element/prose-17 head
   DOM interface:
+the-dd-element/prose-18 reader
+  #a9617f3fc095853a
 the-dd-element/prose-19 reader
   The `dd` element represents the description, definition, or value, part
 the-figure-element/prose-1 head
@@ -3018,10 +3296,14 @@ the-figure-element/prose-14 head
   Accessibility considerations:
 the-figure-element/prose-15 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-figure-element/prose-16 reader
+  #6427895452f48527
 the-figure-element/prose-17 head
   Sanitization:
 the-figure-element/prose-19 head
   DOM interface:
+the-figure-element/prose-20 reader
+  #a9617f3fc095853a
 the-figure-element/prose-21 reader
   The `figure` element represents some flow content, optionally with a
 the-figure-element/prose-22 out it asks something of authors, and nothing of who reads what they make
@@ -3054,10 +3336,14 @@ the-figcaption-element/prose-11 head
   Accessibility considerations:
 the-figcaption-element/prose-12 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-figcaption-element/prose-13 reader
+  #6427895452f48527
 the-figcaption-element/prose-14 head
   Sanitization:
 the-figcaption-element/prose-16 head
   DOM interface:
+the-figcaption-element/prose-17 reader
+  #a9617f3fc095853a
 the-figcaption-element/prose-18 reader
   The `figcaption` element represents a caption or legend for the rest of
 the-main-element/prose-1 head
@@ -3086,10 +3372,14 @@ the-main-element/prose-12 head
   Accessibility considerations:
 the-main-element/prose-13 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-main-element/prose-14 reader
+  #6427895452f48527
 the-main-element/prose-15 head
   Sanitization:
 the-main-element/prose-17 head
   DOM interface:
+the-main-element/prose-18 reader
+  #a9617f3fc095853a
 the-main-element/prose-19 reader
   The `main` element represents the dominant contents of the document.
 the-main-element/requirement-1 out it asks something of authors, and nothing of who reads what they make
@@ -3120,10 +3410,14 @@ the-search-element/prose-12 head
   Accessibility considerations:
 the-search-element/prose-13 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-search-element/prose-14 reader
+  #6427895452f48527
 the-search-element/prose-15 head
   Sanitization:
 the-search-element/prose-17 head
   DOM interface:
+the-search-element/prose-18 reader
+  #a9617f3fc095853a
 the-search-element/prose-19 reader
   The `search` element represents a part of a document or application that
 the-div-element/prose-1 head
@@ -3160,6 +3454,8 @@ the-div-element/prose-16 head
   Accessibility considerations:
 the-div-element/prose-17 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-div-element/prose-18 reader
+  #6427895452f48527
 the-div-element/prose-19 head
   Sanitization:
 the-div-element/prose-21 head
@@ -3172,6 +3468,8 @@ the-a-element/prose-2 out it asks something of authors, and nothing of who reads
   Flow content.
 the-a-element/prose-3 out it asks something of authors, and nothing of who reads what they make
   Phrasing content.
+the-a-element/prose-4 steps interactive-content-2
+  #432318dba64e1804
 the-a-element/prose-5 out it asks something of authors, and nothing of who reads what they make
   Palpable content.
 the-a-element/prose-6 head
@@ -3208,10 +3506,16 @@ the-a-element/prose-20 out it asks something of authors, and nothing of who read
   `referrerpolicy` — Referrer policy for fetches initiated by the element
 the-a-element/prose-21 head
   Accessibility considerations:
+the-a-element/prose-22 reader
+  #fbf4f52a53a7da59
+the-a-element/prose-23 reader
+  #1194c7e615cb281f
 the-a-element/prose-24 head
   Sanitization:
 the-a-element/prose-26 head
   DOM interface:
+the-a-element/prose-27 reader
+  #99861c64b46d1eb2
 the-a-element/prose-28 reader
   If the `a` element has no `href` attribute, then the element represents a
 the-a-element/requirement-2 out it asks something of authors, and nothing of who reads what they make
@@ -3246,10 +3550,14 @@ the-em-element/prose-13 head
   Accessibility considerations:
 the-em-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-em-element/prose-15 reader
+  #6427895452f48527
 the-em-element/prose-16 head
   Sanitization:
 the-em-element/prose-18 head
   DOM interface:
+the-em-element/prose-19 reader
+  #a9617f3fc095853a
 the-em-element/prose-20 reader
   The `em` element represents stress emphasis of its contents.
 the-em-element/prose-21 reader
@@ -3284,10 +3592,14 @@ the-strong-element/prose-13 head
   Accessibility considerations:
 the-strong-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-strong-element/prose-15 reader
+  #6427895452f48527
 the-strong-element/prose-16 head
   Sanitization:
 the-strong-element/prose-18 head
   DOM interface:
+the-strong-element/prose-19 reader
+  #a9617f3fc095853a
 the-strong-element/prose-20 reader
   The `strong` element represents strong importance, seriousness, or
 the-strong-element/prose-21 out it asks something of authors, and nothing of who reads what they make
@@ -3328,10 +3640,14 @@ the-small-element/prose-13 head
   Accessibility considerations:
 the-small-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-small-element/prose-15 reader
+  #6427895452f48527
 the-small-element/prose-16 head
   Sanitization:
 the-small-element/prose-18 head
   DOM interface:
+the-small-element/prose-19 reader
+  #a9617f3fc095853a
 the-small-element/prose-20 reader
   The `small` element represents side comments such as small print.
 the-small-element/requirement-1 out it asks something of authors, and nothing of who reads what they make
@@ -3366,10 +3682,14 @@ the-s-element/prose-13 head
   Accessibility considerations:
 the-s-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-s-element/prose-15 reader
+  #6427895452f48527
 the-s-element/prose-16 head
   Sanitization:
 the-s-element/prose-18 head
   DOM interface:
+the-s-element/prose-19 reader
+  #a9617f3fc095853a
 the-s-element/prose-20 reader
   The `s` element represents contents that are no longer accurate or no
 the-cite-element/prose-1 head
@@ -3400,10 +3720,14 @@ the-cite-element/prose-13 head
   Accessibility considerations:
 the-cite-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-cite-element/prose-15 reader
+  #6427895452f48527
 the-cite-element/prose-16 head
   Sanitization:
 the-cite-element/prose-18 head
   DOM interface:
+the-cite-element/prose-19 reader
+  #a9617f3fc095853a
 the-cite-element/prose-20 reader
   The `cite` element represents the title of a work (e.g. a book, a paper,
 the-cite-element/requirement-1 out it asks something of authors, and nothing of who reads what they make
@@ -3438,10 +3762,14 @@ the-q-element/prose-14 head
   Accessibility considerations:
 the-q-element/prose-15 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-q-element/prose-16 reader
+  #6427895452f48527
 the-q-element/prose-17 head
   Sanitization:
 the-q-element/prose-19 head
   DOM interface:
+the-q-element/prose-20 reader
+  #8666b64c9f0a0c66
 the-q-element/prose-21 reader
   The `q` element represents some phrasing content quoted from another
 the-q-element/requirement-1 out it asks something of authors, and nothing of who reads what they make
@@ -3480,10 +3808,14 @@ the-dfn-element/prose-13 head
   Accessibility considerations:
 the-dfn-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-dfn-element/prose-15 reader
+  #6427895452f48527
 the-dfn-element/prose-16 head
   Sanitization:
 the-dfn-element/prose-18 head
   DOM interface:
+the-dfn-element/prose-19 reader
+  #a9617f3fc095853a
 the-dfn-element/requirement-3 out it asks something of authors, and nothing of who reads what they make
   If the `title` attribute of the `dfn` element is present, then it must
 the-dfn-element/prose-20 out it asks something of authors, and nothing of who reads what they make
@@ -3518,10 +3850,14 @@ the-abbr-element/prose-14 head
   Accessibility considerations:
 the-abbr-element/prose-15 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-abbr-element/prose-16 reader
+  #6427895452f48527
 the-abbr-element/prose-17 head
   Sanitization:
 the-abbr-element/prose-19 head
   DOM interface:
+the-abbr-element/prose-20 reader
+  #a9617f3fc095853a
 the-abbr-element/requirement-1 out it asks something of authors, and nothing of who reads what they make
   If an abbreviation is pluralized, the expansion's grammatical number
 the-abbr-element/prose-21 out it asks something of authors, and nothing of who reads what they make
@@ -3560,10 +3896,14 @@ the-ruby-element/prose-13 head
   Accessibility considerations:
 the-ruby-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-ruby-element/prose-15 reader
+  #6427895452f48527
 the-ruby-element/prose-16 head
   Sanitization:
 the-ruby-element/prose-18 head
   DOM interface:
+the-ruby-element/prose-19 reader
+  #a9617f3fc095853a
 the-ruby-element/prose-20 reader
   The `ruby` element allows one or more spans of phrasing content to be
 the-ruby-element/prose-21 out it asks something of authors, and nothing of who reads what they make
@@ -3610,6 +3950,8 @@ the-ruby-element/prose-41 out it asks something of authors, and nothing of who r
   If this results in two annotations covering the same single base segment,
 the-ruby-element/prose-42 out it asks something of authors, and nothing of who reads what they make
   In more complicated situations such as the following examples, a nested
+the-ruby-element/prose-43 reader
+  #9430c2c071df78a0
 the-rt-element/prose-1 head
   Categories:
 the-rt-element/prose-2 out it asks something of authors, and nothing of who reads what they make
@@ -3634,10 +3976,14 @@ the-rt-element/prose-11 head
   Accessibility considerations:
 the-rt-element/prose-12 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-rt-element/prose-13 reader
+  #6427895452f48527
 the-rt-element/prose-14 head
   Sanitization:
 the-rt-element/prose-16 head
   DOM interface:
+the-rt-element/prose-17 reader
+  #a9617f3fc095853a
 the-rt-element/prose-18 reader
   The `rt` element marks the ruby text component of a ruby annotation. When
 the-rt-element/prose-19 reader
@@ -3666,10 +4012,14 @@ the-rp-element/prose-11 head
   Accessibility considerations:
 the-rp-element/prose-12 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-rp-element/prose-13 reader
+  #6427895452f48527
 the-rp-element/prose-14 head
   Sanitization:
 the-rp-element/prose-16 head
   DOM interface:
+the-rp-element/prose-17 reader
+  #a9617f3fc095853a
 the-rp-element/prose-18 reader
   The `rp` element can be used to provide parentheses or other content
 the-rp-element/prose-19 reader
@@ -3704,6 +4054,8 @@ the-data-element/prose-14 head
   Accessibility considerations:
 the-data-element/prose-15 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-data-element/prose-16 reader
+  #6427895452f48527
 the-data-element/prose-17 head
   Sanitization:
 the-data-element/prose-19 head
@@ -3750,6 +4102,8 @@ the-time-element/prose-14 head
   Accessibility considerations:
 the-time-element/prose-15 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-time-element/prose-16 reader
+  #6427895452f48527
 the-time-element/prose-17 head
   Sanitization:
 the-time-element/prose-19 head
@@ -3808,10 +4162,14 @@ the-code-element/prose-13 head
   Accessibility considerations:
 the-code-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-code-element/prose-15 reader
+  #6427895452f48527
 the-code-element/prose-16 head
   Sanitization:
 the-code-element/prose-18 head
   DOM interface:
+the-code-element/prose-19 reader
+  #a9617f3fc095853a
 the-code-element/prose-20 reader
   The `code` element represents a fragment of computer code. This could be
 the-code-element/prose-21 out it asks something of authors, and nothing of who reads what they make
@@ -3844,10 +4202,14 @@ the-var-element/prose-13 head
   Accessibility considerations:
 the-var-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-var-element/prose-15 reader
+  #6427895452f48527
 the-var-element/prose-16 head
   Sanitization:
 the-var-element/prose-18 head
   DOM interface:
+the-var-element/prose-19 reader
+  #a9617f3fc095853a
 the-var-element/prose-20 reader
   The `var` element represents a variable. This could be an actual variable
 the-var-element/prose-21 out it asks something of authors, and nothing of who reads what they make
@@ -3880,10 +4242,14 @@ the-samp-element/prose-13 head
   Accessibility considerations:
 the-samp-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-samp-element/prose-15 reader
+  #6427895452f48527
 the-samp-element/prose-16 head
   Sanitization:
 the-samp-element/prose-18 head
   DOM interface:
+the-samp-element/prose-19 reader
+  #a9617f3fc095853a
 the-samp-element/prose-20 reader
   The `samp` element represents sample or quoted output from another
 the-kbd-element/prose-1 head
@@ -3914,10 +4280,14 @@ the-kbd-element/prose-13 head
   Accessibility considerations:
 the-kbd-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-kbd-element/prose-15 reader
+  #6427895452f48527
 the-kbd-element/prose-16 head
   Sanitization:
 the-kbd-element/prose-18 head
   DOM interface:
+the-kbd-element/prose-19 reader
+  #a9617f3fc095853a
 the-kbd-element/prose-20 out it asks something of authors, and nothing of who reads what they make
   When the `kbd` element is nested inside a `samp` element, it represents
 the-kbd-element/prose-21 out it asks something of authors, and nothing of who reads what they make
@@ -3950,10 +4320,16 @@ the-sub-and-sup-elements/prose-12 out it asks something of authors, and nothing 
   Global attributes
 the-sub-and-sup-elements/prose-13 head
   Accessibility considerations:
+the-sub-and-sup-elements/prose-14 reader
+  #d57985e5fa8509f8
+the-sub-and-sup-elements/prose-15 reader
+  #11b92273b884fe66
 the-sub-and-sup-elements/prose-16 head
   Sanitization:
 the-sub-and-sup-elements/prose-18 head
   DOM interface:
+the-sub-and-sup-elements/prose-19 reader
+  #763b84923934ccf5
 the-sub-and-sup-elements/prose-20 reader
   The `sup` element represents a superscript and the `sub` element
 the-sub-and-sup-elements/requirement-1 out it asks something of authors, and nothing of who reads what they make
@@ -3992,10 +4368,14 @@ the-i-element/prose-13 head
   Accessibility considerations:
 the-i-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-i-element/prose-15 reader
+  #6427895452f48527
 the-i-element/prose-16 head
   Sanitization:
 the-i-element/prose-18 head
   DOM interface:
+the-i-element/prose-19 reader
+  #a9617f3fc095853a
 the-i-element/prose-20 reader
   The `i` element represents a span of text in an alternate voice or mood,
 the-i-element/requirement-1 out it asks something of authors, and nothing of who reads what they make
@@ -4032,10 +4412,14 @@ the-b-element/prose-13 head
   Accessibility considerations:
 the-b-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-b-element/prose-15 reader
+  #6427895452f48527
 the-b-element/prose-16 head
   Sanitization:
 the-b-element/prose-18 head
   DOM interface:
+the-b-element/prose-19 reader
+  #a9617f3fc095853a
 the-b-element/prose-20 reader
   The `b` element represents a span of text to which attention is being
 the-b-element/prose-21 out it asks something of authors, and nothing of who reads what they make
@@ -4070,10 +4454,14 @@ the-u-element/prose-13 head
   Accessibility considerations:
 the-u-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-u-element/prose-15 reader
+  #6427895452f48527
 the-u-element/prose-16 head
   Sanitization:
 the-u-element/prose-18 head
   DOM interface:
+the-u-element/prose-19 reader
+  #a9617f3fc095853a
 the-u-element/prose-20 reader
   The `u` element represents a span of text with an unarticulated, though
 the-u-element/requirement-1 out it asks something of authors, and nothing of who reads what they make
@@ -4106,10 +4494,14 @@ the-mark-element/prose-13 head
   Accessibility considerations:
 the-mark-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-mark-element/prose-15 reader
+  #6427895452f48527
 the-mark-element/prose-16 head
   Sanitization:
 the-mark-element/prose-18 head
   DOM interface:
+the-mark-element/prose-19 reader
+  #a9617f3fc095853a
 the-mark-element/prose-20 reader
   The `mark` element represents a run of text in one document marked or
 the-bdi-element/prose-1 head
@@ -4142,10 +4534,14 @@ the-bdi-element/prose-14 head
   Accessibility considerations:
 the-bdi-element/prose-15 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-bdi-element/prose-16 reader
+  #6427895452f48527
 the-bdi-element/prose-17 head
   Sanitization:
 the-bdi-element/prose-19 head
   DOM interface:
+the-bdi-element/prose-20 reader
+  #a9617f3fc095853a
 the-bdi-element/prose-21 reader
   The `bdi` element represents a span of text that is to be isolated from
 the-bdo-element/prose-1 head
@@ -4178,10 +4574,14 @@ the-bdo-element/prose-14 head
   Accessibility considerations:
 the-bdo-element/prose-15 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-bdo-element/prose-16 reader
+  #6427895452f48527
 the-bdo-element/prose-17 head
   Sanitization:
 the-bdo-element/prose-19 head
   DOM interface:
+the-bdo-element/prose-20 reader
+  #a9617f3fc095853a
 the-bdo-element/prose-21 reader
   The `bdo` element represents explicit text directionality formatting
 the-bdo-element/requirement-1 out it asks something of authors, and nothing of who reads what they make
@@ -4214,6 +4614,8 @@ the-span-element/prose-13 head
   Accessibility considerations:
 the-span-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-span-element/prose-15 reader
+  #6427895452f48527
 the-span-element/prose-16 head
   Sanitization:
 the-span-element/prose-18 head
@@ -4246,6 +4648,8 @@ the-br-element/prose-12 head
   Accessibility considerations:
 the-br-element/prose-13 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-br-element/prose-14 reader
+  #6427895452f48527
 the-br-element/prose-15 head
   Sanitization:
 the-br-element/prose-17 head
@@ -4284,10 +4688,14 @@ the-wbr-element/prose-12 head
   Accessibility considerations:
 the-wbr-element/prose-13 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-wbr-element/prose-14 reader
+  #6427895452f48527
 the-wbr-element/prose-15 head
   Sanitization:
 the-wbr-element/prose-17 head
   DOM interface:
+the-wbr-element/prose-18 reader
+  #a9617f3fc095853a
 the-wbr-element/prose-19 reader
   The `wbr` element represents a line break opportunity.
 introduction-2/prose-1 reader
@@ -4372,10 +4780,14 @@ link-type-license/requirement-2 out it asks something of authors, and nothing of
   This specification does not specify how to distinguish between the main
 link-type-manifest/prose-1 reader
   The `manifest` keyword indicates the manifest file that provides metadata
+link-type-manifest/prose-3 out it is about a user interface, which no program can see
+  #537b1a8046149147
 link-type-manifest/prose-4 head
   For an installed web application, the appropriate times to fetch and
 link-type-modulepreload/prose-1 reader
   The `modulepreload` keyword is a specialized alternative to the `preload`
+link-type-modulepreload/prose-2 out it says what others may consider
+  #f613d4db66f31248
 link-type-modulepreload/prose-3 head
   The appropriate times to fetch and process the linked resource for such a
 link-type-nofollow/prose-1 reader
@@ -4410,6 +4822,8 @@ link-type-search/prose-1 reader
   The `search` keyword indicates that the referenced document provides an
 link-type-stylesheet/prose-1 reader
   The specified resource is a CSS style sheet that describes how to present
+link-type-stylesheet/prose-3 steps helper:IsImplicitlyPotentiallyRenderBlocking
+  #18646a7f64651ed4
 link-type-stylesheet/prose-5 head
   The appropriate times to fetch and process this type of link are:
 link-type-stylesheet/prose-14 reader
@@ -4572,10 +4986,14 @@ the-ins-element/prose-15 head
   Accessibility considerations:
 the-ins-element/prose-16 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-ins-element/prose-17 reader
+  #6427895452f48527
 the-ins-element/prose-18 head
   Sanitization:
 the-ins-element/prose-20 head
   DOM interface:
+the-ins-element/prose-21 reader
+  #0ad93161943ac946
 the-ins-element/prose-22 reader
   The `ins` element represents an addition to the document.
 the-ins-element/requirement-1 out it asks something of authors, and nothing of who reads what they make
@@ -4612,10 +5030,14 @@ the-del-element/prose-15 head
   Accessibility considerations:
 the-del-element/prose-16 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-del-element/prose-17 reader
+  #6427895452f48527
 the-del-element/prose-18 head
   Sanitization:
 the-del-element/prose-20 head
   DOM interface:
+the-del-element/prose-21 reader
+  #0ad93161943ac946
 the-del-element/prose-22 reader
   The `del` element represents a removal from the document.
 the-del-element/requirement-1 out it asks something of authors, and nothing of who reads what they make
@@ -4654,8 +5076,12 @@ the-picture-element/prose-14 head
   Accessibility considerations:
 the-picture-element/prose-15 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-picture-element/prose-16 reader
+  #6427895452f48527
 the-picture-element/prose-17 head
   Sanitization:
+the-picture-element/prose-18 text html#sanitization-constants
+  #44397fe8178e7e45
 the-picture-element/prose-19 head
   DOM interface:
 the-picture-element/prose-20 reader
@@ -4700,16 +5126,30 @@ the-source-element/prose-19 head
   Accessibility considerations:
 the-source-element/prose-20 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-source-element/prose-21 reader
+  #6427895452f48527
 the-source-element/prose-22 head
   Sanitization:
+the-source-element/prose-23 text html#sanitization-constants
+  #44397fe8178e7e45
 the-source-element/prose-24 head
   DOM interface:
 the-source-element/prose-25 reader
   The `source` element allows authors to specify multiple alternative
 the-source-element/prose-26 head
   The `source` element's parent is a `picture` element
+the-source-element/prose-27 reader
+  #d68975d749b9d58d
+the-source-element/prose-28 reader
+  #c14c88c7bcdb696d
+the-source-element/prose-29 reader
+  #8395c2d015fc38f4
 the-source-element/requirement-1 out it asks something of authors, and nothing of who reads what they make
   When a `source` element has a following sibling `source` element or `img`
+the-source-element/prose-30 out it asks something of authors, and nothing of who reads what they make
+  #15ccf3200440559b
+the-source-element/prose-31 out it asks something of authors, and nothing of who reads what they make
+  #ff2194b0d23add50
 the-source-element/requirement-2 out it asks something of authors, and nothing of who reads what they make
   The `src` attribute must not be present.
 the-source-element/prose-32 head
@@ -4728,6 +5168,8 @@ the-img-element/prose-4 out it asks something of authors, and nothing of who rea
   Embedded content.
 the-img-element/prose-5 out it asks something of authors, and nothing of who reads what they make
   Form-associated element.
+the-img-element/prose-6 steps interactive-content-2
+  #57d1811fa1b70639
 the-img-element/prose-7 out it asks something of authors, and nothing of who reads what they make
   Palpable content.
 the-img-element/prose-8 head
@@ -4778,8 +5220,14 @@ the-img-element/prose-30 out it asks something of authors, and nothing of who re
   `fetchpriority` — Sets the priority for fetches initiated by the
 the-img-element/prose-31 head
   Accessibility considerations:
+the-img-element/prose-32 reader
+  #82149d3b4dfa8e7a
+the-img-element/prose-33 reader
+  #1194c7e615cb281f
 the-img-element/prose-34 head
   Sanitization:
+the-img-element/prose-35 text html#sanitization-constants
+  #44397fe8178e7e45
 the-img-element/prose-36 head
   DOM interface:
 the-img-element/prose-37 reader
@@ -4808,6 +5256,8 @@ the-img-element/requirement-9 out it is about a user interface, which no program
   If the user agent exposes a user interface by displaying controls over
 the-img-element/requirement-10 out it is about a user interface, which no program can see
   Issue #12318 tracks the interaction between image controls and animated
+the-img-element/prose-45 reader
+  #3de144e5886bff56
 srcset-attributes/requirement-1 out it asks something of authors, and nothing of who reads what they make
   If present, its value must consist of one or more image candidate
 srcset-attributes/requirement-2 out it asks something of authors, and nothing of who reads what they make
@@ -4826,6 +5276,12 @@ sizes-attributes/requirement-2 out it asks something of authors, and nothing of 
   A <source-size-value> that is a <length> must not be negative, and must
 sizes-attributes/requirement-3 out it asks something of authors, and nothing of who reads what they make
   The `auto` keyword may be specified in the `sizes` attribute of `source`
+sizes-attributes/prose-1 out it asks something of authors, and nothing of who reads what they make
+  #f7b9f5c181c23015
+sizes-attributes/prose-2 out it asks something of authors, and nothing of who reads what they make
+  #e18266628ff314cc
+sizes-attributes/prose-3 out it asks something of authors, and nothing of who reads what they make
+  #efabd8d5499e34d8
 sizes-attributes/prose-4 reader
   The <source-size-value> gives the intended layout width of the image. The
 images-processing-model/prose-1 head
@@ -4968,6 +5424,8 @@ the-iframe-element/prose-3 out it asks something of authors, and nothing of who 
   Phrasing content.
 the-iframe-element/prose-4 out it asks something of authors, and nothing of who reads what they make
   Embedded content.
+the-iframe-element/prose-5 steps interactive-content-2
+  #fe41e37ee2eddec8
 the-iframe-element/prose-6 out it asks something of authors, and nothing of who reads what they make
   Palpable content.
 the-iframe-element/prose-7 head
@@ -5010,6 +5468,8 @@ the-iframe-element/prose-25 head
   Accessibility considerations:
 the-iframe-element/prose-26 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-iframe-element/prose-27 reader
+  #6427895452f48527
 the-iframe-element/prose-28 head
   Sanitization:
 the-iframe-element/prose-30 head
@@ -5028,10 +5488,22 @@ the-iframe-element/prose-35 out it asks something of authors, and nothing of who
   The document element, in the form of an `html` element.
 the-iframe-element/prose-36 out it asks something of authors, and nothing of who reads what they make
   Any number of comments and ASCII whitespace.
+the-iframe-element/prose-37 steps html-element-removing-steps
+  #a8de4a39b0f3dbbe
 the-iframe-element/prose-38 reader
   Although `iframe`s are processed while in a shadow tree, per the above,
 the-iframe-element/requirement-4 out it says what others may consider
   This, in conjunction with scripting, can be used to probe the URL space
+the-iframe-element/prose-39 steps helper:DelaysTheLoadEvent
+  #962010b2de947033
+the-iframe-element/prose-40 steps helper:DelaysTheLoadEvent
+  #7637ae72b4472101
+the-iframe-element/prose-41 steps helper:DelaysTheLoadEvent
+  #d104f9ad98c4cd4f
+the-iframe-element/prose-42 steps helper:DelaysTheLoadEvent
+  #2648f8a38b37ab6a
+the-iframe-element/prose-56 reader
+  #6264596d990b85c7
 the-iframe-element/requirement-5 out it asks something of authors, and nothing of who reads what they make
   The `allow-top-navigation` and `allow-top-navigation-by-user-activation`
 the-iframe-element/requirement-6 out it asks something of authors, and nothing of who reads what they make
@@ -5044,6 +5516,8 @@ the-iframe-element/requirement-7 out it asks something of authors, and nothing o
   Potentially hostile files should not be served from the same server as
 the-iframe-element/prose-59 reader
   Because they only influence the permissions policy of the content
+the-iframe-element/prose-60 reader
+  #b1842fec170decfb
 the-iframe-element/prose-61 reader
   An `iframe` element never has fallback content, as it will always create
 the-iframe-element/prose-62 reader
@@ -5056,6 +5530,8 @@ the-embed-element/prose-3 out it asks something of authors, and nothing of who r
   Phrasing content.
 the-embed-element/prose-4 out it asks something of authors, and nothing of who reads what they make
   Embedded content.
+the-embed-element/prose-5 steps interactive-content-2
+  #fe41e37ee2eddec8
 the-embed-element/prose-6 out it asks something of authors, and nothing of who reads what they make
   Palpable content.
 the-embed-element/prose-7 head
@@ -5088,6 +5564,8 @@ the-embed-element/prose-20 head
   Accessibility considerations:
 the-embed-element/prose-21 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-embed-element/prose-22 reader
+  #6427895452f48527
 the-embed-element/prose-23 head
   Sanitization:
 the-embed-element/prose-25 head
@@ -5096,6 +5574,10 @@ the-embed-element/prose-26 reader
   The `embed` element provides an integration point for an external
 the-embed-element/requirement-1 out it asks something of authors, and nothing of who reads what they make
   If the `itemprop` attribute is specified on an `embed` element, then the
+the-embed-element/prose-37 steps helper:DelaysTheLoadEvent
+  #99fbce202355eb9f
+the-embed-element/prose-38 reader
+  #dc7ccd8374df85f8
 the-object-element/prose-1 head
   Categories:
 the-object-element/prose-2 out it asks something of authors, and nothing of who reads what they make
@@ -5104,6 +5586,8 @@ the-object-element/prose-3 out it asks something of authors, and nothing of who 
   Phrasing content.
 the-object-element/prose-4 out it asks something of authors, and nothing of who reads what they make
   Embedded content.
+the-object-element/prose-5 steps category-listed
+  #af0ccfb1e91b271b
 the-object-element/prose-6 out it asks something of authors, and nothing of who reads what they make
   Palpable content.
 the-object-element/prose-7 head
@@ -5138,6 +5622,8 @@ the-object-element/prose-21 head
   Accessibility considerations:
 the-object-element/prose-22 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-object-element/prose-23 reader
+  #6427895452f48527
 the-object-element/prose-24 head
   Sanitization:
 the-object-element/prose-26 head
@@ -5150,8 +5636,14 @@ the-object-element/prose-39 reader
   This can introduce a vulnerability, wherein a site is trying to embed a
 the-object-element/prose-40 reader
   Due to the algorithm above, the contents of `object` elements act as
+the-object-element/prose-41 steps helper:DelaysTheLoadEvent
+  #f2b93b6ddb60ab41
 the-object-element/prose-42 reader
   The `form` attribute is used to explicitly associate the `object` element
+the-object-element/prose-43 reader
+  #a365ffdbc45d410e
+the-object-element/prose-44 reader
+  #3c959cd41ad5984a
 the-video-element/prose-1 head
   Categories:
 the-video-element/prose-2 out it asks something of authors, and nothing of who reads what they make
@@ -5160,6 +5652,8 @@ the-video-element/prose-3 out it asks something of authors, and nothing of who r
   Phrasing content.
 the-video-element/prose-4 out it asks something of authors, and nothing of who reads what they make
   Embedded content.
+the-video-element/prose-5 steps interactive-content-2
+  #40375554a137cbe7
 the-video-element/prose-6 out it asks something of authors, and nothing of who reads what they make
   Palpable content.
 the-video-element/prose-7 head
@@ -5208,8 +5702,12 @@ the-video-element/prose-28 head
   Accessibility considerations:
 the-video-element/prose-29 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-video-element/prose-30 reader
+  #6427895452f48527
 the-video-element/prose-31 head
   Sanitization:
+the-video-element/prose-32 text html#sanitization-constants
+  #44397fe8178e7e45
 the-video-element/prose-33 head
   DOM interface:
 the-video-element/prose-34 reader
@@ -5218,10 +5716,14 @@ the-video-element/prose-35 reader
   The `video` element is a media element whose media data is ostensibly
 the-video-element/prose-37 reader
   The `src`, `crossorigin`, `preload`, `autoplay`, `loop`, `muted`, and
+the-video-element/prose-38 out it is about a user interface, which no program can see
+  #64f34cd0b46194ca
 the-video-element/requirement-5 out it is about a user interface, which no program can see
   In addition to the above, the user agent may provide messages to the user
 the-video-element/requirement-6 out it is about a user interface, which no program can see
   User agents that cannot render the video may instead make the element
+the-video-element/prose-40 reader
+  #48244a7abfe84b3a
 the-video-element/requirement-9 out it is about a user interface, which no program can see
   User agents should provide controls to enable or disable the display of
 the-video-element/requirement-10 out it is about a user interface, which no program can see
@@ -5236,6 +5738,8 @@ the-audio-element/prose-3 out it asks something of authors, and nothing of who r
   Phrasing content.
 the-audio-element/prose-4 out it asks something of authors, and nothing of who reads what they make
   Embedded content.
+the-audio-element/prose-5 steps interactive-content-2
+  #40375554a137cbe7
 the-audio-element/prose-6 out it asks something of authors, and nothing of who reads what they make
   If the element has a `controls` attribute: Palpable content.
 the-audio-element/prose-7 head
@@ -5276,8 +5780,12 @@ the-audio-element/prose-24 head
   Accessibility considerations:
 the-audio-element/prose-25 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-audio-element/prose-26 reader
+  #6427895452f48527
 the-audio-element/prose-27 head
   Sanitization:
+the-audio-element/prose-28 text html#sanitization-constants
+  #44397fe8178e7e45
 the-audio-element/prose-29 head
   DOM interface:
 the-audio-element/prose-30 reader
@@ -5320,8 +5828,12 @@ the-track-element/prose-16 head
   Accessibility considerations:
 the-track-element/prose-17 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-track-element/prose-18 reader
+  #6427895452f48527
 the-track-element/prose-19 head
   Sanitization:
+the-track-element/prose-20 text html#sanitization-constants
+  #44397fe8178e7e45
 the-track-element/prose-21 head
   DOM interface:
 the-track-element/prose-22 reader
@@ -5336,6 +5848,16 @@ the-track-element/requirement-4 out it asks something of authors, and nothing of
   Each media element must have no more than one `track` element child whose
 the-track-element/requirement-5 out it asks something of authors, and nothing of who reads what they make
   Each media element must have no more than one `track` element child whose
+the-track-element/prose-24 reader
+  #54ca9020365ede7f
+the-track-element/prose-25 reader
+  #7f449135b6e40555
+the-track-element/prose-26 reader
+  #b938f837d4a892b2
+the-track-element/prose-27 reader
+  #edf81fdd4a0818c3
+media-elements/prose-1 reader
+  #a5c682bd83cb9fbd
 error-codes/prose-1 reader
   The fetching process for the media resource was aborted by the user agent
 error-codes/prose-2 reader
@@ -5378,10 +5900,14 @@ audiotracklist-and-videotracklist-objects/prose-2 reader
   An `AudioTrackList` object represents a dynamic list of zero or more
 audiotracklist-and-videotracklist-objects/prose-3 reader
   A `VideoTrackList` object represents a dynamic list of zero or more video
+audiotracklist-and-videotracklist-objects/prose-5 reader
+  #82176e7788277f4d
 audiotracklist-and-videotracklist-objects/requirement-10 steps activate-an-event-handler
   #4cd91512c0171bd6
 text-track-model/prose-4 head
   A text track is a `TextTrack` object and consists of:
+text-track-model/prose-5 head
+  #f5a44e62ab4844d5
 text-track-model/prose-6 reader
   The kind of track can change dynamically, in the case of a text track
 text-track-model/prose-7 reader
@@ -5410,6 +5936,12 @@ text-track-model/prose-19 reader
   The readiness state of a text track changes dynamically as the track is
 text-track-model/prose-20 head
   One of the following:
+text-track-model/prose-21 reader
+  #ea893514336810f0
+text-track-model/prose-22 reader
+  #69adc4cf09f4fd24
+text-track-model/prose-23 reader
+  #c919a37de1d0c8a6
 text-track-model/prose-24 reader
   The list of cues of a text track can change dynamically, either because
 text-track-model/prose-26 head
@@ -5430,6 +5962,12 @@ guidelines-for-exposing-cues-in-various-formats-as-text-track-cues/prose-3 head
   The text track cue pause-on-exit flag
 text-track-api/prose-1 reader
   A `TextTrackList` object represents a dynamically updating list of text
+text-track-api/prose-7 reader
+  #2d5d136667c6d02f
+text-track-api/prose-9 reader
+  #ba4b945deff66fc3
+text-track-api/prose-11 reader
+  #c08d26104fde1364
 text-track-api/prose-12 reader
   A `TextTrackCueList` object represents a dynamically updating list of
 cue-events/requirement-1 steps activate-an-event-handler
@@ -5484,8 +6022,12 @@ the-map-element/prose-14 head
   Accessibility considerations:
 the-map-element/prose-15 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-map-element/prose-16 reader
+  #6427895452f48527
 the-map-element/prose-17 head
   Sanitization:
+the-map-element/prose-18 text html#sanitization-constants
+  #44397fe8178e7e45
 the-map-element/prose-19 head
   DOM interface:
 the-map-element/prose-20 reader
@@ -5536,6 +6078,10 @@ the-area-element/prose-22 out it asks something of authors, and nothing of who r
   `type` — Hint for the type of the referenced resource
 the-area-element/prose-23 head
   Accessibility considerations:
+the-area-element/prose-24 reader
+  #fbf4f52a53a7da59
+the-area-element/prose-25 reader
+  #1194c7e615cb281f
 the-area-element/prose-26 head
   Sanitization:
 the-area-element/prose-28 head
@@ -5588,6 +6134,8 @@ dimension-attributes/requirement-2 out it asks something of authors, and nothing
   The two attributes must be omitted if the resource in question does not
 dimension-attributes/prose-5 out it asks something of authors, and nothing of who reads what they make
   If the two attributes are both 0, it indicates that the element is not
+dimension-attributes/prose-6 reader
+  #93df76519fcc420e
 the-table-element/prose-1 head
   Categories:
 the-table-element/prose-2 out it asks something of authors, and nothing of who reads what they make
@@ -5614,6 +6162,8 @@ the-table-element/prose-12 head
   Accessibility considerations:
 the-table-element/prose-13 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-table-element/prose-14 reader
+  #6427895452f48527
 the-table-element/prose-15 head
   Sanitization:
 the-table-element/prose-17 head
@@ -5692,12 +6242,16 @@ the-caption-element/prose-11 head
   Accessibility considerations:
 the-caption-element/prose-12 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-caption-element/prose-13 reader
+  #6427895452f48527
 the-caption-element/prose-14 head
   Sanitization:
 the-caption-element/prose-16 head
   DOM interface:
 the-caption-element/prose-17 reader
   The `caption` element represents the title of the `table` that is its
+the-caption-element/prose-18 reader
+  #8028254b6dc112d2
 the-caption-element/requirement-1 out it asks something of authors, and nothing of who reads what they make
   When a `table` element is the only content in a `figure` element other
 the-caption-element/prose-19 out it asks something of authors, and nothing of who reads what they make
@@ -5732,12 +6286,16 @@ the-colgroup-element/prose-14 head
   Accessibility considerations:
 the-colgroup-element/prose-15 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-colgroup-element/prose-16 reader
+  #6427895452f48527
 the-colgroup-element/prose-17 head
   Sanitization:
 the-colgroup-element/prose-19 head
   DOM interface:
 the-colgroup-element/prose-20 reader
   The `colgroup` element represents a group of one or more columns in the
+the-colgroup-element/prose-21 reader
+  #e9001d927be5f079
 the-col-element/prose-1 head
   Categories:
 the-col-element/prose-2 out it asks something of authors, and nothing of who reads what they make
@@ -5764,10 +6322,16 @@ the-col-element/prose-12 head
   Accessibility considerations:
 the-col-element/prose-13 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-col-element/prose-14 reader
+  #6427895452f48527
 the-col-element/prose-15 head
   Sanitization:
 the-col-element/prose-17 head
   DOM interface:
+the-col-element/prose-19 reader
+  #59be186e71d30cf8
+the-col-element/prose-20 reader
+  #7c738ca28ebd572e
 the-tbody-element/prose-1 head
   Categories:
 the-tbody-element/prose-2 out it asks something of authors, and nothing of who reads what they make
@@ -5794,12 +6358,18 @@ the-tbody-element/prose-12 head
   Accessibility considerations:
 the-tbody-element/prose-13 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-tbody-element/prose-14 reader
+  #6427895452f48527
 the-tbody-element/prose-15 head
   Sanitization:
 the-tbody-element/prose-17 head
   DOM interface:
+the-tbody-element/prose-18 reader
+  #4d8ce6e287ccd08a
 the-tbody-element/prose-19 reader
   The `tbody` element represents a block of rows that consist of a body of
+the-tbody-element/prose-20 reader
+  #f723aeb9e8dd2138
 the-thead-element/prose-1 head
   Categories:
 the-thead-element/prose-2 out it asks something of authors, and nothing of who reads what they make
@@ -5824,12 +6394,16 @@ the-thead-element/prose-11 head
   Accessibility considerations:
 the-thead-element/prose-12 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-thead-element/prose-13 reader
+  #6427895452f48527
 the-thead-element/prose-14 head
   Sanitization:
 the-thead-element/prose-16 head
   DOM interface:
 the-thead-element/prose-18 reader
   The `thead` element represents the block of rows that consist of the
+the-thead-element/prose-19 reader
+  #6dfa3d3548dd6b0e
 the-tfoot-element/prose-1 head
   Categories:
 the-tfoot-element/prose-2 out it asks something of authors, and nothing of who reads what they make
@@ -5854,12 +6428,16 @@ the-tfoot-element/prose-11 head
   Accessibility considerations:
 the-tfoot-element/prose-12 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-tfoot-element/prose-13 reader
+  #6427895452f48527
 the-tfoot-element/prose-14 head
   Sanitization:
 the-tfoot-element/prose-16 head
   DOM interface:
 the-tfoot-element/prose-18 reader
   The `tfoot` element represents the block of rows that consist of the
+the-tfoot-element/prose-19 reader
+  #e9d32c1f128b0eb0
 the-tr-element/prose-1 head
   Categories:
 the-tr-element/prose-2 out it asks something of authors, and nothing of who reads what they make
@@ -5890,12 +6468,16 @@ the-tr-element/prose-14 head
   Accessibility considerations:
 the-tr-element/prose-15 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-tr-element/prose-16 reader
+  #6427895452f48527
 the-tr-element/prose-17 head
   Sanitization:
 the-tr-element/prose-19 head
   DOM interface:
 the-tr-element/prose-20 reader
   The `tr` element represents a row of cells in a table.
+the-tr-element/prose-21 reader
+  #4048794d088bc292
 the-td-element/prose-1 head
   Categories:
 the-td-element/prose-2 out it asks something of authors, and nothing of who reads what they make
@@ -5926,12 +6508,18 @@ the-td-element/prose-14 head
   Accessibility considerations:
 the-td-element/prose-15 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-td-element/prose-16 reader
+  #6427895452f48527
 the-td-element/prose-17 head
   Sanitization:
 the-td-element/prose-19 head
   DOM interface:
+the-td-element/prose-20 reader
+  #81e6885484be4430
 the-td-element/prose-21 reader
   The `td` element represents a data cell in a table.
+the-td-element/prose-22 reader
+  #137cdbf94c9973f6
 the-td-element/requirement-1 out it is about a user interface, which no program can see
   User agents, especially in non-visual environments or where displaying
 the-th-element/prose-1 head
@@ -5968,6 +6556,8 @@ the-th-element/prose-16 head
   Accessibility considerations:
 the-th-element/prose-17 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-th-element/prose-18 reader
+  #6427895452f48527
 the-th-element/prose-19 head
   Sanitization:
 the-th-element/prose-21 head
@@ -5978,10 +6568,16 @@ the-th-element/prose-24 head
   The `scope` attribute is an enumerated attribute with the following
 the-th-element/requirement-1 out it asks something of authors, and nothing of who reads what they make
   A `th` element's `scope` attribute must not be in the Row Group state if
+the-th-element/prose-25 reader
+  #566a0d379e871f30
 attributes-common-to-td-and-th-elements/requirement-1 out it asks something of authors, and nothing of who reads what they make
   These attributes give the number of columns and rows respectively that
+attributes-common-to-td-and-th-elements/prose-1 out it asks something of authors, and nothing of who reads what they make
+  #92cea4d8482ba60f
 attributes-common-to-td-and-th-elements/requirement-2 out it asks something of authors, and nothing of who reads what they make
   A `th` element must not be targeted by itself.
+attributes-common-to-td-and-th-elements/prose-2 reader
+  #7132c36b7f3832c3
 table-model reader
   The various table elements and their content attributes together define
 table-processing-model/prose-1 reader
@@ -5994,10 +6590,44 @@ table-processing-model/prose-4 reader
   In addition to cells, columns, rows, row groups, and column groups,
 categories/prose-1 reader
   Mostly for historical reasons, elements in this section fall into several
+categories/prose-2 steps form-associated-element
+  #f63bb93eb324849d
+categories/prose-3 steps form-associated-element
+  #3998d473fe8b6a85
+categories/prose-4 steps form-associated-element
+  #7934697b4bec0b77
+categories/prose-5 steps form-associated-element
+  #cb8049afd62d7274
+categories/prose-6 steps form-associated-element
+  #0045367c05d7e616
+categories/prose-7 steps form-associated-element
+  #450cbd0e0d5ac61d
+categories/prose-8 steps form-associated-element
+  #2704e896b0466f53
+categories/prose-9 steps form-associated-element
+  #604af6e96b08034a
+categories/prose-10 steps form-associated-element
+  #3e3845a5ad7f1690
 categories/prose-11 head
   The form-associated elements fall into several subcategories:
 categories/prose-12 reader
   Denotes elements that are listed in the _form_.elements and
+categories/prose-13 steps category-listed
+  #f63bb93eb324849d
+categories/prose-14 steps category-listed
+  #3998d473fe8b6a85
+categories/prose-15 steps category-listed
+  #7934697b4bec0b77
+categories/prose-16 steps category-listed
+  #cb8049afd62d7274
+categories/prose-17 steps category-listed
+  #0045367c05d7e616
+categories/prose-18 steps category-listed
+  #450cbd0e0d5ac61d
+categories/prose-19 steps category-listed
+  #2704e896b0466f53
+categories/prose-20 steps category-listed
+  #3e3845a5ad7f1690
 categories/prose-21 reader
   Denotes elements that can be used for constructing the entry list when a
 concept-button reader
@@ -6006,8 +6636,34 @@ concept-submit-button reader
   Some submittable elements can be, depending on their attributes, buttons.
 categories/prose-27 reader
   Denotes elements that can be affected when a `form` element is reset.
+categories/prose-28 steps category-reset
+  #7934697b4bec0b77
+categories/prose-29 steps category-reset
+  #0045367c05d7e616
+categories/prose-30 steps category-reset
+  #450cbd0e0d5ac61d
+categories/prose-31 steps category-reset
+  #2704e896b0466f53
+categories/prose-32 steps category-reset
+  #3e3845a5ad7f1690
 categories/prose-33 reader
   Denotes elements that inherit the `autocapitalize` and `autocorrect`
+categories/prose-40 steps category-label
+  #f63bb93eb324849d
+categories/prose-41 steps category-label
+  #7d57b79189cb84e2
+categories/prose-42 steps category-label
+  #59bacb0abab803b4
+categories/prose-43 steps category-label
+  #0045367c05d7e616
+categories/prose-44 steps category-label
+  #d8b3f0c7db445100
+categories/prose-45 steps category-label
+  #450cbd0e0d5ac61d
+categories/prose-46 steps category-label
+  #2704e896b0466f53
+categories/prose-47 steps category-label
+  #3e3845a5ad7f1690
 the-form-element/prose-1 head
   Categories:
 the-form-element/prose-2 out it asks something of authors, and nothing of who reads what they make
@@ -6052,6 +6708,8 @@ the-form-element/prose-21 head
   Accessibility considerations:
 the-form-element/prose-22 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-form-element/prose-23 reader
+  #6427895452f48527
 the-form-element/prose-24 head
   Sanitization:
 the-form-element/prose-26 head
@@ -6066,6 +6724,8 @@ the-label-element/prose-2 out it asks something of authors, and nothing of who r
   Flow content.
 the-label-element/prose-3 out it asks something of authors, and nothing of who reads what they make
   Phrasing content.
+the-label-element/prose-4 steps interactive-content-2
+  #fe41e37ee2eddec8
 the-label-element/prose-5 out it asks something of authors, and nothing of who reads what they make
   Palpable content.
 the-label-element/prose-6 head
@@ -6090,16 +6750,24 @@ the-label-element/prose-15 head
   Accessibility considerations:
 the-label-element/prose-16 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-label-element/prose-17 reader
+  #6427895452f48527
 the-label-element/prose-18 head
   Sanitization:
+the-label-element/prose-19 text html#sanitization-constants
+  #44397fe8178e7e45
 the-label-element/prose-20 head
   DOM interface:
+the-label-element/prose-21 steps attr-label-for
+  #e44df93523436569
 the-input-element/prose-1 head
   Categories:
 the-input-element/prose-2 out it asks something of authors, and nothing of who reads what they make
   Flow content.
 the-input-element/prose-3 out it asks something of authors, and nothing of who reads what they make
   Phrasing content.
+the-input-element/prose-4 steps interactive-content-2
+  #ca4d0ea59343cd62
 the-input-element/prose-7 out it asks something of authors, and nothing of who reads what they make
   If the `type` attribute is not in the Hidden state: Palpable content.
 the-input-element/prose-8 head
@@ -6190,6 +6858,50 @@ the-input-element/prose-49 out it asks something of authors, and nothing of who 
   Also, the `title` attribute has special semantics on this element:
 the-input-element/prose-50 head
   Accessibility considerations:
+the-input-element/prose-51 reader
+  #0a4a93aac14adb3a
+the-input-element/prose-52 reader
+  #301d62e216814865
+the-input-element/prose-53 reader
+  #ae5870851a7aba8a
+the-input-element/prose-54 reader
+  #d5aed34116dcf6b0
+the-input-element/prose-55 reader
+  #f4ce594fb4741375
+the-input-element/prose-56 reader
+  #5152ddda6d2870d0
+the-input-element/prose-57 reader
+  #497e78a284682bd7
+the-input-element/prose-58 reader
+  #b053fa4e4a57854a
+the-input-element/prose-59 reader
+  #e3c0b35acb819e9e
+the-input-element/prose-60 reader
+  #91f53452f8351376
+the-input-element/prose-61 reader
+  #a8e0c71f5a9566ab
+the-input-element/prose-62 reader
+  #ab166330287a5c75
+the-input-element/prose-63 reader
+  #65948905b94688af
+the-input-element/prose-64 reader
+  #91774456c485b961
+the-input-element/prose-65 reader
+  #b3d8d4398c3708e7
+the-input-element/prose-66 reader
+  #24258597a7ef0ec7
+the-input-element/prose-67 reader
+  #5524e597fbcc8ac7
+the-input-element/prose-68 reader
+  #1244620beb0631ff
+the-input-element/prose-69 reader
+  #f699bc4ed32e4068
+the-input-element/prose-70 reader
+  #a3bed13e52894445
+the-input-element/prose-71 reader
+  #4d56b34951132dfb
+the-input-element/prose-72 reader
+  #8d837332b140dec2
 the-input-element/prose-73 head
   Sanitization:
 the-input-element/prose-75 head
@@ -6198,8 +6910,16 @@ the-input-element/prose-76 reader
   The `input` element represents a typed data field, usually with a form
 the-input-element/prose-78 reader
   The following table is non-normative and summarizes which of those
+the-input-element/prose-79 steps dom-input-checked
+  #5f1ecf70fa18c19a
+the-input-element/prose-81 steps concept-fe-mutable
+  #33843394ab2c2d56
+the-input-element/prose-82 steps helper:cloning steps of html
+  #643dd4b982a6ff82
 the-input-element/prose-83 reader
   The `name` attribute represents the element's name. The `dirname`
+the-input-element/prose-84 steps helper:set HTMLInputElement.indeterminate
+  #e7fd7eeab87f41a0
 the-input-element/prose-85 reader
   The `willValidate`, `validity`, and `validationMessage` IDL attributes,
 hidden-state-(type=hidden) head
@@ -6208,8 +6928,12 @@ hidden-state-(type=hidden)/prose-1 head
   When an `input` element's `type` attribute is in the Hidden state, the
 hidden-state-(type=hidden)/prose-2 reader
   The `input` element represents a value that is not intended to be
+hidden-state-(type=hidden)/prose-3 steps candidate-for-constraint-validation
+  #4db4526f26d745ad
 hidden-state-(type=hidden)/requirement-1 out it asks something of authors, and nothing of who reads what they make
   If the `name` attribute is present and has a value that is an ASCII
+hidden-state-(type=hidden)/prose-5 steps dom-input-value
+  #096af5ff3a61f741
 text-(type=text)-state-and-search-state-(type=search)/prose-1 head
   When an `input` element's `type` attribute is in the Text state or the
 text-(type=text)-state-and-search-state-(type=search)/prose-2 reader
@@ -6228,6 +6952,10 @@ telephone-state-(type=tel)/prose-2 reader
   The `input` element represents a control for editing a telephone number
 telephone-state-(type=tel)/requirement-2 out it asks something of authors, and nothing of who reads what they make
   The `value` attribute, if specified, must have a value that contains no
+telephone-state-(type=tel)/prose-3 steps value-sanitization-algorithm
+  #c94d74da7df356e8
+telephone-state-(type=tel)/prose-4 steps dom-input-value
+  #1700077e40ebd51f
 url-state-(type=url) head
   4.10.5.1.4 URL state (`type=url`)
 url-state-(type=url)/prose-1 head
@@ -6236,16 +6964,24 @@ url-state-(type=url)/prose-2 reader
   The `input` element represents a control for editing a single absolute
 url-state-(type=url)/requirement-2 out it asks something of authors, and nothing of who reads what they make
   The `value` attribute, if specified and not empty, must have a value that
+url-state-(type=url)/prose-5 steps dom-input-value
+  #1700077e40ebd51f
 email-state-(type=email) head
   4.10.5.1.5 Email state (`type=email`)
 email-state-(type=email)/prose-1 head
   When an `input` element's `type` attribute is in the Email state, the
+email-state-(type=email)/prose-2 steps dom-input-value
+  #1700077e40ebd51f
 password-state-(type=password) head
   4.10.5.1.6 Password state (`type=password`)
 password-state-(type=password)/prose-1 head
   When an `input` element's `type` attribute is in the Password state, the
 password-state-(type=password)/requirement-3 out it asks something of authors, and nothing of who reads what they make
   The `value` attribute, if specified, must have a value that contains no
+password-state-(type=password)/prose-2 steps value-sanitization-algorithm
+  #c94d74da7df356e8
+password-state-(type=password)/prose-3 steps dom-input-value
+  #1700077e40ebd51f
 date-state-(type=date) head
   4.10.5.1.7 Date state (`type=date`)
 date-state-(type=date)/prose-1 head
@@ -6254,8 +6990,12 @@ date-state-(type=date)/prose-2 reader
   The `input` element represents a control for setting the element's value
 date-state-(type=date)/requirement-2 out it asks something of authors, and nothing of who reads what they make
   The `value` attribute, if specified and not empty, must have a value that
+date-state-(type=date)/prose-4 steps helper:SanitizeAValueWithASyntax
+  #34609a063dc7d129
 date-state-(type=date)/requirement-3 out it asks something of authors, and nothing of who reads what they make
   The `min` attribute, if specified, must have a value that is a valid date
+date-state-(type=date)/prose-10 steps dom-input-value
+  #1700077e40ebd51f
 month-state-(type=month) head
   4.10.5.1.8 Month state (`type=month`)
 month-state-(type=month)/prose-1 head
@@ -6264,8 +7004,12 @@ month-state-(type=month)/prose-2 reader
   The `input` element represents a control for setting the element's value
 month-state-(type=month)/requirement-2 out it asks something of authors, and nothing of who reads what they make
   The `value` attribute, if specified and not empty, must have a value that
+month-state-(type=month)/prose-4 steps helper:SanitizeAValueWithASyntax
+  #b3969a6e372c57df
 month-state-(type=month)/requirement-3 out it asks something of authors, and nothing of who reads what they make
   The `min` attribute, if specified, must have a value that is a valid
+month-state-(type=month)/prose-10 steps dom-input-value
+  #1700077e40ebd51f
 week-state-(type=week) head
   4.10.5.1.9 Week state (`type=week`)
 week-state-(type=week)/prose-1 head
@@ -6274,8 +7018,12 @@ week-state-(type=week)/prose-2 reader
   The `input` element represents a control for setting the element's value
 week-state-(type=week)/requirement-2 out it asks something of authors, and nothing of who reads what they make
   The `value` attribute, if specified and not empty, must have a value that
+week-state-(type=week)/prose-4 steps helper:SanitizeAValueWithASyntax
+  #6b83b545d7a50631
 week-state-(type=week)/requirement-3 out it asks something of authors, and nothing of who reads what they make
   The `min` attribute, if specified, must have a value that is a valid week
+week-state-(type=week)/prose-10 steps dom-input-value
+  #1700077e40ebd51f
 time-state-(type=time) head
   4.10.5.1.10 Time state (`type=time`)
 time-state-(type=time)/prose-1 head
@@ -6284,8 +7032,14 @@ time-state-(type=time)/prose-2 reader
   The `input` element represents a control for setting the element's value
 time-state-(type=time)/requirement-2 out it asks something of authors, and nothing of who reads what they make
   The `value` attribute, if specified and not empty, must have a value that
+time-state-(type=time)/prose-4 steps helper:SanitizeAValueWithASyntax
+  #42dd49dcd8ede5aa
+time-state-(type=time)/prose-5 steps has-a-reversed-range
+  #d0897e1ca909cd3f
 time-state-(type=time)/requirement-3 out it asks something of authors, and nothing of who reads what they make
   The `min` attribute, if specified, must have a value that is a valid time
+time-state-(type=time)/prose-11 steps dom-input-value
+  #1700077e40ebd51f
 local-date-and-time-state-(type=datetime-local) head
   4.10.5.1.11 Local Date and Time state (`type=datetime-local`)
 local-date-and-time-state-(type=datetime-local)/prose-1 head
@@ -6294,8 +7048,12 @@ local-date-and-time-state-(type=datetime-local)/prose-2 reader
   The `input` element represents a control for setting the element's value
 local-date-and-time-state-(type=datetime-local)/requirement-2 out it asks something of authors, and nothing of who reads what they make
   The `value` attribute, if specified and not empty, must have a value that
+local-date-and-time-state-(type=datetime-local)/prose-4 steps helper:SanitizeAValueWithASyntax
+  #31a1c7f07a353a37
 local-date-and-time-state-(type=datetime-local)/requirement-3 out it asks something of authors, and nothing of who reads what they make
   The `min` attribute, if specified, must have a value that is a valid
+local-date-and-time-state-(type=datetime-local)/prose-8 steps dom-input-value
+  #1700077e40ebd51f
 number-state head
   4.10.5.1.12 Number state (`type=number`)
 number-state-(type=number)/prose-1 head
@@ -6304,8 +7062,14 @@ number-state-(type=number)/prose-2 reader
   The `input` element represents a control for setting the element's value
 number-state-(type=number)/requirement-2 out it asks something of authors, and nothing of who reads what they make
   The `value` attribute, if specified and not empty, must have a value that
+number-state-(type=number)/prose-4 steps helper:SanitizeAValueWithASyntax
+  #aea675c422404932
 number-state-(type=number)/requirement-3 out it asks something of authors, and nothing of who reads what they make
   The `min` attribute, if specified, must have a value that is a valid
+number-state-(type=number)/prose-6 steps helper:TheNumberOfAValue
+  #1921f734cb7d960a
+number-state-(type=number)/prose-8 steps dom-input-value
+  #1700077e40ebd51f
 range-state-(type=range) head
   4.10.5.1.13 Range state (`type=range`)
 range-state-(type=range)/prose-1 head
@@ -6314,14 +7078,28 @@ range-state-(type=range)/prose-2 reader
   The `input` element represents a control for setting the element's value
 range-state-(type=range)/requirement-2 out it asks something of authors, and nothing of who reads what they make
   The `value` attribute, if specified, must have a value that is a valid
+range-state-(type=range)/prose-4 steps helper:SanitizeAValueWithASyntax
+  #be7c9433bac6afc2
+range-state-(type=range)/prose-6 steps helper:TheNumberOfAValue
+  #1921f734cb7d960a
+range-state-(type=range)/prose-9 steps dom-input-value
+  #1700077e40ebd51f
 color-state-(type=color)/prose-1 head
   When an `input` element's `type` attribute is in the Color state, the
 color-state-(type=color)/prose-2 reader
   The `input` element represents a color well control, for setting the
+color-state-(type=color)/requirement-1 steps helper:WhatTheAttributeDoes
+  #c15db7d5ff1c5469
 color-state-(type=color)/requirement-3 out it asks something of authors, and nothing of who reads what they make
   The `value` attribute, if specified and not the empty string, must have a
+color-state-(type=color)/prose-6 steps helper:SanitizeAValueWithASyntax
+  #50b2de7b0041ab9d
+color-state-(type=color)/prose-8 steps dom-input-value
+  #1700077e40ebd51f
 checkbox-state-(type=checkbox)/prose-1 head
   When an `input` element's `type` attribute is in the Checkbox state, the
+checkbox-state-(type=checkbox)/prose-2 steps dom-input-value
+  #597f547d2ccb8ea5
 radio-button-state-(type=radio)/prose-1 head
   When an `input` element's `type` attribute is in the Radio Button state,
 radio-button-state-(type=radio)/prose-2 reader
@@ -6336,9 +7114,9 @@ radio-button-state-(type=radio)/prose-6 steps radio-button-group
   #6a29d0f4423e3f7d
 radio-button-state-(type=radio)/requirement-1 out it asks something of authors, and nothing of who reads what they make
   A tree must not contain an `input` element whose radio button group
-radio-button-state-(type=radio)/prose-8 steps radio-button-group
+radio-button-state-(type=radio)/prose-8 steps helper:WhatTheAttributeDoes, radio-button-state-(type=radio)
   #983e789c90ca3b5c
-radio-button-state-(type=radio)/prose-10 steps radio-button-group
+radio-button-state-(type=radio)/prose-10 steps helper:WhatTheAttributeDoes, radio-button-state-(type=radio)
   #41435cac6f520445
 radio-button-state-(type=radio)/prose-12 steps dom-input-value
   #597f547d2ccb8ea5
@@ -6372,32 +7150,50 @@ file-upload-state-(type=file)/requirement-8 out it is about a user interface, wh
   User agents should prevent the user from selecting files that are not
 file-upload-state-(type=file)/requirement-9 out it asks something of authors, and nothing of who reads what they make
   Extensions tend to be ambiguous (e.g. there are an untold number of
+file-upload-state-(type=file)/prose-13 steps dom-input-value
+  #72bd57c5db600143
 file-upload-state-(type=file)/requirement-12 out it asks something of authors, and nothing of who reads what they make
   The element's `value` attribute must be omitted.
 submit-button-state-(type=submit)/prose-1 head
   When an `input` element's `type` attribute is in the Submit Button state,
 submit-button-state-(type=submit)/prose-2 reader
   The `formaction`, `formenctype`, `formmethod`, `formnovalidate`, and
+submit-button-state-(type=submit)/prose-4 steps dom-input-value
+  #8862cf72564a2733
 image-button-state-(type=image)/prose-1 head
   When an `input` element's `type` attribute is in the Image Button state,
 image-button-state-(type=image)/prose-2 reader
   The `input` element represents either an image from which a user can
 image-button-state-(type=image)/prose-3 head
   When any of these events occur:
+image-button-state-(type=image)/prose-7 reader
+  #cd1911643fedfb45
 image-button-state-(type=image)/prose-10 reader
   The `formaction`, `formenctype`, `formmethod`, `formnovalidate`, and
+image-button-state-(type=image)/prose-12 steps dom-input-value
+  #8862cf72564a2733
 image-button-state-(type=image)/requirement-8 out it asks something of authors, and nothing of who reads what they make
   The element's `value` attribute must be omitted.
 reset-button-state-(type=reset)/prose-1 head
   When an `input` element's `type` attribute is in the Reset Button state,
+reset-button-state-(type=reset)/prose-2 steps candidate-for-constraint-validation
+  #9b72d63e00067342
+reset-button-state-(type=reset)/prose-3 steps dom-input-value
+  #096af5ff3a61f741
 button-state-(type=button) head
   4.10.5.1.21 Button state (`type=button`)
 button-state-(type=button)/prose-1 head
   When an `input` element's `type` attribute is in the Button state, the
+button-state-(type=button)/prose-3 steps candidate-for-constraint-validation
+  #9b72d63e00067342
+button-state-(type=button)/prose-4 steps dom-input-value
+  #096af5ff3a61f741
 the-maxlength-and-minlength-attributes/requirement-1 out it asks something of authors, and nothing of who reads what they make
   If the `input` element has a maximum allowed value length, then the
 the-size-attribute/requirement-1 out it asks something of authors, and nothing of who reads what they make
   The `size` attribute, if specified, must have a value that is a valid
+the-readonly-attribute/prose-1 steps candidate-for-constraint-validation
+  #2dafcd02d53b6bca
 the-pattern-attribute/requirement-1 out it asks something of authors, and nothing of who reads what they make
   If specified, the attribute's value must match the JavaScript
 the-pattern-attribute/requirement-2 out it asks something of authors, and nothing of who reads what they make
@@ -6408,6 +7204,8 @@ the-min-and-max-attributes/prose-1 reader
   Their syntax is defined by the section that defines the `type`
 the-min-and-max-attributes/requirement-1 out it asks something of authors, and nothing of who reads what they make
   If the element does not have a periodic domain, the `max` attribute's
+the-min-and-max-attributes/prose-5 steps the-min-and-max-attributes/prose-3, the-min-and-max-attributes/prose-4
+  #8de591c57919fc84
 the-step-attribute/requirement-1 out it asks something of authors, and nothing of who reads what they make
   The `step` attribute, if specified, must either have a value that is a
 the-list-attribute/requirement-1 out it asks something of authors, and nothing of who reads what they make
@@ -6418,24 +7216,26 @@ the-list-attribute/requirement-3 out it is about a user interface, which no prog
   User agents are encouraged to filter the suggestions represented by the
 the-placeholder-attribute/requirement-1 out it asks something of authors, and nothing of who reads what they make
   The `placeholder` attribute should not be used as an alternative to a
-common-input-element-apis/prose-1 steps dom-input-value
+common-input-element-apis/prose-1 head
   #7ce4fd9430e80cea
-common-input-element-apis/prose-2 steps dom-input-value
+common-input-element-apis/prose-2 steps helper:get HTMLInputElement.value
   #00b4a870d284d889
-common-input-element-apis/prose-3 steps dom-input-value
+common-input-element-apis/prose-3 steps helper:get HTMLInputElement.value
   #f57adb29b90544e7
-common-input-element-apis/prose-4 steps dom-input-value
+common-input-element-apis/prose-4 steps helper:set HTMLInputElement.value
   #5ce59ab9f9b3bfa5
-common-input-element-apis/prose-5 steps dom-input-value
+common-input-element-apis/prose-5 steps helper:get HTMLInputElement.value
   #415637caef1cc769
-common-input-element-apis/prose-6 steps dom-input-value
+common-input-element-apis/prose-6 steps helper:set HTMLInputElement.value
   #5ce59ab9f9b3bfa5
-common-input-element-apis/prose-7 steps dom-input-value
+common-input-element-apis/prose-7 steps helper:get HTMLInputElement.value
   #5717a5922d4b07a1
-common-input-element-apis/prose-8 steps dom-input-value
+common-input-element-apis/prose-8 steps helper:set HTMLInputElement.value
   #fd16c32b6410f394
 common-input-element-events/prose-1 reader
   When the `input` and `change` events apply (which is the case for all
+common-input-element-events/prose-2 reader
+  #453b01b5c22b7116
 common-input-element-events/requirement-2 steps concept-fe-mutable, focus-update-steps
   #c2583b7327a55419
 common-input-element-events/requirement-3 steps concept-fe-mutable
@@ -6448,6 +7248,8 @@ the-button-element/prose-2 out it asks something of authors, and nothing of who 
   Flow content.
 the-button-element/prose-3 out it asks something of authors, and nothing of who reads what they make
   Phrasing content.
+the-button-element/prose-4 steps interactive-content-2
+  #fe41e37ee2eddec8
 the-button-element/prose-6 out it asks something of authors, and nothing of who reads what they make
   Palpable content.
 the-button-element/prose-7 head
@@ -6500,10 +7302,22 @@ the-button-element/prose-29 head
   Accessibility considerations:
 the-button-element/prose-30 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-button-element/prose-31 reader
+  #6427895452f48527
 the-button-element/prose-32 head
   Sanitization:
 the-button-element/prose-34 head
   DOM interface:
+the-button-element/prose-35 reader
+  #b163cd1252787484
+the-button-element/prose-36 steps helper:IsAButton
+  #e25cc07854f15705
+the-button-element/prose-38 steps the-button-element
+  #959c664d0422c900
+the-button-element/prose-39 steps the-button-element
+  #70c9ddc4ed9a518d
+the-button-element/prose-40 steps candidate-for-constraint-validation
+  #357b8bcc04086c32
 the-button-element/requirement-2 out it says how standards are to be written
   DOM standard issue #1328 tracks how to better standardize associated
 the-button-element/prose-42 reader
@@ -6518,6 +7332,8 @@ the-select-element/prose-2 out it asks something of authors, and nothing of who 
   Flow content.
 the-select-element/prose-3 out it asks something of authors, and nothing of who reads what they make
   Phrasing content.
+the-select-element/prose-4 steps interactive-content-2
+  #fe41e37ee2eddec8
 the-select-element/prose-6 out it asks something of authors, and nothing of who reads what they make
   Palpable content.
 the-select-element/prose-7 head
@@ -6552,8 +7368,14 @@ the-select-element/prose-20 out it asks something of authors, and nothing of who
   `size` — Size of the control
 the-select-element/prose-21 head
   Accessibility considerations:
+the-select-element/prose-22 reader
+  #2a6c61ced481cb80
+the-select-element/prose-23 reader
+  #1194c7e615cb281f
 the-select-element/prose-24 head
   Sanitization:
+the-select-element/prose-25 text html#sanitization-constants
+  #44397fe8178e7e45
 the-select-element/prose-26 head
   DOM interface:
 the-select-element/prose-27 reader
@@ -6592,8 +7414,12 @@ the-datalist-element/prose-13 head
   Accessibility considerations:
 the-datalist-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-datalist-element/prose-15 reader
+  #6427895452f48527
 the-datalist-element/prose-16 head
   Sanitization:
+the-datalist-element/prose-17 text html#sanitization-constants
+  #44397fe8178e7e45
 the-datalist-element/prose-18 head
   DOM interface:
 the-datalist-element/prose-19 reader
@@ -6602,6 +7428,10 @@ the-datalist-element/prose-20 reader
   In the more elaborate case, the `datalist` element can be given contents
 the-datalist-element/prose-21 reader
   The `datalist` element is hooked up to an `input` element using the
+the-datalist-element/prose-22 out it is about a user interface, which no program can see
+  #6bb46ee21fd2cbba
+the-datalist-element/prose-23 steps helper:HasADatalistAround
+  #3056ca609351b1e4
 the-optgroup-element/prose-1 head
   Categories:
 the-optgroup-element/prose-2 out it asks something of authors, and nothing of who reads what they make
@@ -6630,8 +7460,12 @@ the-optgroup-element/prose-13 head
   Accessibility considerations:
 the-optgroup-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-optgroup-element/prose-15 reader
+  #6427895452f48527
 the-optgroup-element/prose-16 head
   Sanitization:
+the-optgroup-element/prose-17 text html#sanitization-constants
+  #44397fe8178e7e45
 the-optgroup-element/prose-18 head
   DOM interface:
 the-optgroup-element/prose-19 reader
@@ -6682,8 +7516,12 @@ the-option-element/prose-19 head
   Accessibility considerations:
 the-option-element/prose-20 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-option-element/prose-21 reader
+  #6427895452f48527
 the-option-element/prose-22 head
   Sanitization:
+the-option-element/prose-23 text html#sanitization-constants
+  #44397fe8178e7e45
 the-option-element/prose-24 head
   DOM interface:
 the-option-element/prose-25 reader
@@ -6694,12 +7532,20 @@ the-option-element/requirement-3 out it asks something of authors, and nothing o
   The `label` content attribute, if specified, must not be empty.
 the-option-element/requirement-4 out it asks something of authors, and nothing of who reads what they make
   A `select` element whose `multiple` attribute is not specified must not
+the-option-element/prose-27 steps html-element-insertion-steps
+  #7e0e145e9c075ac2
+the-option-element/prose-28 steps html-element-removing-steps
+  #ca9070f37854c505
+the-option-element/prose-29 steps html-element-moving-steps
+  #beb816f66a55cbfc
 the-textarea-element/prose-1 head
   Categories:
 the-textarea-element/prose-2 out it asks something of authors, and nothing of who reads what they make
   Flow content.
 the-textarea-element/prose-3 out it asks something of authors, and nothing of who reads what they make
   Phrasing content.
+the-textarea-element/prose-4 steps interactive-content-2
+  #fe41e37ee2eddec8
 the-textarea-element/prose-6 out it asks something of authors, and nothing of who reads what they make
   Palpable content.
 the-textarea-element/prose-7 head
@@ -6748,17 +7594,23 @@ the-textarea-element/prose-27 head
   Accessibility considerations:
 the-textarea-element/prose-28 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-textarea-element/prose-29 reader
+  #6427895452f48527
 the-textarea-element/prose-30 head
   Sanitization:
+the-textarea-element/prose-31 text html#sanitization-constants
+  #44397fe8178e7e45
 the-textarea-element/prose-32 head
   DOM interface:
+the-textarea-element/prose-33 steps candidate-for-constraint-validation
+  #d3fad8108bb4a08a
 the-textarea-element/prose-34 steps concept-fe-mutable
   #c29b9e8c0e5e86ff
 the-textarea-element/requirement-3 steps concept-fe-mutable
   #eb5f181070e5bf69
 the-textarea-element/requirement-4 steps concept-textarea/input-relevant-value
   #7bd60dc020d9f53a
-the-textarea-element/prose-35 steps the-template-element:concept-node-clone-ext
+the-textarea-element/prose-35 steps helper:cloning steps of html
   #7cd6705e78e6b0ea
 the-textarea-element/requirement-7 out it is about a user interface, which no program can see
   #ad46a38565227dc0
@@ -6814,8 +7666,12 @@ the-output-element/prose-17 head
   Accessibility considerations:
 the-output-element/prose-18 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-output-element/prose-19 reader
+  #6427895452f48527
 the-output-element/prose-20 head
   Sanitization:
+the-output-element/prose-21 text html#sanitization-constants
+  #44397fe8178e7e45
 the-output-element/prose-22 head
   DOM interface:
 the-output-element/prose-23 reader
@@ -6830,6 +7686,8 @@ the-progress-element/prose-2 out it asks something of authors, and nothing of wh
   Flow content.
 the-progress-element/prose-3 out it asks something of authors, and nothing of who reads what they make
   Phrasing content.
+the-progress-element/prose-4 steps category-label
+  #6371b07ce8e6a3e5
 the-progress-element/prose-5 out it asks something of authors, and nothing of who reads what they make
   Palpable content.
 the-progress-element/prose-6 head
@@ -6856,8 +7714,12 @@ the-progress-element/prose-15 head
   Accessibility considerations:
 the-progress-element/prose-16 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-progress-element/prose-17 reader
+  #6427895452f48527
 the-progress-element/prose-18 head
   Sanitization:
+the-progress-element/prose-19 text html#sanitization-constants
+  #44397fe8178e7e45
 the-progress-element/prose-20 head
   DOM interface:
 the-progress-element/prose-21 reader
@@ -6874,6 +7736,8 @@ the-meter-element/prose-2 out it asks something of authors, and nothing of who r
   Flow content.
 the-meter-element/prose-3 out it asks something of authors, and nothing of who reads what they make
   Phrasing content.
+the-meter-element/prose-4 steps category-label
+  #6371b07ce8e6a3e5
 the-meter-element/prose-5 out it asks something of authors, and nothing of who reads what they make
   Palpable content.
 the-meter-element/prose-6 head
@@ -6908,8 +7772,12 @@ the-meter-element/prose-19 head
   Accessibility considerations:
 the-meter-element/prose-20 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-meter-element/prose-21 reader
+  #6427895452f48527
 the-meter-element/prose-22 head
   Sanitization:
+the-meter-element/prose-23 text html#sanitization-constants
+  #44397fe8178e7e45
 the-meter-element/prose-24 head
   DOM interface:
 the-meter-element/prose-25 reader
@@ -6992,12 +7860,20 @@ the-fieldset-element/prose-16 head
   Accessibility considerations:
 the-fieldset-element/prose-17 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-fieldset-element/prose-18 reader
+  #6427895452f48527
 the-fieldset-element/prose-19 head
   Sanitization:
+the-fieldset-element/prose-20 text html#sanitization-constants
+  #44397fe8178e7e45
 the-fieldset-element/prose-21 head
   DOM interface:
 the-fieldset-element/prose-22 reader
   The `fieldset` element represents a set of form controls (or other
+the-fieldset-element/prose-23 steps concept-fieldset-disabled
+  #d8cd6a4039a82f9b
+the-fieldset-element/prose-24 steps helper:IsInADisabledFieldset
+  #859164dd62a7d187
 the-fieldset-element/prose-25 reader
   The `form` attribute is used to explicitly associate the `fieldset`
 the-fieldset-element/prose-26 reader
@@ -7030,8 +7906,12 @@ the-legend-element/prose-12 head
   Accessibility considerations:
 the-legend-element/prose-13 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-legend-element/prose-14 reader
+  #6427895452f48527
 the-legend-element/prose-15 head
   Sanitization:
+the-legend-element/prose-16 text html#sanitization-constants
+  #44397fe8178e7e45
 the-legend-element/prose-17 head
   DOM interface:
 the-legend-element/prose-18 reader
@@ -7060,8 +7940,12 @@ the-selectedcontent-element/prose-11 head
   Accessibility considerations:
 the-selectedcontent-element/prose-12 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-selectedcontent-element/prose-13 reader
+  #6427895452f48527
 the-selectedcontent-element/prose-14 head
   Sanitization:
+the-selectedcontent-element/prose-15 text html#sanitization-constants
+  #44397fe8178e7e45
 the-selectedcontent-element/prose-16 head
   DOM interface:
 the-selectedcontent-element/prose-17 reader
@@ -7074,6 +7958,12 @@ association-of-controls-and-forms/requirement-1 out it asks something of authors
   If a listed form-associated element has a `form` attribute specified,
 setting-minimum-input-length-requirements:-the-minlength-attribute/requirement-1 out it asks something of authors, and nothing of who reads what they make
   If an element has both a maximum allowed value length and a minimum
+enabling-and-disabling-form-controls:-the-disabled-attribute/prose-1 steps concept-fe-disabled
+  #810cb13bad409a20
+enabling-and-disabling-form-controls:-the-disabled-attribute/prose-2 steps helper:IsInADisabledFieldset
+  #3fa5a62eb5255487
+enabling-and-disabling-form-controls:-the-disabled-attribute/prose-3 steps candidate-for-constraint-validation
+  #6e99a933732327ce
 attributes-for-form-submission reader
   Attributes for form submission can be specified both on `form` elements
 form-submission-attributes/requirement-1 out it asks something of authors, and nothing of who reads what they make
@@ -7214,6 +8104,106 @@ autofilling-form-controls:-the-autocomplete-attribute/prose-64 out it asks somet
   (See the table below for descriptions of these values.)
 autofilling-form-controls:-the-autocomplete-attribute/prose-65 head
   The groups correspond to controls as follows:
+autofilling-form-controls:-the-autocomplete-attribute/prose-66 out it asks something of authors, and nothing of who reads what they make
+  #c46cf6eff33a4f0c
+autofilling-form-controls:-the-autocomplete-attribute/prose-67 out it asks something of authors, and nothing of who reads what they make
+  #258e8e1669fcd01f
+autofilling-form-controls:-the-autocomplete-attribute/prose-68 out it asks something of authors, and nothing of who reads what they make
+  #df339288c2a7935c
+autofilling-form-controls:-the-autocomplete-attribute/prose-69 out it asks something of authors, and nothing of who reads what they make
+  #dbec94965a9613a8
+autofilling-form-controls:-the-autocomplete-attribute/prose-70 out it asks something of authors, and nothing of who reads what they make
+  #aa80947f849b82ee
+autofilling-form-controls:-the-autocomplete-attribute/prose-71 out it asks something of authors, and nothing of who reads what they make
+  #c46cf6eff33a4f0c
+autofilling-form-controls:-the-autocomplete-attribute/prose-72 out it asks something of authors, and nothing of who reads what they make
+  #dbec94965a9613a8
+autofilling-form-controls:-the-autocomplete-attribute/prose-73 out it asks something of authors, and nothing of who reads what they make
+  #aa80947f849b82ee
+autofilling-form-controls:-the-autocomplete-attribute/prose-74 out it asks something of authors, and nothing of who reads what they make
+  #c46cf6eff33a4f0c
+autofilling-form-controls:-the-autocomplete-attribute/prose-75 out it asks something of authors, and nothing of who reads what they make
+  #258e8e1669fcd01f
+autofilling-form-controls:-the-autocomplete-attribute/prose-76 out it asks something of authors, and nothing of who reads what they make
+  #df339288c2a7935c
+autofilling-form-controls:-the-autocomplete-attribute/prose-77 out it asks something of authors, and nothing of who reads what they make
+  #d49ca9252f46d05d
+autofilling-form-controls:-the-autocomplete-attribute/prose-78 out it asks something of authors, and nothing of who reads what they make
+  #dbec94965a9613a8
+autofilling-form-controls:-the-autocomplete-attribute/prose-79 out it asks something of authors, and nothing of who reads what they make
+  #aa80947f849b82ee
+autofilling-form-controls:-the-autocomplete-attribute/prose-80 out it asks something of authors, and nothing of who reads what they make
+  #c46cf6eff33a4f0c
+autofilling-form-controls:-the-autocomplete-attribute/prose-81 out it asks something of authors, and nothing of who reads what they make
+  #258e8e1669fcd01f
+autofilling-form-controls:-the-autocomplete-attribute/prose-82 out it asks something of authors, and nothing of who reads what they make
+  #df339288c2a7935c
+autofilling-form-controls:-the-autocomplete-attribute/prose-83 out it asks something of authors, and nothing of who reads what they make
+  #891835c663de7c1f
+autofilling-form-controls:-the-autocomplete-attribute/prose-84 out it asks something of authors, and nothing of who reads what they make
+  #dbec94965a9613a8
+autofilling-form-controls:-the-autocomplete-attribute/prose-85 out it asks something of authors, and nothing of who reads what they make
+  #aa80947f849b82ee
+autofilling-form-controls:-the-autocomplete-attribute/prose-86 out it asks something of authors, and nothing of who reads what they make
+  #c46cf6eff33a4f0c
+autofilling-form-controls:-the-autocomplete-attribute/prose-87 out it asks something of authors, and nothing of who reads what they make
+  #258e8e1669fcd01f
+autofilling-form-controls:-the-autocomplete-attribute/prose-88 out it asks something of authors, and nothing of who reads what they make
+  #df339288c2a7935c
+autofilling-form-controls:-the-autocomplete-attribute/prose-89 out it asks something of authors, and nothing of who reads what they make
+  #a08192fdddafe386
+autofilling-form-controls:-the-autocomplete-attribute/prose-90 out it asks something of authors, and nothing of who reads what they make
+  #dbec94965a9613a8
+autofilling-form-controls:-the-autocomplete-attribute/prose-91 out it asks something of authors, and nothing of who reads what they make
+  #aa80947f849b82ee
+autofilling-form-controls:-the-autocomplete-attribute/prose-92 out it asks something of authors, and nothing of who reads what they make
+  #c46cf6eff33a4f0c
+autofilling-form-controls:-the-autocomplete-attribute/prose-93 out it asks something of authors, and nothing of who reads what they make
+  #258e8e1669fcd01f
+autofilling-form-controls:-the-autocomplete-attribute/prose-94 out it asks something of authors, and nothing of who reads what they make
+  #df339288c2a7935c
+autofilling-form-controls:-the-autocomplete-attribute/prose-95 out it asks something of authors, and nothing of who reads what they make
+  #2695b03282322716
+autofilling-form-controls:-the-autocomplete-attribute/prose-96 out it asks something of authors, and nothing of who reads what they make
+  #dbec94965a9613a8
+autofilling-form-controls:-the-autocomplete-attribute/prose-97 out it asks something of authors, and nothing of who reads what they make
+  #aa80947f849b82ee
+autofilling-form-controls:-the-autocomplete-attribute/prose-98 out it asks something of authors, and nothing of who reads what they make
+  #c46cf6eff33a4f0c
+autofilling-form-controls:-the-autocomplete-attribute/prose-99 out it asks something of authors, and nothing of who reads what they make
+  #258e8e1669fcd01f
+autofilling-form-controls:-the-autocomplete-attribute/prose-100 out it asks something of authors, and nothing of who reads what they make
+  #df339288c2a7935c
+autofilling-form-controls:-the-autocomplete-attribute/prose-101 out it asks something of authors, and nothing of who reads what they make
+  #6654029bb6e17725
+autofilling-form-controls:-the-autocomplete-attribute/prose-102 out it asks something of authors, and nothing of who reads what they make
+  #dbec94965a9613a8
+autofilling-form-controls:-the-autocomplete-attribute/prose-103 out it asks something of authors, and nothing of who reads what they make
+  #aa80947f849b82ee
+autofilling-form-controls:-the-autocomplete-attribute/prose-104 out it asks something of authors, and nothing of who reads what they make
+  #c46cf6eff33a4f0c
+autofilling-form-controls:-the-autocomplete-attribute/prose-105 out it asks something of authors, and nothing of who reads what they make
+  #258e8e1669fcd01f
+autofilling-form-controls:-the-autocomplete-attribute/prose-106 out it asks something of authors, and nothing of who reads what they make
+  #df339288c2a7935c
+autofilling-form-controls:-the-autocomplete-attribute/prose-107 out it asks something of authors, and nothing of who reads what they make
+  #8f3a0869c05bb4c0
+autofilling-form-controls:-the-autocomplete-attribute/prose-108 out it asks something of authors, and nothing of who reads what they make
+  #dbec94965a9613a8
+autofilling-form-controls:-the-autocomplete-attribute/prose-109 out it asks something of authors, and nothing of who reads what they make
+  #aa80947f849b82ee
+autofilling-form-controls:-the-autocomplete-attribute/prose-110 out it asks something of authors, and nothing of who reads what they make
+  #c46cf6eff33a4f0c
+autofilling-form-controls:-the-autocomplete-attribute/prose-111 out it asks something of authors, and nothing of who reads what they make
+  #258e8e1669fcd01f
+autofilling-form-controls:-the-autocomplete-attribute/prose-112 out it asks something of authors, and nothing of who reads what they make
+  #df339288c2a7935c
+autofilling-form-controls:-the-autocomplete-attribute/prose-113 out it asks something of authors, and nothing of who reads what they make
+  #d003ad9ffcf2c22c
+autofilling-form-controls:-the-autocomplete-attribute/prose-114 out it asks something of authors, and nothing of who reads what they make
+  #dbec94965a9613a8
+autofilling-form-controls:-the-autocomplete-attribute/prose-115 out it asks something of authors, and nothing of who reads what they make
+  #aa80947f849b82ee
 autofilling-form-controls:-the-autocomplete-attribute/prose-116 out it asks something of authors, and nothing of who reads what they make
   Address levels: The *"address-level1"* – *"address-level4"* fields are
 autofill-processing-model/prose-1 reader
@@ -7230,10 +8220,28 @@ suffering-from-being-missing steps helper:IsSufferingFromBeingMissing
   #ba0e7013a2c3b355
 suffering-from-a-type-mismatch steps helper:IsSufferingFromATypeMismatch
   #f55ee8d54aec2a91
+definitions/prose-2 reader
+  #aee3dcac274bc188
+definitions/prose-4 reader
+  #773f5099bdf4e586
+suffering-from-being-too-long steps limiting-user-input-length:-the-maxlength-attribute
+  #77d153f51e835ce3
+definitions/prose-6 reader
+  #00af612df57e91ac
+definitions/prose-8 reader
+  #da48d139c423d336
 suffering-from-an-underflow steps the-min-and-max-attributes
   #0eee4aacb8dba7d3
+definitions/prose-10 reader
+  #bf8af8463abe2521
 suffering-from-an-overflow steps the-min-and-max-attributes
   #5bef780471ced7e1
+definitions/prose-12 reader
+  #57307f618eceb033
+definitions/prose-14 reader
+  #576d51f2dc27a438
+definitions/prose-16 reader
+  #b668d52a4a1b760d
 security-forms/requirement-1 out it says what others may consider
   Servers should not rely on client-side validation. Client-side validation
 form-submission head
@@ -7248,6 +8256,8 @@ the-details-element/prose-1 head
   Categories:
 the-details-element/prose-2 out it asks something of authors, and nothing of who reads what they make
   Flow content.
+the-details-element/prose-3 steps interactive-content-2
+  #fe41e37ee2eddec8
 the-details-element/prose-4 out it asks something of authors, and nothing of who reads what they make
   Palpable content.
 the-details-element/prose-5 head
@@ -7274,8 +8284,12 @@ the-details-element/prose-15 head
   Accessibility considerations:
 the-details-element/prose-16 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-details-element/prose-17 reader
+  #6427895452f48527
 the-details-element/prose-18 head
   Sanitization:
+the-details-element/prose-19 text html#sanitization-constants
+  #44397fe8178e7e45
 the-details-element/prose-20 head
   DOM interface:
 the-details-element/prose-21 reader
@@ -7290,6 +8304,8 @@ the-details-element/requirement-4 out it asks something of authors, and nothing 
   A document must not contain a `details` element that is a descendant of
 the-details-element/requirement-5 out it asks something of authors, and nothing of who reads what they make
   Documents that use the `name` attribute to group multiple related
+the-details-element/prose-23 steps helper:TheOthersOfTheDetailsNameGroup
+  #381a8b5b3922f462
 the-summary-element/prose-1 head
   Categories:
 the-summary-element/prose-2 out it asks something of authors, and nothing of who reads what they make
@@ -7314,10 +8330,16 @@ the-summary-element/prose-11 head
   Accessibility considerations:
 the-summary-element/prose-12 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-summary-element/prose-13 reader
+  #6427895452f48527
 the-summary-element/prose-14 head
   Sanitization:
+the-summary-element/prose-15 text html#sanitization-constants
+  #44397fe8178e7e45
 the-summary-element/prose-16 head
   DOM interface:
+the-summary-element/prose-17 reader
+  #a9617f3fc095853a
 the-summary-element/prose-18 reader
   The `summary` element represents a summary, caption, or legend for the
 facets-2/prose-1 reader
@@ -7328,16 +8350,40 @@ facets-2/prose-3 reader
   Whether the command is relevant and can be triggered or not.
 facets-2/prose-4 reader
   The actual effect that triggering the command will have. This could be a
+facets-2/prose-5 out it is about a user interface, which no program can see
+  #6a1a61427059fb06
+facets-2/prose-6 out it is about a user interface, which no program can see
+  #d27a1977a277cb23
+facets-2/prose-7 out it is about a user interface, which no program can see
+  #07abe348b59574d0
 facets-2/prose-8 out it is about a user interface, which no program can see
   User agents are encouraged to do this especially for commands that have
 using-the-a-element-to-define-a-command head
   4.11.3.2 Using the `a` element to define a command
+using-the-a-element-to-define-a-command/prose-2 out it is about a user interface, which no program can see
+  #e6e65f8fc3399b51
+using-the-a-element-to-define-a-command/prose-3 out it is about a user interface, which no program can see
+  #b91229c469727ddd
 using-the-button-element-to-define-a-command head
   4.11.3.3 Using the `button` element to define a command
+using-the-input-element-to-define-a-command/prose-2 out it is about a user interface, which no program can see
+  #b91229c469727ddd
 using-the-option-element-to-define-a-command head
   4.11.3.5 Using the `option` element to define a command
+using-the-option-element-to-define-a-command/prose-2 out it is about a user interface, which no program can see
+  #02bf94bb0ffef3e5
+using-the-option-element-to-define-a-command/prose-3 out it is about a user interface, which no program can see
+  #b91229c469727ddd
 using-the-accesskey-attribute-on-a-legend-element-to-define-a-command head
   4.11.3.6 Using the `accesskey` attribute on a `legend` element to define
+using-the-accesskey-attribute-on-a-legend-element-to-define-a-command/prose-4 out it is about a user interface, which no program can see
+  #e6e65f8fc3399b51
+using-the-accesskey-attribute-on-a-legend-element-to-define-a-command/prose-5 out it is about a user interface, which no program can see
+  #28e78179beed1bc2
+using-the-accesskey-attribute-to-define-a-command-on-other-elements/prose-3 out it is about a user interface, which no program can see
+  #2ba0ef68867b2615
+using-the-accesskey-attribute-to-define-a-command-on-other-elements/prose-4 out it is about a user interface, which no program can see
+  #28e78179beed1bc2
 the-dialog-element/prose-1 head
   Categories:
 the-dialog-element/prose-2 out it asks something of authors, and nothing of who reads what they make
@@ -7366,8 +8412,12 @@ the-dialog-element/prose-13 head
   Accessibility considerations:
 the-dialog-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-dialog-element/prose-15 reader
+  #6427895452f48527
 the-dialog-element/prose-16 head
   Sanitization:
+the-dialog-element/prose-17 text html#sanitization-constants
+  #44397fe8178e7e45
 the-dialog-element/prose-18 head
   DOM interface:
 the-dialog-element/prose-19 reader
@@ -7444,6 +8494,8 @@ the-script-element/prose-25 head
   Accessibility considerations:
 the-script-element/prose-26 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-script-element/prose-27 reader
+  #6427895452f48527
 the-script-element/prose-28 head
   Sanitization:
 the-script-element/prose-30 head
@@ -7476,6 +8528,12 @@ the-script-element/requirement-9 out it asks something of authors, and nothing o
   The `defer` attribute may be specified even if the `async` attribute is
 the-script-element/prose-38 reader
   Changing any of these attributes dynamically has no direct effect; these
+script-processing-model/prose-1 head
+  #f6274849a0c2848a
+script-processing-model/prose-2 steps helper:IsImplicitlyPotentiallyRenderBlocking
+  #2b872bdb4c628474
+script-processing-model/prose-3 steps helper:cloning steps of html
+  #a84534379d05a7b0
 scriptingLanguages/requirement-1 out it says how standards are to be written
   User agents are not required to support JavaScript. This standard needs
 scriptingLanguages/requirement-2 out it says what others may consider
@@ -7530,10 +8588,16 @@ the-noscript-element/prose-16 head
   Accessibility considerations:
 the-noscript-element/prose-17 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-noscript-element/prose-18 reader
+  #6427895452f48527
 the-noscript-element/prose-19 head
   Sanitization:
+the-noscript-element/prose-20 text html#sanitization-constants
+  #44397fe8178e7e45
 the-noscript-element/prose-21 head
   DOM interface:
+the-noscript-element/prose-22 reader
+  #a9617f3fc095853a
 the-noscript-element/prose-23 reader
   The `noscript` element represents nothing if scripting is enabled, and
 the-noscript-element/prose-24 out it asks something of authors, and nothing of who reads what they make
@@ -7602,12 +8666,20 @@ the-template-element/prose-23 head
   Accessibility considerations:
 the-template-element/prose-24 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-template-element/prose-25 reader
+  #6427895452f48527
 the-template-element/prose-26 head
   Sanitization:
+the-template-element/prose-27 text html#sanitization-constants
+  #44397fe8178e7e45
 the-template-element/prose-28 head
   DOM interface:
 the-template-element/prose-29 reader
   The `template` element is used to declare fragments of HTML that can be
+the-template-element/prose-30 reader
+  #d60f4f236f3043fc
+the-template-element/prose-32 reader
+  #33fa62713fa80303
 the-slot-element/prose-1 head
   Categories:
 the-slot-element/prose-2 out it asks something of authors, and nothing of who reads what they make
@@ -7636,8 +8708,12 @@ the-slot-element/prose-13 head
   Accessibility considerations:
 the-slot-element/prose-14 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-slot-element/prose-15 reader
+  #6427895452f48527
 the-slot-element/prose-16 head
   Sanitization:
+the-slot-element/prose-17 text html#sanitization-constants
+  #44397fe8178e7e45
 the-slot-element/prose-18 head
   DOM interface:
 the-slot-element/prose-19 reader
@@ -8082,8 +9158,14 @@ custom-elements-core-concepts/prose-19 out it asks something of authors, and not
   Any other attribute that has no namespace (see prose).
 custom-elements-core-concepts/prose-20 head
   Accessibility considerations:
+custom-elements-core-concepts/prose-21 reader
+  #1d5ef43615cafcd9
+custom-elements-core-concepts/prose-22 reader
+  #1194c7e615cb281f
 custom-elements-core-concepts/prose-23 head
   Sanitization:
+custom-elements-core-concepts/prose-24 text html#sanitization-constants
+  #44397fe8178e7e45
 custom-elements-core-concepts/prose-25 head
   DOM interface:
 custom-elements-core-concepts/prose-26 reader
@@ -8096,10 +9178,46 @@ custom-elements-core-concepts/prose-28 out it asks something of authors, and not
   Customized built-in elements follow the normal requirements for
 custom-elements-core-concepts/prose-29 reader
   The `name` attribute represents the form-associated custom element's
+custom-elements-core-concepts/prose-31 steps concept-form-reset-control
+  #fb0835f9752c26fd
 custom-elements-core-concepts/prose-45 reader
   Apart from these restrictions, a large variety of names is allowed, to
+custom-elements-core-concepts/prose-46 steps concept-custom-element-definition-name
+  #2fc2416eec9f31c4
+custom-elements-core-concepts/prose-48 steps concept-custom-element-definition-constructor
+  #7cb6a11552dff726
+custom-elements-core-concepts/prose-49 steps concept-custom-element-definition-observed-attributes
+  #8e6267b794cd472e
+custom-elements-core-concepts/prose-51 steps helper:IsFormAssociatedCustomElement
+  #9039863f7547bbfc
+custom-elements-core-concepts/prose-52 reader
+  #9b5e84f1ff5512e9
+custom-elements-core-concepts/prose-53 reader
+  #62f5be2c67d0dda3
 element-definition reader
   Element definition is a process of adding a custom element definition to
+custom-element-reactions/prose-1 head
+  #387a753b6a5c713b
+custom-element-reactions/prose-2 reader
+  #d0f1b7c9f64e238f
+custom-element-reactions/prose-3 reader
+  #637d3ac4e5927e15
+custom-element-reactions/prose-4 reader
+  #a18ec3695853b18f
+custom-element-reactions/prose-5 reader
+  #80800f401e3c6be4
+custom-element-reactions/prose-6 reader
+  #6ee6cad1e0322806
+custom-element-reactions/prose-7 reader
+  #83d082a8342f4707
+custom-element-reactions/prose-8 reader
+  #af037a0d09a35532
+custom-element-reactions/prose-9 reader
+  #cde371cc385fcbd3
+custom-element-reactions/prose-10 reader
+  #5ba32ca5504f2196
+custom-element-reactions/prose-11 reader
+  #6f70be128bdbdb64
 concept-custom-element-reaction reader
   We call these reactions collectively custom element reactions.
 custom-element-reactions/prose-12 reader
@@ -8138,6 +9256,22 @@ footnotes/requirement-2 out it asks something of authors, and nothing of who rea
   For side notes, longer annotations that apply to entire sections of the
 footnotes/prose-3 out it asks something of authors, and nothing of who reads what they make
   For figures or tables, footnotes can be included in the relevant
+disabled-elements/prose-1 steps concept-element-disabled
+  #67c7332fefc7c44d
+disabled-elements/prose-2 steps concept-element-disabled
+  #d82751999b054827
+disabled-elements/prose-3 steps concept-element-disabled
+  #19dd709cdd37fc01
+disabled-elements/prose-4 steps concept-element-disabled
+  #f73becf0586a8d4b
+disabled-elements/prose-5 steps concept-element-disabled
+  #a067659150cfd1a0
+disabled-elements/prose-6 steps concept-element-disabled
+  #009b9e499cf3872a
+disabled-elements/prose-7 steps concept-element-disabled
+  #a6864a32767de6a8
+disabled-elements/prose-8 steps concept-element-disabled
+  #6c9f8ef4a0a744d3
 case-sensitivity-of-the-css-'attr()'-function/prose-1 reader
   CSS Values and Units leaves the case-sensitivity of attribute names for
 case-sensitivity-of-selectors/prose-1 reader
@@ -9370,6 +10504,16 @@ spelling-and-grammar-checking/prose-1 reader
   User agents can support the checking of spelling and grammar of editable
 spelling-and-grammar-checking/requirement-2 out it is about a user interface, which no program can see
   User agents should only consider the following pieces of text as
+spelling-and-grammar-checking/prose-5 out it is about a user interface, which no program can see
+  #34ee1243d2689d9d
+spelling-and-grammar-checking/prose-6 out it is about a user interface, which no program can see
+  #7385dad767b8c74e
+spelling-and-grammar-checking/prose-7 out it is about a user interface, which no program can see
+  #8fad55b40948158f
+spelling-and-grammar-checking/prose-8 out it is about a user interface, which no program can see
+  #9942f4ee690c1394
+spelling-and-grammar-checking/prose-9 out it is about a user interface, which no program can see
+  #47f79e871f938a7b
 spelling-and-grammar-checking/requirement-3 out it is about a user interface, which no program can see
   If the checking is enabled for a word/sentence/text, the user agent
 spelling-and-grammar-checking/requirement-4 out it is about a user interface, which no program can see
@@ -9458,16 +10602,30 @@ the-drag-data-store/prose-2 head
   Text
 the-drag-data-store/prose-4 head
   File
+the-drag-data-store/prose-6 reader
+  #bea0acc367fdb879
+the-drag-data-store/prose-7 reader
+  #a68c5395fd5c8f51
 the-drag-data-store/prose-8 head
   The actual data
+the-drag-data-store/prose-10 reader
+  #63992aeddff2d01e
 the-drag-data-store/prose-11 head
   The following information, used to generate the UI feedback during the
+the-drag-data-store/prose-12 reader
+  #c4e5bc6f33cc961b
+the-drag-data-store/prose-13 reader
+  #6e02d02b96e1e24b
+the-drag-data-store/prose-14 reader
+  #24ed1655f50cb310
 the-datatransfer-interface/prose-1 reader
   `DataTransfer` objects are used to expose the drag data store that
 the-datatransfer-interface/prose-2 reader
   `DataTransfer` objects that are created as part of drag-and-drop events
 the-dragevent-interface/prose-1 reader
   The drag-and-drop processing model involves several events. They all use
+drag-and-drop-processing-model/prose-1 reader
+  #2657d4f99f4fc661
 the-draggable-attribute/requirement-1 out it asks something of authors, and nothing of who reads what they make
   An element with a `draggable` attribute should also have a `title`
 the-popover-attribute/requirement-1 out it asks something of authors, and nothing of who reads what they make
@@ -9504,6 +10662,8 @@ origin-keyed-agent-clusters/prose-2 reader
   The consequences of using this header are that the resulting `Document`'s
 origin-keyed-agent-clusters/prose-3 reader
   Note that within a browsing context group, the ``Origin-Agent-Cluster``
+cross-origin-opener-policies/prose-1 reader
+  #e55350f4dc0223c1
 cross-origin-opener-policies/prose-2 reader
   This forces the creation of a new top-level browsing context for the
 cross-origin-opener-policies/prose-3 reader
@@ -9520,10 +10680,16 @@ browsing-context-group-switches-due-to-cross-origin-opener-policy/requirement-1 
   Issue #10842 tracks settling on an interoperable behavior here, instead
 browsing-context-group-switches-due-to-cross-origin-opener-policy/requirement-2 reader
   Issue #6356 tracks settling on an interoperable behavior here, instead of
+coep/prose-1 reader
+  #3d15cbcf57ba7ff6
 coep/prose-2 reader
   When this value is used, fetching cross-origin resources requires the
 coep/prose-3 head
   Before supporting *"credentialless"*, implementers are strongly
+coep/prose-4 reader
+  #38b32aaa390acd08
+coep/prose-5 reader
+  #fb9b9497e2fab060
 coep/prose-6 reader
   Otherwise, it would allow attackers to leverage the client's network
 coep-report-type reader
@@ -9586,6 +10752,8 @@ cross-origin-objects/prose-1 reader
   Although typically objects cannot be accessed across origins, the web
 cross-origin-objects/prose-2 reader
   This section uses the terminology and typographic conventions from the
+shared-internal-slot:-crossoriginpropertydescriptormap/prose-1 reader
+  #861c2e1e43e6a6f8
 shared-internal-slot:-crossoriginpropertydescriptormap/requirement-1 reader
   User agents should allow a value held in the map to be garbage collected
 shared-internal-slot:-crossoriginpropertydescriptormap/requirement-2 reader
@@ -9604,6 +10772,18 @@ crossoriginset-(-o,-p,-v,-receiver-)/prose-1 head
   7.2.1.3.6 CrossOriginSet ( _O_, _P_, _V_, _Receiver_ )
 crossoriginownpropertykeys-(-o-)/prose-1 head
   7.2.1.3.7 CrossOriginOwnPropertyKeys ( _O_ )
+named-access-on-the-window-object/prose-2 steps named-access-on-the-window-object/prose-1
+  #f003ffe322581b28
+named-access-on-the-window-object/prose-3 steps named-access-on-the-window-object/prose-1
+  #dacb5d7002420908
+named-access-on-the-window-object/prose-4 steps named-access-on-the-window-object/prose-1
+  #c70335ebd7b4275b
+named-access-on-the-window-object/prose-5 steps helper:NamedObjectsOfTheWindow
+  #d4d0fbe09b7cb3b5
+named-access-on-the-window-object/prose-6 steps dom-window-nameditem-filter
+  #3beee0ebab4e1e35
+named-access-on-the-window-object/prose-7 steps dom-window-nameditem-filter
+  #3831e590135a24fe
 browser-interface-elements/prose-1 reader
   For historical reasons, the `Window` interface had some properties that
 browser-interface-elements/prose-2 reader
@@ -9656,6 +10836,8 @@ ongoing-navigation-tracking/prose-5 reader
   All this state is then managed via the following algorithms.
 ongoing-navigation-tracking/prose-6 reader
   The ongoing navigation concept is most-directly exposed to web developers
+navigation-activation-interface/prose-1 head
+  #77531bab8716dd58
 the-navigate-event/prose-1 reader
   A major feature of the navigation API is the `navigate` event. This event
 navigate-event-firing/prose-1 reader
@@ -9666,6 +10848,108 @@ the-beforeunloadevent-interface/requirement-1 out it says what others may consid
   The `BeforeUnloadEvent` interface is a legacy interface which allows
 the-notrestoredreasons-interface/prose-1 head
   The reason is a string that represents the reason that prevented the page
+the-notrestoredreasons-interface/prose-2 out it says what others may consider
+  #be60377419a1aab6
+the-notrestoredreasons-interface/prose-3 out it says what others may consider
+  #1e797879bbd75518
+the-notrestoredreasons-interface/prose-4 out it says what others may consider
+  #a9d69a151781709a
+the-notrestoredreasons-interface/prose-5 out it says what others may consider
+  #b29850a04c3d3036
+the-notrestoredreasons-interface/prose-6 out it says what others may consider
+  #1982565048284206
+the-notrestoredreasons-interface/prose-7 out it says what others may consider
+  #531f098aeb789e4a
+the-notrestoredreasons-interface/prose-8 out it says what others may consider
+  #9dbfa56802b00323
+the-notrestoredreasons-interface/prose-9 out it says what others may consider
+  #8c56476ae1f157b2
+the-notrestoredreasons-interface/prose-10 out it says what others may consider
+  #75dbb9f8f83e86ca
+the-notrestoredreasons-interface/prose-11 out it says what others may consider
+  #10e0d485aeac68b9
+the-notrestoredreasons-interface/prose-12 out it says what others may consider
+  #5434530e007a2833
+the-notrestoredreasons-interface/prose-13 out it says what others may consider
+  #6462772827b2acb0
+the-notrestoredreasons-interface/prose-14 out it says what others may consider
+  #2f85c20f9d2435aa
+the-notrestoredreasons-interface/prose-15 out it says what others may consider
+  #554ade404710e8e3
+the-notrestoredreasons-interface/prose-16 out it says what others may consider
+  #c515f29223cc0093
+the-notrestoredreasons-interface/prose-17 out it says what others may consider
+  #a873487283a67989
+the-notrestoredreasons-interface/prose-18 out it says what others may consider
+  #66a2fd3a9373d783
+the-notrestoredreasons-interface/prose-19 out it says what others may consider
+  #904f0d5bd134e8f0
+the-notrestoredreasons-interface/prose-20 out it says what others may consider
+  #ada9c6122d6e4c50
+the-notrestoredreasons-interface/prose-21 out it says what others may consider
+  #7da44b1c6eee1f02
+the-notrestoredreasons-interface/prose-22 out it says what others may consider
+  #d983ce3801eefccc
+the-notrestoredreasons-interface/prose-23 out it says what others may consider
+  #58356d1a1417d54a
+the-notrestoredreasons-interface/prose-24 out it says what others may consider
+  #ab78a543c36992e0
+the-notrestoredreasons-interface/prose-25 out it says what others may consider
+  #61ebe433f341303f
+the-notrestoredreasons-interface/prose-26 out it says what others may consider
+  #0dd6de08a9127ab4
+the-notrestoredreasons-interface/prose-27 out it says what others may consider
+  #5bb60b5b6ac7f751
+the-notrestoredreasons-interface/prose-28 out it says what others may consider
+  #9d77a103695e35eb
+the-notrestoredreasons-interface/prose-29 out it says what others may consider
+  #9eea7aa4e8b14bda
+the-notrestoredreasons-interface/prose-30 out it says what others may consider
+  #21bc05b65286ae93
+the-notrestoredreasons-interface/prose-31 out it says what others may consider
+  #17f8925b4b44b86f
+the-notrestoredreasons-interface/prose-32 out it says what others may consider
+  #e923e6d1354e0aed
+the-notrestoredreasons-interface/prose-33 out it says what others may consider
+  #8c5a33c2638d933f
+the-notrestoredreasons-interface/prose-34 out it says what others may consider
+  #0031b15225f49d33
+the-notrestoredreasons-interface/prose-35 out it says what others may consider
+  #b20794accc7c6d1c
+the-notrestoredreasons-interface/prose-36 out it says what others may consider
+  #df64b067a0436ccb
+the-notrestoredreasons-interface/prose-37 out it says what others may consider
+  #944c9e4d7de4d048
+the-notrestoredreasons-interface/prose-38 out it says what others may consider
+  #61f3d51c8592f7da
+the-notrestoredreasons-interface/prose-39 out it says what others may consider
+  #1a488fe40f83fe50
+the-notrestoredreasons-interface/prose-40 out it says what others may consider
+  #b85424146a4bb76a
+the-notrestoredreasons-interface/prose-41 out it says what others may consider
+  #5294bfb3a7c1dcf4
+the-notrestoredreasons-interface/prose-42 out it says what others may consider
+  #99b9ef1dc0332a06
+the-notrestoredreasons-interface/prose-43 out it says what others may consider
+  #0606c98f7e2819d8
+the-notrestoredreasons-interface/prose-44 out it says what others may consider
+  #5d710ae3cc7b4d32
+the-notrestoredreasons-interface/prose-45 out it says what others may consider
+  #24075850a8b719d9
+the-notrestoredreasons-interface/prose-46 out it says what others may consider
+  #9cb224b2ee29ac77
+the-notrestoredreasons-interface/prose-47 out it says what others may consider
+  #8f3f152de03a52d5
+the-notrestoredreasons-interface/prose-48 out it says what others may consider
+  #77892bbf25179ca4
+the-notrestoredreasons-interface/prose-49 out it says what others may consider
+  #8f374f398b2039be
+the-notrestoredreasons-interface/prose-50 out it says what others may consider
+  #0becec3ce7dec8ea
+the-notrestoredreasons-interface/prose-51 out it says what others may consider
+  #e8e091692e0a4980
+the-notrestoredreasons-interface/prose-52 out it says what others may consider
+  #aa62de459ad9c799
 infrastructure-for-sequences-of-documents/prose-1 reader
   This standard contains several related concepts for grouping sequences of
 infrastructure-for-sequences-of-documents/prose-2 reader
@@ -9676,6 +10960,10 @@ infrastructure-for-sequences-of-documents/prose-4 reader
   Browsing contexts are a developer-facing representation of a series of
 infrastructure-for-sequences-of-documents/prose-5 reader
   Most of this standard works in the language of navigables, but certain
+navigables/prose-1 reader
+  #b64d8a01df3257ea
+navigables/prose-2 reader
+  #59592bda94aad417
 navigables/prose-3 reader
   The current session history entry and the active session history entry
 navigables/prose-4 reader
@@ -9788,6 +11076,14 @@ navigation-supporting-concepts/prose-30 reader
   A regular navigation which adds a new session history entry, and will
 navigation-supporting-concepts/prose-31 reader
   A navigation that will replace the active session history entry.
+navigation-supporting-concepts/prose-32 reader
+  #64c65016714a2bf4
+navigation-supporting-concepts/prose-35 reader
+  #a436a980550731c7
+navigation-supporting-concepts/prose-36 reader
+  #f8ec0feb9cf40f70
+navigation-supporting-concepts/prose-37 reader
+  #f797803a1765778c
 ending-navigation/prose-1 reader
   Although the usual cross-document navigation case will first foray into
 the-javascript:-url-special-case/prose-1 reader
@@ -10034,6 +11330,18 @@ integration-with-the-javascript-agent-formalism/prose-1 reader
   JavaScript defines the concept of an agent. This section gives the
 integration-with-the-javascript-agent-formalism/prose-2 head
   The following types of agents exist on the web platform:
+integration-with-the-javascript-agent-formalism/prose-3 reader
+  #94760feefbde796f
+integration-with-the-javascript-agent-formalism/prose-4 reader
+  #8d145f640fdd9bad
+integration-with-the-javascript-agent-formalism/prose-5 reader
+  #922c939e83110bb7
+integration-with-the-javascript-agent-formalism/prose-6 reader
+  #6b369ec5e9945e95
+integration-with-the-javascript-agent-formalism/prose-7 reader
+  #f25d627c42bf8b95
+integration-with-the-javascript-agent-formalism/prose-8 reader
+  #53cec649a355c195
 integration-with-the-javascript-agent-formalism/prose-9 reader
   Only shared and dedicated worker agents allow the use of JavaScript
 integration-with-the-javascript-agent-cluster-formalism/prose-1 reader
@@ -10050,6 +11358,10 @@ realms-and-their-counterparts/prose-2 reader
   For web specifications, it is often useful to associate values or
 realms-and-their-counterparts/prose-3 reader
   Finally, in some cases it is necessary to track associated values before
+realms-settings-objects-global-objects/prose-1 head
+  #717276f3eae0a61e
+realms-settings-objects-global-objects/prose-2 reader
+  #d6f76d123fa92787
 realms-settings-objects-global-objects/prose-3 reader
   When defining algorithm steps throughout this specification, it is often
 realms-settings-objects-global-objects/prose-4 reader
@@ -10078,6 +11390,14 @@ incumbent/prose-2 reader
   The following series of examples is intended to make it clear how all of
 current/prose-1 reader
   The JavaScript specification defines the current realm, also known as the
+enabling-and-disabling-scripting/prose-2 steps concept-environment-script
+  #00c41f07a1c91a80
+enabling-and-disabling-scripting/prose-4 steps concept-n-noscript
+  #a0653cd70e110f67
+enabling-and-disabling-scripting/prose-5 steps concept-n-noscript
+  #2975f1c0d05f4697
+enabling-and-disabling-scripting/prose-6 steps concept-n-noscript
+  #ce0759b4b3123199
 script-structs/prose-1 steps concept-script, creating-a-classic-script, creating-a-javascript-module-script
   #0d9bba58dcd9d100
 script-structs/prose-2 head
@@ -10122,11 +11442,11 @@ script-fetch-options head
   #77194340d08e47a2
 fetching-scripts/prose-8 steps set-up-the-classic-script-request, set-up-the-module-script-request
   #9bd224b1c49d459d
-fetching-scripts-perform-fetch steps fetch-a-classic-worker-script, fetch-a-classic-worker-imported-script, fetch-a-module-script-tree, fetch-a-single-module-script, fetch-a-single-imported-module-script
+fetching-scripts-perform-fetch steps helper:FetchByTheHook
   #dbe4dc47a6ffd32e
-fetching-scripts-processcustomfetchresponse steps fetch-a-classic-worker-script, fetch-a-single-module-script, fetch-a-worklet-script-graph
+fetching-scripts-processcustomfetchresponse steps helper:FetchByTheHook
   #dbe4dc47a6ffd32e
-fetching-scripts-is-top-level steps fetch-a-classic-worker-script, fetch-a-module-script-tree, fetch-a-modulepreload-module-script-graph, fetch-a-single-imported-module-script
+fetching-scripts-is-top-level steps helper:FetchByTheHook
   #dbe4dc47a6ffd32e
 fetching-scripts/prose-9 reader
   By default, not supplying a perform the fetch hook will cause the below
@@ -10278,6 +11598,16 @@ event-loop-processing-model/requirement-1 reader
   In the interim, implementers should be aware that the variety of
 generic-task-sources/prose-1 reader
   The following task sources are used by a number of mostly unrelated
+generic-task-sources/prose-2 reader
+  #0426be6586d342f6
+generic-task-sources/prose-3 reader
+  #bdd1a6842c381104
+generic-task-sources/prose-4 reader
+  #016a42f88bd25fab
+generic-task-sources/prose-5 reader
+  #afd4d35cd13ac091
+generic-task-sources/prose-6 reader
+  #139860a43162877d
 event-loop-for-spec-authors/prose-1 out it says how standards are to be written
   Writing specifications that correctly interact with the event loop can be
 event-loop-for-spec-authors/prose-2 out it says how standards are to be written
@@ -10432,16 +11762,34 @@ animation-frames/prose-1 reader
   Some objects include the `AnimationFrameProvider` interface mixin.
 animation-frames/prose-2 head
   If the `AnimationFrameProvider` is a `Window`
+animation-frames/prose-3 steps concept-animationframeprovider-target-object
+  #9513ce7c8b2ea813
 animation-frames/prose-4 head
   If the `AnimationFrameProvider` is a `DedicatedWorkerGlobalScope`
+animation-frames/prose-5 steps concept-animationframeprovider-target-object
+  #2ad3c53deeb4b038
+animation-frames/prose-6 steps concept-animationframeprovider-supported
+  #212c9d6a67573181
+animation-frames/prose-7 steps concept-animationframeprovider-supported
+  #8f7041d2fba3c32b
+animation-frames/prose-8 steps concept-animationframeprovider-supported
+  #d096564bfadfd53c
 the-messageevent-interface/prose-1 head
   Messages in server-sent events, cross-document messaging, channel
+the-messageevent-interface/prose-3 steps helper:extract an origin of MessageEvent
+  #5669fbda4e1b524c
 server-sent-events head
   9.2 Server-sent events
 the-eventsource-interface/prose-1 head
   Each `EventSource` object has the following associated with it:
 the-eventsource-interface/prose-2 reader
   Apart from url these are not currently exposed on the `EventSource`
+the-eventsource-interface/prose-3 reader
+  #10bbe364e55225c3
+the-eventsource-interface/prose-4 reader
+  #d40ec1e17b7d2650
+the-eventsource-interface/prose-5 reader
+  #840b6e8bb369bc2f
 the-eventsource-interface/requirement-2 steps activate-an-event-handler
   #d3068d18837eed0a
 last-event-id reader
@@ -10506,6 +11854,10 @@ broadcasting-to-other-browsing-contexts/prose-2 reader
   For elaborate cases, e.g. to manage locking of shared state, to manage
 broadcasting-to-other-browsing-contexts/prose-3 reader
   For simple cases, though, where a shared worker would be an unreasonable
+broadcasting-to-other-browsing-contexts/prose-4 steps eligible-for-messaging
+  #c6188b296f70c6ed
+broadcasting-to-other-browsing-contexts/prose-5 steps eligible-for-messaging
+  #25cb04ecbff37ebe
 broadcasting-to-other-browsing-contexts/requirement-2 steps activate-an-event-handler
   #264ab1de5cc56905
 infrastructure-2/prose-1 reader
@@ -10538,8 +11890,14 @@ worklets-worklet/prose-1 reader
   The `Worklet` class provides the capability to add module scripts into
 worklets-worklet/requirement-1 out it says how standards are to be written
   Specifications that create `Worklet` instances must specify the following
+worklets-lifetime/prose-1 reader
+  #837f7c3c34cf64e5
+worklets-lifetime/prose-2 reader
+  #acee55234e6fa4ac
 worklets-lifetime/prose-3 out it says how standards are to be written
   Finally, specifications for specific worklet types can give more specific
+the-storage-interface/prose-1 head
+  #d2b7084402f9b295
 user-tracking/prose-1 reader
   A third-party advertiser (or any entity capable of getting content
 user-tracking/prose-2 out it says what others may consider
@@ -10628,6 +11986,8 @@ the-doctype/requirement-1 out it asks something of authors, and nothing of who r
   The DOCTYPE legacy string should not be used unless the document is
 syntax-elements out it asks something of authors, and nothing of who reads what they make
   There are six different kinds of elements: void elements, the `template`
+elements-2/prose-1 steps serializes-as-void
+  #3a904e266a94aa41
 elements-2/prose-2 out it asks something of authors, and nothing of who reads what they make
   `template`
 elements-2/prose-3 out it asks something of authors, and nothing of who reads what they make
@@ -10844,24 +12204,152 @@ the-input-byte-stream/prose-2 reader
   Usually, the encoding sniffing algorithm defined below is used to
 the-input-byte-stream/prose-3 reader
   The decoder algorithms describe how to handle invalid input; for security
+the-insertion-mode/prose-1 reader
+  #df956a54860cb952
+the-stack-of-open-elements/prose-1 reader
+  #3de38cbfd649be06
 the-stack-of-open-elements/prose-3 head
   Elements in the stack of open elements fall into the following
+the-stack-of-open-elements/prose-4 steps helper:IsInTheSpecialCategory
+  #8c02a199f79c1a1c
+the-stack-of-open-elements/prose-7 steps has-an-element-in-scope
+  #941e06e898464009
+the-stack-of-open-elements/prose-8 steps has-an-element-in-scope
+  #aecb1ad1c3ed2f3d
+the-stack-of-open-elements/prose-9 steps has-an-element-in-scope
+  #bc3b4ea4325f9b86
+the-stack-of-open-elements/prose-10 steps has-an-element-in-scope
+  #f8a07dc3880f4143
+the-stack-of-open-elements/prose-11 steps has-an-element-in-scope
+  #b334338a9e5c29bd
+the-stack-of-open-elements/prose-12 steps has-an-element-in-scope
+  #b3414b8a9e66dce1
+the-stack-of-open-elements/prose-13 steps has-an-element-in-scope
+  #16a9b6c573068b07
+the-stack-of-open-elements/prose-14 steps has-an-element-in-scope
+  #cb8049afd62d7274
+the-stack-of-open-elements/prose-15 steps has-an-element-in-scope
+  #450cbd0e0d5ac61d
+the-stack-of-open-elements/prose-16 steps has-an-element-in-scope
+  #d954828e66acc187
+the-stack-of-open-elements/prose-17 steps has-an-element-in-scope
+  #e0e09e97f0f3dd10
+the-stack-of-open-elements/prose-18 steps has-an-element-in-scope
+  #e0f58297f1060986
+the-stack-of-open-elements/prose-19 steps has-an-element-in-scope
+  #e0f8a897f1087fef
+the-stack-of-open-elements/prose-20 steps has-an-element-in-scope
+  #e0ccba97f0e3639a
+the-stack-of-open-elements/prose-21 steps has-an-element-in-scope
+  #87f8387c44754fee
+the-stack-of-open-elements/prose-22 steps has-an-element-in-scope
+  #adc4116eab4bb941
+the-stack-of-open-elements/prose-23 steps has-an-element-in-scope
+  #d8620444949b2d6c
+the-stack-of-open-elements/prose-24 steps has-an-element-in-scope
+  #421ff8315377c6dc
+the-stack-of-open-elements/prose-25 steps has-an-element-in-scope
+  #f5bcebf35d4ac93f
+the-stack-of-open-elements/prose-26 steps has-an-element-in-list-item-scope
+  #21bbec4d72c799b1
+the-stack-of-open-elements/prose-27 steps has-an-element-in-list-item-scope
+  #93db13c5ef44e8d2
+the-stack-of-open-elements/prose-28 steps has-an-element-in-list-item-scope
+  #c3b9f0c6b4f55ab0
+the-stack-of-open-elements/prose-29 steps has-an-element-in-button-scope
+  #21bbec4d72c799b1
+the-stack-of-open-elements/prose-30 steps has-an-element-in-button-scope
+  #9674fa8a5e7044cf
+the-stack-of-open-elements/prose-31 steps has-an-element-in-table-scope
+  #b8bc9693609f6434
+the-stack-of-open-elements/prose-32 steps has-an-element-in-table-scope
+  #523b4b01cc860895
+the-stack-of-open-elements/prose-33 steps has-an-element-in-table-scope
+  #7b99c9746f2f8619
 the-stack-of-open-elements/prose-34 reader
   Nothing happens if at any time any of the elements in the stack of open
+the-list-of-active-formatting-elements/prose-1 steps helper:TheTokenFor
+  #1350073332265624
 the-list-of-active-formatting-elements/prose-2 reader
   This has the effect of reopening all the formatting elements that were
+the-element-pointers/prose-1 reader
+  #722a6e6f7f5dc505
 the-element-pointers/prose-2 reader
   The `form` element pointer points to the last `form` element that was
+other-parsing-state-flags/prose-1 reader
+  #c263a35d98505ae2
+other-parsing-state-flags/prose-2 reader
+  #2d649716c17d61c8
+other-parsing-state-flags/prose-3 reader
+  #7886337829b904df
+other-parsing-state-flags/prose-4 reader
+  #e5dc3b7241bfddeb
 tokenization head
   13.2.5 Tokenization
+tokenization/prose-1 steps helper:EmitAToken
+  #b0179e6ac3075c71
+tokenization/prose-2 steps helper:EmitAToken
+  #6c67b72d18d6541b
 tokenization/prose-3 reader
   The tokenizer state machine consists of the states defined in the
+comment-less-than-sign-bang-dash-dash-state/prose-3 steps comment-less-than-sign-bang-dash-dash-state:next-input-character
+  #c1a1805674762c8b
+comment-less-than-sign-bang-dash-dash-state/prose-5 steps comment-less-than-sign-bang-dash-dash-state:next-input-character
+  #29597be577181468
+processing-instruction-open-state/prose-3 steps processing-instruction-open-state:next-input-character
+  #87d67244939b3f0f
+processing-instruction-open-state/prose-5 steps processing-instruction-open-state:next-input-character
+  #e4d5c9db31da4297
+processing-instruction-open-state/prose-7 steps processing-instruction-open-state:next-input-character
+  #9adfd675342285bf
+hexadecimal-character-reference-start-state/prose-2 steps hexadecimal-character-reference-start-state:next-input-character
+  #8ce547b5000fc54c
+hexadecimal-character-reference-start-state/prose-4 steps hexadecimal-character-reference-start-state:next-input-character
+  #d998206da91edd64
+decimal-character-reference-start-state/prose-2 steps decimal-character-reference-start-state:next-input-character
+  #7282f7209029b518
+decimal-character-reference-start-state/prose-4 steps decimal-character-reference-start-state:next-input-character
+  #d998206da91edd64
+numeric-character-reference-end-state/prose-1 steps helper:NumericCharacterReferenceEndState
+  #f49e87637862b025
+numeric-character-reference-end-state/prose-2 steps helper:NumericCharacterReferenceEndState
+  #d7242036df8a1c3f
+numeric-character-reference-end-state/prose-3 steps helper:NumericCharacterReferenceEndState
+  #43eaeb9e335017d5
+numeric-character-reference-end-state/prose-4 steps helper:NumericCharacterReferenceEndState
+  #05f1fc0be4a562d5
+numeric-character-reference-end-state/prose-5 steps helper:NumericCharacterReferenceEndState
+  #5ace7c92ea51ef34
+numeric-character-reference-end-state/prose-6 steps helper:TheReplacementOfANumericReference, helper:NumericCharacterReferenceEndState
+  #37d81c7d2a77acb2
+numeric-character-reference-end-state/prose-7 steps helper:NumericCharacterReferenceEndState
+  #6e8d4aadcb24d433
 tree-construction head
   13.2.6 Tree construction
 tree-construction/prose-1 reader
   The input to the tree construction stage is a sequence of tokens from the
 tree-construction/prose-2 reader
   This specification does not define when an interactive user agent has to
+tree-construction/prose-3 steps mathml-text-integration-point
+  #0f1968106b27ad5b
+tree-construction/prose-4 steps mathml-text-integration-point
+  #80556fcabe935291
+tree-construction/prose-5 steps mathml-text-integration-point
+  #80f3a9c9f761a36c
+tree-construction/prose-6 steps mathml-text-integration-point
+  #6b1dff17b450104d
+tree-construction/prose-7 steps mathml-text-integration-point
+  #157d7f73ea5133f3
+tree-construction/prose-8 steps html-integration-point
+  #3cf27de002a09d53
+tree-construction/prose-9 steps html-integration-point
+  #e660a474ed5c6488
+tree-construction/prose-10 steps html-integration-point
+  #97d73c319a134aa1
+tree-construction/prose-11 steps html-integration-point
+  #57220e6621e6f563
+tree-construction/prose-12 steps html-integration-point
+  #ef11bb8682fb0936
 the-initial-insertion-mode head
   13.2.6.4.1 The *"initial"* insertion mode
 the-before-html-insertion-mode head
@@ -10954,8 +12442,12 @@ writing-xhtml-documents/prose-2 out it asks something of authors, and nothing of
   This specification does not define any syntax-level requirements beyond
 writing-xhtml-documents/requirement-1 out it asks something of authors, and nothing of who reads what they make
   XML documents may contain a `DOCTYPE` if desired, but this is not
+parsing-xhtml-documents/prose-1 reader
+  #049fae205f6ae533
 xml-parser reader
   An XML parser, for the purposes of this specification, is a construct
+parsing-xhtml-documents/prose-2 reader
+  #908c4f0caa0b4785
 parsing-xhtml-documents/prose-14 out it asks something of tools that check or write documents, or of user agents that are no browser
   For the purposes of conformance checkers, if a resource is determined to
 expected reader
@@ -11062,10 +12554,16 @@ embedded-content-rendering-rules/prose-2 steps embedded-content-rendering-rules,
   #5520d76999f63c32
 embedded-content-rendering-rules/prose-3 steps embedded-content-rendering-rules, helper:IsReplacedByItsHTML
   #17b002d6694023f2
+embedded-content-rendering-rules/prose-5 out it is about a user interface, which no program can see
+  #0288209bc42dbefc
+embedded-content-rendering-rules/prose-7 out it is about a user interface, which no program can see
+  #b18f2618ef6330d8
 embedded-content-rendering-rules/prose-8 head
   The following CSS rules are expected to apply:
 embedded-content-rendering-rules/data-1 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
   #b4d266751189d17c
+images-3/prose-1 out it is about a user interface, which no program can see
+  #0aaa4df888887350
 images-3/prose-3 head
   The following CSS rules are expected to apply:
 images-3/data-1 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
@@ -11086,6 +12584,8 @@ writing-mode/prose-1 reader
   Several widgets have their rendering controlled by the 'writing-mode' CSS
 button-layout/prose-2 head
   If the element is a `button` element, then the 'display' property is
+button-layout/prose-14 reader
+  #d57a84cbc02a44a3
 the-details-and-summary-elements/data-1 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
   #95f3d535e029ecf4
 the-details-and-summary-elements/prose-1 head
@@ -11186,6 +12686,8 @@ text-rendered-in-native-user-interfaces/prose-2 out it is about a user interface
   A string provided by a script (e.g. the argument to `window.alert()`) is
 text-rendered-in-native-user-interfaces/prose-3 out it asks something of authors, and nothing of who reads what they make
   When necessary, authors can enforce a particular direction for a given
+print-media/prose-1 out it is about a user interface, which no program can see
+  #f38ad20e58d1efa1
 obsolete-but-conforming-features/prose-1 out it asks something of tools that check or write documents, or of user agents that are no browser
   Features listed in this section will trigger warnings in conformance
 obsolete-but-conforming-features/requirement-1 out it asks something of authors, and nothing of who reads what they make
@@ -11348,14 +12850,28 @@ non-conforming-features/prose-59 out it asks something of authors, and nothing o
   Use CSS instead.
 the-marquee-element/prose-1 reader
   The `marquee` element is a presentational element that animates content.
+frames/prose-1 steps determining-the-target-of-an-event-handler
+  #8000b123831dcc26
+frames/prose-2 steps determining-the-target-of-an-event-handler
+  #cf456576bdd2d3fd
+frames/prose-3 steps html-element-removing-steps
+  #9857848c6fb5933d
+frames/prose-4 steps helper:DelaysTheLoadEvent
+  #2b4567866b2ee857
+other-elements,-attributes-and-apis/prose-1 out it says what others may consider
+  #cdb712ceaa74928a
 text/html reader
   17.1 `text/html`
 text/html/prose-1 reader
   This registration is for community review and will be submitted to the
 text/html/prose-2 head
   Type name:
+text/html/prose-3 out it asks something of authors, and nothing of who reads what they make
+  #fa04f4ef1995407e
 text/html/prose-4 head
   Subtype name:
+text/html/prose-5 out it asks something of authors, and nothing of who reads what they make
+  #888bb1cc15ef7930
 text/html/requirement-1 reader
   Required parameters:
 text/html/requirement-2 reader
@@ -11588,6 +13104,8 @@ text/ping/prose-1 reader
   This registration is for community review and will be submitted to the
 text/ping/prose-2 head
   Type name:
+text/ping/prose-3 out it asks something of authors, and nothing of who reads what they make
+  #fa04f4ef1995407e
 text/ping/prose-4 head
   Subtype name:
 text/ping/prose-5 reader
@@ -11816,6 +13334,8 @@ text/event-stream/prose-1 reader
   This registration is for community review and will be submitted to the
 text/event-stream/prose-2 head
   Type name:
+text/event-stream/prose-3 out it asks something of authors, and nothing of who reads what they make
+  #fa04f4ef1995407e
 text/event-stream/prose-4 head
   Subtype name:
 text/event-stream/prose-5 reader

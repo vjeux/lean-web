@@ -105,7 +105,7 @@ prose dom-document-readystate: The `readyState` getter steps are to return this'
 
 prose concept-environment-script: Scripting is enabled for an environment settings object _settings_ when all of the following conditions are true:
 
-  operation IsScriptingEnabled(settings)
+  operation IsScriptingEnabled(settings) -- [enabling-and-disabling-scripting/prose-2]
     if TheUserAgentSupportsScripting(settings) is false then return false
     let global = GlobalObjectOf(settings)
     if global is not an Object with slot [[Window]] then return true

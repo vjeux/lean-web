@@ -2,7 +2,7 @@
 
 prose concept-animationframeprovider-target-object: Each `AnimationFrameProvider` object also has a target object that stores the provider's internal state.
 
-  operation TheTargetObjectOf(provider)
+  operation TheTargetObjectOf(provider) -- [animation-frames/prose-3, prose-5]
     if provider is an Object with slot [[Window]] then return provider.[[associated Document]]
     return provider
 
@@ -24,7 +24,7 @@ helper concept-animationframeprovider-target-object: a worker is its own target 
 
 prose concept-animationframeprovider-supported: An `AnimationFrameProvider` _provider_ is considered supported if any of the following are true:
 
-  operation IsASupportedProvider(provider)
+  operation IsASupportedProvider(provider) -- [animation-frames/prose-6..8]
     if provider is an Object with slot [[Window]] then return true
     for each owner in provider.[[owner set]]
       if owner is an Object with slot [[Document]] then return true

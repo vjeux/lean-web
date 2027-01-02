@@ -3,7 +3,7 @@
 
 prose the-css-user-agent-style-sheet-and-presentational-hints: The CSS rules given in these subsections are, except where otherwise specified, expected to be used as part of the user-agent level style sheet defaults for all documents that contain HTML elements.
 
-  operation TheStyleSheetsOfTheUserAgentFor(document)
+  operation TheStyleSheetsOfTheUserAgentFor(document) -- [attributes-for-embedded-content-and-images/data-1, bidi-rendering/data-1, data-2, embedded-content-rendering-rules/data-1, flow-content-3/data-1..3, form-controls/data-1, data-2, hidden-elements/data-1, images-3/data-1, data-2, lists/data-1..3, phrasing-content-3/data-1, data-2, sections-and-headings/data-1, tables-2/data-1..4, the-details-and-summary-elements/data-1, the-fieldset-and-legend-elements/data-1, the-hr-element-2/data-1, data-2, the-marquee-element-2/data-1, the-meter-element-2/data-1, the-page/data-1, the-progress-element-2/data-1, the-select-element-2/data-1]
     let out = « »
     for each row in #tableRows(~html-style-sheets~)
       let origin = TheOriginOfAStyleSheetOfHTML(row.[[Unit]], document)
@@ -18,7 +18,7 @@ prose the-css-user-agent-style-sheet-and-presentational-hints: The CSS rules giv
 
 helper the-css-user-agent-style-sheet-and-presentational-hints: “The following rules are also expected to apply, as presentational hints”, “In quirks mode, the following rules are also expected to apply”, “In HTML documents, …” and the others by the words in front of them; ~none~ for one that applies to no element of this document. The sheets of `select` are for how it is rendered, and the second one of `details` for the tree that it has inside
 
-  operation TheOriginOfAStyleSheetOfHTML(unit, document)
+  operation TheOriginOfAStyleSheetOfHTML(unit, document) -- [attributes-for-embedded-content-and-images/data-1, bidi-rendering/data-2, flow-content-3/data-2, data-3, form-controls/data-2, images-3/data-2, lists/data-2, data-3, phrasing-content-3/data-2, tables-2/data-2..4, the-hr-element-2/data-2]
     if unit is one of ("flow-content-3/data-2", "phrasing-content-3/data-2", "lists/data-2", "tables-2/data-2", "the-hr-element-2/data-2", "attributes-for-embedded-content-and-images/data-1") then return ~author presentational hint~
     if unit is one of ("flow-content-3/data-3", "lists/data-3", "tables-2/data-3", "form-controls/data-2", "images-3/data-2") then
       if IsInQuirksMode(document) is true then return ~user agent~ else return ~none~
@@ -59,7 +59,7 @@ prose the-page: For each property in the table below, given a `body` element, th
 
 helper the-page: the rows of the table “Property”, “Source” for a property, in their order: which attribute of which element
 
-  operation TheSourcesOfABodyMargin(body, property)
+  operation TheSourcesOfABodyMargin(body, property) -- [the-page/table-1]
     let container = TheContainerFrameElementOf(body)
     let (first, second) = « "marginwidth", "leftmargin" »
     if property is one of ("margin-top", "margin-bottom") then set first = "marginheight"; set second = "topmargin"
@@ -69,7 +69,7 @@ helper the-page: the rows of the table “Property”, “Source” for a proper
 
 helper the-page: “container frame element”: the `frame` or `iframe` element that the document of a `body` element is shown in, or null
 
-  operation TheContainerFrameElementOf(body)
+  operation TheContainerFrameElementOf(body) -- [container-frame-element]
     let navigable = NodeNavigable(body)
     if navigable is null then return null
     let container = navigable.[[container]]
@@ -100,7 +100,7 @@ prose embedded-content-rendering-rules: When an `audio` element is not exposing 
 
 helper embedded-content-rendering-rules: whether an element of these is a replaced element: “The embed, iframe, and video elements are expected to be treated as replaced elements”, “A canvas element that represents embedded content”, “An object element that represents an image, plugin, or its content navigable”, “The audio element, when it is exposing a user interface”, an image that “represents an image”, and the button of an `input` in the state Image Button
 
-  operation IsReplacedByItsHTML(element)
+  operation IsReplacedByItsHTML(element) -- [embedded-content-rendering-rules/prose-1]
     if element.[[local name]] is one of ("iframe", "embed", "video", "canvas", "fencedframe") then return true
     if element.[[local name]] is "audio" then return HasContentAttribute(element, "controls")
     if element.[[local name]] is "input" then

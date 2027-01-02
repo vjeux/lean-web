@@ -82,7 +82,7 @@ helper stack-of-open-elements: When the current node is removed from the stack o
 
 helper stack-of-open-elements: what the sections of the elements ask for “when an element is popped off the stack of open elements of an HTML parser or XML parser”
 
-  operation ANodeIsPoppedOffTheStack(node)
+  operation ANodeIsPoppedOffTheStack(node) -- [the-style-element/prose-24]
     if node is an Object with slot [[HTMLOptionElement]] then perform ! MaybeCloneAnOptionIntoSelectedcontent(node)
     if node is an Object with slot [[HTMLTextAreaElement]] then perform TheResetAlgorithm(node)
     if node is an Object with slot [[HTMLStyleElement]] or node is an Object with slot [[SVGStyleElement]] then perform UpdateAStyleBlock(node)
@@ -145,19 +145,19 @@ helper special: “MathML `mi`”, “SVG `foreignObject`”
 
 helper special: The following elements have varying levels of special parsing rules: HTML's `address`, `applet`, `area`, `article`, `aside`, `base`, `basefont`, `bgsound`, `blockquote`, `body`, `br`, `button`, `caption`, `center`, `col`, `colgroup`, `dd`, `details`, `dir`, `div`, `dl`, `dt`, `embed`, `fieldset`, `figcaption`, `figure`, `footer`, `form`, `frame`, `frameset`, `h1`, `h2`, `h3`, `h4`, `h5`, `h6`, `head`, `header`, `hgroup`, `hr`, `html`, `iframe`, `img`, `input`, `keygen`, `li`, `link`, `listing`, `main`, `marquee`, `menu`, `meta`, `nav`, `noembed`, `noframes`, `noscript`, `object`, `ol`, `p`, `param`, `plaintext`, `pre`, `script`, `search`, `section`, `select`, `source`, `style`, `summary`, `table`, `tbody`, `td`, `template`, `textarea`, `tfoot`, `th`, `thead`, `title`, `tr`, `track`, `ul`, `wbr`, `xmp`; MathML `mi`, `mo`, `mn`, `ms`, `mtext`, and `annotation-xml`; and SVG's `foreignObject`, `desc`, and `title`.
 
-  operation IsInTheSpecialCategory(node)
+  operation IsInTheSpecialCategory(node) -- [the-stack-of-open-elements/prose-4]
     if IsAnHTMLElementNamedOneOf(node, « "address", "applet", "area", "article", "aside", "base", "basefont", "bgsound", "blockquote", "body", "br", "button", "caption", "center", "col", "colgroup", "dd", "details", "dir", "div", "dl", "dt", "embed", "fieldset", "figcaption", "figure", "footer", "form", "frame", "frameset", "h1", "h2", "h3", "h4", "h5", "h6", "head", "header", "hgroup", "hr", "html", "iframe", "img", "input", "keygen", "li", "link", "listing", "main", "marquee", "menu", "meta", "nav", "noembed", "noframes", "noscript", "object", "ol", "p", "param", "plaintext", "pre", "script", "search", "section", "select", "source", "style", "summary", "table", "tbody", "td", "template", "textarea", "tfoot", "th", "thead", "title", "tr", "track", "ul", "wbr", "xmp" ») is true then return true
     if IsAnElementOfMathMLNamed(node, « "mi", "mo", "mn", "ms", "mtext", "annotation-xml" ») is true then return true
     return IsAnElementOfSVGNamed(node, « "foreignObject", "desc", "title" »)
 
 prose mathml-text-integration-point: A node is a MathML text integration point if it is one of the following elements:
 
-  operation IsAMathMLTextIntegrationPoint(node)
+  operation IsAMathMLTextIntegrationPoint(node) -- [tree-construction/prose-3..7]
     return IsAnElementOfMathMLNamed(node, « "mi", "mo", "mn", "ms", "mtext" »)
 
 prose html-integration-point: A node is an HTML integration point if it is one of the following elements:
 
-  operation IsAnHTMLIntegrationPoint(node)
+  operation IsAnHTMLIntegrationPoint(node) -- [tree-construction/prose-8..12]
     if IsAnElementOfMathMLNamed(node, « "annotation-xml" ») is true then
       let encoding = AttributeOfToken(TheTokenFor(node), "encoding")
       if encoding is null then return false
@@ -177,22 +177,22 @@ helper has-an-element-in-the-specific-scope: “has that element in the specific
 
 prose has-an-element-in-scope: The stack of open elements is said to have a particular element in scope when it has that element in the specific scope consisting of the following element types:
 
-  operation HasTheElementInScope(target)
+  operation HasTheElementInScope(target) -- [the-stack-of-open-elements/prose-7..25]
     return HasAnElementInTheSpecificScope(target, « "applet", "caption", "html", "table", "td", "th", "marquee", "object", "select", "template" », true)
 
 prose has-an-element-in-list-item-scope: The stack of open elements is said to have a particular element in list item scope when it has that element in the specific scope consisting of the following element types:
 
-  operation HasTheElementInListItemScope(target)
+  operation HasTheElementInListItemScope(target) -- [the-stack-of-open-elements/prose-26..28]
     return HasAnElementInTheSpecificScope(target, « "applet", "caption", "html", "table", "td", "th", "marquee", "object", "select", "template", "ol", "ul" », true)
 
 prose has-an-element-in-button-scope: The stack of open elements is said to have a particular element in button scope when it has that element in the specific scope consisting of the following element types:
 
-  operation HasTheElementInButtonScope(target)
+  operation HasTheElementInButtonScope(target) -- [the-stack-of-open-elements/prose-29, prose-30]
     return HasAnElementInTheSpecificScope(target, « "applet", "caption", "html", "table", "td", "th", "marquee", "object", "select", "template", "button" », true)
 
 prose has-an-element-in-table-scope: The stack of open elements is said to have a particular element in table scope when it has that element in the specific scope consisting of the following element types:
 
-  operation HasTheElementInTableScope(target)
+  operation HasTheElementInTableScope(target) -- [the-stack-of-open-elements/prose-31..33]
     return HasAnElementInTheSpecificScope(target, « "html", "table", "template" », false)
 
 helper has-an-element-in-scope: “has a `p` element in scope”: one of the HTML elements with one of these names
@@ -242,7 +242,7 @@ helper list-of-active-formatting-elements: “_element_ is in the list of active
 
 helper list-of-active-formatting-elements: In addition, each element in the list of active formatting elements is associated with the token for which it was created, so that further elements can be created for that token if necessary.
 
-  operation TheTokenFor(element)
+  operation TheTokenFor(element) -- [the-list-of-active-formatting-elements/prose-1]
     let parser = TheParser()
     if element is parser.[[context element]] then return parser.[[start tag token of the context element]]
     return element.[[start tag token]]
@@ -514,7 +514,7 @@ helper attribute-name-state: When the user agent leaves the attribute name state
 
 helper tokenization: When a token is emitted, it must immediately be handled by the tree construction stage. The tree construction stage can affect the state of the tokenization stage, and can insert additional characters into the stream. (For example, the `script` element can result in scripts executing and using the dynamic markup insertion APIs to insert characters into the stream being tokenized.)
 
-  operation EmitAToken(token)
+  operation EmitAToken(token) -- [tokenization/prose-1, prose-2]
     let parser = TheParser()
     if IsAStartTag(token) is true then set parser.[[last start tag]] = token.[[tag name]]
     if IsAnEndTag(token) is true and not #isEmpty(token.[[attributes]]) then perform HTMLParseErrorOfCode(~end-tag-with-attributes~)
@@ -871,7 +871,7 @@ helper named-character-reference-state: “one or two characters corresponding t
 
 helper numeric-character-reference-end-state: “If the number is one of the numbers in the first column of the following table, then find the row with that number in the first column”: the number in the second column of that row, or null when there is none
 
-  operation TheReplacementOfANumericReference(code)
+  operation TheReplacementOfANumericReference(code) -- [numeric-character-reference-end-state/prose-6]
     for each row in #tableRows(~numeric-character-reference-end-state/table-1~)
       if IntegerRepresentedBy(CodeUnitSubstringToTheEnd(row.[[Number]], 2), 16) is code then return IntegerRepresentedBy(CodeUnitSubstringToTheEnd(row.[[Code point]], 2), 16)
     return null
@@ -897,7 +897,7 @@ helper named-character-reference-state: “Consume the maximum number of charact
 
 helper numeric-character-reference-end-state: If the number is 0x0D, or a control that's not ASCII whitespace, then this is a control-character-reference parse error. If the number is one of the numbers in the first column of the following table, then find the row with that number in the first column, and set the _characterReferenceCode_ to the number in the second column of that row.
 
-  operation NumericCharacterReferenceEndState()
+  operation NumericCharacterReferenceEndState() -- [numeric-character-reference-end-state/prose-1..7]
     let parser = TheParser()
     let code = parser.[[character reference code]]
     if code is 0x00 then
@@ -1315,7 +1315,7 @@ helper abort-a-parser: “Throw away any pending content in the input stream, an
 
 prose serializes-as-void: For the purposes of the following algorithm, an element serializes as void if its element type is one of the void elements, or is `basefont`, `bgsound`, `frame`, `keygen`, or `param`.
 
-  operation SerializesAsVoid(node)
+  operation SerializesAsVoid(node) -- [elements-2/prose-1]
     if IsAnHTMLElementNamedOneOf(node, « "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr" ») is true then return true
     return IsAnHTMLElementNamedOneOf(node, « "basefont", "bgsound", "frame", "keygen", "param" »)
 
@@ -1329,7 +1329,7 @@ helper escapingString: “Replace any occurrences of the *"&"* character by *"&a
 
 prose concept-n-noscript: Scripting is disabled for a platform object _object_ if any of the following are true:
 
-  operation IsScriptingDisabledFor(object)
+  operation IsScriptingDisabledFor(object) -- [enabling-and-disabling-scripting/prose-4..6]
     if object is an Object with slot [[Node]] and object.[[node document]].[[browsing context]] is null then return true
     if object is an Object with slot [[Window]] and object.[[associated Document]].[[browsing context]] is null then return true
     return IsScriptingDisabled(object.[[Realm]].[[HostDefined]])

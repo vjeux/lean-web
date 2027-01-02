@@ -507,6 +507,7 @@
 " { box-sizing: border-box; border: 1" = "HTML §15.5.16, the `select` element: a piece of its style sheet, in `spec-data/html/2026-07/tables.notation`"
 "position: absolute; inset-inline-start: " = "HTML §15.3.3, flow content: a piece of its style sheet, in `spec-data/html/2026-07/tables.notation`"
 " box-sizing: border-box; border-" = "HTML §15.3.8, tables: a piece of its style sheet, in `spec-data/html/2026-07/tables.notation`"
+"a new date" = "the name that `notation web` gives the steps for the first values of a struct, `new` and its name: the date of HTML §2.3.5.2, in `spec-data/html/2026-07/dates.notation`"
 "button { display: inline-block; }" = "HTML §15.3.10, form controls: a piece of its style sheet, in `spec-data/html/2026-07/tables.notation`"
 " { list-style-type: disclosure-op" = "HTML §15.5.5, the `details` and `summary` elements: a piece of its style sheet, in `spec-data/html/2026-07/tables.notation`"
 " display: flex; align-items: center; " = "HTML §15.5.16, the `select` element: a piece of its style sheet, in `spec-data/html/2026-07/tables.notation`"

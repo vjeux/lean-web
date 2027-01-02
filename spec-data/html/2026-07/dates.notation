@@ -1,0 +1,351 @@
+# Dates and times (§2.3.5). A month, a date, a time and the others are Records, which the rules give where the text says what they consist of; what “returns nothing” gives ~failure~. Numbers are mathematical values: a
+# second can have a fraction, and no step rounds one.
+
+prose number-of-days-in-month-month-of-year-year: the number of days in month _month_ of year _year_ is: 31 if _month_ is 1, 3, 5, 7, 8, 10, or 12; 30 if _month_ is 4, 6, 9, or 11; 29 if _month_ is 2 and _year_ is a number divisible by 400, or if _year_ is a number divisible by 4 but not by 100; and 28 otherwise.
+
+  operation NumberOfDaysInMonth(month, year)
+    if month is one of (1, 3, 5, 7, 8, 10, 12) then return 31
+    if month is one of (4, 6, 9, 11) then return 30
+    if month is 2 and (year modulo 400 is 0 or year modulo 4 is 0 and year modulo 100 is not 0) then return 29
+    return 28
+
+clause parse-a-month-string: The rules to parse a month string are as follows. This will return either a year and month, or nothing. If at any point the algorithm says that it *"fails"*, this means that it is aborted at that point and returns nothing.
+
+  operation ParseAMonthString(string)
+    let input = string
+    let position = NewPosition(input)
+    let component = ParseAMonthComponent(input, position); if component is ~failure~ then return ~failure~ else let year = component[0]; let month = component[1]
+    if IsPastTheEnd(position, input) is false then return ~failure~
+    return « year, month »
+
+clause parse-a-month-component: The rules to parse a month component, given an _input_ string and a _position_, are as follows. This will return either a year and a month, or nothing. If at any point the algorithm says that it *"fails"*, this means that it is aborted at that point and returns nothing.
+
+  operation ParseAMonthComponent(input, position)
+    let digits = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position); if CodePointLength(digits) < 4 then return ~failure~ else let year = IntegerRepresentedBy(digits, 10)
+    if not (year > 0) then return ~failure~
+    if IsPastTheEnd(position, input) is true or CodePointAtPosition(position) is not <U+002D HYPHEN-MINUS> then return ~failure~ else perform AdvanceThePosition(position, 1)
+    let digits = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position); if CodePointLength(digits) is not 2 then return ~failure~ else let month = IntegerRepresentedBy(digits, 10)
+    if not (1 <= month and month <= 12) then return ~failure~
+    return « year, month »
+
+prose concept-date: A date consists of a specific proleptic-Gregorian date with no time-zone information, consisting of a year, a month, and a day.
+
+  fields date
+    [[year]]: integer
+
+helper concept-date: A date consists of a specific proleptic-Gregorian date with no time-zone information, consisting of a year, a month, and a day.
+
+  fields date
+    [[month]]: integer
+
+helper concept-date: A date consists of a specific proleptic-Gregorian date with no time-zone information, consisting of a year, a month, and a day.
+
+  fields date
+    [[day]]: integer
+
+clause parse-a-date-string: The rules to parse a date string are as follows. This will return either a date, or nothing. If at any point the algorithm says that it *"fails"*, this means that it is aborted at that point and returns nothing.
+
+  operation ParseADateString(string)
+    let input = string
+    let position = NewPosition(input)
+    let component = ParseADateComponent(input, position); if component is ~failure~ then return ~failure~ else let (year, month, day) = component
+    if IsPastTheEnd(position, input) is false then return ~failure~
+    let date = date { [[year]]: year, [[month]]: month, [[day]]: day }
+    return date
+
+clause parse-a-date-component: The rules to parse a date component, given an _input_ string and a _position_, are as follows. This will return either a year, a month, and a day, or nothing. If at any point the algorithm says that it *"fails"*, this means that it is aborted at that point and returns nothing.
+
+  operation ParseADateComponent(input, position)
+    let component = ParseAMonthComponent(input, position); if component is ~failure~ then return ~failure~ else let year = component[0]; let month = component[1]
+    let maxday = NumberOfDaysInMonth(month, year)
+    if IsPastTheEnd(position, input) is true or CodePointAtPosition(position) is not <U+002D HYPHEN-MINUS> then return ~failure~ else perform AdvanceThePosition(position, 1)
+    let digits = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position); if CodePointLength(digits) is not 2 then return ~failure~ else let day = IntegerRepresentedBy(digits, 10)
+    if not (1 <= day and day <= maxday) then return ~failure~
+    return « year, month, day »
+
+clause parse-a-yearless-date-string: The rules to parse a yearless date string are as follows. This will return either a month and a day, or nothing. If at any point the algorithm says that it *"fails"*, this means that it is aborted at that point and returns nothing.
+
+  operation ParseAYearlessDateString(string)
+    let input = string
+    let position = NewPosition(input)
+    let component = ParseAYearlessDateComponent(input, position); if component is ~failure~ then return ~failure~ else let month = component[0]; let day = component[1]
+    if IsPastTheEnd(position, input) is false then return ~failure~
+    return « month, day »
+
+clause parse-a-yearless-date-component: The rules to parse a yearless date component, given an _input_ string and a _position_, are as follows. This will return either a month and a day, or nothing. If at any point the algorithm says that it *"fails"*, this means that it is aborted at that point and returns nothing.
+
+  operation ParseAYearlessDateComponent(input, position)
+    let hyphens = CollectASequenceOfCodePoints(OneOf(« <U+002D HYPHEN-MINUS> »), input, position); if CodePointLength(hyphens) is not one of (0, 2) then return ~failure~
+    let digits = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position); if CodePointLength(digits) is not 2 then return ~failure~ else let month = IntegerRepresentedBy(digits, 10)
+    if not (1 <= month and month <= 12) then return ~failure~
+    let maxday = NumberOfDaysInMonth(month, 4)
+    if IsPastTheEnd(position, input) is true or CodePointAtPosition(position) is not <U+002D HYPHEN-MINUS> then return ~failure~ else perform AdvanceThePosition(position, 1)
+    let digits = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position); if CodePointLength(digits) is not 2 then return ~failure~ else let day = IntegerRepresentedBy(digits, 10)
+    if not (1 <= day and day <= maxday) then return ~failure~
+    return « month, day »
+
+prose concept-time: A time consists of a specific time with no time-zone information, consisting of an hour, a minute, a second, and a fraction of a second.
+
+  fields time
+    [[hour]]: integer
+
+helper concept-time: A time consists of a specific time with no time-zone information, consisting of an hour, a minute, a second, and a fraction of a second.
+
+  fields time
+    [[minute]]: integer
+
+helper concept-time: A time consists of a specific time with no time-zone information, consisting of an hour, a minute, a second, and a fraction of a second.
+
+  fields time
+    [[second]]: mathematical value
+
+clause parse-a-time-string: The rules to parse a time string are as follows. This will return either a time, or nothing. If at any point the algorithm says that it *"fails"*, this means that it is aborted at that point and returns nothing.
+
+  operation ParseATimeString(string)
+    let input = string
+    let position = NewPosition(input)
+    let component = ParseATimeComponent(input, position); if component is ~failure~ then return ~failure~ else let (hour, minute, second) = component
+    if IsPastTheEnd(position, input) is false then return ~failure~
+    let time = time { [[hour]]: hour, [[minute]]: minute, [[second]]: second }
+    return time
+
+clause parse-a-time-component: The rules to parse a time component, given an _input_ string and a _position_, are as follows. This will return either an hour, a minute, and a second, or nothing. If at any point the algorithm says that it *"fails"*, this means that it is aborted at that point and returns nothing.
+
+  operation ParseATimeComponent(input, position)
+    let digits = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position); if CodePointLength(digits) is not 2 then return ~failure~ else let hour = IntegerRepresentedBy(digits, 10)
+    if not (0 <= hour and hour <= 23) then return ~failure~
+    if IsPastTheEnd(position, input) is true or CodePointAtPosition(position) is not <U+003A COLON> then return ~failure~ else perform AdvanceThePosition(position, 1)
+    let digits = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position); if CodePointLength(digits) is not 2 then return ~failure~ else let minute = IntegerRepresentedBy(digits, 10)
+    if not (0 <= minute and minute <= 59) then return ~failure~
+    let second = 0
+    if IsPastTheEnd(position, input) is false and CodePointAtPosition(position) is <U+003A (:)> then
+      perform AdvanceThePosition(position, 1)
+      if AreTheNextTwoCodePointsASCIIDigits(position, input) is false then return ~failure~
+      let digits = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit", <U+002E FULL STOP> »), input, position); if CanBeSecondsWithAFraction(digits) is false then return ~failure~ else set second = TheNumberInBaseTen(digits)
+      if not (0 <= second and second < 60) then return ~failure~
+    return « hour, minute, second »
+
+helper parse-a-time-component: “If _position_ is beyond the end of _input_, or at the last character in _input_, or if the next two characters in _input_ starting at _position_ are not both ASCII digits”, the other way round
+
+  operation AreTheNextTwoCodePointsASCIIDigits(position, input)
+    if IsPastTheEnd(position, input) is true or IsAnASCIIDigit(CodePointAtPosition(position, input)) is false then return false
+    return IsTheNextCharacterAnASCIIDigit(position, input)
+
+helper parse-a-time-component: “If the collected sequence is three characters long, or if it is longer than three characters long and the third character is not a U+002E FULL STOP character, or if it has more than one U+002E FULL STOP character”, the other way round
+
+  operation CanBeSecondsWithAFraction(digits)
+    let codePoints = StringToCodePoints(digits)
+    if #listLength(codePoints) is 3 then return false
+    if #listLength(codePoints) > 3 and codePoints[2] is not <U+002E FULL STOP> then return false
+    let stops = all c in codePoints satisfying (c is <U+002E FULL STOP>)
+    if #listLength(stops) > 1 then return false else return true
+
+helper parse-a-time-component: “interpret the resulting sequence as a base-ten number (possibly with a fractional part)”
+
+  operation TheNumberInBaseTen(digits)
+    let parts = StrictlySplit(digits, <U+002E FULL STOP>)
+    let number = IntegerRepresentedBy(parts[0], 10)
+    if #listLength(parts) is 1 then return number
+    return number + IntegerRepresentedBy(parts[1], 10) / 10 ^ CodePointLength(parts[1])
+
+clause parse-a-local-date-and-time-string: The rules to parse a local date and time string are as follows. This will return either a date and time, or nothing. If at any point the algorithm says that it *"fails"*, this means that it is aborted at that point and returns nothing.
+
+  operation ParseALocalDateAndTimeString(string)
+    let input = string
+    let position = NewPosition(input)
+    let component = ParseADateComponent(input, position); if component is ~failure~ then return ~failure~ else let (year, month, day) = component
+    if IsPastTheEnd(position, input) is true or CodePointAtPosition(position) is not one of (<U+0054 LATIN CAPITAL LETTER T>, <U+0020 SPACE>) then return ~failure~ else perform AdvanceThePosition(position, 1)
+    let component = ParseATimeComponent(input, position); if component is ~failure~ then return ~failure~ else let (hour, minute, second) = component
+    if IsPastTheEnd(position, input) is false then return ~failure~
+    let date = date { [[year]]: year, [[month]]: month, [[day]]: day }
+    let time = time { [[hour]]: hour, [[minute]]: minute, [[second]]: second }
+    return « date, time »
+
+prose concept-timezone: A time-zone offset consists of a signed number of hours and minutes.
+
+  fields time-zone offset
+    [[hours]]: integer
+
+helper concept-timezone: A time-zone offset consists of a signed number of hours and minutes.
+
+  fields time-zone offset
+    [[minutes]]: integer
+
+clause parse-a-time-zone-offset-string: The rules to parse a time-zone offset string are as follows. This will return either a time-zone offset, or nothing. If at any point the algorithm says that it *"fails"*, this means that it is aborted at that point and returns nothing.
+
+  operation ParseATimeZoneOffsetString(string)
+    let input = string
+    let position = NewPosition(input)
+    let component = ParseATimeZoneOffsetComponent(input, position); if component is ~failure~ then return ~failure~ else let timezoneHours = component[0]; let timezoneMinutes = component[1]
+    if IsPastTheEnd(position, input) is false then return ~failure~
+    return time-zone offset { [[hours]]: timezoneHours, [[minutes]]: timezoneMinutes }
+
+helper parse-a-time-zone-offset-component: “the character at _position_”, which there is none of behind the end of _input_
+
+  operation TheCharacterAt(position, input)
+    if IsPastTheEnd(position, input) is true then return ~none~
+    return CodePointAtPosition(position, input)
+
+clause parse-a-time-zone-offset-component: The rules to parse a time-zone offset component, given an _input_ string and a _position_, are as follows. This will return either time-zone hours and time-zone minutes, or nothing. If at any point the algorithm says that it *"fails"*, this means that it is aborted at that point and returns nothing.
+
+  operation ParseATimeZoneOffsetComponent(input, position)
+    if TheCharacterAt(position, input) is <U+005A LATIN CAPITAL LETTER Z> then
+      let timezoneHours = 0
+      let timezoneMinutes = 0
+      perform AdvanceThePosition(position, 1)
+    else if TheCharacterAt(position, input) is one of (<U+002B PLUS SIGN>, <U+002D HYPHEN-MINUS>) then
+      if CodePointAtPosition(position) is <U+002B PLUS SIGN> then let sign = "positive" else let sign = "negative"
+      perform AdvanceThePosition(position, 1)
+      let s = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position)
+      if CodePointLength(s) is 2 then
+        let timezoneHours = IntegerRepresentedBy(s, 10)
+        if IsPastTheEnd(position, input) is true or CodePointAtPosition(position) is not <U+003A COLON> then return ~failure~ else perform AdvanceThePosition(position, 1)
+        let digits = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position); if CodePointLength(digits) is not 2 then return ~failure~ else let timezoneMinutes = IntegerRepresentedBy(digits, 10)
+      else if CodePointLength(s) is 4 then
+        let timezoneHours = IntegerRepresentedBy(CodePointsFromTo(s, 0, 2), 10)
+        let timezoneMinutes = IntegerRepresentedBy(CodePointsFromTo(s, 2, 4), 10)
+      else return ~failure~
+      if not (0 <= timezoneHours and timezoneHours <= 23) then return ~failure~
+      if sign is "negative" then set timezoneHours = - timezoneHours
+      if not (0 <= timezoneMinutes and timezoneMinutes <= 59) then return ~failure~
+      if sign is "negative" then set timezoneMinutes = - timezoneMinutes
+    else return ~failure~
+    return « timezoneHours, timezoneMinutes »
+
+clause parse-a-global-date-and-time-string: The rules to parse a global date and time string are as follows. This will return either a time in UTC, with associated time-zone offset information for roundtripping or display purposes, or nothing. If at any point the algorithm says that it *"fails"*, this means that it is aborted at that point and returns nothing.
+
+  operation ParseAGlobalDateAndTimeString(string)
+    let input = string
+    let position = NewPosition(input)
+    let component = ParseADateComponent(input, position); if component is ~failure~ then return ~failure~ else let (year, month, day) = component
+    if IsPastTheEnd(position, input) is true or CodePointAtPosition(position) is not one of (<U+0054 LATIN CAPITAL LETTER T>, <U+0020 SPACE>) then return ~failure~ else perform AdvanceThePosition(position, 1)
+    let component = ParseATimeComponent(input, position); if component is ~failure~ then return ~failure~ else let (hour, minute, second) = component
+    if IsPastTheEnd(position, input) is true then return ~failure~
+    let component = ParseATimeZoneOffsetComponent(input, position); if component is ~failure~ then return ~failure~ else let timezoneHours = component[0]; let timezoneMinutes = component[1]
+    if IsPastTheEnd(position, input) is false then return ~failure~
+    let time = TheMomentInUTC(year, month, day, hour - timezoneHours, minute - timezoneMinutes, second)
+    let timezone = time-zone offset { [[hours]]: timezoneHours, [[minutes]]: timezoneMinutes }
+    return « time, timezone »
+
+helper parse-a-global-date-and-time-string: “the moment in time at year _year_, month _month_, day _day_, hours _hour_, minute _minute_, second _second_”, in milliseconds since the start of 1970 in UTC, without leap seconds
+
+  operation TheMomentInUTC(year, month, day, hour, minute, second)
+    return ((DaysSinceTheStartOf1970(year, month, day) * 24 + hour) * 60 + minute) * 60000 + second * 1000
+
+helper proleptic-gregorian-calendar: “the modern Gregorian calendar, extrapolated backwards to year 1”: how many days a date is behind January 1st, 1970, which is 719,162 days behind January 1st of year 1
+
+  operation DaysSinceTheStartOf1970(year, month, day)
+    let before = year - 1
+    let days = 365 * before + #floor(before / 4) - #floor(before / 100) + #floor(before / 400)
+    for each earlier in #integersFromTo(1, month - 1) do set days = days + NumberOfDaysInMonth(earlier, year)
+    return days + day - 1 - 719162
+
+prose weeks: A week-year with a number _year_ has 53 weeks if it corresponds to either a year _year_ in the proleptic Gregorian calendar that has a Thursday as its first day (January 1st), or a year _year_ in the proleptic Gregorian calendar that has a Wednesday as its first day (January 1st) and where _year_ is a number divisible by 400, or a number divisible by 4 but not by 100. All other week-years have 52 weeks.
+
+  operation NumberOfWeeksIn(year)
+    let firstDay = (DaysSinceTheStartOf1970(year, 1, 1) + 4) modulo 7
+    if firstDay is 4 then return 53
+    if firstDay is 3 and NumberOfDaysInMonth(2, year) is 29 then return 53 else return 52
+
+prose week-number-of-the-last-day: The week number of the last day of a week-year with 53 weeks is 53; the week number of the last day of a week-year with 52 weeks is 52.
+
+  operation WeekNumberOfTheLastDay(year)
+    return NumberOfWeeksIn(year)
+
+clause parse-a-week-string: The rules to parse a week string are as follows. This will return either a week-year number and week number, or nothing. If at any point the algorithm says that it *"fails"*, this means that it is aborted at that point and returns nothing.
+
+  operation ParseAWeekString(string)
+    let input = string
+    let position = NewPosition(input)
+    let digits = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position); if CodePointLength(digits) < 4 then return ~failure~ else let year = IntegerRepresentedBy(digits, 10)
+    if not (year > 0) then return ~failure~
+    if IsPastTheEnd(position, input) is true or CodePointAtPosition(position) is not <U+002D HYPHEN-MINUS> then return ~failure~ else perform AdvanceThePosition(position, 1)
+    if IsPastTheEnd(position, input) is true or CodePointAtPosition(position) is not <U+0057 LATIN CAPITAL LETTER W> then return ~failure~ else perform AdvanceThePosition(position, 1)
+    let digits = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position); if CodePointLength(digits) is not 2 then return ~failure~ else let week = IntegerRepresentedBy(digits, 10)
+    let maxweek = WeekNumberOfTheLastDay(year)
+    if not (1 <= week and week <= maxweek) then return ~failure~
+    if IsPastTheEnd(position, input) is false then return ~failure~
+    return « year, week »
+
+prose concept-duration: A duration consists of a number of seconds.
+
+  fields duration
+    [[seconds]]: mathematical value
+
+clause parse-a-duration-string: The rules to parse a duration string are as follows. This will return either a duration or nothing. If at any point the algorithm says that it *"fails"*, this means that it is aborted at that point and returns nothing.
+
+  operation ParseADurationString(string)
+    let input = string
+    let position = NewPosition(input)
+    let months = 0; let seconds = 0; let componentCount = 0
+    let MDisambiguator = ~minutes~
+    perform SkipASCIIWhitespace(input, position)
+    if IsPastTheEnd(position, input) is true then return ~failure~
+    if CodePointAtPosition(position, input) is <U+0050 LATIN CAPITAL LETTER P> then perform AdvanceThePosition(position, 1); set MDisambiguator = ~months~; perform SkipASCIIWhitespace(input, position)
+    repeat
+      let units = undefined
+      let nextCharacter = undefined
+      if IsPastTheEnd(position, input) is true then break
+      if CodePointAtPosition(position, input) is <U+0054 LATIN CAPITAL LETTER T> then perform AdvanceThePosition(position, 1); set MDisambiguator = ~minutes~; perform SkipASCIIWhitespace(input, position); continue
+      set nextCharacter = CodePointAtPosition(position, input)
+      if nextCharacter is <U+002E FULL STOP> then let N = 0 else if IsAnASCIIDigit(nextCharacter) is true then let N = IntegerRepresentedBy(CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position), 10) else return ~failure~
+      if IsPastTheEnd(position, input) is true then return ~failure~
+      set nextCharacter = CodePointAtPosition(position, input); perform AdvanceThePosition(position, 1)
+      if nextCharacter is <U+002E (.)> then
+        let s = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position)
+        if s is "" then return ~failure~
+        let length = CodePointLength(s)
+        let fraction = IntegerRepresentedBy(s, 10) / 10 ^ length
+        set N = N + fraction
+        perform SkipASCIIWhitespace(input, position)
+        if IsPastTheEnd(position, input) is true then return ~failure~
+        set nextCharacter = CodePointAtPosition(position, input); perform AdvanceThePosition(position, 1)
+        if nextCharacter is not one of (<U+0053 LATIN CAPITAL LETTER S>, <U+0073 LATIN SMALL LETTER S>) then return ~failure~
+        set units = ~seconds~
+      else
+        if IsASCIIWhitespace(nextCharacter) is true then perform SkipASCIIWhitespace(input, position); set nextCharacter = TheCharacterAt(position, input); perform AdvanceThePosition(position, 1)
+        in one step
+          if nextCharacter is one of (<U+0059 LATIN CAPITAL LETTER Y>, <U+0079 LATIN SMALL LETTER Y>) then set units = ~years~; set MDisambiguator = ~months~
+          else if nextCharacter is one of (<U+004D LATIN CAPITAL LETTER M>, <U+006D LATIN SMALL LETTER M>) and MDisambiguator is ~months~ then set units = ~months~
+          else if nextCharacter is one of (<U+0057 LATIN CAPITAL LETTER W>, <U+0077 LATIN SMALL LETTER W>) then set units = ~weeks~; set MDisambiguator = ~minutes~
+          else if nextCharacter is one of (<U+0044 LATIN CAPITAL LETTER D>, <U+0064 LATIN SMALL LETTER D>) then set units = ~days~; set MDisambiguator = ~minutes~
+          else if nextCharacter is one of (<U+0048 LATIN CAPITAL LETTER H>, <U+0068 LATIN SMALL LETTER H>) then set units = ~hours~; set MDisambiguator = ~minutes~
+          else if nextCharacter is one of (<U+004D LATIN CAPITAL LETTER M>, <U+006D LATIN SMALL LETTER M>) and MDisambiguator is ~minutes~ then set units = ~minutes~
+          else if nextCharacter is one of (<U+0053 LATIN CAPITAL LETTER S>, <U+0073 LATIN SMALL LETTER S>) then set units = ~seconds~; set MDisambiguator = ~minutes~
+          else return ~failure~
+      set componentCount = componentCount + 1
+      let multiplier = 1
+      if units is ~years~ then set multiplier = multiplier * 12; set units = ~months~
+      in one step
+        if units is ~months~ then set months = months + N * multiplier
+        else
+          if units is ~weeks~ then set multiplier = multiplier * 7; set units = ~days~
+          if units is ~days~ then set multiplier = multiplier * 24; set units = ~hours~
+          if units is ~hours~ then set multiplier = multiplier * 60; set units = ~minutes~
+          if units is ~minutes~ then set multiplier = multiplier * 60; set units = ~seconds~
+          set seconds = seconds + N * multiplier
+      perform SkipASCIIWhitespace(input, position)
+    if componentCount is 0 then return ~failure~
+    if months is not 0 then return ~failure~
+    return duration { [[seconds]]: seconds }
+
+clause parse-a-date-or-time-string: The rules to parse a date or time string are as follows. The algorithm will return either a date, a time, a global date and time, or nothing. If at any point the algorithm says that it *"fails"*, this means that it is aborted at that point and returns nothing.
+
+  operation ParseADateOrTimeString(string)
+    let input = string
+    let position = NewPosition(input)
+    let startPosition = position.[[index]]
+    let datePresent = true; let timePresent = true
+    let component = ParseADateComponent(input, position); if component is ~failure~ then set datePresent = false else let (year, month, day) = component
+    in one step
+      if datePresent is true and TheCharacterAt(position, input) is one of (<U+0054 LATIN CAPITAL LETTER T>, <U+0020 SPACE>) then perform AdvanceThePosition(position, 1)
+      else if datePresent is true then set timePresent = false
+      else if datePresent is false then set position.[[index]] = startPosition
+    if timePresent is true then let component = ParseATimeComponent(input, position); if component is ~failure~ then return ~failure~ else let (hour, minute, second) = component
+    if datePresent is true and timePresent is true and IsPastTheEnd(position, input) is true then return ~failure~
+    if datePresent is true and timePresent is true then let component = ParseATimeZoneOffsetComponent(input, position); if component is ~failure~ then return ~failure~ else let timezoneHours = component[0]; let timezoneMinutes = component[1]
+    if IsPastTheEnd(position, input) is false then return ~failure~
+    in one step
+      if datePresent is true and timePresent is false then return date { [[year]]: year, [[month]]: month, [[day]]: day }
+      else if timePresent is true and datePresent is false then return time { [[hour]]: hour, [[minute]]: minute, [[second]]: second }
+      else return « TheMomentInUTC(year, month, day, hour - timezoneHours, minute - timezoneMinutes, second), time-zone offset { [[hours]]: timezoneHours, [[minutes]]: timezoneMinutes } »

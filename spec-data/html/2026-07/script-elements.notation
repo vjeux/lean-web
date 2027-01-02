@@ -112,7 +112,7 @@ prose ignore-destructive-writes-counter: Initially, the counter must be set to z
 
 clause prepare-the-script-element: To prepare the script element given a `script` element _el_:
 
-  operation PrepareTheScriptElement(el)
+  operation PrepareTheScriptElement(el) -- [script-structs/prose-11]
     if el.[[already started]] is true then return ~unused~
     let parserDocument = el.[[parser document]]
     set el.[[parser document]] = null

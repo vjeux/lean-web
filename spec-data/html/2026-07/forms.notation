@@ -141,7 +141,7 @@ prose concept-output-default-value-override: The element has a default value ove
 
 prose concept-form-reset-control: Each resettable element defines its own reset algorithm.
 
-  operation TheResetAlgorithm(element)
+  operation TheResetAlgorithm(element) -- [custom-elements-core-concepts/prose-31]
     if element is an Object with slot [[HTMLInputElement]] then perform ResetAnInputElement(element)
     else if element is an Object with slot [[HTMLSelectElement]] then perform ResetASelectElement(element)
     else if element is an Object with slot [[HTMLTextAreaElement]] then perform ResetATextareaElement(element)
@@ -188,7 +188,7 @@ clause the-select-element:concept-form-reset-control: The reset algorithm for a 
 
 prose value-sanitization-algorithm: Some states of the `type` attribute define a value sanitization algorithm.
 
-  operation ValueSanitizationAlgorithm(element)
+  operation ValueSanitizationAlgorithm(element) -- [password-state-(type=password)/prose-2, telephone-state-(type=tel)/prose-3]
     let state = TheStateOfAnInput(element)
     if state is one of ("text", "search", "tel", "password") then perform SanitizeAText(element)
     else if state is "url" or state is "email" and HasContentAttribute(element, "multiple") is false then perform SanitizeAURL(element)

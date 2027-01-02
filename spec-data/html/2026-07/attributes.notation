@@ -18,7 +18,7 @@ helper concept-element-attributes-change-ext: The attribute change steps hook fo
 
 helper concept-element-attributes-change-ext: what the sections of the elements say of their own attributes: “when the `value` content attribute is added, set, or removed”
 
-  operation WhatTheAttributeDoes(element, localName, oldValue, value)
+  operation WhatTheAttributeDoes(element, localName, oldValue, value) -- [radio-button-state-(type=radio)/prose-8, prose-10]
     if IsAnHTMLElementNamed(element, "input") is true and localName is "value" and element.[[dirty value flag]] is false then
       if value is null then set element.[[value]] = "" else set element.[[value]] = value
       perform ValueSanitizationAlgorithm(element)
@@ -42,7 +42,7 @@ helper concept-element-attributes-change-ext: what the sections of the elements 
 
 clause event-handler-attributes:concept-element-attributes-change-ext: The following attribute change steps are used to synchronize between event handler content attributes and event handlers:
 
-  operation AttributeChangeStepsForEventHandlers(element, localName, oldValue, value, namespace)
+  operation AttributeChangeStepsForEventHandlers(element, localName, oldValue, value, namespace) -- [event-handler-attributes/prose-8, prose-9]
     if namespace is not null or IsTheNameOfAnEventHandlerContentAttribute(element, localName) is false then return ~unused~
     let eventTarget = DetermineTheTargetOfAnEventHandler(element, localName)
     if eventTarget is null then return ~unused~

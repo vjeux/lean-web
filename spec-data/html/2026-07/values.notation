@@ -4,7 +4,7 @@
 
 prose dom-input-value: The `value` IDL attribute allows scripts to manipulate the value of an `input` element. The attribute is in one of the following modes, which define its behavior:
 
-  operation TheModeOfTheValueAttribute(state)
+  operation TheModeOfTheValueAttribute(state) -- [button-state-(type=button)/prose-4, checkbox-state-(type=checkbox)/prose-2, color-state-(type=color)/prose-8, date-state-(type=date)/prose-10, email-state-(type=email)/prose-2, file-upload-state-(type=file)/prose-13, hidden-state-(type=hidden)/prose-5, image-button-state-(type=image)/prose-12, local-date-and-time-state-(type=datetime-local)/prose-8, month-state-(type=month)/prose-10, number-state-(type=number)/prose-8, password-state-(type=password)/prose-3, radio-button-state-(type=radio)/prose-12, range-state-(type=range)/prose-9, reset-button-state-(type=reset)/prose-3, submit-button-state-(type=submit)/prose-4, telephone-state-(type=tel)/prose-4, text-(type=text)-state-and-search-state-(type=search)/prose-4, time-state-(type=time)/prose-11, url-state-(type=url)/prose-5, week-state-(type=week)/prose-10]
     if state is one of ("hidden", "submit", "image", "reset", "button") then return ~default~
     if state is one of ("checkbox", "radio") then return ~default/on~
     if state is "file" then return ~filename~
@@ -12,7 +12,7 @@ prose dom-input-value: The `value` IDL attribute allows scripts to manipulate th
 
 helper dom-input-value: what `value` gives in each of the modes: “return the current value of the element”, “if the element has a `value` content attribute, return that attribute's value; otherwise, return the empty string”, and the same with *"on"*, and “the string *"C:\fakepath\"* followed by the name of the first file in the list of selected files, if any, or the empty string if the list is empty”
 
-  operation get HTMLInputElement.value(thisObject)
+  operation get HTMLInputElement.value(thisObject) -- [common-input-element-apis/prose-2, prose-3, prose-5, prose-7]
     let mode = TheModeOfTheValueAttribute(TheStateOfAnInput(thisObject))
     if mode is ~value~ then return thisObject.[[value]]
     if mode is ~filename~ then
@@ -22,7 +22,7 @@ helper dom-input-value: what `value` gives in each of the modes: “return the c
 
 helper dom-input-value: what `value` does in each of the modes when somebody sets it: “set the value of the element's `value` content attribute to the new value”, and “if the new value is the empty string, empty the list of selected files; otherwise, throw an *"InvalidStateError"* `DOMException`”
 
-  operation set HTMLInputElement.value(thisObject, givenValue): normal | throw
+  operation set HTMLInputElement.value(thisObject, givenValue): normal | throw -- [common-input-element-apis/prose-4, prose-6, prose-8]
     let mode = TheModeOfTheValueAttribute(TheStateOfAnInput(thisObject))
     if mode is ~value~ then perform SetTheValueOfAnInput(thisObject, givenValue)
     else if mode is ~filename~ then

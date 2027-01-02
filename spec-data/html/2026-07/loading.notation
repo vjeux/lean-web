@@ -9,7 +9,7 @@ helper the-end: “there is nothing that delays the load event in the `Document`
 
 helper potentially-delays-the-load-event: the element of a `script` whose delaying the load event is true (§4.12.1.1), a media element whose delaying-the-load-event flag is true (§4.8.11.5), and a container whose content is not loaded (§4.8.5)
 
-  operation DelaysTheLoadEvent(element)
+  operation DelaysTheLoadEvent(element) -- [frames/prose-4, the-embed-element/prose-37, the-iframe-element/prose-39..42, the-object-element/prose-41]
     if element is an Object with slot [[HTMLScriptElement]] then return element.[[delaying the load event]]
     if element is an Object with slot [[HTMLMediaElement]] then return element.[[delaying-the-load-event flag]]
     if IsAnHTMLElementNamedOneOf(element, « "iframe", "embed", "object", "frame" ») is false or element.[[content navigable]] is null then return false

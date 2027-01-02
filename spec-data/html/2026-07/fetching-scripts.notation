@@ -111,7 +111,7 @@ prose default-script-fetch-options: The default script fetch options are a scrip
 
 prose set-up-the-classic-script-request: To set up the classic script request, given a request _request_ and a script fetch options _options_, set _request_'s cryptographic nonce metadata to _options_'s cryptographic nonce, its integrity metadata to _options_'s integrity metadata, its parser metadata to _options_'s parser metadata, its referrer policy to _options_'s referrer policy, its render-blocking to _options_'s render-blocking, and its priority to _options_'s fetch priority.
 
-  operation SetUpTheClassicScriptRequest(request, options)
+  operation SetUpTheClassicScriptRequest(request, options) -- [fetching-scripts/prose-8]
     set request.[[cryptographic nonce metadata]] = options.[[cryptographic nonce]]
     set request.[[integrity metadata]] = options.[[integrity metadata]]
     set request.[[parser metadata]] = options.[[parser metadata]]
@@ -121,7 +121,7 @@ prose set-up-the-classic-script-request: To set up the classic script request, g
 
 prose set-up-the-module-script-request: To set up the module script request, given a request _request_ and a script fetch options _options_, set _request_'s cryptographic nonce metadata to _options_'s cryptographic nonce, its integrity metadata to _options_'s integrity metadata, its parser metadata to _options_'s parser metadata, its credentials mode to _options_'s credentials mode, its referrer policy to _options_'s referrer policy, its render-blocking to _options_'s render-blocking, and its priority to _options_'s fetch priority.
 
-  operation SetUpTheModuleScriptRequest(request, options)
+  operation SetUpTheModuleScriptRequest(request, options) -- [fetching-scripts/prose-8]
     perform SetUpTheClassicScriptRequest(request, options)
     set request.[[credentials mode]] = options.[[credentials mode]]
 
@@ -136,7 +136,7 @@ clause get-the-descendant-script-fetch-options: To get the descendant script fet
 
 clause resolving-a-module-integrity-metadata: To resolve a module integrity metadata, given a URL _url_ and an environment settings object _settingsObject_:
 
-  operation ResolveAModuleIntegrityMetadata(url, settingsObject)
+  operation ResolveAModuleIntegrityMetadata(url, settingsObject) -- [module-integrity-map]
     let map = GlobalObjectOf(settingsObject).[[import map]]
     if Exists(map.[[integrity]], URLSerializer(url)) is false then return ""
     return map.[[integrity]][URLSerializer(url)]
@@ -185,7 +185,7 @@ prose cors-cross-origin: A response whose type is *"opaque"* or *"opaqueredirect
 
 helper fetching-scripts-perform-fetch: “If _performFetch_ was given, run _performFetch_ with _request_ …. Otherwise, fetch _request_ with processResponseConsumeBody set to” the same steps
 
-  operation FetchByTheHook(request, isTopLevel, processResponseConsumeBody, optional performFetch)
+  operation FetchByTheHook(request, isTopLevel, processResponseConsumeBody, optional performFetch) -- [fetching-scripts-is-top-level, fetching-scripts-perform-fetch, fetching-scripts-processcustomfetchresponse]
     if performFetch is present and performFetch is not null then perform performFetch.(request, isTopLevel, processResponseConsumeBody)
     else perform Fetch(request, null, null, null, null, null, processResponseConsumeBody)
 
@@ -391,7 +391,7 @@ clause fetch-a-single-imported-module-script: To fetch a single imported module 
 
 clause creating-a-classic-script: To create a classic script, given a string _source_, an environment settings object _settings_, a URL _baseURL_, a script fetch options _options_, an optional boolean _mutedErrors_ (default false), an optional URL-or-null _sourceURLForWindowScripts_ (default null), and an optional boolean _bypassDisabledScripting_ (default false):
 
-  operation CreateAClassicScript(source, settings, baseURL, options, optional mutedErrors = false, optional sourceURLForWindowScripts = null, optional bypassDisabledScripting = false)
+  operation CreateAClassicScript(source, settings, baseURL, options, optional mutedErrors = false, optional sourceURLForWindowScripts = null, optional bypassDisabledScripting = false) -- [script-structs/prose-1, prose-3, prose-7, prose-8, prose-10]
     if mutedErrors is true then set baseURL = URLParser("about:blank")
     if IsScriptingDisabled(settings) is true and bypassDisabledScripting is false then set source = ""
     let script = new classic script { }
@@ -410,7 +410,7 @@ clause creating-a-classic-script: To create a classic script, given a string _so
 
 clause creating-a-javascript-module-script: To create a JavaScript module script, given a string _source_, an environment settings object _settings_, a URL _baseURL_, and a script fetch options _options_:
 
-  operation CreateAJavaScriptModuleScript(source, settings, baseURL, options)
+  operation CreateAJavaScriptModuleScript(source, settings, baseURL, options) -- [javascript-module-script, script-structs/prose-1, prose-4, prose-7, prose-8]
     if IsScriptingDisabled(settings) is true then set source = ""
     let script = new module script { }
     set script.[[settings object]] = settings
@@ -426,7 +426,7 @@ clause creating-a-javascript-module-script: To create a JavaScript module script
 
 clause creating-a-webassembly-module-script: To create a WebAssembly module script, given a byte sequence _bodyBytes_, an environment settings object _settings_, a URL _baseURL_, and a script fetch options _options_:
 
-  operation CreateAWebAssemblyModuleScript(bodyBytes, settings, baseURL, options)
+  operation CreateAWebAssemblyModuleScript(bodyBytes, settings, baseURL, options) -- [script-structs/prose-6, prose-7, webassembly-module-script]
     if IsScriptingDisabled(settings) is true then set bodyBytes = « 0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00 »
     let script = new module script { }
     set script.[[settings object]] = settings
@@ -442,7 +442,7 @@ clause creating-a-webassembly-module-script: To create a WebAssembly module scri
 
 clause creating-a-css-module-script: To create a CSS module script, given a string _source_ and an environment settings object _settings_:
 
-  operation CreateACSSModuleScript(source, settings)
+  operation CreateACSSModuleScript(source, settings) -- [css-module-script, script-structs/prose-5, prose-10]
     let script = new module script { }
     set script.[[settings object]] = settings
     set script.[[base URL]] = null; set script.[[fetch options]] = null
@@ -454,7 +454,7 @@ clause creating-a-css-module-script: To create a CSS module script, given a stri
 
 clause creating-a-json-module-script: To create a JSON module script, given a string _source_ and an environment settings object _settings_:
 
-  operation CreateAJSONModuleScript(source, settings)
+  operation CreateAJSONModuleScript(source, settings) -- [json-module-script, script-structs/prose-5]
     let script = new module script { }
     set script.[[settings object]] = settings
     set script.[[base URL]] = null; set script.[[fetch options]] = null
@@ -465,7 +465,7 @@ clause creating-a-json-module-script: To create a JSON module script, given a st
 
 clause creating-a-text-module-script: To create a text module script, given a string _text_ and an environment settings object _settings_:
 
-  operation CreateATextModuleScript(text, settings)
+  operation CreateATextModuleScript(text, settings) -- [script-structs/prose-5, text-module-script]
     let script = new module script { }
     set script.[[settings object]] = settings
     set script.[[base URL]] = null; set script.[[fetch options]] = null

@@ -262,7 +262,7 @@ helper parse-a-speculation-rule: “has any key other than …”
 
 clause parse-a-document-rule-predicate: To parse a document rule predicate given a value _input_, a `Document` _document_, and a URL _baseURL_:
 
-  operation ParseADocumentRulePredicate(input, document, baseURL)
+  operation ParseADocumentRulePredicate(input, document, baseURL) -- [document-rule-predicate]
     if input is not an ordered map then
       perform ReportAWarningToTheConsole("the document rule predicate was invalid")
       return null
@@ -350,7 +350,7 @@ clause sl-candidate-redundant-with: A speculative load candidate _candidateA_ is
 
 clause inner-consider-speculative-loads-steps: The inner consider speculative loads steps for a `Document` _document_ are:
 
-  operation InnerConsiderSpeculativeLoadsSteps(document)
+  operation InnerConsiderSpeculativeLoadsSteps(document) -- [prefetch-ip-anonymization-policy]
     if IsFullyActive(document) is false then return ~unused~
     let prefetchCandidates = « »
     for each ruleSet in document.[[speculation rule sets]]
@@ -455,7 +455,7 @@ clause find-matching-links: To find matching links given a `Document` _document_
 
 clause dr-predicate-matches: A document rule predicate _predicate_ matches an `a` or `area` element _el_ if the following steps return true, switching on _predicate_'s type:
 
-  operation DoesThePredicateMatch(predicate, el)
+  operation DoesThePredicateMatch(predicate, el) -- [document-rule-predicate, speculation-rules-data-model/prose-1..5]
     if predicate is a document rule conjunction then
       for each clause in predicate.[[clauses]]
         if DoesThePredicateMatch(clause, el) is false then return false
@@ -521,7 +521,7 @@ helper speculation-rules-parse-result: “A JavaScript value representing an err
 
 clause create-a-speculation-rules-parse-result: To create a speculation rules parse result given a string _input_ and a `Document` _document_:
 
-  operation CreateASpeculationRulesParseResult(input, document)
+  operation CreateASpeculationRulesParseResult(input, document) -- [speculation-rules-parse-results/prose-1, prose-2]
     let result = new speculation rules parse result { [[speculation rule set]]: null, [[error to rethrow]]: null }
     let parsed = ParseASpeculationRuleSetString(input, document, DocumentBaseURL(document)); if parsed is a throw then set result.[[error to rethrow]] = parsed.[[Value]] else set result.[[speculation rule set]] = parsed.[[Value]]
     return result

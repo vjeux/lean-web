@@ -140,7 +140,7 @@ clause concept-upgrade-an-element: To upgrade an element, given as input a custo
 prose concept-custom-element-definition-name: A name
 
   fields custom element definition
-    [[name]]: String
+    [[name]]: String -- [custom-elements-core-concepts/prose-46]
 
 prose concept-custom-element-definition-local-name: A local name
 
@@ -150,12 +150,12 @@ prose concept-custom-element-definition-local-name: A local name
 prose concept-custom-element-definition-constructor: A constructor
 
   fields custom element definition
-    [[constructor]]: anything
+    [[constructor]]: anything -- [custom-elements-core-concepts/prose-48]
 
 prose concept-custom-element-definition-observed-attributes: A list of observed attributes
 
   fields custom element definition
-    [[observed attributes]]: List of String
+    [[observed attributes]]: List of String -- [custom-elements-core-concepts/prose-49]
 
 prose concept-custom-element-definition-lifecycle-callbacks: A collection of lifecycle callbacks
 

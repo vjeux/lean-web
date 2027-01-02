@@ -2,7 +2,7 @@
 
 prose concept-element-disabled: An element is said to be actually disabled if it is one of the following:
 
-  operation IsActuallyDisabled(element)
+  operation IsActuallyDisabled(element) -- [disabled-elements/prose-1..8]
     if IsAnHTMLElementNamedOneOf(element, « "button", "input", "select", "textarea" ») is true or IsFormAssociatedCustomElement(element) is true then return IsADisabledFormControl(element)
     if IsAnHTMLElementNamed(element, "optgroup") is true and HasContentAttribute(element, "disabled") is true then return true
     if IsAnHTMLElementNamed(element, "option") is true and IsADisabledOption(element) is true then return true
@@ -18,13 +18,13 @@ helper concept-element-disabled: “whose nearest ancestor `select` is disabled�
 
 prose concept-fe-disabled: A form control is disabled if any of the following are true:
 
-  operation IsADisabledFormControl(element)
+  operation IsADisabledFormControl(element) -- [enabling-and-disabling-form-controls:-the-disabled-attribute/prose-1]
     if HasContentAttribute(element, "disabled") is true then return true
     return IsInADisabledFieldset(element)
 
 helper concept-fe-disabled: “a descendant of a `fieldset` element whose `disabled` attribute is specified, and … not a descendant of that `fieldset` element's first `legend` element child, if any”
 
-  operation IsInADisabledFieldset(element)
+  operation IsInADisabledFieldset(element) -- [enabling-and-disabling-form-controls:-the-disabled-attribute/prose-2, the-fieldset-element/prose-24]
     let below = element
     let node = element.[[parent]]
     while node is not null
@@ -42,13 +42,13 @@ helper concept-fe-disabled: a `fieldset` element's first child that is a `legend
 
 prose concept-fieldset-disabled: A `fieldset` element is a disabled fieldset if it matches any of the following conditions:
 
-  operation IsADisabledFieldset(fieldset)
+  operation IsADisabledFieldset(fieldset) -- [the-fieldset-element/prose-23]
     if HasContentAttribute(fieldset, "disabled") is true then return true
     return IsInADisabledFieldset(fieldset)
 
 prose concept-fe-mutable: A form control can be designated as mutable.
 
-  operation IsMutable(element)
+  operation IsMutable(element) -- [the-input-element/prose-81, the-textarea-element/prose-34]
     if IsADisabledFormControl(element) is true then return false
     if HasContentAttribute(element, "readonly") is true and DoesItApply(element, "readonly") is true then return false else return true
 
@@ -72,7 +72,7 @@ helper do-not-apply: which attributes apply to an `input` element in each state 
 
 prose the-button-element: A `button` element is said to be a submit button if any of the following are true:
 
-  operation IsASubmitButton(element)
+  operation IsASubmitButton(element) -- [the-button-element/prose-38, prose-39]
     if IsAnInputInOneOfTheseStates(element, « "submit", "image" ») is true then return true
     if IsAnHTMLElementNamed(element, "button") is false then return false
     let state = StateOfTheAttribute(element, "type")
@@ -89,7 +89,7 @@ prose default-button: A `form` element's default button is the first submit butt
 
 prose radio-button-group: The radio button group that contains an `input` element _a_ also contains all the other `input` elements _b_ that fulfill all of the following conditions:
 
-  operation RadioButtonGroup(element)
+  operation RadioButtonGroup(element) -- [radio-button-state-(type=radio)/prose-3..6]
     let out = « element »
     let name = AttributeValue(element, "name")
     if name is null or name is "" then return out
@@ -101,7 +101,7 @@ prose radio-button-group: The radio button group that contains an `input` elemen
 
 prose candidate-for-constraint-validation: A submittable element is a candidate for constraint validation except when a condition has barred the element from constraint validation. (For example, an element is barred from constraint validation if it has a `datalist` element ancestor.)
 
-  operation IsCandidateForConstraintValidation(element)
+  operation IsCandidateForConstraintValidation(element) -- [button-state-(type=button)/prose-3, enabling-and-disabling-form-controls:-the-disabled-attribute/prose-3, hidden-state-(type=hidden)/prose-3, reset-button-state-(type=reset)/prose-2, the-button-element/prose-40, the-readonly-attribute/prose-1, the-textarea-element/prose-33]
     if IsAnHTMLElementNamedOneOf(element, « "button", "input", "select", "textarea" ») is false and IsFormAssociatedCustomElement(element) is false then return false
     if IsADisabledFormControl(element) is true or HasADatalistAround(element) is true then return false
     if IsAnHTMLElementNamed(element, "button") is true then return IsASubmitButton(element)
@@ -111,7 +111,7 @@ prose candidate-for-constraint-validation: A submittable element is a candidate 
 
 helper candidate-for-constraint-validation: “if it has a `datalist` element ancestor”
 
-  operation HasADatalistAround(element)
+  operation HasADatalistAround(element) -- [the-datalist-element/prose-23]
     let node = element.[[parent]]
     while node is not null
       if IsAnHTMLElementNamed(node, "datalist") is true then return true
@@ -129,7 +129,7 @@ prose concept-fv-valid: An element satisfies its constraints if it is not suffer
 
 helper suffering-from-being-missing: “When a control has no `value` but has a `required` attribute …”: each control's own rules (§4.10.5.1.15, §4.10.5.1.16, §4.10.5.1.17, §4.10.5.3.4, §4.10.7, §4.10.11)
 
-  operation IsSufferingFromBeingMissing(element)
+  operation IsSufferingFromBeingMissing(element) -- [suffering-from-being-missing]
     if IsAnHTMLElementNamed(element, "select") is true then
       if HasContentAttribute(element, "required") is false then return false
       return IsNothingSelectedIn(element)
@@ -192,7 +192,7 @@ helper concept-input-value-string-number: “the algorithm to convert a string t
 
 prose the-min-and-max-attributes: Constraint validation: When the element has a minimum and does not have a reversed range, and the result of applying the algorithm to convert a string to a number to the string given by the element's value is a number, and the number obtained from that algorithm is less than the minimum, the element is suffering from an underflow.
 
-  operation IsSufferingFromAnUnderflow(element)
+  operation IsSufferingFromAnUnderflow(element) -- [suffering-from-an-underflow]
     let number = TheNumberOfAValue(element.[[value]], TheStateOfAnInput(element))
     let minimum = TheRangeLimitOf(element, "min")
     if number is ~error~ or minimum is null or number >= minimum then return false
@@ -200,7 +200,7 @@ prose the-min-and-max-attributes: Constraint validation: When the element has a 
 
 prose the-min-and-max-attributes: Constraint validation: When the element has a maximum and does not have a reversed range, and the result of applying the algorithm to convert a string to a number to the string given by the element's value is a number, and the number obtained from that algorithm is more than the maximum, the element is suffering from an overflow.
 
-  operation IsSufferingFromAnOverflow(element)
+  operation IsSufferingFromAnOverflow(element) -- [suffering-from-an-overflow]
     let number = TheNumberOfAValue(element.[[value]], TheStateOfAnInput(element))
     let maximum = TheRangeLimitOf(element, "max")
     if number is ~error~ or maximum is null or number <= maximum then return false
@@ -208,7 +208,7 @@ prose the-min-and-max-attributes: Constraint validation: When the element has a 
 
 prose has-a-reversed-range: An element has a reversed range if it has a periodic domain and its maximum is less than its minimum.
 
-  operation HasAReversedRange(element)
+  operation HasAReversedRange(element) -- [time-state-(type=time)/prose-5]
     if TheStateOfAnInput(element) is not "time" or TheRangeLimitOf(element, "min") is null or TheRangeLimitOf(element, "max") is null then return false
     if TheRangeLimitOf(element, "max") < TheRangeLimitOf(element, "min") then return true else return false
 

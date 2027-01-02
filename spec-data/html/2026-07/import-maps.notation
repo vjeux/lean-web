@@ -56,14 +56,14 @@ prose resolved-module-set: A global object has a resolved module set, a set of s
 
 clause create-an-import-map-parse-result: To create an import map parse result given a string _input_ and a URL _baseURL_:
 
-  operation CreateAnImportMapParseResult(input, baseURL)
+  operation CreateAnImportMapParseResult(input, baseURL) -- [import-map-parse-results/prose-1, prose-2]
     let result = new import map parse result { [[import map]]: null, [[error to rethrow]]: null }
     let parsed = ParseAnImportMapString(input, baseURL); if parsed is a throw then set result.[[error to rethrow]] = parsed.[[Value]] else set result.[[import map]] = parsed.[[Value]]
     return result
 
 clause register-an-import-map: To register an import map given a `Window` _global_ and an import map parse result _result_:
 
-  operation RegisterAnImportMap(global, result)
+  operation RegisterAnImportMap(global, result) -- [import-map-parse-results/prose-2]
     if result.[[error to rethrow]] is not null then perform ReportAnException(result.[[error to rethrow]], global); return ~unused~
     perform MergeExistingAndNewImportMaps(global, result.[[import map]])
 
@@ -71,7 +71,7 @@ clause register-an-import-map: To register an import map given a `Window` _globa
 
 clause resolve-a-module-specifier: To resolve a module specifier given a script-or-null _referringScript_ and a string _specifier_:
 
-  operation ResolveAModuleSpecifier(referringScript, specifier): normal(URL) | throw
+  operation ResolveAModuleSpecifier(referringScript, specifier): normal(URL) | throw -- [empty-import-map, script-structs/prose-11]
     let settingsObject = null; let baseURL = null
     if referringScript is not null then
       set settingsObject = referringScript.[[settings object]]
@@ -130,7 +130,7 @@ clause resolving-a-url-like-module-specifier: To resolve a URL-like module speci
 
 clause add-module-to-resolved-module-set: To add module to resolved module set given an environment settings object _settingsObject_, a string _serializedBaseURL_, a string _normalizedSpecifier_, and a URL-or-null _asURL_:
 
-  operation AddModuleToResolvedModuleSet(settingsObject, serializedBaseURL, normalizedSpecifier, asURL)
+  operation AddModuleToResolvedModuleSet(settingsObject, serializedBaseURL, normalizedSpecifier, asURL) -- [import-map-processing-model/prose-1..3]
     let global = GlobalObjectOf(settingsObject)
     if global is not an Object with slot [[Window]] then return ~unused~
     let record = new specifier resolution record { [[serialized base URL]]: serializedBaseURL, [[specifier]]: normalizedSpecifier, [[specifier as a URL]]: asURL }
@@ -206,7 +206,7 @@ helper merge-existing-and-new-import-maps: “a deep copy of _newImportMap_'s sc
 
 clause sorting-and-normalizing-a-module-specifier-map: To sort and normalize a module specifier map, given an ordered map _originalMap_ and a URL _baseURL_:
 
-  operation SortAndNormalizeAModuleSpecifierMap(originalMap, baseURL)
+  operation SortAndNormalizeAModuleSpecifierMap(originalMap, baseURL) -- [module-specifier-map]
     let normalized = MapOf()
     for each (specifierKey, value) in originalMap
       let normalizedSpecifierKey = NormalizeASpecifierKey(specifierKey, baseURL)
@@ -248,7 +248,7 @@ clause sorting-and-normalizing-scopes: To sort and normalize scopes, given an or
 
 clause normalizing-a-module-integrity-map: To normalize a module integrity map, given an ordered map _originalMap_:
 
-  operation NormalizeAModuleIntegrityMap(originalMap)
+  operation NormalizeAModuleIntegrityMap(originalMap) -- [module-integrity-map]
     let normalized = MapOf()
     for each (key, value) in originalMap
       let resolvedURL = ResolveAURLLikeModuleSpecifier(key, baseURL)

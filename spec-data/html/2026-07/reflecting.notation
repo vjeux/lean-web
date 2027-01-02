@@ -72,7 +72,7 @@ clause reflecting-content-attributes-in-idl-attributes/5: Reflecting content att
 
 prose reflected-target: A reflected target is an element or `ElementInternals` object.
 
-  operation GetTheElement(reflectedTarget)
+  operation GetTheElement(reflectedTarget) -- [get-the-element]
     if reflectedTarget is an Object with slot [[ElementInternals]] then return GetTheElementOfElementInternals(reflectedTarget)
     return GetTheElementOfAnElement(reflectedTarget)
 

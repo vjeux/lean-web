@@ -65,7 +65,7 @@ prose sub-deserialization: This is an operation which takes as input a previousl
 
 clause structuredserializeinternal: This process can throw an exception, for example when trying to serialize un-serializable objects.
 
-  operation StructuredSerializeInternal(value, forStorage, optional memory): normal | throw
+  operation StructuredSerializeInternal(value, forStorage, optional memory): normal | throw -- [performing-structured-clones-from-other-specifications/prose-8, serializable, serializable-objects/prose-5, prose-6, requirement-1..3, serialization-steps]
     if memory is not present then set memory = MapOf()
     if Exists(memory, value) is true then return memory[value]
     let deep = false
@@ -194,14 +194,14 @@ clause structuredserialize: StructuredSerialize ( _value_ )
 
 clause structuredserializeforstorage: StructuredSerializeForStorage ( _value_ )
 
-  operation StructuredSerializeForStorage(value): normal | throw
+  operation StructuredSerializeForStorage(value): normal | throw -- [performing-structured-clones-from-other-specifications/prose-8]
     return ? StructuredSerializeInternal(value, true)
 
 # StructuredDeserialize (§2.7.6).
 
 clause structureddeserialize: This process can throw an exception, for example when trying to allocate memory for the new objects (especially `ArrayBuffer` objects).
 
-  operation StructuredDeserialize(serialized, targetRealm, optional memory): normal | throw
+  operation StructuredDeserialize(serialized, targetRealm, optional memory): normal | throw -- [deserialization-steps, serializable, serializable-objects/prose-3, prose-5, prose-6, requirement-5, requirement-6]
     if memory is not present then set memory = MapOf()
     if Exists(memory, serialized) is true then return memory[serialized]
     let deep = false
@@ -314,7 +314,7 @@ helper structureddeserialize: “Any interesting accompanying data attached to _
 
 clause structuredserializewithtransfer: StructuredSerializeWithTransfer ( _value_, _transferList_ )
 
-  operation StructuredSerializeWithTransfer(value, transferList): normal | throw
+  operation StructuredSerializeWithTransfer(value, transferList): normal | throw -- [detached, transfer-steps, transferable, transferable-objects, transferable-objects/prose-4, prose-5, requirement-1, requirement-2]
     let memory = MapOf()
     for each transferable in transferList
       if transferable has no slot [[ArrayBufferData]] and transferable has no slot [[Detached]] then return ThrowCompletion(NewDOMException("DataCloneError"))
@@ -349,7 +349,7 @@ clause structuredserializewithtransfer: StructuredSerializeWithTransfer ( _value
 
 clause structureddeserializewithtransfer: StructuredDeserializeWithTransfer ( _serializeWithTransferResult_, _targetRealm_ )
 
-  operation StructuredDeserializeWithTransfer(serializeWithTransferResult, targetRealm): normal | throw
+  operation StructuredDeserializeWithTransfer(serializeWithTransferResult, targetRealm): normal | throw -- [detached, transfer-receiving-steps, transferable, transferable-objects, transferable-objects/prose-2, prose-4, prose-5, requirement-3]
     let memory = MapOf()
     let transferredValues = « »
     for each transferDataHolder in serializeWithTransferResult.[[TransferDataHolders]]
@@ -370,7 +370,7 @@ clause structureddeserializewithtransfer: StructuredDeserializeWithTransfer ( _s
 
 clause dom-structuredclone: The `structuredClone`(_value_, _options_) method steps are:
 
-  operation WindowOrWorkerGlobalScope.structuredClone(thisObject, value, options)
+  operation WindowOrWorkerGlobalScope.structuredClone(thisObject, value, options) -- [performing-structured-clones-from-other-specifications/requirement-2]
     let serialized = ? StructuredSerializeWithTransfer(value, options["transfer"])
     let deserializeRecord = ? StructuredDeserializeWithTransfer(serialized, thisObject.[[Realm]])
     return deserializeRecord.[[Deserialized]]

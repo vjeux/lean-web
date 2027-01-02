@@ -2,7 +2,7 @@
 
 clause run-a-classic-script: To run a classic script given a classic script _script_ and an optional boolean _rethrowErrors_ (default false):
 
-  operation RunAClassicScript(script, optional rethrowErrors = false): normal(anything) | throw
+  operation RunAClassicScript(script, optional rethrowErrors = false): normal(anything) | throw -- [script-structs/prose-9, prose-12]
     let settings = script.[[settings object]]
     if CheckIfWeCanRunScript(settings) is "do not run" then return NormalCompletion(~empty~)
     perform RecordClassicScriptExecutionStartTime(script)
@@ -27,7 +27,7 @@ clause run-a-classic-script: To run a classic script given a classic script _scr
 
 clause run-a-module-script: To run a module script given a module script _script_ and an optional boolean _preventErrorReporting_ (default false):
 
-  operation RunAModuleScript(script, optional preventErrorReporting = false): normal(anything) | throw
+  operation RunAModuleScript(script, optional preventErrorReporting = false): normal(anything) | throw -- [script-structs/prose-9]
     let settings = script.[[settings object]]
     if CheckIfWeCanRunScript(settings) is "do not run" then return ? APromiseResolvedWith(undefined, #currentRealm())
     perform RecordModuleScriptExecutionStartTime(script)
@@ -118,7 +118,7 @@ helper extract-error: the value of a property of an object or of one of its prot
 
 clause report-an-exception: To report an exception _exception_ which is a JavaScript value, for a particular global object _global_ and optional boolean _omitError_ (default false):
 
-  operation ReportAnException(exception, global, optional omitError = false)
+  operation ReportAnException(exception, global, optional omitError = false) -- [runtime-script-errors-2/prose-1, script-structs/prose-12]
     let notHandled = true
     let errorInfo = ExtractErrorInformation(exception)
     let script = TheScriptThatThrew()

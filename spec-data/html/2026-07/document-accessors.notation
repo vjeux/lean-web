@@ -184,14 +184,14 @@ prose dom-document-nameditem-filter: Named elements with the name _name_, for th
 
 helper dom-document-nameditem-filter: “Exposed `embed`, `form`, `iframe`, `img`, or exposed `object` elements that have a `name` content attribute”
 
-  operation ContributesItsNameToTheDocument(node)
+  operation ContributesItsNameToTheDocument(node) -- [dom-tree-accessors/prose-2]
     if IsAnHTMLElementNamedOneOf(node, « "form", "iframe", "img" ») is true then return true
     if IsAnHTMLElementNamedOneOf(node, « "embed", "object" ») is true then return IsExposedInTheDocument(node)
     return false
 
 helper dom-document-nameditem-filter: “Exposed `object` elements that have an `id` content attribute”, and “`img` elements that have an `id` content attribute …, and that have a non-empty `name` content attribute present also”
 
-  operation ContributesItsIdToTheDocument(node)
+  operation ContributesItsIdToTheDocument(node) -- [dom-tree-accessors/prose-3, prose-4]
     if IsAnHTMLElementNamed(node, "object") is true then return IsExposedInTheDocument(node)
     if IsAnHTMLElementNamed(node, "img") is true and AttributeValue(node, "name") is not one of (null, "") then return true
     return false

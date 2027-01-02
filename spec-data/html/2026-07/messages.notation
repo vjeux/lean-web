@@ -60,7 +60,7 @@ helper dom-messageevent-ports: “must return the value it was initialized to”
 
 helper concept-messageevent-origin: “Objects implementing the `MessageEvent` interface's extract an origin steps are to return this's origin if it is an origin; otherwise null”, which `Origin.from()` asks for
 
-  operation extract an origin of MessageEvent(thisObject)
+  operation extract an origin of MessageEvent(thisObject) -- [the-messageevent-interface/prose-3]
     if IsAnOrigin(thisObject.[[origin]]) is true then return thisObject.[[origin]] else return null
 
 prose dom-messageevent-initmessageevent: The `initMessageEvent`(_type_, _bubbles_, _cancelable_, _data_, _origin_, _lastEventId_, _source_, _ports_) method must initialize the event in a manner analogous to the similarly-named `initEvent()` method.
@@ -353,7 +353,7 @@ prose dom-broadcastchannel-close: The `close()` method steps are to set this's c
 
 prose eligible-for-messaging: A `BroadcastChannel` object is said to be eligible for messaging when its relevant global object is either:
 
-  operation IsEligibleForMessaging(broadcastChannelObject)
+  operation IsEligibleForMessaging(broadcastChannelObject) -- [broadcasting-to-other-browsing-contexts/prose-4, prose-5]
     let global = broadcastChannelObject.[[Realm]].[[GlobalObject]]
     if global is an Object with slot [[Window]] then return IsFullyActive(global.[[associated Document]])
     if global.[[closing]] is false and IsSuspendable(global) is false then return true

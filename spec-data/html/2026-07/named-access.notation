@@ -21,7 +21,7 @@ helper dom-window-nameditem-filter: “`embed`, `form`, `img`, or `object` eleme
 
 prose dom-window-nameditem-filter: Named objects of `Window` object _window_ with the name _name_, for the purposes of the above algorithm, consist of the following:
 
-  operation IsANamedElementOfTheWindow(node, name)
+  operation IsANamedElementOfTheWindow(node, name) -- [named-access-on-the-window-object/prose-6, prose-7]
     if ContributesItsNameToTheWindow(node) is true and AttributeValue(node, "name") is name then return true
     if node is an Object with slot [[Element]] and node.[[namespace]] is "http://www.w3.org/1999/xhtml" and AttributeValue(node, "id") is name then return true
     return false
@@ -38,7 +38,7 @@ clause dom-window-nameditem: To determine the value of a named property _name_ i
 
 helper dom-window-nameditem: “the list of named objects of _window_ with the name _name_”
 
-  operation NamedObjectsOfTheWindow(window, name)
+  operation NamedObjectsOfTheWindow(window, name) -- [named-access-on-the-window-object/prose-5]
     let navigables = all navigable in DocumentTreeChildNavigables(window.[[associated Document]]) satisfying (TargetNameOfANavigable(navigable) is name)
     let elements = all node in Descendants(window.[[associated Document]]) satisfying (IsANamedElementOfTheWindow(node, name) is true)
     return #listConcat(navigables, elements)

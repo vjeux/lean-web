@@ -35,7 +35,7 @@ prose potentially-render-blocking: An element is potentially render-blocking if 
 
 helper implicitly-potentially-render-blocking: a `script` element that is a classic one and that the parser inserted without `async` or `defer` (§4.12.1), and a `style` element and a `link` to a style sheet that were created by their node document's parser (§4.2.6, §4.6.8.23)
 
-  operation IsImplicitlyPotentiallyRenderBlocking(element)
+  operation IsImplicitlyPotentiallyRenderBlocking(element) -- [link-type-stylesheet/prose-3, script-processing-model/prose-2, the-style-element/prose-23]
     if IsAnHTMLElementNamed(element, "style") is true then return WasCreatedByTheParserOf(element, element.[[node document]])
     if IsAnHTMLElementNamed(element, "link") is true and HasTheKeyword(AttributeValue(element, "rel"), "stylesheet") is true then return WasCreatedByTheParserOf(element, element.[[node document]])
     if IsAnHTMLElementNamed(element, "script") is false then return false
@@ -50,7 +50,7 @@ prose render-blocking: An element _el_ is render-blocking if _el_'s node documen
 
 prose render-blocked: A `Document` _document_ is render-blocked if both of the following are true:
 
-  operation IsRenderBlocked(document)
+  operation IsRenderBlocked(document) -- [render-blocking-mechanism/prose-1]
     if #isEmpty(document.[[render-blocking element set]]) and AllowsAddingRenderBlockingElements(document) is false then return false
     if CurrentHighResolutionTime(document.[[Realm]].[[GlobalObject]]) <= TheTimeoutOfRenderBlocking() then return true else return false
 
@@ -146,7 +146,7 @@ prose contributes-a-script-blocking-style-sheet: An element _el_ in the context 
 
 prose matches-the-environment: A string matches the environment of the user if it is the empty string, a string consisting of only ASCII whitespace, or is a media query list that matches the user's environment according to the definitions given in Media Queries.
 
-  operation MatchesTheEnvironment(string, document)
+  operation MatchesTheEnvironment(string, document) -- [processing-the-media-attribute/prose-2, the-style-element/prose-22]
     if string is null then return true
     if StripLeadingAndTrailingASCIIWhitespace(string) is "" then return true
     if IsAnASCIICaseInsensitiveMatch(StripLeadingAndTrailingASCIIWhitespace(string), "all") is true then return true

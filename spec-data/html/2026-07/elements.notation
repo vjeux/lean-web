@@ -106,25 +106,25 @@ helper elements-in-the-dom:element-interface: “If other applicable specificati
 
 prose form-associated-element: A number of the elements are form-associated elements, which means they can have a form owner.
 
-  operation IsAFormAssociatedElement(element)
+  operation IsAFormAssociatedElement(element) -- [categories/prose-2..10]
     if IsAnHTMLElementNamedOneOf(element, « "button", "fieldset", "input", "object", "output", "select", "textarea", "img" ») is true then return true
     return IsFormAssociatedCustomElement(element)
 
 prose category-listed: Listed elements
 
-  operation IsAListedElement(element)
+  operation IsAListedElement(element) -- [categories/prose-13..20, the-object-element/prose-5]
     if IsAnHTMLElementNamedOneOf(element, « "button", "fieldset", "input", "object", "output", "select", "textarea" ») is true then return true
     return IsFormAssociatedCustomElement(element)
 
 prose category-reset: Resettable elements
 
-  operation IsAResettableElement(element)
+  operation IsAResettableElement(element) -- [categories/prose-28..32]
     if IsAnHTMLElementNamedOneOf(element, « "input", "output", "select", "textarea" ») is true then return true
     return IsFormAssociatedCustomElement(element)
 
 helper form-associated-custom-element: “an autonomous custom element … whose custom element definition has form-associated set to true”
 
-  operation IsFormAssociatedCustomElement(element)
+  operation IsFormAssociatedCustomElement(element) -- [custom-elements-core-concepts/prose-51]
     if element is not an Object with slot [[HTMLElement]] then return false
     let definition = element.[[custom element definition]]
     if definition is null then return false

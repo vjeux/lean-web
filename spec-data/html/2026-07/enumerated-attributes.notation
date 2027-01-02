@@ -27,7 +27,7 @@ helper enumerated-attribute: “an attribute's value, a set of keyword/state map
 
 clause keywords-and-enumerated-attributes: To determine the state of an attribute, use the following steps:
 
-  operation StateOfAnEnumeratedAttribute(attribute, value)
+  operation StateOfAnEnumeratedAttribute(attribute, value) -- [empty-value-default, invalid-value-default, missing-value-default]
     if value is null then
       if attribute.[[missing value default]] is not ~none~ then return attribute.[[missing value default]]
       else return null
@@ -92,7 +92,7 @@ helper enumerated-attribute: the same with a keyword that is another one for a s
 
 helper enumerated-attribute: “is an enumerated attribute with the following keywords and states”, with the sentence about its defaults, for every such attribute of HTML (§2.5.4 to §2.5.9, §3.2.6, §4, §6, §16.3); null for an attribute that is no enumerated one. `element` is null for an attribute of a token. The keywords of `as` are the preload destinations and the module preload destinations (§4.6.8.13, §4.6.8.19), with the script-like ones of Fetch (§2.2.5). For a `preload` of no known value the text leaves the state open (§4.8.11.5), and it is the Metadata state here, which it suggests (docs/open-points.md)
 
-  operation TheEnumeratedAttribute(element, name)
+  operation TheEnumeratedAttribute(element, name) -- [referrer-policy-attribute, referrer-policy-attributes/prose-1]
     if name is "crossorigin" then return EnumeratedAttribute(name, « "anonymous", "use-credentials" », ~No CORS~, "anonymous", "anonymous")
     if name is "referrerpolicy" then return EnumeratedAttribute(name, « "", "no-referrer", "no-referrer-when-downgrade", "same-origin", "origin", "strict-origin", "origin-when-cross-origin", "strict-origin-when-cross-origin", "unsafe-url" », "", "", ~none~)
     if name is "loading" then return EnumeratedAttribute(name, « "lazy", "eager" », "eager", "eager", ~none~)

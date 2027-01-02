@@ -83,7 +83,7 @@ helper determining-the-target-of-an-event-handler: “an active document”: one
 
 clause determining-the-target-of-an-event-handler: To determine the target of an event handler, given an `EventTarget` object _eventTarget_ on which the event handler is exposed, and an event handler name _name_, the following steps are taken:
 
-  operation DetermineTheTargetOfAnEventHandler(eventTarget, name)
+  operation DetermineTheTargetOfAnEventHandler(eventTarget, name) -- [event-handler-target, event-handlers-on-elements,-document-objects,-and-window-objects/prose-1, frames/prose-1, prose-2, the-body-element/prose-38, prose-39]
     if IsAnHTMLElementNamedOneOf(eventTarget, « "body", "frameset" ») is false then return eventTarget
     if IsAnAttributeFromTheMixin("WindowEventHandlers", "HTMLBodyElement", name) is false and TheWindowReflectingBodyElementEventHandlerSet() does not contain name then return eventTarget
     if IsAnActiveDocument(eventTarget.[[node document]]) is false then return null
@@ -104,14 +104,14 @@ prose event-handler-content-attributes: An event handler content attribute is a 
 
 clause event-handler-attributes:event-handler-idl-attributes-2: The getter of an event handler IDL attribute with name _name_, when called, must run these steps:
 
-  operation TheValueOfAnEventHandlerIDLAttribute(name, thisObject): normal(anything) | throw
+  operation TheValueOfAnEventHandlerIDLAttribute(name, thisObject): normal(anything) | throw -- [event-handler-idl-attributes]
     let eventTarget = DetermineTheTargetOfAnEventHandler(thisObject, name)
     if eventTarget is null then return null
     return GetTheCurrentValueOfTheEventHandler(eventTarget, name)
 
 clause event-handler-attributes:event-handler-idl-attributes-3: The setter of an event handler IDL attribute with name _name_, when called, must run these steps:
 
-  operation SetAnEventHandlerIDLAttribute(name, thisObject, givenValue): normal(anything) | throw
+  operation SetAnEventHandlerIDLAttribute(name, thisObject, givenValue): normal(anything) | throw -- [event-handler-idl-attributes]
     let eventTarget = DetermineTheTargetOfAnEventHandler(thisObject, name)
     if eventTarget is null then return ~unused~
     if givenValue is null then perform DeactivateAnEventHandler(eventTarget, name)
@@ -143,7 +143,7 @@ clause erase-all-event-listeners-and-handlers: To erase all event listeners and 
 
 clause activate-an-event-handler: To activate an event handler given an `EventTarget` object _eventTarget_ and a string _name_ that is the name of an event handler, run these steps:
 
-  operation ActivateAnEventHandler(eventTarget, name)
+  operation ActivateAnEventHandler(eventTarget, name) -- [audiotracklist-and-videotracklist-objects/requirement-10, broadcasting-to-other-browsing-contexts/requirement-2, cue-events/requirement-1..3, event-handlers, event-handlers-on-elements,-document-objects,-and-window-objects/requirement-1..4, message-ports/requirement-3, navigation-interface/requirement-1, shared-workers-and-the-sharedworkerglobalscope-interface/requirement-1, the-abstractworker-mixin/requirement-1, the-closewatcher-interface/requirement-1, the-eventsource-interface/requirement-2, the-messageeventtarget-mixin/requirement-1, the-navigationhistoryentry-interface/requirement-1, the-workerglobalscope-common-interface/requirement-1]
     let handlerMap = eventTarget.[[event handler map]]
     let eventHandler = TheEventHandlerIn(handlerMap, name)
     if eventHandler.[[listener]] is not null then return ~unused~
@@ -202,7 +202,7 @@ prose dom-beforeunloadevent-returnvalue: On setting, the attribute must be set t
 
 clause getting-the-current-value-of-the-event-handler: When the user agent is to get the current value of the event handler given an `EventTarget` object _eventTarget_ and a string _name_ that is the name of an event handler, it must run these steps:
 
-  operation GetTheCurrentValueOfTheEventHandler(eventTarget, name)
+  operation GetTheCurrentValueOfTheEventHandler(eventTarget, name) -- [event-handler-attributes/prose-8, prose-9]
     let handlerMap = eventTarget.[[event handler map]]
     let eventHandler = TheEventHandlerIn(handlerMap, name)
     if eventHandler.[[value]] is an internal raw uncompiled handler then

@@ -1,0 +1,181 @@
+# The words of §2.3.5 on dates and times. What “returns nothing” gives ~failure~, and so does what “fails”.
+
+[line]
+let component = ParseAMonthComponent(input, position); if component is ~failure~ then return ~failure~ else let year = component[0]; let month = component[1]
+  Parse a month component to obtain _year_ and _month_. If this returns nothing, then fail.
+let digits = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position); if CodePointLength(digits) < 4 then return ~failure~ else let year = IntegerRepresentedBy(digits, 10)
+  Collect a sequence of code points that are ASCII digits from _input_ given _position_. If the collected sequence is not at least four characters long, then fail. Otherwise, interpret the resulting sequence as a base-ten integer. Let _year_ be that number.
+if not year > 0 then return ~failure~
+  If _year_ is not a number greater than zero, then fail.
+if IsPastTheEnd(position, input) is true or CodePointAtPosition(position) is not <U+002D HYPHEN-MINUS> then return ~failure~ else perform AdvanceThePosition(position, 1)
+  If _position_ is beyond the end of _input_ or if the character at _position_ is not a U+002D HYPHEN-MINUS character, then fail. Otherwise, move _position_ forwards one character.
+let digits = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position); if CodePointLength(digits) is not 2 then return ~failure~ else let month = IntegerRepresentedBy(digits, 10)
+  Collect a sequence of code points that are ASCII digits from _input_ given _position_. If the collected sequence is not exactly two characters long, then fail. Otherwise, interpret the resulting sequence as a base-ten integer. Let _month_ be that number.
+if not (1 <= month and month <= 12) then return ~failure~
+  If _month_ is not a number in the range 1 ≤ _month_ ≤ 12, then fail.
+let component = ParseADateComponent(input, position); if component is ~failure~ then return ~failure~ else let (year, month, day) = component
+  Parse a date component to obtain _year_, _month_, and _day_. If this returns nothing, then fail.
+let date = date { [[year]]: year, [[month]]: month, [[day]]: day }
+  Let _date_ be the date with year _year_, month _month_, and day _day_.
+let maxday = NumberOfDaysInMonth(month, year)
+  Let _maxday_ be the number of days in month _month_ of year _year_.
+let digits = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position); if CodePointLength(digits) is not 2 then return ~failure~ else let day = IntegerRepresentedBy(digits, 10)
+  Collect a sequence of code points that are ASCII digits from _input_ given _position_. If the collected sequence is not exactly two characters long, then fail. Otherwise, interpret the resulting sequence as a base-ten integer. Let _day_ be that number.
+if not (1 <= day and day <= maxday) then return ~failure~
+  If _day_ is not a number in the range 1 ≤ _day_ ≤ _maxday_, then fail.
+let component = ParseAYearlessDateComponent(input, position); if component is ~failure~ then return ~failure~ else let month = component[0]; let day = component[1]
+  Parse a yearless date component to obtain _month_ and _day_. If this returns nothing, then fail.
+let hyphens = CollectASequenceOfCodePoints(OneOf(« <U+002D HYPHEN-MINUS> »), input, position); if CodePointLength(hyphens) is not one of (0, 2) then return ~failure~
+  Collect a sequence of code points that are U+002D HYPHEN-MINUS characters (-) from _input_ given _position_. If the collected sequence is not exactly zero or two characters long, then fail.
+let maxday = NumberOfDaysInMonth(month, 4)
+  Let _maxday_ be the number of days in month _month_ of any arbitrary leap year (e.g. 4 or 2000).
+let component = ParseATimeComponent(input, position); if component is ~failure~ then return ~failure~ else let (hour, minute, second) = component
+  Parse a time component to obtain _hour_, _minute_, and _second_. If this returns nothing, then fail.
+let time = time { [[hour]]: hour, [[minute]]: minute, [[second]]: second }
+  Let _time_ be the time with hour _hour_, minute _minute_, and second _second_.
+let digits = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position); if CodePointLength(digits) is not 2 then return ~failure~ else let hour = IntegerRepresentedBy(digits, 10)
+  Collect a sequence of code points that are ASCII digits from _input_ given _position_. If the collected sequence is not exactly two characters long, then fail. Otherwise, interpret the resulting sequence as a base-ten integer. Let _hour_ be that number.
+if not (0 <= hour and hour <= 23) then return ~failure~
+  If _hour_ is not a number in the range 0 ≤ _hour_ ≤ 23, then fail.
+if IsPastTheEnd(position, input) is true or CodePointAtPosition(position) is not <U+003A COLON> then return ~failure~ else perform AdvanceThePosition(position, 1)
+  If _position_ is beyond the end of _input_ or if the character at _position_ is not a U+003A COLON character, then fail. Otherwise, move _position_ forwards one character.
+let digits = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position); if CodePointLength(digits) is not 2 then return ~failure~ else let minute = IntegerRepresentedBy(digits, 10)
+  Collect a sequence of code points that are ASCII digits from _input_ given _position_. If the collected sequence is not exactly two characters long, then fail. Otherwise, interpret the resulting sequence as a base-ten integer. Let _minute_ be that number.
+if not (0 <= minute and minute <= 59) then return ~failure~
+  If _minute_ is not a number in the range 0 ≤ _minute_ ≤ 59, then fail.
+perform AdvanceThePosition(position, 1)
+  Advance _position_ to the next character in _input_.
+if AreTheNextTwoCodePointsASCIIDigits(position, input) is false then return ~failure~
+  If _position_ is beyond the end of _input_, or at the last character in _input_, or if the next two characters in _input_ starting at _position_ are not both ASCII digits, then fail.
+let digits = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit", <U+002E FULL STOP> »), input, position); if CanBeSecondsWithAFraction(digits) is false then return ~failure~ else set second = TheNumberInBaseTen(digits)
+  Collect a sequence of code points that are either ASCII digits or U+002E FULL STOP characters from _input_ given _position_. If the collected sequence is three characters long, or if it is longer than three characters long and the third character is not a U+002E FULL STOP character, or if it has more than one U+002E FULL STOP character, then fail. Otherwise, interpret the resulting sequence as a base-ten number (possibly with a fractional part). Set _second_ to that number.
+if not (0 <= second and second < 60) then return ~failure~
+  If _second_ is not a number in the range 0 ≤ _second_ < 60, then fail.
+if IsPastTheEnd(position, input) is true or CodePointAtPosition(position) is not one of (<U+0054 LATIN CAPITAL LETTER T>, <U+0020 SPACE>) then return ~failure~ else perform AdvanceThePosition(position, 1)
+  If _position_ is beyond the end of _input_ or if the character at _position_ is neither a U+0054 LATIN CAPITAL LETTER T character (T) nor a U+0020 SPACE character, then fail. Otherwise, move _position_ forwards one character.
+let component = ParseATimeZoneOffsetComponent(input, position); if component is ~failure~ then return ~failure~ else let timezoneHours = component[0]; let timezoneMinutes = component[1]
+  Parse a time-zone offset component to obtain _timezoneHours_ and _timezoneMinutes_. If this returns nothing, then fail.
+return time-zone offset { [[hours]]: timezoneHours, [[minutes]]: timezoneMinutes }
+  Return the time-zone offset that is _timezoneHours_ hours and _timezoneMinutes_ minutes from UTC.
+if TheCharacterAt(position, input) is <U+005A LATIN CAPITAL LETTER Z> then
+  If the character at _position_ is a U+005A LATIN CAPITAL LETTER Z character (Z):
+else if TheCharacterAt(position, input) is one of (<U+002B PLUS SIGN>, <U+002D HYPHEN-MINUS>) then
+  Otherwise, if the character at _position_ is either a U+002B PLUS SIGN (+) or a U+002D HYPHEN-MINUS (-):
+if CodePointAtPosition(position) is <U+002B PLUS SIGN> then let sign = "positive" else let sign = "negative"
+  If the character at _position_ is a U+002B PLUS SIGN (+), let _sign_ be *"positive"*. Otherwise, it's a U+002D HYPHEN-MINUS (-); let _sign_ be *"negative"*.
+let s = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position)
+  Collect a sequence of code points that are ASCII digits from _input_ given _position_. Let _s_ be the collected sequence.
+if CodePointLength(s) is 2 then
+  If _s_ is exactly two characters long:
+let timezoneHours = IntegerRepresentedBy(s, 10)
+  Interpret _s_ as a base-ten integer. Let _timezoneHours_ be that number.
+let digits = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position); if CodePointLength(digits) is not 2 then return ~failure~ else let timezoneMinutes = IntegerRepresentedBy(digits, 10)
+  Collect a sequence of code points that are ASCII digits from _input_ given _position_. If the collected sequence is not exactly two characters long, then fail. Otherwise, interpret the resulting sequence as a base-ten integer. Let _timezoneMinutes_ be that number.
+else if CodePointLength(s) is 4 then
+  If _s_ is exactly four characters long:
+let timezoneHours = IntegerRepresentedBy(CodePointsFromTo(s, 0, 2), 10)
+  Interpret the first two characters of _s_ as a base-ten integer. Let _timezoneHours_ be that number.
+let timezoneMinutes = IntegerRepresentedBy(CodePointsFromTo(s, 2, 4), 10)
+  Interpret the last two characters of _s_ as a base-ten integer. Let _timezoneMinutes_ be that number.
+if not (0 <= timezoneHours and timezoneHours <= 23) then return ~failure~
+  If _timezoneHours_ is not a number in the range 0 ≤ _timezoneHours_ ≤ 23, then fail.
+if not (0 <= timezoneMinutes and timezoneMinutes <= 59) then return ~failure~
+  If _timezoneMinutes_ is not a number in the range 0 ≤ _timezoneMinutes_ ≤ 59, then fail.
+let time = TheMomentInUTC(year, month, day, hour - timezoneHours, minute - timezoneMinutes, second)
+  Let _time_ be the moment in time at year _year_, month _month_, day _day_, hours _hour_, minute _minute_, second _second_, subtracting _timezoneHours_ hours and _timezoneMinutes_ minutes. That moment in time is a moment in the UTC time zone.
+let timezone = time-zone offset { [[hours]]: timezoneHours, [[minutes]]: timezoneMinutes }
+  Let _timezone_ be _timezoneHours_ hours and _timezoneMinutes_ minutes from UTC.
+if IsPastTheEnd(position, input) is true or CodePointAtPosition(position) is not <U+0057 LATIN CAPITAL LETTER W> then return ~failure~ else perform AdvanceThePosition(position, 1)
+  If _position_ is beyond the end of _input_ or if the character at _position_ is not a U+0057 LATIN CAPITAL LETTER W character (W), then fail. Otherwise, move _position_ forwards one character.
+let digits = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position); if CodePointLength(digits) is not 2 then return ~failure~ else let week = IntegerRepresentedBy(digits, 10)
+  Collect a sequence of code points that are ASCII digits from _input_ given _position_. If the collected sequence is not exactly two characters long, then fail. Otherwise, interpret the resulting sequence as a base-ten integer. Let _week_ be that number.
+let maxweek = WeekNumberOfTheLastDay(year)
+  Let _maxweek_ be the week number of the last day of year _year_.
+if not (1 <= week and week <= maxweek) then return ~failure~
+  If _week_ is not a number in the range 1 ≤ _week_ ≤ _maxweek_, then fail.
+return « year, week »
+  Return the week-year number _year_ and the week number _week_.
+let months = 0; let seconds = 0; let componentCount = 0
+  Let _months_, _seconds_, and _componentCount_ all be zero.
+let MDisambiguator = ~minutes~
+  Let _MDisambiguator_ be minutes.
+if CodePointAtPosition(position, input) is <U+0050 LATIN CAPITAL LETTER P> then perform AdvanceThePosition(position, 1); set MDisambiguator = ~months~; perform SkipASCIIWhitespace(input, position)
+  If the character in _input_ pointed to by _position_ is a U+0050 LATIN CAPITAL LETTER P character, then advance _position_ to the next character, set _MDisambiguator_ to months, and skip ASCII whitespace within _input_ given _position_.
+let units = undefined
+  Let _units_ be undefined. It will be assigned one of the following values: years, months, weeks, days, hours, minutes, and seconds.
+let nextCharacter = undefined
+  Let _nextCharacter_ be undefined. It is used to process characters from the _input_.
+if CodePointAtPosition(position, input) is <U+0054 LATIN CAPITAL LETTER T> then perform AdvanceThePosition(position, 1); set MDisambiguator = ~minutes~; perform SkipASCIIWhitespace(input, position); continue
+  If the character in _input_ pointed to by _position_ is a U+0054 LATIN CAPITAL LETTER T character, then advance _position_ to the next character, set _MDisambiguator_ to minutes, skip ASCII whitespace within _input_ given _position_, and continue.
+if nextCharacter is <U+002E FULL STOP> then let N = 0 else if IsAnASCIIDigit(nextCharacter) is true then let N = IntegerRepresentedBy(CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position), 10) else return ~failure~
+  If _nextCharacter_ is a U+002E FULL STOP character (.), then let _N_ be 0. (Do not advance _position_. That is taken care of below.) Otherwise, if _nextCharacter_ is an ASCII digit, then collect a sequence of code points that are ASCII digits from _input_ given _position_, interpret the resulting sequence as a base-ten integer, and let _N_ be that number. Otherwise, _nextCharacter_ is not part of a number; fail.
+set nextCharacter = CodePointAtPosition(position, input); perform AdvanceThePosition(position, 1)
+  Set _nextCharacter_ to the character in _input_ pointed to by _position_, and this time advance _position_ to the next character. (If _nextCharacter_ was a U+002E FULL STOP character (.) before, it will still be that character this time.)
+let s = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), input, position)
+  Collect a sequence of code points that are ASCII digits from _input_ given _position_. Let _s_ be the resulting sequence.
+let fraction = IntegerRepresentedBy(s, 10) / 10 ^ length
+  Let _fraction_ be the result of interpreting _s_ as a base-ten integer, and then dividing that number by 10<sup>_length_</sup>.
+if nextCharacter is not one of (<U+0053 LATIN CAPITAL LETTER S>, <U+0073 LATIN SMALL LETTER S>) then return ~failure~
+  If _nextCharacter_ is neither a U+0053 LATIN CAPITAL LETTER S character nor a U+0073 LATIN SMALL LETTER S character, then fail.
+set units = ~seconds~
+  Set _units_ to seconds.
+if IsASCIIWhitespace(nextCharacter) is true then perform SkipASCIIWhitespace(input, position); set nextCharacter = TheCharacterAt(position, input); perform AdvanceThePosition(position, 1)
+  If _nextCharacter_ is ASCII whitespace, then skip ASCII whitespace within _input_ given _position_, set _nextCharacter_ to the character in _input_ pointed to by _position_, and advance _position_ to the next character.
+if units is ~years~ then set multiplier = multiplier * 12; set units = ~months~
+  If _units_ is years, multiply _multiplier_ by 12 and set _units_ to months.
+if units is ~weeks~ then set multiplier = multiplier * 7; set units = ~days~
+  If _units_ is weeks, multiply _multiplier_ by 7 and set _units_ to days.
+if units is ~days~ then set multiplier = multiplier * 24; set units = ~hours~
+  If _units_ is days, multiply _multiplier_ by 24 and set _units_ to hours.
+if units is ~hours~ then set multiplier = multiplier * 60; set units = ~minutes~
+  If _units_ is hours, multiply _multiplier_ by 60 and set _units_ to minutes.
+if units is ~minutes~ then set multiplier = multiplier * 60; set units = ~seconds~
+  If _units_ is minutes, multiply _multiplier_ by 60 and set _units_ to seconds.
+set seconds = seconds + N * multiplier
+  Forcibly, _units_ is now seconds. Add the product of _N_ and _multiplier_ to _seconds_.
+return duration { [[seconds]]: seconds }
+  Return the duration consisting of _seconds_ seconds.
+let startPosition = position.[[index]]
+  Set _startPosition_ to the same position as _position_.
+let datePresent = true; let timePresent = true
+  Set the _datePresent_ and _timePresent_ flags to true.
+let component = ParseADateComponent(input, position); if component is ~failure~ then set datePresent = false else let (year, month, day) = component
+  Parse a date component to obtain _year_, _month_, and _day_. If this fails, then set the _datePresent_ flag to false.
+if timePresent is true then let component = ParseATimeComponent(input, position); if component is ~failure~ then return ~failure~ else let (hour, minute, second) = component
+  If the _timePresent_ flag is true, then parse a time component to obtain _hour_, _minute_, and _second_. If this returns nothing, then fail.
+if datePresent is true and timePresent is true and IsPastTheEnd(position, input) is true then return ~failure~
+  If the _datePresent_ and _timePresent_ flags are both true, but _position_ is beyond the end of _input_, then fail.
+if datePresent is true and timePresent is true then let component = ParseATimeZoneOffsetComponent(input, position); if component is ~failure~ then return ~failure~ else let timezoneHours = component[0]; let timezoneMinutes = component[1]
+  If the _datePresent_ and _timePresent_ flags are both true, parse a time-zone offset component to obtain _timezoneHours_ and _timezoneMinutes_. If this returns nothing, then fail.
+if nextCharacter is one of (<U+0059 LATIN CAPITAL LETTER Y>, <U+0079 LATIN SMALL LETTER Y>) then set units = ~years~; set MDisambiguator = ~months~
+  If _nextCharacter_ is a U+0059 LATIN CAPITAL LETTER Y character, or a U+0079 LATIN SMALL LETTER Y character, set _units_ to years and set _MDisambiguator_ to months.
+else if nextCharacter is one of (<U+004D LATIN CAPITAL LETTER M>, <U+006D LATIN SMALL LETTER M>) and MDisambiguator is ~months~ then set units = ~months~
+  If _nextCharacter_ is a U+004D LATIN CAPITAL LETTER M character or a U+006D LATIN SMALL LETTER M character, and _MDisambiguator_ is months, then set _units_ to months.
+else if nextCharacter is one of (<U+0057 LATIN CAPITAL LETTER W>, <U+0077 LATIN SMALL LETTER W>) then set units = ~weeks~; set MDisambiguator = ~minutes~
+  If _nextCharacter_ is a U+0057 LATIN CAPITAL LETTER W character or a U+0077 LATIN SMALL LETTER W character, set _units_ to weeks and set _MDisambiguator_ to minutes.
+else if nextCharacter is one of (<U+0044 LATIN CAPITAL LETTER D>, <U+0064 LATIN SMALL LETTER D>) then set units = ~days~; set MDisambiguator = ~minutes~
+  If _nextCharacter_ is a U+0044 LATIN CAPITAL LETTER D character or a U+0064 LATIN SMALL LETTER D character, set _units_ to days and set _MDisambiguator_ to minutes.
+else if nextCharacter is one of (<U+0048 LATIN CAPITAL LETTER H>, <U+0068 LATIN SMALL LETTER H>) then set units = ~hours~; set MDisambiguator = ~minutes~
+  If _nextCharacter_ is a U+0048 LATIN CAPITAL LETTER H character or a U+0068 LATIN SMALL LETTER H character, set _units_ to hours and set _MDisambiguator_ to minutes.
+else if nextCharacter is one of (<U+004D LATIN CAPITAL LETTER M>, <U+006D LATIN SMALL LETTER M>) and MDisambiguator is ~minutes~ then set units = ~minutes~
+  If _nextCharacter_ is a U+004D LATIN CAPITAL LETTER M character or a U+006D LATIN SMALL LETTER M character, and _MDisambiguator_ is minutes, then set _units_ to minutes.
+else if nextCharacter is one of (<U+0053 LATIN CAPITAL LETTER S>, <U+0073 LATIN SMALL LETTER S>) then set units = ~seconds~; set MDisambiguator = ~minutes~
+  If _nextCharacter_ is a U+0053 LATIN CAPITAL LETTER S character or a U+0073 LATIN SMALL LETTER S character, set _units_ to seconds and set _MDisambiguator_ to minutes.
+else return ~failure~
+  Otherwise, if _nextCharacter_ is none of the above characters, then fail.
+if units is ~months~ then set months = months + N * multiplier
+  If _units_ is months, add the product of _N_ and _multiplier_ to _months_.
+else
+  Otherwise:
+if datePresent is true and TheCharacterAt(position, input) is one of (<U+0054 LATIN CAPITAL LETTER T>, <U+0020 SPACE>) then perform AdvanceThePosition(position, 1)
+  If _datePresent_ is true, and _position_ is not beyond the end of _input_, and the character at _position_ is either a U+0054 LATIN CAPITAL LETTER T character (T) or a U+0020 SPACE character, then advance _position_ to the next character in _input_.
+else if datePresent is true then set timePresent = false
+  Otherwise, if _datePresent_ is true, and either _position_ is beyond the end of _input_ or the character at _position_ is neither a U+0054 LATIN CAPITAL LETTER T character (T) nor a U+0020 SPACE character, then set _timePresent_ to false.
+else if datePresent is false then set position.[[index]] = startPosition
+  Otherwise, if _datePresent_ is false, set _position_ back to the same position as _startPosition_.
+if datePresent is true and timePresent is false then return date { [[year]]: year, [[month]]: month, [[day]]: day }
+  If the _datePresent_ flag is true and the _timePresent_ flag is false, then let _date_ be the date with year _year_, month _month_, and day _day_, and return _date_.
+else if timePresent is true and datePresent is false then return time { [[hour]]: hour, [[minute]]: minute, [[second]]: second }
+  Otherwise, if the _timePresent_ flag is true and the _datePresent_ flag is false, then let _time_ be the time with hour _hour_, minute _minute_, and second _second_, and return _time_.
+else return « TheMomentInUTC(year, month, day, hour - timezoneHours, minute - timezoneMinutes, second), time-zone offset { [[hours]]: timezoneHours, [[minutes]]: timezoneMinutes } »
+  Otherwise, let _time_ be the moment in time at year _year_, month _month_, day _day_, hours _hour_, minute _minute_, second _second_, subtracting _timezoneHours_ hours and _timezoneMinutes_ minutes, that moment in time being a moment in the UTC time zone; let _timezone_ be _timezoneHours_ hours and _timezoneMinutes_ minutes from UTC; and return _time_ and _timezone_.

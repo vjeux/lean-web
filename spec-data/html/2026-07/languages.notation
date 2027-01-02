@@ -169,7 +169,7 @@ clause directionality-of-the-attribute: The directionality of an attribute of an
 
 prose directionality-capable-attribute: The following attributes are directionality-capable attributes:
 
-  operation IsADirectionalityCapableAttribute(attribute)
+  operation IsADirectionalityCapableAttribute(attribute) -- [the-dir-attribute/prose-3..7]
     let element = attribute.[[element]]; let name = attribute.[[local name]]
     if attribute.[[namespace]] is not null then return false
     if name is "title" then return true

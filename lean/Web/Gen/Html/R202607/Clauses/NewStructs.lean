@@ -119,6 +119,13 @@ def «a new custom element reactions stack» : Alg :=
               (.lit (.bool false))] [],
         .return_ 0x04 (.var n%"given")] }
 
+def «a new date» : Alg :=
+  { id := n%"a new date",
+    clause := n%"concept-date",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.var n%"given")] }
+
 def «a new document load timing info» : Alg :=
   { id := n%"a new document load timing info",
     clause := n%"document-load-timing-info",
@@ -191,6 +198,13 @@ def «a new document state» : Alg :=
         .if_ 0x01 (.not (.hasField (.var n%"given") n%"navigable target name"))
           [.set 0x0100 (.field (.var n%"given") n%"navigable target name") (.lit (.string u%""))] [],
         .return_ 0x02 (.var n%"given")] }
+
+def «a new duration» : Alg :=
+  { id := n%"a new duration",
+    clause := n%"concept-duration",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.var n%"given")] }
 
 def «a new enumerated attribute» : Alg :=
   { id := n%"a new enumerated attribute",
@@ -444,5 +458,19 @@ def «a new speculation rules parse result» : Alg :=
         .if_ 0x02 (.not (.hasField (.var n%"given") n%"error to rethrow"))
           [.set 0x0200 (.field (.var n%"given") n%"error to rethrow") (.lit .null)] [],
         .return_ 0x03 (.var n%"given")] }
+
+def «a new time» : Alg :=
+  { id := n%"a new time",
+    clause := n%"concept-time",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.var n%"given")] }
+
+def «a new time-zone offset» : Alg :=
+  { id := n%"a new time-zone offset",
+    clause := n%"concept-timezone",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.var n%"given")] }
 
 end Web.Gen.Html.R202607

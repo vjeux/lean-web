@@ -17,7 +17,7 @@ helper dom-trees:concept-node-insert-ext: these steps, and what the sections of 
 
 prose html-element-insertion-steps: An HTML element can have specific HTML element insertion steps, HTML element post-connection steps, HTML element removing steps, and HTML element moving steps all defined for the element's local name.
 
-  operation HTMLElementInsertionSteps(insertedNode)
+  operation HTMLElementInsertionSteps(insertedNode) -- [the-option-element/prose-27]
     perform ItIsInAnotherTree(insertedNode)
     if IsConnected(insertedNode) is true then perform AnElementWithAnIDComesOrGoes(insertedNode, Root(insertedNode))
     if IsAnHTMLElementNamedOneOf(insertedNode, « "a", "area" ») is true then perform InsertionStepsOfAHyperlinkElement(insertedNode)
@@ -64,7 +64,7 @@ helper dom-trees:concept-node-remove-ext: the DOM Standard gives the removing st
 
 prose html-element-removing-steps: An HTML element can have specific HTML element insertion steps, HTML element post-connection steps, HTML element removing steps, and HTML element moving steps all defined for the element's local name.
 
-  operation HTMLElementRemovingSteps(removedNode, isSubtreeRoot, oldAncestor)
+  operation HTMLElementRemovingSteps(removedNode, isSubtreeRoot, oldAncestor) -- [frames/prose-3, the-iframe-element/prose-37, the-option-element/prose-28]
     if IsAnHTMLElementNamedOneOf(removedNode, « "a", "area" ») is true then perform RemovingStepsOfAHyperlinkElement(removedNode, isSubtreeRoot, oldAncestor)
     else if IsAnHTMLElementNamed(removedNode, "source") is true then perform RemovingStepsOfASourceElement(removedNode, isSubtreeRoot, oldAncestor)
     else if IsAnHTMLElementNamed(removedNode, "img") is true then perform RemovingStepsOfAnImgElement(removedNode, oldAncestor, isSubtreeRoot)
@@ -93,7 +93,7 @@ helper dom-trees:concept-node-move-ext: the DOM Standard gives the moving steps 
 
 prose html-element-moving-steps: An HTML element can have specific HTML element insertion steps, HTML element post-connection steps, HTML element removing steps, and HTML element moving steps all defined for the element's local name.
 
-  operation HTMLElementMovingSteps(movedNode, isSubtreeRoot, oldAncestor)
+  operation HTMLElementMovingSteps(movedNode, isSubtreeRoot, oldAncestor) -- [the-option-element/prose-29]
     if IsAnHTMLElementNamedOneOf(movedNode, « "a", "area" ») is true then perform ConsiderSpeculativeLoads(movedNode.[[node document]])
     else if IsAnHTMLElementNamed(movedNode, "source") is true then perform RemovingStepsOfASourceElement(movedNode, isSubtreeRoot, oldAncestor)
     else if IsAnHTMLElementNamed(movedNode, "img") is true then perform RemovingStepsOfAnImgElement(movedNode, oldAncestor, isSubtreeRoot)
@@ -102,7 +102,7 @@ prose html-element-moving-steps: An HTML element can have specific HTML element 
 
 helper children-changed-steps: the children changed steps of `script` (§4.12.1.1), `textarea` (§4.10.11) and `style` elements (§4.2.6)
 
-  operation children changed steps of html(node)
+  operation children changed steps of html(node) -- [the-style-element/prose-26]
     if IsAnHTMLElementNamed(node, "script") is true and IsConnected(node) is true then perform PostConnectionStepsOfAScriptElement(node)
     if IsAnHTMLElementNamed(node, "textarea") is true and node.[[dirty value flag]] is false then perform SetTheRelevantValue(node, ChildTextContent(node))
     if IsAnHTMLElementNamed(node, "style") is true and IsOnAStackOfOpenElements(node) is false then perform UpdateAStyleBlock(node)
@@ -124,7 +124,7 @@ helper template-adopting-steps: only templates have adopting steps
 
 helper the-template-element:concept-node-clone-ext: the cloning steps of `template` (§4.12.3), `input` (§4.10.5), `textarea` (§4.10.11) and `script` elements (§4.12.1.1)
 
-  operation cloning steps of html(node, copy, subtree)
+  operation cloning steps of html(node, copy, subtree) -- [script-processing-model/prose-3, the-input-element/prose-82, the-textarea-element/prose-35]
     if IsAnHTMLElementNamed(node, "template") is true then perform ? CloningStepsForTemplateElements(node, copy, subtree)
     if IsAnHTMLElementNamed(node, "input") is true then
       set copy.[[value]] = node.[[value]]; set copy.[[dirty value flag]] = node.[[dirty value flag]]
@@ -204,7 +204,7 @@ clause ensure-details-exclusivity-by-closing-the-given-element-if-needed: To ens
 
 helper details-name-group: The details name group that contains a `details` element _a_ also contains all the other `details` elements _b_ that fulfill all of the following conditions: “in tree order”, and without the element itself
 
-  operation TheOthersOfTheDetailsNameGroup(element)
+  operation TheOthersOfTheDetailsNameGroup(element) -- [the-details-element/prose-23]
     return all other in InclusiveDescendants(Root(element)) satisfying (other is not element and IsAnHTMLElementNamed(other, "details") is true and AttributeValue(other, "name") is AttributeValue(element, "name"))
 
 clause the-dialog-element:the-dialog-element-24: The `dialog` HTML element insertion steps, given _insertedNode_, are:

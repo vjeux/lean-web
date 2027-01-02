@@ -621,11 +621,15 @@ $a[3]
   U+002D HYPHEN-MINUS
   U+002D HYPHEN-MINUS (-)
   a U+002D HYPHEN-MINUS character (-)
+<U+002E (.)>
+  U+002E (.)
 <U+002F (/)>
   U+002F (/)
 <U+002F SOLIDUS>
   U+002F SOLIDUS
   U+002F SOLIDUS (/)
+<U+003A (:)>
+  U+003A (:)
 <U+003B SEMICOLON>
   U+003B SEMICOLON (;)
 <U+003C LESS-THAN SIGN>
@@ -731,7 +735,12 @@ ChildTextContent($a)
 ClearKeptObjects()
   ⟦ClearKeptObjects⟧(ecma262#sec-clear-kept-objects)()
 CodePointAtPosition($a)
+  the character at $a
   the character indicated by $a
+CodePointAtPosition($b, $a)
+  the character in $a pointed to by $b
+CodePointLength($a)
+  the number of characters in $a
 CollectTagsFromSpeculativeLoadCandidates($a)
   the result of ⟦collecting tags from speculative load candidates⟧(#collect-tags-from-speculative-load-candidates) given $a
 ComputeASpeculativeLoadReferrerPolicy($a, $b)
@@ -1554,6 +1563,8 @@ $a is not $b
   $a is not $b
   $a is not equal to $b
   $a is not set to $b
+$a is not 0
+  $a is not zero
 $a is not a $b
   $a is not $b
 $a is not an Object with slot [[Document]]
@@ -1809,7 +1820,10 @@ IsFullyActive($a) is true
   $a is ⟦fully active⟧(#fully-active)
 IsInTheSpecialCategory($a) is true
   $a is in the ⟦special⟧(#special) category
+IsPastTheEnd($a, $b) is false
+  $a is not beyond the end of $b
 IsPastTheEnd($a, $b) is true
+  $a is beyond the end of $b
   $a is past the end of $b
 IsPotentiallyRenderBlocking($a) is true
   $a is ⟦potentially render-blocking⟧(#potentially-render-blocking)
@@ -1892,6 +1906,7 @@ $a; $b; $c; $d
 $a; set $b = $d; set $c = $d; $e
   $a, set $b and $c to $d, and $e
 break
+  break
   ⟦break⟧(infra#iteration-break)
 continue
   ⟦continue⟧(infra#iteration-continue)
@@ -1932,6 +1947,8 @@ perform AddToSet($a, $b)
   ⟦append⟧(infra#set-append) $a to $b
 perform AdjustMathMLAttributes($a)
   ⟦adjust MathML attributes⟧(#adjust-mathml-attributes) for $a
+perform AdvanceThePosition($a, 1)
+  advance $a to the next character
 perform BlockRendering($a)
   ⟦block rendering⟧(#block-rendering) on $a
 perform CancelAndDiscard($a, $b)
@@ -2086,6 +2103,7 @@ return ThrowCompletion(NewDOMException("SyntaxError"))
 return ~error~
   return an error
 return ~failure~
+  fail
   return failure
 return ~unused~
   abort these steps
@@ -2099,6 +2117,8 @@ set $a = $b
   set $a to $b
 set $a = $c; set $b = $c; set $d = $f; set $e = $f
   set $a and $b to $c and set $d and $e to $f
+set $a = - $a
+  negate $a
 set $a = true
   set $a
 set $a.[[skip-when-determining-incumbent counter]] = SkipWhenDeterminingIncumbentCounterOf($a) + 1
@@ -2307,12 +2327,30 @@ else if $a is an Object with slot [[Text]] or $a is an Object with slot [[Commen
   Otherwise, if $a ⟦implements⟧(webidl#implements) ⟦`Text`⟧(dom#interface-text) or ⟦`Comment`⟧(dom#interface-comment), set $b to $a's ⟦parent element⟧(dom#parent-element).
 else if $a is an Object with slot [[VideoFrame]] then
   ↪ ⟦`VideoFrame`⟧(webcodecs#videoframe-interface) {$a is not named}
+else if $a is false then set $b.[[index]] = $c
+  Otherwise, if $a is false, set $b back to the same position as $c.
 else if $a is not "*" then
   Otherwise, if $a is not a single U+002A ASTERISK character (*):
 else if $a is not an ordinary object and IsTheObjectPrototypeOfARealm($a) is false then return ThrowCompletion(NewDOMException("DataCloneError"))
   Otherwise, if $a is an exotic object and $a is not the ⟦%Object.prototype%⟧(ecma262#sec-properties-of-the-object-prototype-object) intrinsic object associated with any ⟦realm⟧(ecma262#sec-code-realms), then throw a ⟦*"DataCloneError"*⟧(webidl#datacloneerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 else if $a is not null then return TheFirstElementWithTheIDThatImplements($b, $a, $c)
   Otherwise, if $a is not null, return the first element _candidate_, in ⟦tree order⟧(dom#concept-tree-order), that meets the following criteria: • _candidate_'s ⟦root⟧(dom#concept-tree-root) is the same as $b's ⟦root⟧(dom#concept-tree-root); • _candidate_'s ⟦ID⟧(dom#concept-id) is $a; and • _candidate_ ⟦implements⟧(webidl#implements) $c. If no such element exists, then return null.
+else if $a is one of (<U+0044 LATIN CAPITAL LETTER D>, <U+0064 LATIN SMALL LETTER D>) then set $b = ~days~; set $c = ~minutes~
+  If $a is a U+0044 LATIN CAPITAL LETTER D character or a U+0064 LATIN SMALL LETTER D character, set $b to days and set $c to minutes.
+else if $a is one of (<U+0048 LATIN CAPITAL LETTER H>, <U+0068 LATIN SMALL LETTER H>) then set $b = ~hours~; set $c = ~minutes~
+  If $a is a U+0048 LATIN CAPITAL LETTER H character or a U+0068 LATIN SMALL LETTER H character, set $b to hours and set $c to minutes.
+else if $a is one of (<U+004D LATIN CAPITAL LETTER M>, <U+006D LATIN SMALL LETTER M>) and $b is ~minutes~ then set $c = ~minutes~
+  If $a is a U+004D LATIN CAPITAL LETTER M character or a U+006D LATIN SMALL LETTER M character, and $b is minutes, then set $c to minutes.
+else if $a is one of (<U+004D LATIN CAPITAL LETTER M>, <U+006D LATIN SMALL LETTER M>) and $b is ~months~ then set $c = ~months~
+  If $a is a U+004D LATIN CAPITAL LETTER M character or a U+006D LATIN SMALL LETTER M character, and $b is months, then set $c to months.
+else if $a is one of (<U+0053 LATIN CAPITAL LETTER S>, <U+0073 LATIN SMALL LETTER S>) then set $b = ~seconds~; set $c = ~minutes~
+  If $a is a U+0053 LATIN CAPITAL LETTER S character or a U+0073 LATIN SMALL LETTER S character, set $b to seconds and set $c to minutes.
+else if $a is one of (<U+0057 LATIN CAPITAL LETTER W>, <U+0077 LATIN SMALL LETTER W>) then set $b = ~weeks~; set $c = ~minutes~
+  If $a is a U+0057 LATIN CAPITAL LETTER W character or a U+0077 LATIN SMALL LETTER W character, set $b to weeks and set $c to minutes.
+else if $a is true and $b is false then return time { [[hour]]: $c, [[minute]]: $d, [[second]]: $e }
+  Otherwise, if the $a flag is true and the $b flag is false, then let _time_ be the time with hour $c, minute $d, and second $e, and return _time_.
+else if $a is true then set $b = false
+  Otherwise, if $a is true, and either _position_ is beyond the end of _input_ or the character at _position_ is neither a U+0054 LATIN CAPITAL LETTER T character (T) nor a U+0020 SPACE character, then set $b to false.
 else if $a is ~off~ then
   ↪ If $a is off
 else if $a then
@@ -2372,6 +2410,8 @@ else if AreTheNextCharacters($a, true) is true then
   ↪ ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for $a
 else if CodePointAtPosition($a) is <U+002B PLUS SIGN> then
   Otherwise, if the character indicated by $a (the first character) is a U+002B PLUS SIGN character (+):
+else if CodePointLength($a) is 4 then
+  If $a is exactly four characters long:
 else if ContentTypeMetadata(TheResponseFor(request)) is null then
   ↪ Otherwise, if the resource does not have ⟦associated Content-Type metadata⟧(#content-type)
 else if DocumentElement(thisObject) is not null and DocumentElement(thisObject).[[namespace]] is "http://www.w3.org/1999/xhtml" then
@@ -2531,6 +2571,8 @@ else if StartsWith($a, $b) is true and DoesTheUserAgentSupportImages() is true t
   ↪ If the $a starts with $b, and support for images has not been disabled
 else if TheBodyElement(thisObject) is not null then perform ? ReplaceInDom(TheBodyElement(thisObject), givenValue, TheBodyElement(thisObject).[[parent]]); return ~unused~
   Otherwise, if ⟦the body element⟧(#the-body-element-2) is not null, then ⟦replace⟧(dom#concept-node-replace) ⟦the body element⟧(#the-body-element-2) with the new value within ⟦the body element⟧(#the-body-element-2)'s parent and return.
+else if TheCharacterAt($a, input) is one of (<U+002B PLUS SIGN>, <U+002D HYPHEN-MINUS>) then
+  Otherwise, if the character at $a is either a U+002B PLUS SIGN (+) or a U+002D HYPHEN-MINUS (-):
 else if TheDOMAnchorOf($a) is an Object with slot [[Element]] and TheDOMAnchorOf($a) is not $a then #append(TheDOMAnchorOf($a), $b)
   Otherwise, if $a's ⟦DOM anchor⟧(#dom-anchor) is an element that is not $a itself, then ⟦append⟧(infra#list-append) $a's ⟦DOM anchor⟧(#dom-anchor) to $b.
 else if TheFirstScrollableRegionOf($a) is not null then
@@ -2677,6 +2719,10 @@ else return TheNamedElementsOfTheWindowAsACollection($a, $b)
   Otherwise, return an ⟦`HTMLCollection`⟧(dom#interface-htmlcollection) rooted at $a's ⟦associated `Document`⟧(#concept-document-window), whose filter matches only ⟦named objects⟧(#dom-window-nameditem-filter) of $a with the name $b. (By definition, these will all be elements.)
 else return null
   Otherwise, return no state.
+else return ~failure~
+  Otherwise, if _nextCharacter_ is none of the above characters, then fail.
+else return « TheMomentInUTC($a, $b, $c, $d - $g, $e - $h, $f), time-zone offset { [[hours]]: $g, [[minutes]]: $h } »
+  Otherwise, let _time_ be the moment in time at year $a, month $b, day $c, hours $d, minute $e, second $f, subtracting $g hours and $h minutes, that moment in time being a moment in the UTC time zone; let _timezone_ be $g hours and $h minutes from UTC; and return _time_ and _timezone_.
 else set #target() = $a
   Otherwise, set it to $a.
 else set $a = ANewObjectWithSlots("SharedArrayBuffer", $b, Record { [[$d]]: $c.[[$d]], [[$e]]: $c.[[$e]] })
@@ -2911,6 +2957,8 @@ if $a is 0 or $a modulo $b is not 0 then return ThrowCompletion(NewDOMException(
   If $a is not a nonzero integral multiple of $b, then throw an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if $a is 0 then jump to "create"
   Rewind: If there are no entries before $a in the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements), then jump to the step labeled create.
+if $a is <U+002E FULL STOP> then let $d = 0 else if IsAnASCIIDigit($a) is true then let $d = IntegerRepresentedBy(CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), $c, $b), 10) else return ~failure~
+  If $a is a U+002E FULL STOP character (.), then let _$d_ be 0. (Do not advance $b. That is taken care of below.) Otherwise, if $a is an ⟦ASCII digit⟧(infra#ascii-digit), then ⟦collect a sequence of code points⟧(infra#collect-a-sequence-of-code-points) that are ⟦ASCII digits⟧(infra#ascii-digit) from $c given $b, interpret the resulting sequence as a base-ten integer, and let _$d_ be that number. Otherwise, $a is not part of a number; fail.
 if $a is TheFocusedAreaAround($a) then return ~unused~
   If $a is the ⟦currently focused area of a top-level traversable⟧(#currently-focused-area-of-a-top-level-traversable), then return.
 if $a is a (Script Record | Cyclic Module Record) then
@@ -3057,6 +3105,8 @@ if $a is not one of ($b, $c, $d, $e) then return ThrowCompletion(NewDOMException
   If $a is not ⟦identical to⟧(infra#string-is) one of $b, $c, $d, or $e, then throw a ⟦*"SyntaxError"*⟧(webidl#syntaxerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if $a is not one of (0x22, 0x27) then return ~failure~
   If $a is not either 0x22 (") or 0x27 ('), then return failure.
+if $a is not one of (<U+0053 LATIN CAPITAL LETTER S>, <U+0073 LATIN SMALL LETTER S>) then return ~failure~
+  If $a is neither a U+0053 LATIN CAPITAL LETTER S character nor a U+0073 LATIN SMALL LETTER S character, then fail.
 if $a is not present or $a is not one of ($b, $c) then set $a = $d
   If $a is not ⟦identical to⟧(infra#string-is) either $b or $c, or if the $a argument was not given, set $a to $d.
 if $a is not present then
@@ -3131,6 +3181,8 @@ if $a is one of ("listing", "xmp") then return TheInterface("HTMLPreElement")
   If $a is ⟦`listing`⟧(#listing) or ⟦`xmp`⟧(#xmp), then return ⟦`HTMLPreElement`⟧(#htmlpreelement).
 if $a is one of (+∞𝔽, -∞𝔽) then return ~error~
   If $a is 2<sup>1024</sup> or −2<sup>1024</sup>, return an error.
+if $a is one of (<U+0059 LATIN CAPITAL LETTER Y>, <U+0079 LATIN SMALL LETTER Y>) then set $b = ~years~; set $c = ~months~
+  If $a is a U+0059 LATIN CAPITAL LETTER Y character, or a U+0079 LATIN SMALL LETTER Y character, set $b to years and set $c to months.
 if $a is one of (undefined, null) or $a is a Boolean or $a is a Number or $a is a BigInt or $a is a String then return Record { [[$c]]: $b, [[$d]]: $a }
   If $a is undefined, null, ⟦a Boolean⟧(ecma262#sec-ecmascript-language-types-boolean-type), ⟦a Number⟧(ecma262#sec-ecmascript-language-types-number-type), ⟦a BigInt⟧(ecma262#sec-ecmascript-language-types-bigint-type), or ⟦a String⟧(ecma262#sec-ecmascript-language-types-string-type), then return { [[$c]]: $b, [[$d]]: $a }.
 if $a is present and $a is 0 or $b is present and $b is 0 then return ? APromiseRejectedWith(#newError(~RangeError~), #currentRealm())
@@ -3155,8 +3207,18 @@ if $a is traversable or $a is not a navigable and TheTraversableOf($a) is NodeNa
   If $a is a ⟦top-level traversable⟧(#top-level-traversable), or a ⟦focusable area⟧(#focusable-area) in the ⟦top-level traversable⟧(#top-level-traversable), the user agent should transfer focus to its own controls appropriately (if any), honouring $b, and then return. If the user agent has no ⟦sequentially focusable⟧(#sequentially-focusable) controls — a kiosk-mode browser, for instance — then the user agent may instead restart these steps with the $a being the ⟦top-level traversable⟧(#top-level-traversable) itself.
 if $a is true and $b is false then jump to "next byte"
   If $a is true but $b is false, then jump to the step below labeled next byte.
+if $a is true and $b is false then return date { [[year]]: $c, [[month]]: $d, [[day]]: $e }
+  If the $a flag is true and the $b flag is false, then let _date_ be the date with year $c, month $d, and day $e, and return _date_.
+if $a is true and $b is true and IsPastTheEnd($c, $d) is true then return ~failure~
+  If the $a and $b flags are both true, but $c is beyond the end of $d, then fail.
+if $a is true and $b is true then let component = ParseATimeZoneOffsetComponent(input, position); if component is ~failure~ then return ~failure~ else let $c = component[0]; let $d = component[1]
+  If the $a and $b flags are both true, ⟦parse a time-zone offset component⟧(#parse-a-time-zone-offset-component) to obtain _$c_ and _$d_. If this returns nothing, then fail.
 if $a is true and IsAnHTMLElementNamed($b, "picture") is true then perform CountAsARelevantMutation($c)
   If $a is true and $b is a ⟦`picture`⟧(#the-picture-element) element, then count this as a ⟦relevant mutation⟧(#relevant-mutations) for $c.
+if $a is true and TheCharacterAt($b, $c) is one of (<U+0054 LATIN CAPITAL LETTER T>, <U+0020 SPACE>) then perform AdvanceThePosition($b, 1)
+  If $a is true, and $b is not beyond the end of $c, and the character at $b is either a U+0054 LATIN CAPITAL LETTER T character (T) or a U+0020 SPACE character, then advance $b to the next character in $c.
+if $a is true then let component = ParseATimeComponent(input, position); if component is ~failure~ then return ~failure~ else let ($b, $c, $d) = component
+  If the $a flag is true, then ⟦parse a time component⟧(#parse-a-time-component) to obtain _$b_, _$c_, and _$d_. If this returns nothing, then fail.
 if $a is true then perform FireAnEvent("load", $b, TheInterface("Event"), Record {  })
   If $a is true, ⟦fire an event⟧(dom#concept-event-fire) named ⟦`load`⟧(#event-load) at $b.
 if $a is true then perform HandleTheKeyEvent($b, event)
@@ -3173,12 +3235,24 @@ if $a is true then set s = ConcatenationOf(« s, $b, <U+0022 (")>, <U+0022 (")> 
   If $a is true, then append $b*""*.
 if $a is ~bad~ then return ~unused~
   If $a is bad, then return (without drawing anything).
+if $a is ~days~ then set $b = $b * 24; set $a = ~hours~
+  If $a is days, multiply $b by 24 and set $a to hours.
 if $a is ~failure~ or $a.[[scheme]] is one of ($b, $c) or IsBaseAllowedForDocument($a, $d) is $e then set $f.[[frozen base URL]] = FallbackBaseURL($d); return ~unused~
   If any of the following are true: • $a is failure; • $a's ⟦scheme⟧(url#concept-url-scheme) is $b or $c; or • running ⟦Is base allowed for Document?⟧(csp#allow-base-for-document) on $a and $d returns $e, then set $f's ⟦frozen base URL⟧(#frozen-base-url) to $d's ⟦fallback base URL⟧(#fallback-base-url) and return.
 if $a is ~failure~ then throw TypeError
   If $a is failure, then throw a ⟦`TypeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-typeerror) indicating that resolution of _normalizedSpecifier_ was blocked since the _afterPrefix_ portion could not be URL-parsed relative to the _resolutionResult_ mapped to by the _specifierKey_ prefix.
+if $a is ~hours~ then set $b = $b * 60; set $a = ~minutes~
+  If $a is hours, multiply $b by 60 and set $a to minutes.
 if $a is ~marker~ then return ~unused~
   If $a was a ⟦marker⟧(#concept-parser-marker), then stop the algorithm at this point.
+if $a is ~minutes~ then set $b = $b * 60; set $a = ~seconds~
+  If $a is minutes, multiply $b by 60 and set $a to seconds.
+if $a is ~months~ then set $d = $d + $b * $c
+  If $a is months, add the product of $b and $c to $d.
+if $a is ~weeks~ then set $b = $b * 7; set $a = ~days~
+  If $a is weeks, multiply $b by 7 and set $a to days.
+if $a is ~years~ then set $b = $b * 12; set $a = ~months~
+  If $a is years, multiply $b by 12 and set $a to months.
 if $a or $c is not a $b then
   If $a or is not $b: {$c is not named}
 if $a then
@@ -3431,6 +3505,8 @@ if AreTheCharactersFromTheCurrentOne($a) is true then perform ConsumeCharacters(
   If the six characters starting from the ⟦current input character⟧(#current-input-character) are an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for $a, then consume those characters and switch to the ⟦after DOCTYPE public keyword state⟧(#after-doctype-public-keyword-state).
 if AreTheNextCharacters("--", false) is true then
   If the next few characters are: ↪ Two U+002D HYPHEN-MINUS characters (-)
+if AreTheNextTwoCodePointsASCIIDigits($a, $b) is false then return ~failure~
+  If $a is beyond the end of $b, or at the last character in $b, or if the next two characters in $b starting at $a are not both ⟦ASCII digits⟧(infra#ascii-digit), then fail.
 if AreTheRulesThoseOfHTMLContent() is true then
   ↪ If the ⟦stack of open elements⟧(#stack-of-open-elements) is empty ↪ If the ⟦adjusted current node⟧(#adjusted-current-node) is an element in the ⟦HTML namespace⟧(infra#html-namespace) ↪ If the ⟦adjusted current node⟧(#adjusted-current-node) is a ⟦MathML text integration point⟧(#mathml-text-integration-point) and the token is a start tag whose tag name is neither *"mglyph"* nor *"malignmark"* ↪ If the ⟦adjusted current node⟧(#adjusted-current-node) is a ⟦MathML text integration point⟧(#mathml-text-integration-point) and the token is a character token ↪ If the ⟦adjusted current node⟧(#adjusted-current-node) is a ⟦MathML `annotation-xml`⟧(mathml-core#dfn-annotation-xml) element and the token is a start tag whose tag name is *"svg"* ↪ If the ⟦adjusted current node⟧(#adjusted-current-node) is an ⟦HTML integration point⟧(#html-integration-point) and the token is a start tag ↪ If the ⟦adjusted current node⟧(#adjusted-current-node) is an ⟦HTML integration point⟧(#html-integration-point) and the token is a character token ↪ If the token is an end-of-file token
 if AreTheSame($a.[[no-Vary-Search hint]], $b.[[no-Vary-Search hint]]) is false then return false
@@ -3481,6 +3557,8 @@ if CheckIfWeCanRunScript($a) is $b then return NormalCompletion(~empty~)
   ⟦Check if we can run script⟧(#check-if-we-can-run-script) with $a. If this returns $b, then return ⟦NormalCompletion⟧(ecma262#sec-normalcompletion)(empty).
 if CloseWatcherManagerOf($a).[[allowed number of groups]] > 1 then set CloseWatcherManagerOf($a).[[allowed number of groups]] = CloseWatcherManagerOf($a).[[allowed number of groups]] - 1
   If $a's ⟦close watcher manager⟧(#close-watcher-manager)'s ⟦allowed number of groups⟧(#close-watcher-manager-allowed-number-of-groups) is greater than 1, decrement it by 1.
+if CodePointAtPosition($a) is <U+002B PLUS SIGN> then let $d = $b else let $d = $c
+  If the character at $a is a U+002B PLUS SIGN (+), let _$d_ be $b. Otherwise, it's a U+002D HYPHEN-MINUS (-); let _$d_ be $c.
 if CodePointAtPosition($a) is <U+002D HYPHEN-MINUS> then
   If the character indicated by $a (the first character) is a U+002D HYPHEN-MINUS character (-):
 if CodePointAtPosition($a) is <U+002E FULL STOP> and IsTheNextCharacterAnASCIIDigit($a, $b) is true then set $c = 0; jump to "fraction"
@@ -3491,6 +3569,12 @@ if CodePointAtPosition($a) is one of (<U+0065 LATIN SMALL LETTER E>, <U+0045 LAT
   If the character indicated by $a is U+0065 (e) or a U+0045 (E):
 if CodePointAtPosition($a) is one of (<U+0065 LATIN SMALL LETTER E>, <U+0045 LATIN CAPITAL LETTER E>) then #goTo(15)
   If the character indicated by $a is a U+0065 LATIN SMALL LETTER E character (e) or a U+0045 LATIN CAPITAL LETTER E character (E), skip the remainder of these substeps.
+if CodePointAtPosition($b, $a) is <U+0050 LATIN CAPITAL LETTER P> then perform AdvanceThePosition($b, 1); set $c = ~months~; perform SkipASCIIWhitespace($a, $b)
+  If the character in $a pointed to by $b is a U+0050 LATIN CAPITAL LETTER P character, then advance $b to the next character, set $c to months, and ⟦skip ASCII whitespace⟧(infra#skip-ascii-whitespace) within $a given $b.
+if CodePointAtPosition($b, $a) is <U+0054 LATIN CAPITAL LETTER T> then perform AdvanceThePosition($b, 1); set $c = ~minutes~; perform SkipASCIIWhitespace($a, $b); continue
+  If the character in $a pointed to by $b is a U+0054 LATIN CAPITAL LETTER T character, then advance $b to the next character, set $c to minutes, ⟦skip ASCII whitespace⟧(infra#skip-ascii-whitespace) within $a given $b, and ⟦continue⟧(infra#iteration-continue).
+if CodePointLength($a) is 2 then
+  If $a is exactly two characters long:
 if ContentTypeMetadata(TheResponseFor(request)) is "application/octet-stream" then set $a = true
   If the type specified in ⟦the resource's Content-Type metadata⟧(#content-type) is ⟦*"application/octet-stream"*⟧(https://www.rfc-editor.org/rfc/rfc2046#section-4.5.1), then set $a to true.
 if ContentTypeMetadata(TheResponseFor(request)) is "text/plain" and RulesForDistinguishingIfAResourceIsTextOrBinary(TheResponseFor(request)) is not "text/plain" then set $a = true
@@ -3739,6 +3823,8 @@ if IsAMarkerOrOpen(TheParser().[[list of active formatting elements]][$a]) is fa
   If $a is neither a ⟦marker⟧(#concept-parser-marker) nor an element that is also in the ⟦stack of open elements⟧(#stack-of-open-elements), go to the step labeled rewind.
 if IsAResettableElement($a) is true and IsFormAssociatedCustomElement($a) is false then perform TheResetAlgorithm($a)
   If $a is a ⟦resettable element⟧(#category-reset) and not a ⟦form-associated custom element⟧(#form-associated-custom-element), then invoke its ⟦reset algorithm⟧(#concept-form-reset-control).
+if IsASCIIWhitespace($a) is true then perform SkipASCIIWhitespace($b, $c); set $a = TheCharacterAt($c, $b); perform AdvanceThePosition($c, 1)
+  If $a is ⟦ASCII whitespace⟧(infra#ascii-whitespace), then ⟦skip ASCII whitespace⟧(infra#skip-ascii-whitespace) within $b given $c, set $a to the character in $b pointed to by $c, and advance $c to the next character.
 if IsASecureContext($a) is false then return true else return false
   An ⟦environment⟧(#environment) is a ⟦non-secure context⟧(=non-secure-context) if it is not a ⟦secure context⟧(#secure-context). {$a is not named}
 if IsAShapeOf(TheFocusedAreaAround($a), $a) is true then set $a = TheFocusedAreaAround($a)
@@ -3951,6 +4037,14 @@ if IsOnAStackOfOpenElements($a) is true then return ~unused~
   If $a is in a ⟦stack of open elements⟧(#stack-of-open-elements) of an ⟦HTML parser⟧(#html-parser), then return.
 if IsOneOfTheElementTypes($a, $b, isWide) is true then return false
   Otherwise, if $a is one of the element types in $b, terminate in a failure state.
+if IsPastTheEnd($a, $b) is true or CodePointAtPosition($a) is not <U+002D HYPHEN-MINUS> then return ~failure~ else perform AdvanceThePosition($a, 1)
+  If $a is beyond the end of $b or if the character at $a is not a U+002D HYPHEN-MINUS character, then fail. Otherwise, move $a forwards one character.
+if IsPastTheEnd($a, $b) is true or CodePointAtPosition($a) is not <U+003A COLON> then return ~failure~ else perform AdvanceThePosition($a, 1)
+  If $a is beyond the end of $b or if the character at $a is not a U+003A COLON character, then fail. Otherwise, move $a forwards one character.
+if IsPastTheEnd($a, $b) is true or CodePointAtPosition($a) is not <U+0057 LATIN CAPITAL LETTER W> then return ~failure~ else perform AdvanceThePosition($a, 1)
+  If $a is beyond the end of $b or if the character at $a is not a U+0057 LATIN CAPITAL LETTER W character (W), then fail. Otherwise, move $a forwards one character.
+if IsPastTheEnd($a, $b) is true or CodePointAtPosition($a) is not one of (<U+0054 LATIN CAPITAL LETTER T>, <U+0020 SPACE>) then return ~failure~ else perform AdvanceThePosition($a, 1)
+  If $a is beyond the end of $b or if the character at $a is neither a U+0054 LATIN CAPITAL LETTER T character (T) nor a U+0020 SPACE character, then fail. Otherwise, move $a forwards one character.
 if IsPastTheEnd($a, $b) is true or IsAnASCIIDigit(CodePointAtPosition($a)) is false and CodePointAtPosition($a) is not one of (<U+0065 LATIN SMALL LETTER E>, <U+0045 LATIN CAPITAL LETTER E>) then jump to "conversion"
   If $a is past the end of $b, or if the character indicated by $a is not an ⟦ASCII digit⟧(infra#ascii-digit), U+0065 LATIN SMALL LETTER E (e), or U+0045 LATIN CAPITAL LETTER E (E), then jump to the step labeled conversion.
 if IsRenderBlocking($a) is true then set $b.[[render-blocking]] = true
@@ -4074,6 +4168,8 @@ if TheBidirectionalCharacterType($a) is ~L~ then return "ltr"
   If $a is of bidirectional character type L, then return '⟦ltr⟧(#concept-ltr)'.
 if TheBodyElement($a) is not null then return TheBodyElement($a)
   If $a has a ⟦body element⟧(#the-body-element-2), then return that ⟦body element⟧(#the-body-element-2).
+if TheCharacterAt($a, input) is <U+005A LATIN CAPITAL LETTER Z> then
+  If the character at $a is a U+005A LATIN CAPITAL LETTER Z character (Z):
 if TheCustomElementDefinitionIn($a, $b, $b) is not null then return TheCustomElementDefinitionIn($a, $b, $b)
   If $a's ⟦custom element definition set⟧(#custom-element-definition-set) ⟦contains⟧(infra#list-contain) an item with ⟦name⟧(#concept-custom-element-definition-name) and ⟦local name⟧(#concept-custom-element-definition-local-name) both equal to $b, then return that item.
 if TheCustomElementDefinitionIn($a, $b, $c) is not null then return TheCustomElementDefinitionIn($a, $b, $c)
@@ -4338,6 +4434,18 @@ if not #isEmpty(TheParser().[[stack of open elements]]) and $a.[[parent]] is #fi
   If the node in which the $a finds itself is the first element in the ⟦stack of open elements⟧(#stack-of-open-elements) and the parser's ⟦root insertion target⟧(#root-insertion-target) is non-null, then set the $a to the parser's ⟦root insertion target⟧(#root-insertion-target), after its last child (if any).
 if not #isEmpty(TheParser().[[stack of open elements]]) and IsInTheHTMLNamespace(AdjustedCurrentNode()) is false then perform SwitchTo(~CDATA section state~); return ~unused~
   If there is an ⟦adjusted current node⟧(#adjusted-current-node) and it is not an element in the ⟦HTML namespace⟧(infra#html-namespace), then switch to the ⟦CDATA section state⟧(#cdata-section-state).
+if not $a > 0 then return ~failure~
+  If $a is not a number greater than zero, then fail.
+if not (0 <= $a and $a < 60) then return ~failure~
+  If $a is not a number in the range 0 ≤ $a < 60, then fail.
+if not (0 <= $a and $a <= 23) then return ~failure~
+  If $a is not a number in the range 0 ≤ $a ≤ 23, then fail.
+if not (0 <= $a and $a <= 59) then return ~failure~
+  If $a is not a number in the range 0 ≤ $a ≤ 59, then fail.
+if not (1 <= $a and $a <= $b) then return ~failure~
+  If $a is not a number in the range 1 ≤ $a ≤ $b, then fail.
+if not (1 <= $a and $a <= 12) then return ~failure~
+  If $a is not a number in the range 1 ≤ $a ≤ 12, then fail.
 if options["colorSpaceConversion"] is "default" then set output = ConvertedToTheColorSpaceForDrawing(output)
   If _val_ is ⟦*"default"*⟧(=dom-colorspaceconversion-default), the color space conversion behavior is implementation-specific, and should be chosen according to the default color space that the implementation uses for drawing images onto the canvas.
 if options["colorSpaceConversion"] is "none" then set $a = WithoutColorSpaceConversion($a, image)
@@ -4494,6 +4602,8 @@ let $a = #stringLength(replacement)
   Let _$a_ be the ⟦length⟧(infra#string-length) of the value of the first argument.
 let $a = #substringFrom(string, StringIndexOf(string, "#", 0) + 1)
   Let _$a_ be the string from the character immediately after the first U+0023 NUMBER SIGN character in the string being parsed up to the end of that string.
+let $a = 0; let $b = 0; let $c = 0
+  Let _$a_, _$b_, and _$c_ all be zero.
 let $a = AFictionalNodeWhoseOnlyChildIs(thisObject)
   Let _$a_ be a fictional node whose only child is ⟦this⟧(webidl#this).
 let $a = ActiveDocumentOfABrowsingContext(currentBrowsingContext).[[Realm]].[[GlobalObject]]
@@ -4661,8 +4771,15 @@ let $a = task.[[port]]
   Let _$a_ be the ⟦`MessagePort`⟧(#messageport) in whose ⟦port message queue⟧(#port-message-queue) the task now finds itself.
 let $a = thisObject
   Let _$a_ be the ⟦`ImageBitmapRenderingContext`⟧(#imagebitmaprenderingcontext) object on which the ⟦`transferFromImageBitmap()`⟧(#dom-imagebitmaprenderingcontext-transferfromimagebitmap) method was called.
+let $a = true; let $b = true
+  Set the _$a_ and _$b_ flags to true.
+let $a = undefined
+  Let _$a_ be undefined. It is used to process characters from the _input_.
+  Let _$a_ be undefined. It will be assigned one of the following values: years, months, weeks, days, hours, minutes, and seconds.
 let $a = ~double-precision numbers, with 2^1024 and its opposite~
   Conversion: Let _$a_ be the set of finite IEEE 754 double-precision floating-point values except −0, but with two special values added: 2<sup>1024</sup> and −2<sup>1024</sup>.
+let $a = ~minutes~
+  Let _$a_ be minutes.
 let $a = ~off~
   Let _$a_ be off (the other states being on and zero-on).
 let $a = ~unknown~
@@ -4703,6 +4820,8 @@ let $b = $a.[[entangled port]]
   Let _$b_ be the ⟦`MessagePort`⟧(#messageport) which $a was entangled with.
 let $b = $a.[[font]]
   Let _$b_ be the current font of $a, as given by that object's ⟦`font`⟧(#dom-context-2d-font) attribute.
+let $b = $a.[[index]]
+  Set _$b_ to the same position as $a.
 let $b = $a.[[inherited language]]; let $c = $a.[[inherited direction]]
   Let _$b_ and _$c_ be the values of $a's ⟦inherited language⟧(#offscreencanvas-inherited-lang) and ⟦inherited direction⟧(#offscreencanvas-inherited-direction).
 let $b = $a.[[language]]
@@ -4827,6 +4946,12 @@ let $b = InfiniteTransparentBlackBitmapLike($a)
   Let _$b_ be an infinite ⟦transparent black⟧(css-color#transparent-black) bitmap, with a coordinate space and an origin identical to $a.
 let $b = InsertAnHTMLElement(TheTokenFor(TheParser().[[list of active formatting elements]][$a]))
   Create: ⟦Insert an HTML element⟧(#insert-an-html-element) for the token for which the element $a was created, to obtain _$b_.
+let $b = IntegerRepresentedBy($a, 10)
+  Interpret $a as a base-ten integer. Let _$b_ be that number.
+let $b = IntegerRepresentedBy(CodePointsFromTo($a, 0, 2), 10)
+  Interpret the first two characters of $a as a base-ten integer. Let _$b_ be that number.
+let $b = IntegerRepresentedBy(CodePointsFromTo($a, 2, 4), 10)
+  Interpret the last two characters of $a as a base-ten integer. Let _$b_ be that number.
 let $b = MapOf(« "transfer", $a »)
   Let _$b_ be «[ ⟦*"transfer"*⟧(#dom-structuredserializeoptions-transfer) → $a ]».
 let $b = NamedElementsOfTheDocument(document, $a)
@@ -4839,6 +4964,8 @@ let $b = NewSpeculativeHTMLParser($a)
   Let _$b_ be a new ⟦speculative HTML parser⟧(#speculative-html-parser), with the same state as $a.
 let $b = NewXMLParser($a)
   Create an ⟦XML parser⟧(#xml-parser) _$b_, associated with $a, and with ⟦XML scripting support disabled⟧(#xml-scripting-support-disabled).
+let $b = NumberOfDaysInMonth($a, 4)
+  Let _$b_ be the ⟦number of days⟧(#number-of-days-in-month-month-of-year-year) in month $a of any arbitrary leap year (e.g. 4 or 2000).
 let $b = PopTheElementQueue(RelevantAgent($a))
   Let _$b_ be the result of popping from $a's ⟦relevant agent⟧(#relevant-agent)'s ⟦custom element reactions stack⟧(#custom-element-reactions-stack).
 let $b = Record { [[$c]]: $a.[[$c]], [[$d]]: $a.[[$d]] }
@@ -4908,6 +5035,8 @@ let $b = URLParser($a)
   Let _$b_ be the result of ⟦URL parsing⟧(url#concept-url-parser) $a (with no base URL).
 let $b = URLSerializer($a.[[URL]])
   Let _$b_ be $a's ⟦URL⟧(fetch#concept-request-url).
+let $b = WeekNumberOfTheLastDay($a)
+  Let _$b_ be the ⟦week number of the last day⟧(#week-number-of-the-last-day) of year $a.
 let $b = all channel in #agentRecord().[[broadcast channels]] satisfying (IsEligibleForMessaging(channel) is true and StorageKeyEquals(ObtainAStorageKeyForNonStoragePurposes(channel.[[Realm]].[[HostDefined]]), $a) is true and channel.[[channel name]] is thisObject.[[channel name]])
   Let _$b_ be a list of ⟦`BroadcastChannel`⟧(#broadcastchannel) objects that match the following criteria: • They are ⟦eligible for messaging⟧(#eligible-for-messaging). • The result of running ⟦obtain a storage key for non-storage purposes⟧(storage#obtain-a-storage-key-for-non-storage-purposes) with their ⟦relevant settings object⟧(#relevant-settings-object) ⟦equals⟧(storage#storage-key-equal) $a. • Their ⟦channel name⟧(#channel-name) ⟦is⟧(infra#string-is) ⟦this⟧(webidl#this)'s ⟦channel name⟧(#channel-name).
 let $b = all node in Descendants($a) satisfying (IsANavigableContainer(node) is true)
@@ -4940,6 +5069,9 @@ let $c = BytesBetween($a.[[stream]], $a.[[index]], $b)
   Let _$c_ be the sequence of the bytes between $a (inclusive) and $b (exclusive).
 let $c = CodeUnitSubstringToTheEnd($a, StringLength($b))
   Let _$c_ be the portion of $a after the initial $b prefix.
+let $c = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), $a, $b)
+  ⟦Collect a sequence of code points⟧(infra#collect-a-sequence-of-code-points) that are ⟦ASCII digits⟧(infra#ascii-digit) from $a given $b. Let _$c_ be the collected sequence.
+  ⟦Collect a sequence of code points⟧(infra#collect-a-sequence-of-code-points) that are ⟦ASCII digits⟧(infra#ascii-digit) from $a given $b. Let _$c_ be the resulting sequence.
 let $c = CreateACommentNode($a.[[parent]].[[node document]], $b)
   Let _$c_ be the result of ⟦creating a comment node⟧(dom#create-a-comment-node) given the ⟦node document⟧(dom#concept-node-document) of the node in which the $a finds itself and $b.
 let $c = DecodeInEncoding($a, $b)
@@ -4950,12 +5082,16 @@ let $c = FireAnEvent("unhandledrejection", $a, TheInterface("PromiseRejectionEve
   Let _$c_ be the result of ⟦firing an event⟧(dom#concept-event-fire) named ⟦`unhandledrejection`⟧(#event-unhandledrejection) at $a, using ⟦`PromiseRejectionEvent`⟧(#promiserejectionevent), with the ⟦`cancelable`⟧(dom#dom-event-cancelable) attribute initialized to true, the ⟦`promise`⟧(#dom-promiserejectionevent-promise) attribute initialized to $b, and the ⟦`reason`⟧(#dom-promiserejectionevent-reason) attribute initialized to $b.[[$d]].
 let $c = GetAStructuredFieldValue(`Speculation-Rules`, $a, TheResponseThatHas($b, "header list").[[header list]])
   Let _$c_ be the result of ⟦getting a structured field value⟧(fetch#concept-header-list-get-structured-header) given ⟦``Speculation-Rules``⟧(#speculation-rules-2) and $a from $b's ⟦header list⟧(fetch#concept-response-header-list).
+let $c = IntegerRepresentedBy($a, 10) / 10 ^ $b
+  Let _$c_ be the result of interpreting $a as a base-ten integer, and then dividing that number by 10<sup>$b</sup>.
 let $c = MapGet($a, $b)
   Let _$c_ be $a[$b].
 let $c = NamedObjectsOfTheWindow($a, $b)
   Let _$c_ be the list of ⟦named objects⟧(#dom-window-nameditem-filter) of $a with the name $b.
 let $c = NewCanvasPattern($a, $b)
   Let _$c_ be a new ⟦`CanvasPattern`⟧(#canvaspattern) object with the image $a and the repetition behavior given by $b.
+let $c = NumberOfDaysInMonth($a, $b)
+  Let _$c_ be the ⟦number of days in month $a of year $b⟧(#number-of-days-in-month-month-of-year-year).
 let $c = SerializeTheBitmapAsAFile($a, $b["type"], MapGet($b, "quality", null))
   Let _$c_ be ⟦a serialization of $a as a file⟧(#a-serialisation-of-the-bitmap-as-a-file), with $b's ⟦`type`⟧(=image-encode-options-type) and ⟦`quality`⟧(=image-encode-options-quality) if present.
 let $c = SerializeTheBitmapAsAFile(TheBitmapOf(thisObject), $a, $b)
@@ -4972,6 +5108,8 @@ let $c = steps(perform QueueAGlobalTask(~JavaScript engine task source~, $a, ste
   Let _$c_ be an algorithm step which ⟦queues a global task⟧(#queue-a-global-task) on the ⟦JavaScript engine task source⟧(#javascript-engine-task-source) given $a to perform $b().
 let $c = the element in Descendants($a.[[associated Document]]) satisfying (IsANavigableContainer(element) is true and $b contains element.[[content navigable]])
   Let _$c_ be the first ⟦navigable container⟧(#navigable-container) in $a's ⟦associated `Document`⟧(#concept-document-window)'s ⟦descendants⟧(dom#concept-tree-descendant) whose ⟦content navigable⟧(#content-navigable) is in $b.
+let $c = time-zone offset { [[hours]]: $a, [[minutes]]: $b }
+  Let _$c_ be $a hours and $b minutes from UTC.
 let $d = ! CreateAProcessingInstructionNode($a.[[parent]].[[node document]], $b, $c)
   Let _$d_ be the result of ⟦creating a processing instruction node⟧(dom#create-a-processing-instruction-node) given the ⟦node document⟧(dom#concept-node-document) of the node in which the $a finds itself, $b, and $c.
 let $d = $a[TheKeyInAModuleMap($b, $c)]
@@ -4996,10 +5134,14 @@ let $d = ThePointAtAnAngleFromTheSemiMajorAxis($a, $b, $c)
   Let _$d_ be the point on $a's circumference at $b measured in radians clockwise from $c's semi-major axis.
 let $d = TheRelatedTargetFor($a, $b, $c)
   If $a is the last entry in $b, and $a is an ⟦`Element`⟧(dom#interface-element), and the last entry in $c is also an ⟦`Element`⟧(dom#interface-element), then let _$d_ be the last entry in $c. Otherwise, let _$d_ be null.
+let $d = date { [[year]]: $a, [[month]]: $b, [[day]]: $c }
+  Let _$d_ be the date with year $a, month $b, and day $c.
 let $d = new script fetch options { [[cryptographic nonce]]: "", [[integrity metadata]]: "", [[parser metadata]]: $a, [[credentials mode]]: $b, [[referrer policy]]: "", [[fetch priority]]: $c }
   Let _$d_ be a ⟦script fetch options⟧(#script-fetch-options) whose ⟦cryptographic nonce⟧(#concept-script-fetch-options-nonce) is the empty string, ⟦integrity metadata⟧(#concept-script-fetch-options-integrity) is the empty string, ⟦parser metadata⟧(#concept-script-fetch-options-parser) is $a, ⟦credentials mode⟧(#concept-script-fetch-options-credentials) is $b, ⟦referrer policy⟧(#concept-script-fetch-options-referrer-policy) is the empty string, and ⟦fetch priority⟧(#concept-script-fetch-options-fetch-priority) is $c.
 let $d = new specifier resolution record { [[serialized base URL]]: $a, [[specifier]]: $b, [[specifier as a URL]]: $c }
   Let _$d_ be a new ⟦specifier resolution record⟧(#specifier-resolution-record), with ⟦serialized base URL⟧(#specifier-resolution-record-serialized-base-url) set to $a, ⟦specifier⟧(#specifier-resolution-record-specifier) set to $b, and ⟦specifier as a URL⟧(#specifier-resolution-record-as-url) set to $c.
+let $d = time { [[hour]]: $a, [[minute]]: $b, [[second]]: $c }
+  Let _$d_ be the time with hour $a, minute $b, and second $c.
 let $e = CreateAClassicScript($a, $b, $c, $d)
   Let _$e_ be the result of ⟦creating a classic script⟧(#creating-a-classic-script) given $a, $b, $c, and $d.
   Let _$e_ be the result of ⟦creating a classic script⟧(#creating-a-classic-script) using $a, $b, $c, and $d.
@@ -5017,6 +5159,8 @@ let $g = new request { [[URL]]: $a, [[client]]: $b, [[destination]]: $c, [[initi
   Let _$g_ be a new ⟦request⟧(fetch#concept-request) whose ⟦URL⟧(fetch#concept-request-url) is $a, ⟦client⟧(fetch#concept-request-client) is $b, ⟦destination⟧(fetch#concept-request-destination) is $c, ⟦initiator type⟧(fetch#request-initiator-type) is $d, ⟦mode⟧(fetch#concept-request-mode) is $e, ⟦credentials mode⟧(fetch#concept-request-credentials-mode) is $e, ⟦parser metadata⟧(fetch#concept-request-parser-metadata) is $f, and whose ⟦use-URL-credentials flag⟧(fetch#concept-request-use-url-credentials-flag) is set.
 let $g = new script fetch options { [[cryptographic nonce]]: $a, [[integrity metadata]]: $b, [[parser metadata]]: $c, [[credentials mode]]: $d, [[referrer policy]]: $e, [[fetch priority]]: $f }
   Let _$g_ be a ⟦script fetch options⟧(#script-fetch-options) whose ⟦cryptographic nonce⟧(#concept-script-fetch-options-nonce) is $a, ⟦integrity metadata⟧(#concept-script-fetch-options-integrity) is $b, ⟦parser metadata⟧(#concept-script-fetch-options-parser) is $c, ⟦credentials mode⟧(#concept-script-fetch-options-credentials) is $d, ⟦referrer policy⟧(#concept-script-fetch-options-referrer-policy) is $e, and ⟦fetch priority⟧(#concept-script-fetch-options-fetch-priority) is $f.
+let $i = TheMomentInUTC($a, $b, $c, $d - $g, $e - $h, $f)
+  Let _$i_ be the moment in time at year $a, month $b, day $c, hours $d, minute $e, second $f, subtracting $g hours and $h minutes. That moment in time is a moment in the UTC time zone.
 let ($a, $b) = TheLastPointBeforeTheTransformation(thisObject, x1, y1)
   Let the point (_$a_, _$b_) be the last point in the subpath, transformed by the inverse of the ⟦current transformation matrix⟧(#transformations) (so that it is in the same coordinate system as the points passed to the method).
 let ($b, $c) = TheDimensionsOf($a.[[bitmap]])
@@ -5044,6 +5188,18 @@ let color = TheColorAlong(gradient, bitmap.[[color space]])
   Let the color at _ω_ be the color at that position on the gradient (with the colors coming from the ⟦interpolation and extrapolation⟧(#interpolation) described above).
 let compliant = Completion(GetTrustedTypeCompliantString("TrustedScript", $b, $a, $c, $d)); if compliant is a throw then perform ReportAnException(compliant.[[Value]], $b); return ~unused~ else set $a = compliant.[[Value]]
   Set $a to the result of invoking the ⟦get trusted type compliant string⟧(trusted-types#get-trusted-type-compliant-string) algorithm with ⟦`TrustedScript`⟧(trusted-types#trustedscript), $b, $a, $c, and $d.
+let component = ParseADateComponent(input, position); if component is ~failure~ then return ~failure~ else let ($a, $b, $c) = component
+  ⟦Parse a date component⟧(#parse-a-date-component) to obtain _$a_, _$b_, and _$c_. If this returns nothing, then fail.
+let component = ParseADateComponent(input, position); if component is ~failure~ then set $a = false else let ($b, $c, $d) = component
+  ⟦Parse a date component⟧(#parse-a-date-component) to obtain _$b_, _$c_, and _$d_. If this fails, then set the $a flag to false.
+let component = ParseAMonthComponent(input, position); if component is ~failure~ then return ~failure~ else let $a = component[0]; let $b = component[1]
+  ⟦Parse a month component⟧(#parse-a-month-component) to obtain _$a_ and _$b_. If this returns nothing, then fail.
+let component = ParseATimeComponent(input, position); if component is ~failure~ then return ~failure~ else let ($a, $b, $c) = component
+  ⟦Parse a time component⟧(#parse-a-time-component) to obtain _$a_, _$b_, and _$c_. If this returns nothing, then fail.
+let component = ParseATimeZoneOffsetComponent(input, position); if component is ~failure~ then return ~failure~ else let $a = component[0]; let $b = component[1]
+  ⟦Parse a time-zone offset component⟧(#parse-a-time-zone-offset-component) to obtain _$a_ and _$b_. If this returns nothing, then fail.
+let component = ParseAYearlessDateComponent(input, position); if component is ~failure~ then return ~failure~ else let $a = component[0]; let $b = component[1]
+  ⟦Parse a yearless date component⟧(#parse-a-yearless-date-component) to obtain _$a_ and _$b_. If this returns nothing, then fail.
 let created = CreateAnElement(TheParser().[[document]], "html", "http://www.w3.org/1999/xhtml")
   Create an ⟦`html`⟧(#the-html-element) element whose ⟦node document⟧(dom#concept-node-document) is the ⟦`Document`⟧(#document) object.
 let created = CreateAnElementForAToken(TheParser().[[token]], "http://www.w3.org/1999/xhtml", TheParser().[[document]])
@@ -5062,6 +5218,12 @@ let deserialized = Completion(StructuredDeserializeWithTransfer($a, $b)); if des
   Let _$d_ be ⟦StructuredDeserializeWithTransfer⟧(#structureddeserializewithtransfer)($a, $b). If this throws an exception, catch it, ⟦fire an event⟧(dom#concept-event-fire) named ⟦`messageerror`⟧(#event-messageerror) at $c, using ⟦`MessageEvent`⟧(#messageevent), and then return.
 let deserialized = Completion(StructuredDeserializeWithTransfer($a, $b)); if deserialized is a throw then perform FireAnEvent("messageerror", $c, TheInterface("MessageEvent"), Record { [[origin]]: $d, [[source]]: $e }); return ~unused~ else let $f = deserialized.[[Value]]
   Let _$f_ be ⟦StructuredDeserializeWithTransfer⟧(#structureddeserializewithtransfer)($a, $b). If this throws an exception, catch it, ⟦fire an event⟧(dom#concept-event-fire) named ⟦`messageerror`⟧(#event-messageerror) at $c, using ⟦`MessageEvent`⟧(#messageevent), with its ⟦origin⟧(#concept-messageevent-origin) initialized to $d and the ⟦`source`⟧(#dom-messageevent-source) attribute initialized to $e, and then return.
+let digits = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), $a, $b); if CodePointLength(digits) < 4 then return ~failure~ else let $c = IntegerRepresentedBy(digits, 10)
+  ⟦Collect a sequence of code points⟧(infra#collect-a-sequence-of-code-points) that are ⟦ASCII digits⟧(infra#ascii-digit) from $a given $b. If the collected sequence is not at least four characters long, then fail. Otherwise, interpret the resulting sequence as a base-ten integer. Let _$c_ be that number.
+let digits = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit" »), $a, $b); if CodePointLength(digits) is not 2 then return ~failure~ else let $c = IntegerRepresentedBy(digits, 10)
+  ⟦Collect a sequence of code points⟧(infra#collect-a-sequence-of-code-points) that are ⟦ASCII digits⟧(infra#ascii-digit) from $a given $b. If the collected sequence is not exactly two characters long, then fail. Otherwise, interpret the resulting sequence as a base-ten integer. Let _$c_ be that number.
+let digits = CollectASequenceOfCodePoints(OneOf(« algorithm "IsAnASCIIDigit", <U+002E FULL STOP> »), $a, $b); if CanBeSecondsWithAFraction(digits) is false then return ~failure~ else set $c = TheNumberInBaseTen(digits)
+  ⟦Collect a sequence of code points⟧(infra#collect-a-sequence-of-code-points) that are either ⟦ASCII digits⟧(infra#ascii-digit) or U+002E FULL STOP characters from $a given $b. If the collected sequence is three characters long, or if it is longer than three characters long and the third character is not a U+002E FULL STOP character, or if it has more than one U+002E FULL STOP character, then fail. Otherwise, interpret the resulting sequence as a base-ten number (possibly with a fractional part). Set $c to that number.
 let document = parser.[[document]]; perform ThrowAwayTheInput(parser)
   Throw away any pending content in the ⟦input stream⟧(#input-stream), and discard any future content that would have been added to it.
 let element = CreateAnElementForAToken(TheParser().[[token]], "http://www.w3.org/1999/xhtml", $a.[[parent]])
@@ -5090,6 +5252,8 @@ let functionBody = closure()
   ↪ body
 let functionPrototype = closure()
   ↪ functionPrototype
+let hyphens = CollectASequenceOfCodePoints(OneOf(« <U+002D HYPHEN-MINUS> »), $a, $b); if CodePointLength(hyphens) is not one of (0, 2) then return ~failure~
+  ⟦Collect a sequence of code points⟧(infra#collect-a-sequence-of-code-points) that are U+002D HYPHEN-MINUS characters (-) from $a given $b. If the collected sequence is not exactly zero or two characters long, then fail.
 let imageType = RulesForSniffingImagesSpecifically(TheResponseFor(request))
   Apply the ⟦image sniffing⟧(mimesniff#rules-for-sniffing-images-specifically) rules to determine the type of the image.
 let inlineBox = TheInlineBoxOf($a, $b, $c, $d, $e)
@@ -5380,6 +5544,7 @@ perform Adopt(TemplateContentsOf($a), $b)
 perform AdoptionAgencyAlgorithm($a)
   Run the ⟦adoption agency algorithm⟧(#adoption-agency-algorithm) for $a.
 perform AdvanceThePosition($a, 1)
+  Advance $a to the next character in _input_.
   Advance $a to the next character.
   Advance $a to the next character. (The *"+"* is ignored, but it is not conforming.)
 perform AppendEachAttribute(token, $a)
@@ -6292,6 +6457,8 @@ return attribute.[[local name]]
   The attribute's serialized name is the attribute's local name.
 return bitmap
   The resulting bitmap is what is to be rendered, with the same origin and same scale.
+return duration { [[seconds]]: $a }
+  Return the ⟦duration⟧(#concept-duration) consisting of $a seconds.
 return focusTarget.[[node document]]
   Return the ⟦`Document`⟧(#document)'s ⟦viewport⟧(css2#viewport).
 return new import map { [[imports]]: $a, [[scopes]]: $b, [[integrity]]: $c }
@@ -6310,12 +6477,19 @@ return thisObject.[[selection]].[[end]]
   Return the ⟦code unit⟧(infra#code-unit) offset within the ⟦relevant value⟧(#concept-textarea/input-relevant-value) to the character that immediately follows the end of the ⟦selection⟧(#concept-textarea/input-selection).
 return thisObject.[[selection]].[[start]]
   Return the ⟦code unit⟧(infra#code-unit) offset within the ⟦relevant value⟧(#concept-textarea/input-relevant-value) to the character that immediately follows the start of the ⟦selection⟧(#concept-textarea/input-selection).
+return time-zone offset { [[hours]]: $a, [[minutes]]: $b }
+  Return the time-zone offset that is $a hours and $b minutes from UTC.
 return ~no-code~
   Otherwise, return no-code.
 return ~non-lexical-this~
   non-lexical-this
 return ~unused~
   Return.
+return « $a, $b »
+  Return $a and $b.
+  Return the week-year number $a and the week number $b.
+return « $a, $b, $c »
+  Return $a, $b, and $c.
 return « $a, $b, inlineBox »
   Return $a, $b, and the inline box.
 set #agentRecord().[[event loop]].[[currently running task]] = null
@@ -6379,6 +6553,8 @@ set $a = ActiveDocument(TheFocusedAreaOf($a).[[content navigable]])
 set $a = AppendTo($a, ? ByteAt($b) + 0x20)
   Append a code point _b_+0x20 to $a (where _b_ is the value of the byte at $b).
   Append the code point _b_+0x20 to $a (where _b_ is the value of the byte at $b). (This converts the input to lowercase.)
+set $a = CodePointAtPosition($c, $b); perform AdvanceThePosition($c, 1)
+  Set $a to the character in $b pointed to by $c, and this time advance $c to the next character. (If $a was a U+002E FULL STOP character (.) before, it will still be that character this time.)
 set $a = ConvertedToAColorSpace($a, context.[[color space]])
   Convert the image $a to the ⟦context's color space⟧(#concept-canvas-color-space).
 set $a = CopyOfAPath($a)
@@ -6438,6 +6614,8 @@ set $a = false
   Unset $a.
 set $a = true
   Set $a.
+set $a = ~seconds~
+  Set $a to seconds.
 set $a.[[$c]] = $b
   Set $a.[[$c]] to $b's ⟦port message queue⟧(#port-message-queue).
 set $a.[[$c]] = $b.[[placeholder canvas element]]
@@ -6584,6 +6762,8 @@ set $b = AppendTo($b, ? ByteAt($a))
   Append the code point with the same value as the byte at $a to $b. (It doesn't actually matter how bytes outside the ASCII range are handled here, since only ASCII bytes can contribute to the detection of a character encoding.)
 set $b = TakeTheFirstRunnableTask($a)
   Set $b to the first ⟦runnable⟧(#concept-task-runnable) ⟦task⟧(#concept-task) in $a, and ⟦remove⟧(infra#list-remove) it from $a.
+set $c = $c + $a * $b
+  Forcibly, _units_ is now seconds. Add the product of $a and $b to $c.
 set $c = $c + TheValueOfABaseTenDigit(CodePointAtPosition($a)) / $b
   Add the value of the character indicated by $a, interpreted as a base-ten digit (0..9) and divided by $b, to $c.
 set $c = TheSourceWidth($c, $g, thisObject); set $d = TheSourceHeight($d, $g, thisObject); let (sourceRectangle, destinationRectangle) = TheSourceAndDestinationRectangles(thisObject, $g, $e, $f, $c, $d, $h, $i, $a, $b)

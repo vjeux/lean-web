@@ -1067,7 +1067,7 @@ clause comment-less-than-sign-bang-dash-state:next-input-character: Consume the 
 
 clause comment-less-than-sign-bang-dash-dash-state:next-input-character: Consume the next input character:
 
-  operation CommentLessThanSignBangDashDashState()
+  operation CommentLessThanSignBangDashDashState() -- [comment-less-than-sign-bang-dash-dash-state/prose-3, prose-5]
     if TheParser().[[current input character]] is one of (<U+003E GREATER-THAN SIGN>, ~end-of-file~) then
       perform ReconsumeIn(~comment end state~)
     else
@@ -1576,7 +1576,7 @@ clause cdata-section-end-state:next-input-character: Consume the next input char
 
 clause processing-instruction-open-state:next-input-character: Consume the next input character:
 
-  operation ProcessingInstructionOpenState()
+  operation ProcessingInstructionOpenState() -- [processing-instruction-open-state/prose-3, prose-5, prose-7]
     if IsAnASCIIAlpha(TheParser().[[current input character]]) is true or TheParser().[[current input character]] is <U+005F LOW LINE> then
       perform ReconsumeIn(~processing instruction target state~)
     else if TheParser().[[current input character]] is ~end-of-file~ then
@@ -1711,7 +1711,7 @@ clause numeric-character-reference-state:next-input-character: Consume the next 
 
 clause hexadecimal-character-reference-start-state:next-input-character: Consume the next input character:
 
-  operation HexadecimalCharacterReferenceStartState()
+  operation HexadecimalCharacterReferenceStartState() -- [hexadecimal-character-reference-start-state/prose-2, prose-4]
     if IsAnASCIIHexDigit(TheParser().[[current input character]]) is true then
       perform ReconsumeIn(~hexadecimal character reference state~)
     else
@@ -1722,7 +1722,7 @@ clause hexadecimal-character-reference-start-state:next-input-character: Consume
 
 clause decimal-character-reference-start-state:next-input-character: Consume the next input character:
 
-  operation DecimalCharacterReferenceStartState()
+  operation DecimalCharacterReferenceStartState() -- [decimal-character-reference-start-state/prose-2, prose-4]
     if IsAnASCIIDigit(TheParser().[[current input character]]) is true then
       perform ReconsumeIn(~decimal character reference state~)
     else

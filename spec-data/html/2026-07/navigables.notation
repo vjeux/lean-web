@@ -147,7 +147,7 @@ clause set-the-frozen-base-url: To set the frozen base URL for an element _eleme
 
 helper frozen-base-url: “becomes the first `base` element in tree order with an `href` content attribute in its `Document`”, or its `href` content attribute is changed. Another one that was the first before has none any more
 
-  operation TheBaseElementsHaveChanged(document)
+  operation TheBaseElementsHaveChanged(document) -- [the-base-element/prose-20, prose-21]
     let first = TheFirstBaseElementWithAnHref(document)
     if first is null then return ~unused~
     if first.[[frozen base URL]] is null then perform SetTheFrozenBaseURL(first)

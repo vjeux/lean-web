@@ -27,7 +27,7 @@ prose selector-visited: All `a` elements that have an `href` attribute, and all 
 
 prose pseudo-classes: To determine whether a particular element is being activated for the purposes of defining the `:active` pseudo-class only, an HTML user agent must use the first relevant entry in the following list.
 
-  operation IsBeingActivated(element)
+  operation IsBeingActivated(element) -- [concept-selector-active, pseudo-classes/prose-8, prose-10]
     let isInAFormalWay = false
     if IsAnHTMLElementNamed(element, "button") is true then set isInAFormalWay = true
     else if IsAnHTMLElementNamed(element, "input") is true and TheStateOfAnInput(element) is one of ("submit", "image", "reset", "button") then set isInAFormalWay = true
@@ -38,7 +38,7 @@ prose pseudo-classes: To determine whether a particular element is being activat
 
 prose selector-active: Additionally, any element that is the labeled control of a `label` element that is currently matching `:active`, also matches `:active`. (But, it does not count as being being activated.)
 
-  operation MatchesActive(element)
+  operation MatchesActive(element) -- [concept-selector-active]
     if some own in FlatTreeInclusiveDescendants(element) satisfies (IsBeingActivated(own) is true) then return true
     if some label in LabelsOf(element) satisfies (some own in FlatTreeInclusiveDescendants(label) satisfies (IsBeingActivated(own) is true)) then return true
     return false
@@ -68,7 +68,7 @@ helper selector-active: “Per the definition in Selectors, `:active` also match
 
 prose element-has-the-focus: For the purposes of the CSS `:focus` pseudo-class, an element has the focus when:
 
-  operation HasTheFocus(element)
+  operation HasTheFocus(element) -- [pseudo-classes/prose-13..16]
     if element has slot [[content navigable]] and element.[[content navigable]] is not null then return false
     let navigable = NodeNavigable(element)
     if navigable is null then return false
@@ -110,14 +110,14 @@ prose selector-disabled: The `:disabled` pseudo-class must match any element tha
 
 prose selector-checked: The `:checked` pseudo-class must match any element falling into one of the following categories:
 
-  operation MatchesChecked(element)
+  operation MatchesChecked(element) -- [pseudo-classes/prose-19..21]
     if IsAnHTMLElementNamed(element, "input") is true and TheStateOfAnInput(element) is one of ("checkbox", "radio") and element.[[checkedness]] is true then return true
     if IsAnHTMLElementNamed(element, "option") is true and element.[[selectedness]] is true then return true
     return false
 
 prose selector-indeterminate: The `:indeterminate` pseudo-class must match any element falling into one of the following categories:
 
-  operation MatchesIndeterminate(element)
+  operation MatchesIndeterminate(element) -- [pseudo-classes/prose-22..24]
     if IsAnHTMLElementNamed(element, "input") is true then
       if TheStateOfAnInput(element) is "checkbox" and element.[[indeterminateness]] is true then return true
       if TheStateOfAnInput(element) is "radio" and not (some other in RadioButtonGroup(element) satisfies (other.[[checkedness]] is true)) then return true
@@ -126,7 +126,7 @@ prose selector-indeterminate: The `:indeterminate` pseudo-class must match any e
 
 prose selector-default: The `:default` pseudo-class must match any element falling into one of the following categories:
 
-  operation MatchesDefault(element)
+  operation MatchesDefault(element) -- [pseudo-classes/prose-25..27]
     if IsASubmitButton(element) is true and element.[[form owner]] is not null and DefaultButton(element.[[form owner]]) is element then return true
     if IsAnHTMLElementNamed(element, "input") is true and DoesItApply(element, "checked") is true and HasContentAttribute(element, "checked") is true then return true
     if IsAnHTMLElementNamed(element, "option") is true and HasContentAttribute(element, "selected") is true then return true
@@ -134,13 +134,13 @@ prose selector-default: The `:default` pseudo-class must match any element falli
 
 prose selector-placeholder-shown: The `:placeholder-shown` pseudo-class must match any element falling into one of the following categories:
 
-  operation MatchesPlaceholderShown(element)
+  operation MatchesPlaceholderShown(element) -- [pseudo-classes/prose-28, prose-29]
     if IsAnHTMLElementNamedOneOf(element, « "input", "textarea" ») is false or HasContentAttribute(element, "placeholder") is false then return false
     return IsThePlaceholderPresentedToTheUser(element)
 
 prose selector-valid: The `:valid` pseudo-class must match any element falling into one of the following categories:
 
-  operation MatchesValid(element)
+  operation MatchesValid(element) -- [pseudo-classes/prose-30..32]
     if IsCandidateForConstraintValidation(element) is true and SatisfiesItsConstraints(element) is true then return true
     if IsAnHTMLElementNamed(element, "form") is true then return IsNoneOfThemInvalid(ElementsWhoseFormOwnerIs(element))
     if IsAnHTMLElementNamed(element, "fieldset") is true then return IsNoneOfThemInvalid(Descendants(element))
@@ -148,7 +148,7 @@ prose selector-valid: The `:valid` pseudo-class must match any element falling i
 
 prose selector-invalid: The `:invalid` pseudo-class must match any element falling into one of the following categories:
 
-  operation MatchesInvalid(element)
+  operation MatchesInvalid(element) -- [pseudo-classes/prose-33..35]
     if IsANodeWithoutValidity(element) is true then return true
     if IsAnHTMLElementNamed(element, "form") is true and IsNoneOfThemInvalid(ElementsWhoseFormOwnerIs(element)) is false then return true
     if IsAnHTMLElementNamed(element, "fieldset") is true and IsNoneOfThemInvalid(Descendants(element)) is false then return true
@@ -206,14 +206,14 @@ prose selector-out-of-range: The `:out-of-range` pseudo-class must match all ele
 
 prose selector-required: The `:required` pseudo-class must match any element falling into one of the following categories:
 
-  operation MatchesRequired(element)
+  operation MatchesRequired(element) -- [pseudo-classes/requirement-17..19]
     if IsAnHTMLElementNamed(element, "input") is true then return IsRequired(element)
     if IsAnHTMLElementNamedOneOf(element, « "select", "textarea" ») is true then return HasContentAttribute(element, "required")
     return false
 
 prose selector-optional: The `:optional` pseudo-class must match any element falling into one of the following categories:
 
-  operation MatchesOptional(element)
+  operation MatchesOptional(element) -- [pseudo-classes/requirement-21..23]
     if IsAnHTMLElementNamed(element, "input") is true and DoesItApply(element, "required") is true and IsRequired(element) is false then return true
     if IsAnHTMLElementNamedOneOf(element, « "select", "textarea" ») is true and HasContentAttribute(element, "required") is false then return true
     return false
@@ -237,7 +237,7 @@ prose selector-webkit-autofill: The `:autofill` and `:-webkit-autofill` pseudo-c
 
 prose selector-read-write: The `:read-write` pseudo-class must match any element falling into one of the following categories, which for the purposes of Selectors are thus considered user-alterable:
 
-  operation MatchesReadWrite(element)
+  operation MatchesReadWrite(element) -- [pseudo-classes/prose-36..38]
     if IsAnHTMLElementNamed(element, "input") is true then
       if DoesItApply(element, "readonly") is true and IsMutable(element) is true then return true
       return false
@@ -255,7 +255,7 @@ prose selector-read-only: The `:read-only` pseudo-class must match all other HTM
 
 prose selector-modal: The `:modal` pseudo-class must match any element falling into one of the following categories:
 
-  operation MatchesModal(element)
+  operation MatchesModal(element) -- [pseudo-classes/prose-39, prose-40]
     if IsAnHTMLElementNamed(element, "dialog") is true and element.[[is modal]] is true then return true
     if IsItsFullscreenFlagSet(element) is true then return true
     return false
@@ -274,7 +274,7 @@ prose selector-rtl: The `:dir(rtl)` pseudo-class must match all elements whose d
 
 helper selector-custom: “The `:state(identifier)` pseudo-class must match all custom elements whose states set's set entries contains _identifier_.”
 
-  operation MatchesState(element, identifier)
+  operation MatchesState(element, identifier) -- [pseudo-classes/requirement-30]
     if element.[[custom element state]] is not "custom" or element.[[states set]] is null then return false
     if element.[[states set]].[[set entries]] contains identifier then return true
     return false
@@ -286,7 +286,7 @@ prose selector-heading: The `:heading` pseudo-class must match all `h1`, `h2`, `
 
 helper selector-heading-functional: “The `:heading(integer#)` pseudo-class must match all `h1`, `h2`, `h3`, `h4`, `h5`, and `h6` elements that have a heading level of _integer_.”
 
-  operation MatchesHeadingOfLevel(element, levels)
+  operation MatchesHeadingOfLevel(element, levels) -- [pseudo-classes/requirement-32]
     if MatchesHeading(element) is true and levels contains GetAnElementsComputedHeadingLevel(element) then return true
     return false
 
@@ -334,7 +334,7 @@ prose selector-volume-locked: The `:volume-locked` pseudo-class must match all m
 
 prose selector-open: The `:open` pseudo-class must match any element falling into one of the following categories:
 
-  operation MatchesOpen(element)
+  operation MatchesOpen(element) -- [pseudo-classes/prose-41..44]
     if IsAnHTMLElementNamedOneOf(element, « "details", "dialog" ») is true then return HasContentAttribute(element, "open")
     if IsAnHTMLElementNamed(element, "select") is true and IsADropDownBox(element) is true then return IsThePickerOpen(element)
     if IsAnHTMLElementNamed(element, "input") is true and SupportsAPicker(element) is true then return IsThePickerOpen(element)
@@ -388,7 +388,7 @@ helper selector-autofill: “`input` elements which have been autofilled by user
 
 clause get-an-element's-computed-heading-level: To get an element's computed heading level, given an element _element_:
 
-  operation GetAnElementsComputedHeadingLevel(element)
+  operation GetAnElementsComputedHeadingLevel(element) -- [heading-level, the-h1,-h2,-h3,-h4,-h5,-and-h6-elements/prose-22]
     let level = 0
     if element.[[local name]] is "h1" then set level = 1
     if element.[[local name]] is "h2" then set level = 2
@@ -419,5 +419,5 @@ clause get-an-element's-computed-heading-offset: To get an element's computed he
 
 prose case-sensitivity-of-selectors: Attribute selectors on an HTML element in an HTML document must treat the values of attributes with the following names as ASCII case-insensitive:
 
-  operation IsAnAttributeWithAValueWithoutCase(name)
+  operation IsAnAttributeWithAValueWithoutCase(name) -- [case-sensitivity-of-selectors/prose-2..47, requirement-4]
     if « "accept", "accept-charset", "align", "alink", "axis", "bgcolor", "charset", "checked", "clear", "codetype", "color", "compact", "declare", "defer", "dir", "direction", "disabled", "enctype", "face", "frame", "hreflang", "http-equiv", "lang", "language", "link", "media", "method", "multiple", "nohref", "noresize", "noshade", "nowrap", "readonly", "rel", "rev", "rules", "scope", "scrolling", "selected", "shape", "target", "text", "type", "valign", "valuetype", "vlink" » contains name then return true else return false

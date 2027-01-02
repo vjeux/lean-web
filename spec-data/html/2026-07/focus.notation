@@ -24,7 +24,7 @@ helper currently-focused-area-of-a-top-level-traversable: the focused area of a 
 
 helper td-fa-1: “Elements that meet all the following criteria”, “The shapes of `area` elements in an image map” and “The viewport of a `Document` that has a non-null browsing context and is not inert”
 
-  operation IsAFocusableArea(object)
+  operation IsAFocusableArea(object) -- [focusable, focusable-area, the-tabindex-attribute/requirement-7, requirement-8, requirement-10]
     if object is an area shape then return IsTheShapeOfAnAreaFocusable(object)
     if object is an Object with slot [[Document]] then if object.[[browsing context]] is not null and IsInert(object) is false then return true else return false
     if object is not an Object with slot [[Element]] then return false
@@ -71,7 +71,7 @@ prose tabindex-value: The tabindex value of an element is the value of its `tabi
 open the-tabindex-attribute: The user agent should follow platform conventions to determine if the element should be considered as a focusable area and if so, whether the element and any focusable areas that have the element as their DOM anchor are sequentially focusable, and if so, what their relative position in their tabindex-ordered focus navigation scope is to be.
   chosen: the elements that the text suggests, without those that can be dragged, and `audio` and `video` with controls, as in all three browsers, and a `dialog` that is open. What is to be edited itself, a link or a host within a host, isn't one
 
-  operation IsFocusableByTheUserAgent(element)
+  operation IsFocusableByTheUserAgent(element) -- [the-tabindex-attribute/prose-4..9, prose-11, prose-12]
     if IsAnHTMLElementNamed(element, "a") is true or IsAnSVGElementNamed(element, "a") is true then return IsALinkThatNobodyEdits(element)
     if IsAnHTMLElementNamedOneOf(element, « "button", "select", "textarea", "iframe", "frame", "object" ») is true then return true
     if IsAnHTMLElementNamed(element, "embed") is true then return HasAContentNavigable(element)
@@ -161,7 +161,7 @@ prose the-button-element: If a `button` element is the first child which is an e
 
 prose inert: A node (in particular elements and text nodes) can be inert.
 
-  operation IsInert(node)
+  operation IsInert(node) -- [inert-subtrees/prose-2, modal-dialogs-and-inert-subtrees/prose-1, the-inert-attribute/prose-1]
     let modal = TheModalDialogThatBlocks(node.[[node document]])
     let at = node
     while at is not null
@@ -194,7 +194,7 @@ helper the-inert-attribute: “the element and all its flat tree descendants”:
 
 clause currently-focused-area-of-a-top-level-traversable: The currently focused area of a top-level traversable _traversable_ is the focusable area-or-null returned by this algorithm:
 
-  operation CurrentlyFocusedArea(traversable)
+  operation CurrentlyFocusedArea(traversable) -- [focused, gains-focus]
     if traversable.[[system focus]] is false then return null
     let candidate = ActiveDocument(traversable)
     while HasAContentNavigable(TheFocusedAreaOf(candidate)) is true
@@ -355,7 +355,7 @@ helper unfocusing-steps#3: whether an area is the shape of an `area` element
 
 clause focus-update-steps: The focus update steps, given an _oldChain_, a _newChain_, and a _newFocusTarget_ respectively, are as follows:
 
-  operation FocusUpdateSteps(oldChain, newChain, newFocusTarget)
+  operation FocusUpdateSteps(oldChain, newChain, newFocusTarget) -- [focused, gains-focus]
     while not #isEmpty(oldChain) and not #isEmpty(newChain) and #last(oldChain) is #last(newChain) do #removeLast(oldChain); #removeLast(newChain)
     for each entry in oldChain
       if WaitsForAChangeEvent(entry) is true then
@@ -623,12 +623,12 @@ prose last-history-action-activation-timestamp: A last history-action activation
 
 prose sticky-activation: Sticky activation
 
-  operation HasStickyActivation(W)
+  operation HasStickyActivation(W) -- [user-activation-data-model/prose-3]
     if CurrentHighResolutionTime(W) >= W.[[last activation timestamp]] then return true else return false
 
 prose transient-activation: Transient activation
 
-  operation HasTransientActivation(W)
+  operation HasTransientActivation(W) -- [activation-expiry, user-activation-data-model/prose-5]
     if HasStickyActivation(W) is true and CurrentHighResolutionTime(W) < W.[[last activation timestamp]] + TheTransientActivationDuration() then return true else return false
 
 open transient-activation-duration: A user agent also defines a transient activation duration, which is a constant number indicating how long a user activation is available for certain user activation-gated APIs (e.g., for opening popups).
@@ -639,12 +639,12 @@ open transient-activation-duration: A user agent also defines a transient activa
 
 prose history-action-activation: History-action activation
 
-  operation HasHistoryActionActivation(W)
+  operation HasHistoryActionActivation(W) -- [user-activation-data-model/prose-7, requirement-1]
     if W.[[last history-action activation timestamp]] is W.[[last activation timestamp]] then return false else return true
 
 clause activation-notification: When a user interaction causes firing of an activation triggering input event in a `Document` _document_, the user agent must perform the following activation notification steps before dispatching the event:
 
-  operation ActivationNotification(document)
+  operation ActivationNotification(document) -- [user-activation-data-model/requirement-1]
     assert IsFullyActive(document) is true
     let windows = « document.[[Realm]].[[GlobalObject]] »
     for each navigable in AncestorNavigables(document) do #append(ActiveWindowOfANavigable(navigable), windows)
@@ -664,7 +664,7 @@ clause consume-user-activation: Activation consuming APIs defined in this and ot
 
 clause consume-history-action-user-activation: History-action activation-consuming APIs can consume history-action user activation by performing the following steps, given a `Window` _W_:
 
-  operation ConsumeHistoryActionUserActivation(W)
+  operation ConsumeHistoryActionUserActivation(W) -- [user-activation-data-model/requirement-1]
     if NavigableOfAWindow(W) is null then return ~unused~
     let top = TopLevelTraversableOfANavigable(NavigableOfAWindow(W))
     let navigables = InclusiveDescendantNavigables(ActiveDocument(top))
@@ -749,7 +749,7 @@ prose dom-useractivation-isactive: The `isActive` getter steps are to return tru
 
 prose activation-triggering-input-event: An activation triggering input event is any event whose `isTrusted` attribute is true and whose `type` is one of:
 
-  operation IsAnActivationTriggeringInputEvent(event)
+  operation IsAnActivationTriggeringInputEvent(event) -- [user-activation-processing-model/prose-1..5]
     if event.[[isTrusted]] is false then return false
     if event.[[type]] is "keydown" then if event.[[key]] is "Escape" or event.[[is a shortcut of the user agent]] is true then return false else return true
     if event is an Object with slot [[PointerEvent]] and event.[[type]] is "pointerdown" and event.[[pointerType]] is "mouse" then return true
@@ -931,12 +931,12 @@ clause associated-focus-navigation-owner: Every element _element_ has an associa
 
 helper focus-navigation-scope: “the contents of a given focus navigation scope owner _owner_'s focus navigation scope are all elements whose associated focus navigation owner is _owner_”, in shadow-including tree order
 
-  operation TheFocusNavigationScopeOf(owner)
+  operation TheFocusNavigationScopeOf(owner) -- [data-model/prose-3, focus-navigation-scope]
     return all node in ShadowIncludingDescendants(owner.[[node document]]) satisfying (node is an Object with slot [[Element]] and AssociatedFocusNavigationOwner(node) is owner)
 
 prose tabindex-ordered-focus-navigation-scope: A tabindex-ordered focus navigation scope is a list of focusable areas and focus navigation scope owners. Every focus navigation scope owner _owner_ has tabindex-ordered focus navigation scope, whose contents are determined as follows:
 
-  operation TheTabindexOrderedScopeOf(owner)
+  operation TheTabindexOrderedScopeOf(owner) -- [data-model/prose-4..6, the-tabindex-attribute/prose-2, prose-16, prose-17, requirement-5, requirement-7, requirement-9, requirement-10]
     let positive = « »
     let others = « »
     for each element in TheFocusNavigationScopeOf(owner)
@@ -948,7 +948,7 @@ prose tabindex-ordered-focus-navigation-scope: A tabindex-ordered focus navigati
 
 helper the-tabindex-attribute: “before any focusable area whose DOM anchor is an element whose `tabindex` attribute has a value greater than the value of the `tabindex` attribute on _candidate_”, and behind those with the same value, which are located earlier
 
-  operation WithAnAreaInItsPlace(areas, area, value)
+  operation WithAnAreaInItsPlace(areas, area, value) -- [the-tabindex-attribute/prose-18..21, requirement-10]
     let before = all one in areas satisfying (TabindexValue(TheDOMAnchorOf(one)) <= value)
     let after = all one in areas satisfying (TabindexValue(TheDOMAnchorOf(one)) > value)
     return #listConcat(before, « area », after)
@@ -961,7 +961,7 @@ helper dom-anchor: the element that an area is of, which is the `area` element f
 
 helper tabindex-ordered-focus-navigation-scope: “all of the focusable areas whose DOM anchor is an element”, and the element when it is a focus navigation scope owner: an image has the shapes of its map, the topmost one first
 
-  operation TheAreasInTheOrderAt(element)
+  operation TheAreasInTheOrderAt(element) -- [data-model/prose-4, prose-5, the-tabindex-attribute/prose-2]
     let areas = « »
     if IsAFocusableArea(element) is true or IsAFocusNavigationScopeOwner(element) is true then #append(element, areas)
     if TheAreasOnAnImage(element) is null then return areas
@@ -1015,7 +1015,7 @@ prose sequential-focus-navigation-order: Each `Document` has a sequential focus 
 open sequentially-focusable: A focusable area is said to be sequentially focusable if it is included in its `Document`'s sequential focus navigation order and the user agent determines that it is sequentially focusable.
   chosen: each one in the order is
 
-  operation IsSequentiallyFocusable(area)
+  operation IsSequentiallyFocusable(area) -- [the-tabindex-attribute/requirement-8, requirement-10]
     if IsAFocusableArea(area) is false then return false
     return IsInTheSequentialFocusNavigationOrder(TheDOMAnchorOf(area))
 
