@@ -1,5 +1,5 @@
 import Crypto.Cms.Enveloped
-import Crypto.Cms.Signed
+import Crypto.Cms.SigningCertificate
 import Crypto.Gen.Pieces.Rfc2315
 import Crypto.Pkcs12.Password
 

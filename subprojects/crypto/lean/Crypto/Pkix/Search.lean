@@ -49,6 +49,8 @@ structure PathRule where
   (spec 063 FR16). -/
   takesSignature : SignatureAlgorithm → Bool := fun _ => true
   takesKey : PublicKey → Bool := fun _ => true
+  /-- What else is wrong with the certificates of a path, the anchor's own in front if there is one: a signature can name some that have to be there (`Crypto.Cms.missingIn`). -/
+  lacks? : List Certificate → Option Fault := fun _ => none
 
 /-- The algorithms of signatures that Chromium 159 and Firefox 162 take in a certificate: RSASSA-PKCS1-v1_5, RSASSA-PSS and ECDSA with SHA-256, SHA-384 and SHA-512 (spec 063, annex A), and ML-DSA where `takesMlDsa` says it,
 as Chromium does and Firefox only in its nightly builds. -/
@@ -87,7 +89,7 @@ def PathRule.wrong? (own : PathRule) (now : Moment) (recognizes : List Nat → B
     (all.zip (all.drop 1) ++ (all.filter (·.isSelfSigned)).map fun one => (one, one)).findSome? fun (issuer, one) => (departuresBetween issuer one).find? (·.isDemanded)
   let algorithms := if path.any (fun one => ((signatureAlgorithmOf one.outerAlgorithm).bind Except.toOption).any (!own.takesSignature ·)) then some ⟨"spec 063 FR16", "a certificate of the path is signed with an algorithm that isn't taken"⟩
     else if all.any (fun one => ((publicKeyOf one.key).bind Except.toOption).any (!own.takesKey ·)) then some ⟨"spec 063 FR16", "a certificate of the path has a key that isn't taken"⟩ else none
-  (if own.checksAnchor then anchor.bind ofAnchor else none).orElse fun _ => purposes.orElse fun _ => algorithms.orElse fun _ => departures.map departure
+  (if own.checksAnchor then anchor.bind ofAnchor else none).orElse fun _ => purposes.orElse fun _ => algorithms.orElse fun _ => (departures.map departure).orElse fun _ => own.lacks? all
 
 /-- The inputs with what the anchor's own certificate says: its name constraints, how many certificates can be below it, and which policies hold for it. -/
 def PathInputs.limitedBy (own : PathInputs) (anchor : Certificate) : PathInputs :=

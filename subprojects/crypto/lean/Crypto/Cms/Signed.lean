@@ -118,27 +118,6 @@ def keyAmong (own : Pkix.Certificate) (among : List Pkix.Certificate) (prepare :
 
 @[inherit_doc keyAmong] def keyOf (own : Pkix.Certificate) (among : List Pkix.Certificate) (prepare : Preparation := asciiOnly) : Result PublicKey := keyAmong own among prepare (among.length + 1)
 
-/-- What comes of each signature of a message. -/
-structure Verified where
-  signer : SignerInfo
-  /-- Its certificate, where the message or whoever reads it has one. -/
-  certificate : Option Pkix.Certificate
-  result : Result Unit
-
-/-- Each signature of a message with what comes of it. One of the "external signatures" needs its content from elsewhere (RFC 5652, 5.2); `others` are certificates that the reader has. "When more than one signature is present, the successful validation of one signature associated with a given signer is usually treated as a successful
-signature by that signer" (RFC 5652, 5): which of them have to be right is the reader's to say. -/
-def SignedData.verify (own : SignedData) (content : Option ByteArray := none) (others : List Pkix.Certificate := []) (rule : SignatureRule := {}) (prepare : Preparation := asciiOnly) : Result (List Verified) := do
-  let certificates := (← own.material.x509) ++ others
-  -- Without signers there is nothing to check, and no content either.
-  if own.signers.isEmpty then return []
-  -- [RFC 5652: 5.2/11]
-  let some content := own.content.content.or content | throw ⟨"RFC 5652, 5.2", "the content isn't in the message"⟩
-  return own.signers.map fun signer =>
-    let certificate := signer.certificateIn certificates prepare
-    { signer, certificate, result := do
-        let some certificate := certificate | throw ⟨"RFC 5652, 5.6", "nobody has the signer's certificate"⟩
-        signer.verify (some own.content.type) content (← keyOf certificate certificates prepare) rule }
-
 /-- The signatures on a signature, "one or more signatures on the contents octets of the signature OCTET STRING in a SignerInfo value" (RFC 5652, 11.4). "The UnsignedAttributes in a signerInfo may include multiple instances of the countersignature attribute", each of which "MUST" have a value or more. [EN 319 122-1: 5.2.7/5; RFC 2985: 5.3.6/1, 10, 13, 14] -/
 def SignerInfo.countersignatures (own : SignerInfo) : Result (List SignerInfo) := do
   let all ← ((own.unsignedAttributes.getD []).filter (·.type = idCountersignature)).mapM fun one => do

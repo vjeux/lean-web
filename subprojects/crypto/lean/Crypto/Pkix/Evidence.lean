@@ -15,6 +15,8 @@ open Crypto.Asn1 (Fault)
 structure Evidence where
   anchors : List Anchored := []
   certificates : List Certificate := []
+  /-- Certificates of attributes by their octets, which nobody here reads: a signature can name one. -/
+  attributeCertificates : List ByteArray := []
   lists : List RevocationList := []
   responses : List Ocsp.BasicResponse := []
   prepare : Preparation := asciiOnly

@@ -101,6 +101,7 @@ def Evidence.withMaterial (own : Evidence) (material : Cms.Material) : Evidence 
   let lists := material.lists.getD []
   { own with
     certificates := ((material.certificates.getD []).filterMap fun (kind, one) => if kind = .certificate then (Certificate.read one).toOption else none) ++ own.certificates
+    attributeCertificates := ((material.certificates.getD []).filterMap fun (kind, one) => if kind = .attributeV1 || kind = .attributeV2 then some one else none) ++ own.attributeCertificates
     lists := (lists.filterMap fun (isList, one) => if isList then (RevocationList.read one).toOption else none) ++ own.lists
     responses := (lists.filterMap fun (isList, one) => if isList then none else match Cms.OtherInformation.read one with | .ok (.response own) => some own | _ => none) ++ own.responses }
 

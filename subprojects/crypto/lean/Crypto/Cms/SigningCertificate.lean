@@ -84,12 +84,40 @@ def signerAmong (own : SignerInfo) (all : List Pkix.Certificate) (prepare : Prep
   let isIt (one : Pkix.Certificate) : Bool := own.signer.isOf one prepare && wanted.all fun own => own.certificates.head?.any (·.isOf one prepare byHash)
   return all.find? isIt
 
-/-- The certificates that may lead to the signer's: "If more than one certificate is present, subsequent certificates limit the set of certificates that are used during validation", and "[i]f only the signing certificate is present in the sequence, there are no restrictions on the set of certificates used in validating the signature" (RFC 5035, 3 and 5). Nobody can tell a certificate of attributes by its hash, which would limit what somebody may do and no path: each of them is
-taken as one for a key. [EN 319 122-1: 5.2.2.1/3] -/
-def allowedBy (own : List SigningCertificate) (all : List Pkix.Certificate) (prepare : Preparation := asciiOnly) (byHash : Bool := false) : List Pkix.Certificate :=
-  own.foldl (fun all one => match one.certificates with
-    | _ :: [] | [] => all
-    | ids => all.filter fun certificate => ids.any (·.isOf certificate prepare byHash)) all
+/-- The same where somebody needs it. One that the signature means by its name and number, or by the identifier of its key, and that the attributes don't mean is another one than the signer's. -/
+def signerIn (own : SignerInfo) (all : List Pkix.Certificate) (prepare : Preparation := asciiOnly) (byHash : Bool := false) : Result Pkix.Certificate := do
+  if let some certificate ← signerAmong own all prepare byHash then return certificate
+  if (own.certificateIn all prepare).isSome then throw ⟨"RFC 5035, 3", "the certificate isn't the one that the signature names"⟩
+  throw ⟨"RFC 5652, 5.6", "nobody has the signer's certificate"⟩
+
+/-- What comes of each signature of a message. -/
+structure Verified where
+  signer : SignerInfo
+  /-- Its certificate, where the message or whoever reads it has one. -/
+  certificate : Option Pkix.Certificate
+  result : Result Unit
+
+/-- Each signature of a message with what comes of it. One of the "external signatures" needs its content from elsewhere (RFC 5652, 5.2); `others` are certificates that the reader has. "When more than one signature is present, the successful validation of one signature associated with a given signer is usually treated as a successful
+signature by that signer" (RFC 5652, 5): which of them have to be right is the reader's to say. -/
+def SignedData.verify (own : SignedData) (content : Option ByteArray := none) (others : List Pkix.Certificate := []) (rule : SignatureRule := {}) (prepare : Preparation := asciiOnly) : Result (List Verified) := do
+  let certificates := (← own.material.x509) ++ others
+  -- Without signers there is nothing to check, and no content either.
+  if own.signers.isEmpty then return []
+  -- [RFC 5652: 5.2/11]
+  let some content := own.content.content.or content | throw ⟨"RFC 5652, 5.2", "the content isn't in the message"⟩
+  return own.signers.map fun signer =>
+    let certificate := signerIn signer certificates prepare
+    { signer, certificate := certificate.toOption, result := do signer.verify (some own.content.type) content (← keyOf (← certificate) certificates prepare) rule }
+
+/-- What is wrong with a path whose signer names certificates: "If more than one certificate is present, subsequent certificates limit the set of certificates that are used during validation" (RFC 5035, 3), which erratum 6566 says more exactly: each of them has to be in the path; and so for the
+first version (RFC 5035, 5). Others can be in the path as well, for the attribute may name only some of them, and the anchor's own with them. "Certificates can be either attribute certificates (limiting authorizations) or public key certificates" (RFC 5035, 3): one of attributes is none of a path, which only its octets tell, so that `attributes` are those that somebody has. Of one that is neither
+there nor among `others` nobody can say whether a path has it. [EN 319 122-1: 5.2.2.1/3] -/
+def missingIn (own : List SigningCertificate) (others : List Pkix.Certificate) (attributes : List ByteArray := []) (prepare : Preparation := asciiOnly) (byHash : Bool := false) (path : List Pkix.Certificate) : Option Fault :=
+  let isAmong (all : List Pkix.Certificate) (one : CertificateId) : Bool := all.any (one.isOf · prepare byHash)
+  let missing := (own.flatMap (·.certificates)).filter fun one => !isAmong path one && !attributes.any fun octets => one.hash.hash.digest octets = one.digest
+  if missing.isEmpty then none
+  else if missing.any (isAmong others) then some ⟨"RFC 5035, 3", "a certificate that the signature names is none of its path"⟩
+  else some ⟨"spec 063 FR11", "nobody has a certificate that the signature names"⟩
 
 /-- The policies "that the signer asserts apply to the certificate, and under which the certificate should be relied upon", which suggest "a policy value to be used in the relying party's certification path validation" (RFC 5035, 3): those of every attribute that has some. -/
 def policiesOf (own : List SigningCertificate) : Option (List (List Nat)) := (own.filterMap (·.policies)).foldl (fun found one => some (found.elim one (·.filter one.contains))) none

@@ -74,6 +74,7 @@ const HELD: &[&str] = &[
     "timestamp_messages",
     "timestamp_windows",
     "cms_signing_certificates",
+    "cms_named_certificates",
     "pkcs12_keys",
     "pkcs12_files",
     "pkcs12_rules",

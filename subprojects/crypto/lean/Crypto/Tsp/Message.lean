@@ -77,8 +77,10 @@ def StampTime.value (own : StampTime) : Val :=
 abbrev Accuracy := Nat
 
 def accuracyOf (own : Val) : Result Accuracy := do
-  let one (name : String) : Result Nat := return (← optional own name natural).getD 0
-  return 1000000 * (← one "seconds") + 1000 * (← one "millis") + (← one "micros")
+  let one (name : String) (isIn : Nat → Bool := fun n => 1 ≤ n && n ≤ 999) : Result Nat := do
+    let some n ← optional own name natural | return 0
+    if isIn n then return n else throw ⟨"RFC 3161, 2.4.2", s!"the accuracy's `{name}` are between 1 and 999"⟩
+  return 1000000 * (← one "seconds" fun _ => true) + 1000 * (← one "millis") + (← one "micros")
 
 def accuracyValue (own : Accuracy) : Val :=
   let one (name : String) (n : Nat) : List (String × Val) := if n = 0 then [] else [(name, number n)]

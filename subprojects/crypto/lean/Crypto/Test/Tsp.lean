@@ -85,14 +85,16 @@ def client_cases (_ : Unit) : Bool :=
     failsBy (takes answer { asked with imprint := .of (data ++ zeros 1) }) "RFC 3161, 2.2", failsBy (takes answer { asked with imprint := .of data .sha512 }) "RFC 3161, 2.2", (takes answer { asked with imprint := { asked.imprint with algorithm := { asked.imprint.algorithm with parameters := none } } }).toOption.isSome,
     failsBy (takes answer { asked with nonce := some 5 }) "RFC 3161, 2.4.1", failsBy (takes (changed ({ · with nonce := none }))) "RFC 3161, 2.4.1", (takes answer { asked with nonce := none }).toOption.isSome, failsBy (takes answer { asked with policy := some [1, 2, 3, 5] }) "RFC 3161, 2.4.2",
     failsBy (takes answer { asked with wantsCertificate := false }) "RFC 3161, 2.4.1", failsBy (takes (answer { asked with wantsCertificate := false })) "RFC 3161, 2.4.1", (takes (answer { asked with wantsCertificate := false }) { asked with wantsCertificate := false } [stamper]).toOption.isSome,
-    failsBy (takes (answer { asked with wantsCertificate := false }) { asked with wantsCertificate := false }) "RFC 5816, 2.2.2",
+    failsBy (takes (answer { asked with wantsCertificate := false }) { asked with wantsCertificate := false }) "RFC 5652, 5.6",
+    -- Certificates are there, and not the one that the attribute names, which the client has (2.4.1).
+    failsBy (takes (token (signedOtherwise (material := some root))) asked [stamper]) "RFC 3161, 2.4.1",
     -- What the client itself wants.
     (takes answer (rule := { policies := some [policy] })).toOption.isSome, failsBy (takes answer (rule := { policies := some [[1, 2]] })) "RFC 3161, 2.2", (takes answer (rule := { clock := some (then_ + 60, 60) })).toOption.isSome, failsBy (takes answer (rule := { clock := some (then_ + 61, 60) })) "RFC 3161, 2.2",
     failsBy (takes (refuse .badAlg "no")) "RFC 3161, 2.4.2", failsBy (takes (changed ({ · with version := 2 }))) "RFC 3161, 2.4.2", failsBy (takes (changed ({ · with extensions := some [{ id := [1, 2, 9], isCritical := true, value := .empty }] }))) "RFC 5280, 4.2",
     (takes (changed ({ · with extensions := some [{ id := [1, 2, 9], value := .empty }] }))).toOption.isSome, (takes (changed ({ · with extensions := some [{ id := [1, 2, 9], isCritical := true, value := .empty }] })) (rule := { recognizes := (· = [1, 2, 9]) })).toOption.isSome,
     -- The signature, whom it is from, and how that is said.
     failsBy (takes (token (signedOtherwise (key := 3)))) "RFC 5652, 5.6", failsBy (takes (token (signedOtherwise (signers := 2)))) "RFC 5816, 2.2.1", failsBy (takes (token (signedOtherwise (signers := 0)))) "RFC 5816, 2.2.1", failsBy (Token.read (octetsOf (signedOtherwise (type := [1, 2, 3])))) "RFC 3161, 2.4.2",
-    failsBy (takes (token (signedOtherwise (attributes := some [])))) "RFC 5816, 2.2.1", failsBy (takes (token (signedOtherwise (attributes := alone (signingCertificateAttribute root .sha512))))) "RFC 5816, 2.2.2",
+    failsBy (takes (token (signedOtherwise (attributes := some [])))) "RFC 5816, 2.2.1", failsBy (takes (token (signedOtherwise (attributes := alone (signingCertificateAttribute root .sha512))))) "RFC 5035, 3",
     (takes (token (signedOtherwise (attributes := alone (signingCertificateAttribute stamper .sha1))))).toOption.isSome, (takes (token (signedOtherwise (attributes := alone (signingCertificateAttribute stamper .sha256))))).toOption.isSome,
     failsBy (takes (token (signedOtherwise (certificate := stamper [purposes [idKpTimeStamping] false]) (material := some (stamper [purposes [idKpTimeStamping] false]))))) "RFC 3161, 2.3",
     failsBy (takes (changed ({ · with authority := some (.directory root.subject) }))) "RFC 5816, 2.2.2", (takes (changed ({ · with authority := some (.directory stamper.subject) }))).toOption.isSome,
@@ -157,6 +159,9 @@ def message_cases (_ : Unit) : Bool :=
     (match ({ second := momentAt 1992 7 22 13 21 0, fraction := [3, 0] } : StampTime).value with | .string own => own == "19920722132100.3Z".toList.map Char.toNat | _ => false), (match ({ second := 0, fraction := [0] } : StampTime).value with | .string own => own == "19700101000000Z".toList.map Char.toNat | _ => false),
     ({ second := 5, fraction := [1, 2, 3, 4, 5, 6, 7] } : StampTime).micros = 5123456, ({ second := -1, fraction := [5] } : StampTime).micros = -500000,
     [1, 999, 1000, 1000000, 61999999].all (fun n => (at_ { second := 7 } (some n)).any fun own => (again own).any (·.accuracy == some n)), (at_ { second := 7 } (some 0)).any fun own => (again own).any (·.accuracy == some 0),
+    -- Milliseconds and microseconds are between 1 and 999, and seconds are any number.
+    (let accuracy (all : List (String × Int)) : Option Nat := (accuracyOf (.components (all.map fun (name, n) => (name, .integer n)))).toOption
+     accuracy [] == some 0 && accuracy [("seconds", 0)] == some 0 && accuracy [("seconds", 5000), ("millis", 999), ("micros", 1)] == some 5000999001 && accuracy [("seconds", -1)] == none && ["millis", "micros"].all fun name => [0, 1000, -1].all fun n => accuracy [(name, n)] == none),
     -- The order of two stamps: by their accuracies, or of one authority that orders them.
     before (at_ { second := 10 } (some 1000000)) (at_ { second := 13 } (some 1000000)) == some (some true), before (at_ { second := 13 } (some 1000000)) (at_ { second := 10 } (some 1000000)) == some (some false), before (at_ { second := 10 } (some 1000000)) (at_ { second := 12 } (some 1000000)) == some none,
     before (at_ { second := 10 } none) (at_ { second := 99 } none) == some none, before (at_ { second := 10 } none true) (at_ { second := 10, fraction := [1] } none true) == some (some true), before (at_ { second := 10 } none true) (at_ { second := 11 } none true) false == some none, before (at_ { second := 10 } none true) (at_ { second := 10 } none true) == some none,
@@ -202,8 +207,22 @@ def signer_cases (_ : Unit) : Bool :=
     [(Rsa.DigestAlgorithm.md5, ofNatBE 14 0x300c06082a864886f70d02050500), (.sha384, ofNatBE 13 0x300b0609608648016503040202)].all (fun (hash, identifier) => (SigningCertificate.write { certificates := [.of writer hash] }).toOption.any fun own => (List.range own.size).any fun i => own.extract i (i + identifier.size) == identifier),
     [(Rsa.DigestAlgorithm.sha1, false), (.sha256, true), (.sha384, true)].all (fun (hash, isV2) => (written { certificates := [.of writer hash, .of root hash false], policies := some [policy] } isV2).any fun own => own.certificates.length = 2 && own.policies == some [policy] && own.certificates.map (·.issuerSerial.isSome) == [true, false] && own.certificates.all (·.hash.oid = hash.oid)),
     (CertificateId.of writer).isOf writer, !(CertificateId.of writer).isOf root, !({ CertificateId.of writer with issuerSerial := some ([.directory root.issuer], 6) }).isOf writer, !({ CertificateId.of writer with issuerSerial := some ([.dns "a"], 5) }).isOf writer,
-    (Cms.allowedBy [{ certificates := [.of writer, .of root] }] [root, stamper]).map (·.serial) == [1], (Cms.allowedBy [{ certificates := [.of writer] }] [root, stamper]).length = 2, (Cms.allowedBy [] [root, stamper]).length = 2,
-    -- A list that none of them is on lets none through; and the policies of two attributes are those that both have.
-    (Cms.allowedBy [{ certificates := [.of writer, .of writer .sha512] }] [root, stamper]).isEmpty, Cms.policiesOf [{ certificates := [], policies := some [[1, 2], [1, 3]] }, { certificates := [] }, { certificates := [], policies := some [[1, 3], [1, 4]] }] == some [[1, 3]], (Cms.policiesOf [{ certificates := [] }]).isNone]
+    -- The policies of two attributes are those that both have.
+    Cms.policiesOf [{ certificates := [], policies := some [[1, 2], [1, 3]] }, { certificates := [] }, { certificates := [], policies := some [[1, 3], [1, 4]] }] == some [[1, 3]], (Cms.policiesOf [{ certificates := [] }]).isNone]
+
+/-- spec 063 FR20: a whole message with a certificate that the signed attribute names, with another one of the same name, number and key alone, and with both (RFC 5035, 3); and which certificates of a list have to be in the path, of which others may be there: one that is none of the path, one that nobody has, and one of attributes by its octets (erratum 6566). -/
+def named_certificate_cases (_ : Unit) : Bool :=
+  let signed : Option Cms.SignedData := do
+    let names ← (signingCertificateAttribute writer).toOption
+    (Cms.SignedData.make data [{ identifier := .issuerAndSerial writer.issuer writer.serial, key := keyOf 3, digestAlgorithm := sha512, signatureAlgorithm := ed25519, attributes := some [names] }]).toOption
+  let another := one (certificate 5 "Root" "Writer" 1 3 [ofEntity])
+  let verified (others : List Pkix.Certificate) : List (Option String × Bool) := ((signed.bind fun own => (own.verify (others := others)).toOption).getD []).map fun one => ((match one.result with | .ok _ => none | .error why => some why.rule), one.certificate.isSome)
+  let missing (ids : List CertificateId) (path : List Pkix.Certificate) (others : List Pkix.Certificate := [root, stamper, writer]) (attributes : List ByteArray := []) : Option String := (Cms.missingIn [{ certificates := ids }] others attributes (path := path)).map (·.rule)
+  let octets : CertificateId := { hash := .sha256, digest := Hash.sha256.digest data }
+  every [
+    another.encoded != writer.encoded, verified [writer] == [(none, true)], verified [another] == [(some "RFC 5035, 3", false)], verified [another, writer] == [(none, true)], verified [root] == [(some "RFC 5652, 5.6", false)],
+    signed.any fun own => (Cms.SignedData.verify { own with signers := [] }).toOption.any (·.isEmpty),
+    missing [.of writer] [root, writer] == none, missing [.of writer, .of root] [root, writer] == none, missing [.of writer, .of root] [root, stamper, writer] == none, missing [.of writer, .of stamper] [root, writer] == some "RFC 5035, 3",
+    missing [.of writer, .of stamper] [root, writer] [root, writer] == some "spec 063 FR11", missing [.of writer, octets] [writer] == some "spec 063 FR11", missing [.of writer, octets] [writer] (attributes := [data]) == none, (Cms.missingIn [] [] (path := [])).isNone]
 
 end Crypto.Test.Tsp

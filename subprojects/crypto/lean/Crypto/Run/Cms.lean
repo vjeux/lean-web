@@ -1,5 +1,6 @@
 import Crypto.Cipher.Ecb
 import Crypto.Cms.Enveloped
+import Crypto.Cms.SigningCertificate
 import Crypto.Pkix.Formats
 import Crypto.Run.Certificates
 
@@ -98,8 +99,7 @@ def cmsVerify (r : Json) : Answer := do
           | .error why => [fault why]
           | .ok counters => counters.map fun counter =>
             let checked : Asn1.Result Unit := do
-              let some certificate := counter.certificateIn certificates | throw ⟨"RFC 5652, 5.6", "nobody has the signer's certificate"⟩
-              counter.countersigns one.signer (← Cms.keyOf certificate certificates)
+              counter.countersigns one.signer (← Cms.keyOf (← Cms.signerIn counter certificates) certificates)
             .obj [("valid", .bool checked.toOption.isSome)]
         .obj ([("signer", shownIdentifier one.signer.signer), ("valid", .bool one.result.toOption.isSome), ("time", ((one.signer.signedAttributes.bind fun all => (Cms.signingTimeIn all).toOption.join)).elim .null (.num ·))] ++
           (match one.result with | .error why => [("why", Json.str s!"{why.rule}: {why.what}")] | .ok _ => []) ++ (if on.isEmpty then [] else [("countersignatures", .arr on)]))

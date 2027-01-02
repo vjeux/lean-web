@@ -26,6 +26,7 @@ run cms_ciphers
 run cms_countersignatures
 run cms_identifiers
 run cms_messages
+run cms_named_certificates
 run cms_pss_signatures
 run cms_readers
 run cms_signatures

@@ -815,6 +815,18 @@ What `crypto.sign` and `verify` of Node 26.15.1 (OpenSSL 3.5.10) write into the 
 |---|---|---|---|
 | – | DigestInfo has the identifier of the hash function (RFC 8017 §9.2, step 2), which for SM3 is 1.2.156.10197.1.401 | it has that of the signature, 1.2.156.10197.1.504. Here `Crypto.Rsa.DigestAlgorithm.sm3` has Node's | |
 
+## RFC 3565, RFC 5035 and RFC 3161, messages of CMS and time stamps
+
+What the commands `openssl cms` and `openssl ts` of OpenSSL 3.5.9 do otherwise than these texts, on the examples of `subprojects/crypto/spec-data/<text>/<version>/examples.txt`, whose names stand here; the suite `crypto/examples` has them, with the text's answer. Seen on Jan 2 2027.
+
+| Case | What the text says | What they do | Not yet here |
+|---|---|---|---|
+| – | a key that wraps one of AES is no shorter than that one (RFC 3565 §2.3.2; `rfc3565/2.3.2/11/1`) | `cms -encrypt -aes256` takes a `-secretkey` of 16 octets, and writes the message | |
+| – | a password's key wraps one of AES by AES's key wrap (RFC 3565 §2.5; `rfc3565/2.5/4/1`) | `cms -decrypt -pwri_password` knows the wrap of RFC 3211 alone | |
+| – | a signature is invalid whose attribute has the hash of another certificate than the one that it is verified with (RFC 5035 §3; `rfc5035/3/13/2`) | `cms -verify` takes it, and doesn't look at the attribute unless somebody asks for `-cades` | |
+| – | the authority's certificate is in the token where the request asks for it (RFC 3161 §2.4.1; `rfc3161/2.4.1/18/2`) | `ts -verify` takes an answer with another certificate, where it has the right one from elsewhere | |
+| – | an accuracy has 1 to 999 milliseconds (RFC 3161 §2.4.2; `rfc3161/2.4.2/78/2`) | `ts -verify` takes a token with 1,000 | |
+
 ## RFC 5758, certificates that are signed with ECDSA
 
 What Node does otherwise than RFC 5758, on the examples of `subprojects/crypto/spec-data/rfc5758/2010-01/examples.txt`, whose names stand here; the suite `crypto/examples` has them, with the text's answer. Seen in Node 26.15.1 (OpenSSL 3.5.10) on Jan 2 2027.

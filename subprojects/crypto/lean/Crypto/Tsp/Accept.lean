@@ -11,7 +11,7 @@ namespace Crypto.Tsp
 
 open Crypto.Asn1 Crypto.Ber
 open Crypto.Pkix hiding Attribute attributeOf Content
-open Crypto.Cms (SignedData SignerInfo Message signingCertificates signerAmong signingCertificateAttribute)
+open Crypto.Cms (SignedData SignerInfo Message signingCertificates signerIn signingCertificateAttribute)
 
 /-! ## Whom a token is from -/
 
@@ -29,7 +29,7 @@ def Token.signer (own : Token) (others : List Pkix.Certificate := []) (rule : Si
   let [signer] := own.signed.signers | throw ⟨"RFC 5816, 2.2.1", "a token has one signature, that of its authority"⟩
   if (← signingCertificates signer).isEmpty then throw ⟨"RFC 5816, 2.2.1", "the token doesn't say by which certificate it is signed"⟩
   let all := (← own.signed.material.x509) ++ others
-  let some certificate ← signerAmong signer all prepare | throw ⟨"RFC 5816, 2.2.2", "nobody has the certificate that the token is signed by"⟩
+  let certificate ← signerIn signer all prepare
   isForStamping certificate
   signer.verify (some own.signed.content.type) own.content (← Cms.keyOf certificate all prepare) rule
   if let some name := own.info.authority then
@@ -78,6 +78,8 @@ def Response.accept (own : Response) (request : Request) (others : List Pkix.Cer
   if request.wantsCertificate && !has then throw ⟨"RFC 3161, 2.4.1", "the certificate that was asked for isn't there"⟩
   if !request.wantsCertificate && has then throw ⟨"RFC 3161, 2.4.1", "the token has certificates that nobody asked for"⟩
   let certificate ← token.signer others rule.signatures rule.prepare
+  -- "[T]he TSA's public key certificate that is referenced by the ESSCertID identifier inside a SigningCertificate attribute in the response MUST be provided by the TSA in the certificates field" (2.4.1).
+  if request.wantsCertificate && !(← token.signed.material.x509).any (·.encoded = certificate.encoded) then throw ⟨"RFC 3161, 2.4.1", "the token has other certificates than the one that was asked for"⟩
   return (token, certificate)
 
 /-! ## What time a stamp proves -/
@@ -96,8 +98,7 @@ def Token.provenTime (own : Token) (evidence : Evidence) (at_ : When) (rule : Cl
   let certificate ← own.signer evidence.certificates rule.signatures rule.prepare
   if at_.time < own.info.time.second then throw ⟨"RFC 3161, 2.2", "the stamp is of a later time"⟩
   let named ← own.signed.signers.flatMapM signingCertificates
-  let limited := { evidence with certificates := Cms.allowedBy named evidence.certificates rule.prepare }
-  let _ ← limited.path (whenFor own.info.time.second at_) certificate { purpose := some idKpTimeStamping, needsPurpose := true, takesAnyPurpose := false } (Cms.policiesOf named)
+  let _ ← evidence.path (whenFor own.info.time.second at_) certificate { purpose := some idKpTimeStamping, needsPurpose := true, takesAnyPurpose := false, lacks? := Cms.missingIn named evidence.certificates evidence.attributeCertificates rule.prepare } (Cms.policiesOf named)
   return own.info.time.second
 
 /-- The time that a token proves for some data, if it does: the token covers them, and it is worth something (`provenTime`). -/
@@ -125,12 +126,12 @@ structure Valid where
 /-- Whether a signature of CMS counts at a time of its own, by the technique of RFC 3161, B: its stamps are verified and apply to it (steps B 1 and 2), its signer's certificate is found (3), by the attributes that name it if there are any, the signature is right by that one's key, and the certificate held at the time of the stamp and wasn't revoked by then (4 to 6): "If all these conditions are
 successful, then the digital signature shall be declared as valid." Without a stamp that counts the time is `at_`. A stamp counts that proves an earlier time than `at_`, which is itself one that is proven where something later has been stamped. `type` is the content's. -/
 def validate (own : SignerInfo) (type : Option (List Nat)) (content : ByteArray) (evidence : Evidence) (at_ : When) (rule : ClientRule := {}) (path : PathRule := {}) : Result Valid := do
-  let some certificate ← signerAmong own evidence.certificates rule.prepare | throw ⟨"RFC 5652, 5.6", "nobody has the signer's certificate"⟩
+  let certificate ← signerIn own evidence.certificates rule.prepare
   own.verify type content (← Cms.keyOf certificate evidence.certificates rule.prepare) rule.signatures
   let named ← signingCertificates own
-  let limited := { evidence with certificates := Cms.allowedBy named evidence.certificates rule.prepare }
+  let path := { path with lacks? := fun all => (path.lacks? all).orElse fun _ => Cms.missingIn named evidence.certificates evidence.attributeCertificates rule.prepare false all }
   let proven := provenTime? own evidence at_ rule
-  let path ← limited.path (proven.elim at_ fun time => { When.stamped time with regardsInvalidity := at_.regardsInvalidity }) certificate path (Cms.policiesOf named)
+  let path ← evidence.path (proven.elim at_ fun time => { When.stamped time with regardsInvalidity := at_.regardsInvalidity }) certificate path (Cms.policiesOf named)
   return { certificate, time := proven.getD at_.time, isStamped := proven.isSome, path }
 
 /-- A signature with one more stamp on it. -/

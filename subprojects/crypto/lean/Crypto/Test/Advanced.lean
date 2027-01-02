@@ -188,7 +188,7 @@ def attribute_cases (_ : Unit) : Bool :=
     -- The issuer is a hint, and the hash is what binds.
     (let other : CertificateId := { CertificateId.of writer with issuerSerial := some ([.directory root.issuer], 6) }
      other.isOf writer (byHash := true) && !other.isOf writer && !({ other with digest := Hash.sha256.digest data } : CertificateId).isOf writer (byHash := true) &&
-      (allowedBy [{ certificates := [.of root, other] }] [writer, root] (byHash := true)).map (·.serial) == [writer.serial, root.serial] && (allowedBy [{ certificates := [.of root, other] }] [writer, root]).map (·.serial) == [root.serial]),
+      (missingIn [{ certificates := [.of root, other] }] [] (byHash := true) (path := [writer, root])).isNone && (missingIn [{ certificates := [.of root, other] }] [] (path := [writer, root])).isSome),
     (let stamps (counts : List Nat) : SignerInfo := info [] (some (counts.map fun n => { type := Tsp.idTimeStampToken, values := List.replicate n .empty }))
      ((stamps [1, 2, 0, 1]).withSingleStamps.unsignedAttributes.getD []).length = 2 && (Tsp.stampsOn (stamps [1, 2, 0, 1])).length = 4),
     -- RFC 2985, 5.3 and 5.6

@@ -111,7 +111,7 @@ def message_cases (_ : Unit) : Bool :=
   kept (.ok (.data text)) (fun | .data own => own == text | _ => false) &&
   kept (.digested <$> DigestedData.make text sha256 idDigestedData) (fun | .digested own => own.version = 2 && own.verify.toOption == some text && refuses { own with digest := zeros 32 }.verify | _ => false) &&
   kept (.encrypted <$> EncryptedData.make text key cipher idData attributes) (fun | .encrypted own => own.version = 2 && (own.decrypt key).toOption == some text && own.unprotectedAttributes == attributes && refuses (own.decrypt (zeros 15)) | _ => false) &&
-  kept (.ok (.signed (SignedData.ofMaterial {}))) (fun | .signed own => own.isDegenerate && own.version = 1 && (own.verify.toOption.any (·.isEmpty)) | _ => false) &&
+  kept (.ok (.signed (SignedData.ofMaterial {}))) (fun | .signed own => own.isDegenerate && own.version = 1 && own.signers.isEmpty | _ => false) &&
   kept (.ok (.other [1, 2, 3] text)) (fun _ => false) == false && kept (.ok (.other [1, 2, 3] ((writeType "MessageDigest" (.octets text)).toOption.getD .empty))) (fun | .other type _ => type == [1, 2, 3] | _ => false) &&
   -- A wrong version is told, and the message read all the same.
   (match (do (← (Message.encrypted <$> ({ · with version := 9 }) <$> EncryptedData.make text key cipher)).write) >>= Message.read with

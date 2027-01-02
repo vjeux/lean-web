@@ -65,7 +65,7 @@
 5.2.1/5 Crypto.Cms.signingTimeIn
 5.2.2.1/1 head
 5.2.2.1/2 Crypto.Cms.signerAmong
-5.2.2.1/3 Crypto.Cms.allowedBy
+5.2.2.1/3 Crypto.Cms.missingIn
 5.2.2.1/4 Crypto.Cms.SigningCertificate.read
 5.2.2.1/5 reader
 5.2.2.1/6 reader

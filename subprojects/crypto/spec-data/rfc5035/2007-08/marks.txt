@@ -80,7 +80,7 @@
   Certificates can be either attribute certificates (limiting
 3/16 Crypto.Cms.CertificateId.of
   The issuerSerial field (in the ESSCertIDv2 structure) SHOULD be present
-3/17 Crypto.Cms.allowedBy
+3/17 Crypto.Cms.missingIn
   If only the signing certificate is present in the sequence, there are no
 3/19 Crypto.Cms.policiesOf
   This value suggests a policy value to be used in the relying party's
@@ -162,13 +162,13 @@
   The certificate identified is used during the signature verification
 5/14 Crypto.Cms.signerAmong
   If the hash of the certificate does not match the certificate used to
-5/15 Crypto.Cms.allowedBy
+5/15 Crypto.Cms.missingIn
   If more than one certificate is present in the sequence of ESSCertIDs,
 5/16 reader
   Certificates can be either attribute certificates (limiting
 5/17 Crypto.Cms.CertificateId.of
   The issuerSerial field (in the ESSCertID structure) SHOULD be present for
-5/18 Crypto.Cms.allowedBy
+5/18 Crypto.Cms.missingIn
   If only the signing certificate is present in the sequence, there are no
 5/19 Crypto.Cms.policiesOf
   The sequence of policy information terms identifies those certificate

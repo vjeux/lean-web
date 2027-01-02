@@ -264,7 +264,7 @@ def judgeCertificate (trust : Trust) (format : SignatureFormat) (evidence : Evid
   if certificate.keyUsage.any fun uses => !uses.contains .digitalSignature && !uses.contains .nonRepudiation then .bad ⟨"RFC 5280, 4.2.1.3", "the signer's key isn't for signatures"⟩
   else if trust.purposes.any fun all => !all.any certificate.isForPurpose then .bad ⟨"RFC 5280, 4.2.1.12", "the signer's certificate is for something else than documents"⟩
   else evidence.judge fun evidence => do
-    let _ ← ({ evidence with certificates := Crypto.Cms.allowedBy named evidence.certificates evidence.prepare (format = SignatureFormat.cades) }).path when_ certificate {} (Crypto.Cms.policiesOf named)
+    let _ ← evidence.path when_ certificate { lacks? := Crypto.Cms.missingIn named evidence.certificates evidence.attributeCertificates evidence.prepare (format = SignatureFormat.cades) } (Crypto.Cms.policiesOf named)
 
 /-- Whether the certificates of a signature were good at a time. Those of a document's token are judged as `provenBy` does.
 
