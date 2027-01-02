@@ -228,7 +228,7 @@ def answer (I : Intl.Implementation) (request : Json) : Except String Json := do
         | [], true => "the last zone has an end and no line behind it"
         | [], false => "a name is there twice or leads to nothing, rules are missing, or two changes come together"
       return .obj [("refused", .str why)]
-    else if (d.find zone).isNone then return .obj [("refused", .str s!"no zone {zone}")]
+    else if (d.find zone).isNone then return .obj [("refused", .str s!"the lines have no {zone}")]
     else return .obj [("found", .arr (times.map fun t => (d.at? zone t).elim .null fun own => .arr [.num own.offset, .num (if own.isDaylight then 1 else 0), .str own.name]))]
   | "machine" =>
     let some files := request.field? "files" | .error "no `files`"

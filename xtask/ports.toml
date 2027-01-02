@@ -648,9 +648,12 @@ why = "they are files of the program in RFC 6716, which RFC 8251 changes: it giv
 [mentions."subprojects/codecs/lean/Codecs/Run/Opus.lean"]
 files = ["opus.c"]
 why = "it is a file of this repository, in `codecs-tests`, which asks the program of RFC 6716 the same questions"
+[mentions."lean/Intl/Zones/Compiled.lean"]
+files = ["localtime.c"]
+why = "RFC 9636 leaves open what a clock shows where a file says nothing of leap seconds, and the module says that this code counts none there; nothing else is from it, and it is in the public domain, by its `LICENSE`"
 [mentions."lean/Intl/Zones/Source.lean"]
 files = ["zic.c"]
-why = "the rule is in the file `NEWS` of the same code (Release 2024a), which the module cites; the code is in the public domain, by its `LICENSE`"
+why = "the word `minimum` is in the file `NEWS` of the same code (Release 2024a), which the module cites, and February 29 after `<=` is as its `rpytime` reads it, for the manual says nothing of years without one; the code is in the public domain, by its `LICENSE`"
 [mentions."lean/NodeHost/Base64.lean"]
 files = ["simdutf.h"]
 why = "it quotes what the header says the decoder follows, Infra's forgiving-base64; the steps are Infra's"

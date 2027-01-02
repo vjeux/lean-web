@@ -1,4 +1,5 @@
 import Intl.BehaviourTest
+import Intl.ZonesTest
 
 /-!
 # What `lean-web-locales` is asked beside the locales of a release
@@ -15,6 +16,6 @@ def noticed_in_dates (_ : Unit) : Bool := BehaviourTest.I.behaviour.wrongIn isDe
 
 /-- What has to be so, each by its name. No `#guard` asks here: Lean would have to interpret every format of 18 calendars with its ranges, which takes stock Lean two minutes and the program some seconds. Each is a function, for
 a program computes every definition without arguments when it starts, whatever it is asked then. -/
-def held : List (String × (Unit → Bool)) := [("noticed_in_dates", noticed_in_dates)]
+def held : List (String × (Unit → Bool)) := [("noticed_in_dates", noticed_in_dates), ("local_times_around_changes", Intl.Zones.everyLocalTime)]
 
 end Run.LocalesTest

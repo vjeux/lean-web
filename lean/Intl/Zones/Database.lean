@@ -108,14 +108,16 @@ def Database.of (source : Source) (naming : Naming) : Database :=
   let rec follow : (fuel : Nat) → String → String
     | 0, name => name
     | fuel + 1, name => match targets[name]? with
+      -- [zic(8): FILES/102]
       | some target => follow fuel target
       | none => name
-  let target (name : String) : Option String := if targets.contains name then some (follow 8 name) else none
+  let target (name : String) : Option String := if targets.contains name then some (follow targets.size name) else none
   let names := ((lines.zones.map (·.name) ++ lines.links.map (·.1)).filter fun name => !naming.refused.contains name && !naming.hidden.contains name).mergeSort (· ≤ ·)
   let primary := names.foldl (init := (∅ : Std.HashMap String (Thunk String))) fun all name =>
     all.insert name (Thunk.mk fun _ => primaryName source target naming name)
   { source, naming, names, target
-    find := fun name => if naming.refused.contains name then none else (zones[follow 8 name]?).map (·.get)
+    -- [zic(8): EXTENDED-EXAMPLE/4, 6; FILES/102]
+    find := fun name => if naming.refused.contains name then none else (zones[follow targets.size name]?).map (·.get)
     primary := fun name => (primary[name]?).map (·.get) }
 
 /-- The offset of a zone at an instant, in seconds. -/

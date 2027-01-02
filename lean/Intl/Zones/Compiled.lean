@@ -168,9 +168,13 @@ deriving DecidableEq, Repr
 
 /-- The day that it is in a year. -/
 def YearDay.days (d : YearDay) (year : Int) : Int := match d with
+  -- [zic(8): tzset-DESCRIPTION/38]
   | .julian n => daysFromCivil year 1 1 + (if isLeap year && 60 ≤ n then n else n - 1 : Nat)
+  -- [zic(8): tzset-DESCRIPTION/41]
   | .zeroBased n => daysFromCivil year 1 1 + n
+  -- [zic(8): tzset-DESCRIPTION/42]
   | .weekday month 5 day => (Day.last day).days year month
+  -- [zic(8): tzset-DESCRIPTION/42 to 44]
   | .weekday month week day => (Day.onOrAfter day (7 * week - 6)).days year month
 
 /-- `CET-1CEST,M3.5.0,M10.5.0/3`: standard time, and daylight saving time with the day and the time on a clock at which it begins and ends. -/
@@ -181,17 +185,21 @@ deriving DecidableEq, Repr
 
 /-- A name of three letters or more, which can have any sign but digits, `,`, `-`, `+` and NUL and does not begin with `:`; or any signs between `<` and `>`. And what stands behind it. -/
 def ruleName (cs : List Char) : Option (String × List Char) :=
-  -- [RFC 9636: 3.3/11]
-  let ofLength (name rest : List Char) : Option (String × List Char) := if 3 ≤ name.length && !name.contains '\x00' then some (String.ofList name, rest) else none
+  -- [RFC 9636: 3.3/11; zic(8): tzset-DESCRIPTION/15]
+  let ofLength (name rest : List Char) : Option (String × List Char) := if 3 ≤ (String.ofList name).utf8ByteSize && !name.contains '\x00' then some (String.ofList name, rest) else none
   match cs with
+  -- [zic(8): tzset-DESCRIPTION/19]
   | '<' :: cs =>
+    -- [zic(8): tzset-DESCRIPTION/19]
     let (name, rest) := cs.span (· != '>')
     match rest with
+    -- [zic(8): tzset-DESCRIPTION/19]
     | '>' :: rest => ofLength name rest
     | _ => none
-  -- [RFC 9636: 3.3/11]
+  -- [RFC 9636: 3.3/11; zic(8): tzset-DESCRIPTION/18]
   | ':' :: _ => none
   | cs =>
+    -- [zic(8): tzset-DESCRIPTION/17, 18]
     let (name, rest) := cs.span fun c => !c.isDigit && c != ',' && c != '-' && c != '+'
     ofLength name rest
 
@@ -199,13 +207,20 @@ def ruleName (cs : List Char) : Option (String × List Char) :=
 def ruleTime (most : Nat) (cs : List Char) : Option (Int × List Char) :=
   let (time, rest) := cs.span fun c => c.isDigit || c == ':' || c == '+' || c == '-'
   let (sign, digits) : Int × List Char := match time with
+    -- [zic(8): tzset-DESCRIPTION/29]
     | '-' :: digits => (-1, digits)
+    -- [zic(8): tzset-DESCRIPTION/29]
     | '+' :: digits => (1, digits)
+    -- [zic(8): tzset-DESCRIPTION/29]
     | digits => (1, digits)
+  -- [zic(8): tzset-DESCRIPTION/22, 27]
   match ((String.ofList digits).splitOn ":").mapM readNumber with
   | some (h :: more) => match more with
+    -- [zic(8): tzset-DESCRIPTION/22 to 24, 28]
     | [] => if h ≤ most then some (sign * (h * 3600 : Nat), rest) else none
+    -- [zic(8): tzset-DESCRIPTION/22, 23, 28]
     | [m] => if h ≤ most && m < 60 then some (sign * (h * 3600 + m * 60 : Nat), rest) else none
+    -- [zic(8): tzset-DESCRIPTION/22, 28]
     | [m, s] => if h ≤ most && m < 60 && s < 60 then some (sign * (h * 3600 + m * 60 + s : Nat), rest) else none
     | _ => none
   | _ => none
@@ -213,50 +228,65 @@ def ruleTime (most : Nat) (cs : List Char) : Option (Int × List Char) :=
 /-- The day of a change and its time, 2 o'clock where none stands there. In a file of version 3 and later the hours can go from -167 to 167 (§3.3.2); before that they are POSIX's, from 0 to 24. [RFC 9636: 3.3.2/2] -/
 def ruleDay (isExtended : Bool) (text : String) : Option (YearDay × Int) := do
   let (day, time) ← match text.splitOn "/" with
+    -- [zic(8): tzset-DESCRIPTION/46]
     | [day] => some (day, 7200)
-    -- [RFC 9636: 3.1/13; 3.3.2/1, 3]
+    -- [RFC 9636: 3.1/13; 3.3.2/1, 3; zic(8): tzset-DESCRIPTION/32, 45]
     | [day, time] => match ruleTime (if isExtended then 167 else 24) time.toList with
       -- [RFC 9636: 3.1/11; 3.3.2/6]
       | some (seconds, []) => if isExtended || (time.toList.head?.any Char.isDigit) then some (day, seconds) else none
       | _ => none
     | _ => none
   let day ← match day.toList with
+    -- [zic(8): tzset-DESCRIPTION/37]
     | 'J' :: digits => (readNumber (String.ofList digits)).bind fun n => if 1 ≤ n && n ≤ 365 then some (.julian n) else none
     | 'M' :: rest => match ((String.ofList rest).splitOn ".").mapM readNumber with
+      -- [zic(8): tzset-DESCRIPTION/42]
       | some [month, week, day] => if 1 ≤ month && month ≤ 12 && 1 ≤ week && week ≤ 5 && day ≤ 6 then some (.weekday month week day) else none
       | _ => none
+    -- [zic(8): tzset-DESCRIPTION/40]
     | digits => (readNumber (String.ofList digits)).bind fun n => if n ≤ 365 then some (.zeroBased n) else none
   some (day, time)
 
 /-- A rule as `TZ` has it (the manual `tzset`). An offset is what has to be added to a clock to have universal time, and daylight saving time is an hour ahead where none is said. Where no days stand there, they are those of the
 United States since 2007, as the library of the time zone database and that of GNU have it. [RFC 9636: 3.3/7] -/
 def Rule.read (isExtended : Bool) (text : String) : Option Rule := do
+  -- [zic(8): tzset-DESCRIPTION/13]
   let (name, rest) ← ruleName text.toList
+  -- [zic(8): tzset-DESCRIPTION/13, 25]
   let (behind, rest) ← ruleTime 24 rest
+  -- [zic(8): tzset-DESCRIPTION/20]
   let standard : LocalType := { offset := -behind, isDaylight := false, name }
+  -- [zic(8): tzset-DESCRIPTION/13, 16]
   if rest.isEmpty then some { standard, daylight := none }
   else
+    -- [zic(8): tzset-DESCRIPTION/13]
     let (name, rest) ← ruleName rest
+    -- [zic(8): tzset-DESCRIPTION/58]
     let isEnd : Bool := rest.head?.all fun c => c == ',' || c == ';'
+    -- [zic(8): tzset-DESCRIPTION/13, 26]
     let (offset, rest) ← if isEnd then some (standard.offset + 3600, rest) else (ruleTime 24 rest).map fun (behind, rest) => (-behind, rest)
     let days ← match rest with
+      -- [zic(8): tzset-DESCRIPTION/56]
       | [] => some "M3.2.0,M11.1.0"
+      -- [zic(8): tzset-DESCRIPTION/13, 58]
       | ',' :: days | ';' :: days => some (String.ofList days)
       | _ => none
     match days.splitOn "," with
+    -- [zic(8): tzset-DESCRIPTION/32]
     | [begins, ends] => some { standard, daylight := some ({ offset, isDaylight := true, name }, ← ruleDay isExtended begins, ← ruleDay isExtended ends) }
     | _ => none
 
 /-- What a clock shows by a rule: what the last change made of it. Where daylight saving time ends at the instant at which it begins again it goes on, and is there all year (§3.3.1). [RFC 9636: 3.3/6] -/
 def Rule.at_ (rule : Rule) (t : Int) : LocalType := match rule.daylight with
+  -- [zic(8): tzset-DESCRIPTION/48]
   | none => rule.standard
   | some (daylight, (first, begins), (last, ends)) =>
     let year := yearOfDay (t.fdiv 86400)
     let changes := [year - 1, year, year + 1].flatMap fun (y : Int) =>
-      -- [RFC 9636: 3.3.1/1; 3.3.2/4, 5]
+      -- [RFC 9636: 3.3.1/1; 3.3.2/4, 5; zic(8): tzset-DESCRIPTION/30, 33, 34, 49 to 51, 54, 55]
       [(last.days y * 86400 + ends - daylight.offset, rule.standard), (first.days y * 86400 + begins - rule.standard.offset, daylight)]
     let past := changes.filter (·.1 ≤ t)
-    -- [RFC 9636: 3.3.1/1, 3, 4]
+    -- [RFC 9636: 3.3.1/1, 3, 4; zic(8): tzset-DESCRIPTION/35, 52, 53]
     (past.foldl (fun (best : Int × LocalType) own => if best.1 < own.1 || (best.1 == own.1 && own.2.isDaylight) then own else best) ((past.head?).getD (t, rule.standard))).2
 
 /-! ## A file (§3) -/
@@ -298,7 +328,7 @@ def File.read (octets : List Nat) : Option File := do
     | true, 10 :: footer =>
       let (text, rest) := footer.span (· != 10)
       -- [RFC 9636: 3.3/2]
-      if rest != [10] then none
+      if rest != [10] || text.any (127 < ·) then none
       else if text.isEmpty then some { block, rule := none }
       else
         -- [RFC 9636: 3.1/13; 3.3.2/6]
@@ -343,8 +373,9 @@ def LocalType.shownName (type : LocalType) : String :=
 
 What the C library makes of `TZ` for whoever asks it for the local time (the manual `tzset`), as Node does for a report. -/
 
-/-- Where the files of the zones are, and the one of the machine's own zone. -/
+/-- Where the files of the zones are, and the one of the machine's own zone. [zic(8): tzset-FILES/1] -/
 def directory : String := "/usr/share/zoneinfo"
+/-- [zic(8): tzset-FILES/1] -/
 def ownZone : String := "/etc/localtime"
 
 /-- Universal time. -/
@@ -352,21 +383,29 @@ def universal : LocalType := { offset := 0, isDaylight := false, name := "UTC" }
 
 /-- The file that a value of `TZ` names, and the rule that it is where there is no such file: none behind a `:`. -/
 def asked : Option String → String × Option String
+  -- [zic(8): tzset-DESCRIPTION/2]
   | none => (ownZone, none)
   | some text =>
+    -- [zic(8): tzset-DESCRIPTION/7]
     let path (name : List Char) : String := if name.head? == some '/' then String.ofList name else s!"{directory}/{String.ofList name}"
     match text.toList with
+    -- [zic(8): tzset-DESCRIPTION/5]
     | ':' :: name => (path name, none)
+    -- [zic(8): tzset-DESCRIPTION/6]
     | name => (path name, some text)
 
 /-- What a clock of the machine shows at an instant. `file` gives the octets of a file that can be read. Without `TZ` it is the machine's own zone, and universal time by an empty one and by one that says nothing. A name inside of the
-directory of the zones has no `..`. -/
+directory of the zones has no `..`. [zic(8): tzset-DESCRIPTION/1] -/
 def onMachine (file : String → Option (List Nat)) (tz : Option String) (t : Int) : LocalType :=
+  -- [zic(8): tzset-DESCRIPTION/3]
   if tz == some "" then universal
   else
     let (path, rule) := asked tz
+    -- [zic(8): tzset-DESCRIPTION/10]
     let isOutside := !path.startsWith s!"{directory}/" && path != ownZone
+    -- [zic(8): tzset-DESCRIPTION/6, 9, 11]
     let f := if isOutside || !(path.splitOn "/").contains ".." then (file path).bind File.read else none
+    -- [zic(8): tzset-DESCRIPTION/6]
     (f.bind (·.typeAt t)) <|> ((rule.bind (Rule.read true)).map (·.at_ t)) |>.getD universal
 
 end Intl.Zones.Compiled

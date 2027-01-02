@@ -15,10 +15,13 @@ namespace Intl.Zones
 /-- The number of days from the epoch to a day of the proleptic Gregorian calendar. -/
 def daysFromCivil (year : Int) (month day : Nat) : Int :=
   -- Years that begin in March have their leap day at the end.
+  -- [zic(8): FILES/26]
   let y := if month ≤ 2 then year - 1 else year
   let era := y.fdiv 400
   let yearOfEra := y - era * 400
+  -- [zic(8): FILES/26]
   let dayOfYear : Int := (153 * ((month + 9) % 12) + 2) / 5 + (day : Int) - 1
+  -- [zic(8): FILES/26]
   era * 146097 + (yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear) - 719468
 
 /-- The year of a day. -/
@@ -29,31 +32,33 @@ def yearOfDay (days : Int) : Int :=
 /-- The day of the week of a day, from 0 for Sunday. -/
 def weekdayOf (days : Int) : Nat := ((days + 4).emod 7).toNat
 
-def isLeap (year : Int) : Bool := year.emod 4 == 0 && (year.emod 100 != 0 || year.emod 400 == 0)
-
-def daysInMonth (year : Int) (month : Nat) : Nat :=
-  if month == 2 then (if isLeap year then 29 else 28) else if [4, 6, 9, 11].contains month then 30 else 31
-
 /-- The day that a rule means in a month of a year. It can be one of the month before or after. -/
 def Day.days (d : Day) (year : Int) (month : Nat) : Int :=
   match d with
   | .number n => daysFromCivil year month n
   | .last weekday =>
     let last := daysFromCivil year month (daysInMonth year month)
+    -- [zic(8): EXTENDED-EXAMPLE/12]
     last - ((weekdayOf last + 7 - weekday) % 7 : Nat)
   | .onOrAfter weekday n =>
     let first := daysFromCivil year month n
+    -- [zic(8): EXTENDED-EXAMPLE/10; FILES/39]
     first + ((weekday + 7 - weekdayOf first) % 7 : Nat)
   | .onOrBefore weekday n =>
-    let last := daysFromCivil year month n
+    let last := daysFromCivil year month (min n (daysInMonth year month))
+    -- [zic(8): FILES/39]
     last - ((weekdayOf last + 7 - weekday) % 7 : Nat)
 
 /-- The instant that a day and a time are, where the standard offset is `offset` and the clocks are `save` ahead of it. -/
 def instant (days : Int) (time : Time) (offset save : Int) : Int :=
+  -- [zic(8): FILES/46]
   let clock := days * 86400 + time.seconds
   match time.clock with
+  -- [zic(8): EXTENDED-EXAMPLE/10; FILES/47]
   | .wall => clock - offset - save
+  -- [zic(8): FILES/47]
   | .standard => clock - offset
+  -- [zic(8): EXTENDED-EXAMPLE/12; FILES/47]
   | .universal => clock
 
 /-! ## Transitions -/
@@ -73,14 +78,32 @@ def twoDigits (n : Nat) : String := (if n < 10 then "0" else "") ++ toString n
 /-- A text with another part in the place of one, wherever it stands. -/
 def putFor (part other text : String) : String := other.intercalate (text.splitOn part)
 
-/-- What a FORMAT gives: letters for `%s`, the offset for `%z` in the shortest form that has all of it, and one of two names around a `/`. -/
+/-- What a FORMAT gives: letters for `%s`, the offset for `%z` in the shortest form that has all of it, and one of two names around a `/`. [zic(8): FILES/71] -/
 def nameOf (format letters : String) (offset : Int) (isDaylight : Bool) : String :=
   match format.splitOn "/" with
+  -- [zic(8): FILES/74]
   | [standard, daylight] => if isDaylight then daylight else standard
   | _ =>
     let n := offset.natAbs
+    -- [zic(8): FILES/73]
     let digits := twoDigits (n / 3600) ++ (if n % 3600 == 0 then "" else twoDigits (n / 60 % 60) ++ if n % 60 == 0 then "" else twoDigits (n % 60))
+    -- [zic(8): EXTENDED-EXAMPLE/15; FILES/72, 73]
     putFor "%z" ((if offset < 0 then "-" else "+") ++ digits) (putFor "%s" letters format)
+
+/-- The first and the last year of the times that ECMAScript has, and one more on each side. A rule can have any year, and what it says of other times is ignored (`zic`, FILES). -/
+def firstYear : Int := yearOfDay (-100000000) - 1
+def lastYear : Int := yearOfDay 100000000 + 1
+
+/-- What a rule says of these times: nothing where all its years are others, and one that ends behind them goes on for ever. -/
+def Rule.inTime? (r : Rule) : Option Rule :=
+  -- [zic(8): FILES/27]
+  if lastYear < r.first || r.last.any (· < firstYear) then none else some { r with first := max firstYear r.first, last := r.last.filter (· ≤ lastYear) }
+
+/-- The lines of a zone that hold at these times: behind one without an end in them there is none. -/
+def erasInTime : List Era → List Era
+  | [] => []
+  -- [zic(8): FILES/27]
+  | era :: more => if era.ends.any (·.year ≤ lastYear) then era :: erasInTime more else [{ era with ends := none }]
 
 /-- The first year from which on only rules that go on for ever hold, each of them from there on. -/
 def settled (rules : List Rule) : Int :=
@@ -90,92 +113,98 @@ def settled (rules : List Rule) : Int :=
 whoever looks for the change before an instant or behind it finds it. -/
 def workedOut : Int := 404
 
-/-- The rules that hold in a year, each with the day it means there. -/
-def rulesIn (rules : List Rule) (year : Int) : List (Int × Rule) :=
-  rules.filterMap fun r => if r.first ≤ year && (r.last.all (year ≤ ·)) then some (r.day.days year r.month, r) else none
+/-- A rule that takes effect: when, and by how much the clocks are ahead of standard time before it. -/
+structure Effect where
+  at_ : Int
+  before : Int
+  rule : Rule
 
-/-- What is known while the rules of an era are applied one after the other. -/
-structure Applied where
-  /-- By how much the clocks are ahead of standard time. -/
-  save : Int := 0
-  /-- What the era begins with, as soon as that is known. -/
-  opening : Option (Int × Bool × String) := none
-  transitions : List Transition := []
-  /-- Whether the era has ended. -/
-  isOver : Bool := false
+/-- Rules in the order in which they take effect. Each comes with its instant for a clock that shows standard time: those that go by what clocks show, and the others, both in the order of these instants. What clocks show depends
+on the rule before, so the next rule is the first one of either list. One whose time the clocks jump over comes when they do. -/
+def inOrder (shown others : List (Int × Rule)) (before : Int) (done : List Effect := []) : List Effect :=
+  let add (at_ : Int) (rule : Rule) : List Effect := { at_ := done.head?.elim at_ fun last => max last.at_ at_, before, rule } :: done
+  match shown, others with
+  | [], [] => done.reverse
+  | (a, r) :: shown, [] => inOrder shown [] r.save (add (a - before) r)
+  | [], (b, s) :: others => inOrder [] others s.save (add b s)
+  | (a, r) :: shown, (b, s) :: others =>
+    if a - before ≤ b then inOrder shown ((b, s) :: others) r.save (add (a - before) r) else inOrder ((a, r) :: shown) others s.save (add b s)
+  termination_by shown.length + others.length
 
-/-- When an era ends, with the clocks as they are then. -/
+/-- When an era ends, with the clocks as they are then. [zic(8): FILES/79] -/
 def Until.instant (u : Until) (offset save : Int) : Int := Zones.instant (u.day.days u.year u.month) u.time offset save
 
-/-- Apply a rule on the day that it means. A rule before the era begins only says how the clocks are when it does. -/
-def apply (era : Era) (start : Option Int) (a : Applied) (day : Int) (r : Rule) : Applied :=
-  if a.isOver then a
-  else
-    let at_ := instant day r.time era.offset a.save
-    if era.ends.any fun u => u.instant era.offset a.save ≤ at_ then { a with isOver := true }
-    else
-      let name := nameOf era.format r.letters (era.offset + r.save) r.isDaylight
-      if start.any (at_ < ·) then { a with save := r.save, opening := some (r.save, r.isDaylight, name) }
-      else
-        let isOpening := start == some at_
-        { a with save := r.save, opening := if isOpening then some (r.save, r.isDaylight, name) else a.opening
-                 transitions := if isOpening then a.transitions
-                   else { start := some at_, offset := era.offset + r.save, save := r.save, isDaylight := r.isDaylight, name } :: a.transitions }
+/-- What a line of a zone says, worked out. -/
+structure Course where
+  /-- The first one is what the line begins with. -/
+  transitions : List Transition
+  /-- When the line ends. -/
+  ends : Option Int
+  /-- Whether rules that go on for ever hold at its end. -/
+  goesOn : Bool := false
+  /-- Whether the line says one thing of each instant: no two rules take effect together, and for each `%s` there are letters. -/
+  isSound : Bool
 
-/-- The rules of a list of years, in the order in which they come. -/
-def inOrder (rules : List Rule) (years : List Int) : List (Int × Rule) :=
-  years.flatMap fun year => (rulesIn rules year).mergeSort fun a b => a.1 * 86400 + a.2.time.seconds ≤ b.1 * 86400 + b.2.time.seconds
-
-/-- The transitions of an era that begins at `start`, and when it ends. -/
-def Era.transitions (era : Era) (rules : String → List Rule) (start : Option Int) : List Transition × Option Int :=
-  let fixed (save : Int) (isDaylight : Bool) : List Transition × Option Int :=
-    ([{ start, offset := era.offset + save, save, isDaylight, name := nameOf era.format "" (era.offset + save) isDaylight }], era.ends.map (·.instant era.offset save))
+/-- Work out a line that begins when the line before it ends, which is an instant and what that line says of it; or a first line, which has no beginning. -/
+def Era.course (era : Era) (rules : String → List Rule) (start : Option (Int × Until)) : Course :=
+  let begins := start.map (·.1)
+  let needsLetters := 1 < (era.format.splitOn "%s").length
+  let from_ (start : Option Int) (save : Int) (isDaylight : Bool) (letters : String) : Transition :=
+    -- [zic(8): EXTENDED-EXAMPLE/14, 15; FILES/52, 70]
+    { start, offset := era.offset + save, save, isDaylight, name := nameOf era.format letters (era.offset + save) isDaylight }
+  let fixed (save : Int) (isDaylight : Bool) : Course :=
+    { transitions := [from_ begins save isDaylight ""], ends := era.ends.map (·.instant era.offset save), isSound := !needsLetters }
   match era.saving with
+  -- [zic(8): FILES/69]
   | .none => fixed 0 false
+  -- [zic(8): FILES/70]
   | .fixed save isDaylight => fixed save isDaylight
   | .rules name =>
     let own := rules name
-    let first := own.foldl (fun y r => min y r.first) (own.head?.map (·.first) |>.getD 1970)
     let last := match era.ends with
-      | some u => u.year
-      | none => max (settled own) (start.elim (settled own) fun t => yearOfDay (t.fdiv 86400)) + workedOut
-    -- A rule that goes on has long begun when an era begins: what holds then is the last one before it.
-    let from_ := match start with
-      | some t => max first (min (yearOfDay (t.fdiv 86400) - 1) last)
-      | none => first
-    -- Rules that stopped before that are looked for as far back as they are.
-    let years := (List.range ((last - from_).toNat + 1)).map fun (i : Nat) => from_ + (i : Int)
-    let before := match start with
-      | some _ => (own.filter fun (r : Rule) => r.last.any (· < from_)).filterMap fun (r : Rule) => r.last.map fun y => (r.day.days y r.month, r)
-      | none => []
-    let before := before.mergeSort fun a b => a.1 ≤ b.1
-    let result := (before ++ inOrder own years).foldl (init := ({} : Applied)) fun a (day, r) => apply era start a day r
-    -- Without a rule before it an era begins with standard time, as the first rule for that has it.
-    let standard := ((inOrder own years).find? fun (_, r) => !r.isDaylight).map (·.2)
-    let usual := (standard.map (·.save)).getD 0
-    let (save, isDaylight, name) := result.opening.getD (usual, false, nameOf era.format ((standard.map (·.letters)).getD "") (era.offset + usual) false)
-    ({ start, offset := era.offset + save, save, isDaylight, name } :: result.transitions.reverse, era.ends.map (·.instant era.offset result.save))
+      -- A day such as `Sun>=31` can be in the next year.
+      | some u => u.year + 1
+      | none => max (settled own) (begins.elim (settled own) fun t => yearOfDay (t.fdiv 86400)) + workedOut
+    -- A rule that holds two years before the line begins has taken effect by then. One that stopped earlier did so for the last time in its last year.
+    let first := begins.elim firstYear fun t => min (yearOfDay (t.fdiv 86400) - 2) last
+    let years (r : Rule) : List Int :=
+      -- [zic(8): EXTENDED-EXAMPLE/13]
+      let (from_, to) := (max first r.first, min last (r.last.getD last))
+      if r.last.any (· < first) then r.last.toList else (List.range (to + 1 - from_).toNat).map fun (i : Nat) => from_ + (i : Int)
+    let standardAt (r : Rule) (year : Int) : Int × Rule := (instant (r.day.days year r.month) r.time era.offset 0, r)
+    -- What comes before the earliest rule is as the earliest one for standard time says.
+    -- [zic(8): FILES/69, 72, 84]
+    let usual := (own.filter (!·.isDaylight)).foldl (init := (none : Option (Int × Rule))) fun best r =>
+      let it := standardAt r r.first
+      if best.all (it.1 < ·.1) then some it else best
+    let saved (held : Option Rule) : Int := ((held <|> usual.map (·.2)).map (·.save)).getD 0
+    let (shown, others) := ((own.flatMap fun r => (years r).map (standardAt r)).mergeSort fun a b => a.1 ≤ b.1).partition (·.2.time.clock == .wall)
+    -- [zic(8): FILES/79, 83]
+    let effects := (inOrder shown others (saved none)).takeWhile fun x => !era.ends.any (·.instant era.offset x.before ≤ x.at_)
+    -- [zic(8): EXTENDED-EXAMPLE/11]
+    let (past, behind) := effects.span fun x => begins.any (x.at_ ≤ ·)
+    let held := past.getLast?.map (·.rule)
+    -- By the offset of this line the end of the one before can be later. What takes effect until then does so when the line begins.
+    -- [zic(8): FILES/86, 88 to 90; NOTES/2, 3]
+    let (together, behind) := behind.span fun x => start.any fun (_, ends) => x.at_ ≤ ends.instant era.offset (saved held)
+    -- [zic(8): FILES/69, 84]
+    let opening := (together.getLast?.map (·.rule)) <|> held <|> usual.map (·.2)
+    -- [zic(8): FILES/90]
+    { transitions := from_ begins ((opening.map (·.save)).getD 0) (opening.any (·.isDaylight)) ((opening.map (·.letters)).getD "") :: behind.map fun x => from_ (some x.at_) x.rule.save x.rule.isDaylight x.rule.letters
+      -- [zic(8): EXTENDED-EXAMPLE/7, 8; FILES/79]
+      ends := era.ends.map (·.instant era.offset (saved (effects.getLast?.map (·.rule))))
+      -- [zic(8): EXTENDED-EXAMPLE/9]
+      goesOn := era.ends.isNone && own.any (·.last.isNone)
+      -- [zic(8): FILES/72, 85]
+      isSound := (!needsLetters || opening.isSome) && (effects.zip (effects.drop 1)).all fun (one, next) => one.at_ < next.at_ }
 
-/-- A transition behind others, of which the last one is the first here. Where the clocks do not show a later time than they did at the last transition, the two are
-one: a rule that comes at the midnight at which an era begins. -/
-def addTransition (t : Transition) : List Transition → List Transition
-  | last :: before :: more => match t.start, last.start with
-    | some at_, some previous =>
-      if at_ + last.offset ≤ previous + before.offset then { t with start := some previous } :: before :: more
-      else t :: last :: before :: more
-    | _, _ => t :: last :: before :: more
-  | all => t :: all
-
-/-- Whether the rules of a line of a zone go on for ever. -/
-def Era.goesOn (era : Era) (rules : String → List Rule) : Bool := era.ends.isNone && match era.saving with
-  | .rules name => (rules name).any (·.last.isNone)
-  | _ => false
-
-/-- All transitions of a zone that are worked out, in their order. -/
-def Zone.transitions (z : Zone) (rules : String → List Rule) : List Transition :=
-  let (all, _) := z.eras.foldl (init := (([] : List Transition), (none : Option Int))) fun (all, start) era =>
-    let (own, ends) := era.transitions rules start
-    (own.foldl (fun all t => addTransition t all) all, ends)
+/-- What the lines of a zone say, one behind the other. -/
+def Zone.courses (z : Zone) (rules : String → List Rule) : List Course :=
+  let rules (name : String) : List Rule := (rules name).filterMap Rule.inTime?
+  let (all, _) := (erasInTime z.eras).foldl (init := (([] : List Course), (none : Option (Int × Until)))) fun (all, start) era =>
+    -- [zic(8): EXTENDED-EXAMPLE/2, 3, 8]
+    let own := era.course rules start
+    (own :: all, own.ends.bind fun t => era.ends.map fun u => (t, u))
   all.reverse
 
 /-! ## Asking for an instant -/
@@ -190,7 +219,8 @@ structure Timeline where
 deriving Inhabited
 
 def Zone.timeline (z : Zone) (rules : String → List Rule) : Timeline :=
-  { transitions := (z.transitions rules).toArray, goesOn := (z.eras.getLast?).any (·.goesOn rules) }
+  let all := z.courses rules
+  { transitions := (all.flatMap (·.transitions)).toArray, goesOn := all.getLast?.any (·.goesOn) }
 
 /-- More than a year, in seconds: rules that go on take effect once in every year. -/
 def yearAndMore : Int := 400 * 86400
@@ -269,25 +299,24 @@ def Timeline.jumpOver? (T : Timeline) (clock : Int) : Option (Int × Int) :=
 
 /-! ## What the lines may not say -/
 
-/-- The instants at which two rules of a line of a zone take effect together, and those at which two of its lines end. The manual calls both an error (FILES). -/
-def Zone.clashes (z : Zone) (rules : String → List Rule) : List Int :=
-  let twice (all : List Int) : List Int :=
-    let all := all.mergeSort (· ≤ ·)
-    ((all.zip (all.drop 1)).filter fun (one, next) => one == next).map (·.1)
-  let (ofRules, ends, _) := z.eras.foldl (init := (([] : List Int), ([] : List Int), (none : Option Int))) fun (ofRules, ends, start) era =>
-    let (own, last) := era.transitions rules start
-    (ofRules ++ twice (own.filterMap (·.start)), ends ++ last.toList, last)
-  ofRules ++ twice ends
+/-- Whether a zone shows one thing at each instant: none of its lines says two (`Course.isSound`), and each of them ends after the one before. The manual calls it an error when two lines end together (FILES). -/
+def Zone.isSound (z : Zone) (rules : String → List Rule) : Bool :=
+  let all := z.courses rules
+  let ends := all.filterMap (·.ends)
+  -- [zic(8): FILES/85]
+  all.all (·.isSound) && (ends.zip (ends.drop 1)).all fun (one, next) => one < next
 
 /-- Whether lines say something for every name that they have, and nothing twice: each is of one of the three kinds, a name is that of one zone or link, a link leads to a zone at last, the rules of a
-zone are there, and no two of its changes come together. What the manual leaves open or calls an error is one of these. -/
+zone are there, and it shows one thing at each instant. What the manual leaves open or calls an error is one of these. -/
 def Lines.isSound (l : Lines) : Bool :=
   let zones := l.zones.foldl (init := (∅ : Std.HashSet String)) fun all z => all.insert z.name
   let links := l.links.foldl (init := (∅ : Std.HashMap String String)) fun all (name, target) => all.insert name target
   let rec leadsToZone : (fuel : Nat) → String → Bool
     | 0, _ => false
+    -- [zic(8): FILES/98]
     | fuel + 1, name => zones.contains name || (links[name]?).any (leadsToZone fuel)
   let rules (name : String) : List Rule := (l.rules[name]?).getD []
+  -- [zic(8): FILES/96, 98, 104]
   l.refused.isEmpty && !l.isOpen && zones.size == l.zones.length && links.size == l.links.length && l.links.all (fun (name, _) => !zones.contains name && leadsToZone l.links.length.succ name) &&
-    l.zones.all fun z => z.eras.all (fun era => match era.saving with | .rules name => l.rules.contains name | _ => true) && (z.clashes rules).isEmpty
+    l.zones.all fun z => z.eras.all (fun era => match era.saving with | .rules name => l.rules.contains name | _ => true) && z.isSound rules
 end Intl.Zones

@@ -409,6 +409,7 @@ fn called(name: &str, of: &str, first_page: &dyn Fn() -> Result<String>) -> Resu
         "iso23008-12" => "ISO/IEC 23008-12".to_string(),
         "icc" => "ICC.1:2022".to_string(),
         "icc-v2" => "ICC.1:2001-04".to_string(),
+        "zic" => "zic(8)".to_string(),
         _ => {
             if let Some(number) = number("rfc") {
                 format!("RFC {number}")

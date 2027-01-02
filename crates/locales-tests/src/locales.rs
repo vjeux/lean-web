@@ -46,8 +46,8 @@ const PARTS: usize = 16;
 const PROFILES: [&str; 4] = ["v8", "spidermonkey", "javascriptcore", "test262"];
 
 /// What has to be so of a release that is made for it, `held/<name>`: names of `Run.LocalesTest.held`. The program refuses one that isn't there.
-/// spec 017 FR4, spec 005 FR13: the laws about dates notice a locale without formats.
-const HELD: [&str; 1] = ["noticed_in_dates"];
+/// spec 017 FR4, spec 005 FR13: the laws about dates notice a locale without formats; spec 010 FR10: clocks around each change of a zone.
+const HELD: [&str; 2] = ["noticed_in_dates", "local_times_around_changes"];
 
 impl Suite for Locales {
     fn name(&self) -> &str {

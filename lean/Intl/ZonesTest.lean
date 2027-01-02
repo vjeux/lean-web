@@ -72,6 +72,58 @@ def oneChange : Bool :=
   let d := ofLines ["Rule US 1967 2006 - Oct lastSun 2:00 0 S", "Rule US 1967 1973 - Apr lastSun 2:00 1:00 D", "Zone America/Menominee -5:00 - EST 1973 Apr 29 2:00", "-6:00 US C%sT"]
   changes d "America/Menominee" 3 == [(none, -18000, false, "EST"), (some (utc 1973 4 29 7), -18000, true, "CDT"), (some (utc 1973 10 28 7), -21600, false, "CST")]
 
+/-- What a zone with these lines shows at some instants; nothing where the lines are wrong. -/
+def shows (lines : List String) (times : List Int) : Option (List (Int × String)) :=
+  let d := ofLines lines
+  if d.source.lines.isSound then times.mapM fun t => (d.at? "A" t).map fun x => (x.offset, x.name) else none
+
+/-- spec 017 FR3 (`zic`, FILES, AT): rules take effect in the order of their instants, whatever clock their times are for and whatever year they are of. -/
+def orderOfRules : Bool :=
+  shows ["Rule R 1980 only - Jan 1 0 0 -", "Rule R 1990 only - Apr 1 20:00w 1:00 S", "Rule R 1990 only - Apr 1 14:00u 0 X", "Zone A 10:00 R W%sT"] [utc 1990 4 1 10, utc 1990 4 1 14] == some [(39600, "WST"), (36000, "WXT")] &&
+  shows ["Rule R 1980 only - Jan 1 0 0 -", "Rule R 1990 only - Dec 31 20:00 1:00 S", "Rule R 1991 only - Jan 1 3:00u 0 X", "Zone A -10:00 R W%sT"] [utc 1991 1 1 3, utc 1991 1 1 6] == some [(-36000, "WXT"), (-32400, "WST")] &&
+  -- Two rules at one instant are an error, by whatever clocks they say it.
+  ["0u", "0s", "1:00"].all (fun time => shows ["Rule R 1980 only - Jan 1 0 0 -", "Rule R 1990 only - Apr 1 0 1:00 S", s!"Rule R 1990 only - Apr 1 {time} 2:00 T", "Zone A 0 R W%sT"] [0] == none)
+
+/-- spec 017 FR3 (`zic`, FILES, FROM and UNTIL): years that no time has: a rule for them says nothing, and one that goes on so far goes on for ever. -/
+def yearsWithoutTimes : Bool :=
+  let far := "300000000000"
+  let times := [utc 1995 7 1, utc 2400 7 1, utc 2400 12 1]
+  shows [s!"Rule R 1980 {far} - Oct 1 0 0 -", s!"Rule R 1990 {far} - Apr 1 0 1:00 S", "Zone A 0 R W%sT"] times == some [(3600, "WST"), (3600, "WST"), (0, "WT")] &&
+  shows [s!"Rule R -{far} max - Oct 1 0 0 -", s!"Rule R -{far} max - Apr 1 0 1:00 S", s!"Zone A 0 R W%sT {far}", "1:00 - B"] times == some [(3600, "WST"), (3600, "WST"), (0, "WT")] &&
+  shows ["Rule R 1980 only - Jan 1 0 0 -", s!"Rule R {far} only - Jan 1 0 1:00 S", "Zone A 0 R W%sT"] times == some [(0, "WT"), (0, "WT"), (0, "WT")]
+
+/-- spec 017 FR3 (`zic`, FILES, ON): no month has a day that it doesn't have in one of the years of the rule, but for the last Sunday until February 29. -/
+def daysOfMonths : Bool :=
+  let isRead (day : String) : Bool := (({} : Lines).addLine s!"Rule R {day} 0 1:00 S").refused.isEmpty
+  ["2004 only - Feb 29", "2001 only - Feb Sun<=29", "2004 2008 - Feb Sun<=29", "2001 only - Jan 31"].all isRead &&
+    ["2001 only - Feb 29", "2004 2005 - Feb 29", "2004 max - Feb Sun>=29", "2001 only - Apr 31", "2001 only - Feb Sun<=30", "2001 only - Jan 32"].all (!isRead ·) &&
+    (readDay "Sun<=29").map (fun d => d.days 2026 2) == some (daysFromCivil 2026 2 22)
+
+/-- spec 017 FR3 (`zic`, FILES, FORMAT): what comes before every rule has the letters of the earliest one for standard time, wherever the line ends, and a `%s` without letters is an error. -/
+def lettersBeforeRules : Bool :=
+  shows ["Rule R 1990 only - Apr 1 0 1:00 S", "Rule R 1995 max - Oct 1 0 0 X", "Zone A 0 R W%sT 1980", "1:00 - B"] [0] == some [(0, "WXT")] &&
+    shows ["Rule R 1990 only - Apr 1 0 1:00 S", "Zone A 0 R W%sT"] [0] == none && shows ["Zone A 1:00 - W%sT"] [0] == none && shows ["Rule R 1990 only - Apr 1 0 1:00 S", "Zone A 0 R B/C"] [0] == some [(0, "B")]
+
+/-- spec 017 FR3 (`zic`, FILES and NOTES): what takes effect until the end of a line by the offset of the next one does so at that end, and an end in universal time is the same one by each offset. -/
+def endsOfLines : Bool :=
+  let rules (time : String) := ["Rule US 1967 2006 - Oct lastSun 2:00 0 S", s!"Rule US 1967 1973 - Apr lastSun {time} 1:00 D"]
+  let times := [utc 1973 4 29 6 59 59, utc 1973 4 29 7, utc 1973 4 29 8]
+  shows (rules "1:30" ++ ["Zone A -5:00 - EST 1973 Apr 29 2:00", "-6:00 US C%sT"]) times == some [(-18000, "EST"), (-18000, "CDT"), (-18000, "CDT")] &&
+  shows (rules "2:00:01" ++ ["Zone A -5:00 - EST 1973 Apr 29 2:00", "-6:00 US C%sT"]) times == some [(-18000, "EST"), (-21600, "CST"), (-21600, "CST")] &&
+  shows (rules "2:00" ++ ["Zone A -5:00 - EST 1973 Apr 29 7:00u", "-6:00 US C%sT"]) times == some [(-18000, "EST"), (-21600, "CST"), (-18000, "CDT")] &&
+  -- A rule in January for a line of the year before, which ends on the first Sunday on or after December 31.
+  shows ["Rule R 1980 only - Jan 1 0 0 -", "Rule R 1991 only - Jan 1 0 1:00 S", "Zone A 0 R W%sT 1990 Dec Sun>=31", "2:00 - C"] [utc 1991 1 3, utc 1991 1 6] == some [(3600, "WST"), (7200, "C")]
+
+/-- spec 017 FR3 (`zic`, FILES, RULES): rules can have the name of a letter that an amount can end with, and words without letters are none. -/
+def namesOfRules : Bool :=
+  shows ["Rule s 1980 only - Jan 1 0 0 -", "Rule s 1990 only - Apr 1 0 1:00 S", "Zone A 0 s W%sT"] [utc 1990 7 1] == some [(3600, "WST")] &&
+    ["Rule R \"\" only - Jan 1 0 1:00 S", "Rule R 1990 \"\" - Jan 1 0 1:00 S", "Rule R 1990 only even Jan 1 0 1:00 S", "Rule R 1990 only - \"\" 1 0 1:00 S", "\"\" A 0 - B"].all fun line => !(({} : Lines).addLine line).refused.isEmpty
+
+/-- spec 017 FR3 (`zic`, FILES): a chain of links can have any length. -/
+def longChain : Bool :=
+  let links := (List.range 20).map fun i => s!"Link L{i} L{i + 1}"
+  changes (ofLines ("Zone L0 0 - GMT" :: links)) "L20" 9 == [(none, 0, false, "GMT")]
+
 /-- spec 017 FR3 (`zic`, FILES): links can lead to links, and stand before what they lead to. -/
 def links : Bool :=
   let d := ofLines ["Link Greenwich G_M_T", "Link Etc/GMT Greenwich", "Zone Etc/GMT 0 - GMT"]
@@ -151,8 +203,8 @@ def jumps : Bool := newest.names.all fun name => match newest.find name with
         found before.offset == some (at_, before.offset) && found (now.offset - 1) == some (at_, before.offset) && found (before.offset - 1) == none && found now.offset == none
 
 /-- spec 010 FR10 (§21.4.1.21): around each change of a zone from 1995 to 2030, the instants at which its clocks show a time are those at which they do: none in the hour that they jump over, two in
-the hour that comes again. -/
-def everyLocalTime : Bool := newest.names.all fun name => match newest.find name with
+the hour that comes again. Asked of the compiled program (`Run.LocalesTest.held`), for stock Lean would be 42 s about it. -/
+def everyLocalTime (_ : Unit) : Bool := newest.names.all fun name => match newest.find name with
   | none => false
   | some T => T.transitions.toList.all fun change => match change.start with
     | none => true
@@ -195,6 +247,13 @@ def neighbours : Bool :=
 #guard lines
 #guard formats
 #guard oneChange
+#guard orderOfRules
+#guard yearsWithoutTimes
+#guard daysOfMonths
+#guard lettersBeforeRules
+#guard endsOfLines
+#guard namesOfRules
+#guard longChain
 #guard links
 #guard zurich
 #guard database
@@ -202,7 +261,6 @@ def neighbours : Bool :=
 #guard palestine
 #guard comesAgain
 #guard thereAndBack
-#guard everyLocalTime
 #guard countries
 #guard rangesAndStandstill
 #guard jumps

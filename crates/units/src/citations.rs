@@ -375,7 +375,7 @@ impl<'a> Cursor<'a> {
             }
         }
         // Texts whose number says nothing of their name here, and papers.
-        const NAMES: [(&str, &str); 26] = [
+        const NAMES: [(&str, &str); 27] = [
             // Adobe's Technical Notes, and its manual.
             ("#5176", "cff-5176"),
             ("#5177", "cff-5177"),
@@ -404,6 +404,8 @@ impl<'a> Cursor<'a> {
             ("[XXHASH]", "xxhash"),
             ("ICC.1:2022", "icc"),
             ("ICC.1:2001-04", "icc-v2"),
+            // The manual of the compiler of the time zone database, and behind it that of `tzset`.
+            ("zic(8)", "zic"),
         ];
         // `PNG 30` is another one than `PNG 3`.
         let is_here = |own: &str| {
@@ -1060,6 +1062,8 @@ mod tests {
             ("§4 of GLSL ES 1.00 and OpenGL ES 3.0 (§2.9)", "glsl-es-1.00:4 opengl-es-3.0:2.9"),
             ("PKCS #3, 7.1; WAP-261-WTLS, 11.2", "pkcs3:7.1 wtls:11.2"),
             ("ICC.1:2022, 10.6 and Annex F.1; ICC.1:2001-04, 6.5.3", "icc:10.6 icc:F.1 icc-v2:6.5.3"),
+            // What it has for sections are words, and a comment names them with a number behind them.
+            ("zic(8), and a list of it, [zic(8): FILES/5, 6; tzset-FILES/1]", "zic:* zic:*"),
             (
                 "[MS-NLMP], 3.3.1; [BLAKE2], 2.1; [SipHash], 2; [RIPEMD-160], 3.1",
                 "ms-nlmp:3.3.1 blake2:2.1 siphash:2 ripemd160:3.1",

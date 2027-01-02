@@ -101,7 +101,8 @@ def rulesOfTheManual : Bool :=
   at_ "IST-2IDT,M3.4.4/26,M10.5.0" [utc 2026 3 26 23 59 59, utc 2026 3 27, utc 2026 10 24 22 59 59, utc 2026 10 24 23] == some [(7200, "IST"), (10800, "IDT"), (10800, "IDT"), (7200, "IST")] &&
   at_ "EST5EDT" [utc 2026 3 8 6 59 59, utc 2026 3 8 7, utc 2026 11 1 5 59 59, utc 2026 11 1 6] == some [(-18000, "EST"), (-14400, "EDT"), (-14400, "EDT"), (-18000, "EST")] &&
   at_ "EST5EDT" [utc 2026 7 1] == at_ "EST5EDT4;M3.2.0/2,M11.1.0/2" [utc 2026 7 1] &&
-  ["A_B-3", "É.C-3", "<A+1>-3", "< ,>-3", "ABC-003"].map (fun rule => at_ rule [0]) == ["A_B", "É.C", "A+1", " ,", "ABC"].map fun name => if name == " ," then none else some [(10800, name)]
+  -- A name has three bytes or more, whatever characters they are.
+  ["A_B-3", "É.C-3", "<A+1>-3", "< ,>-3", "ABC-003", "ÉA-3", "É-3", "<É>-3"].map (fun rule => at_ rule [0]) == [some "A_B", some "É.C", some "A+1", none, some "ABC", some "ÉA", none, none].map (·.map fun name => [(10800, name)])
 
 /-- spec 017 FR3 (the manual `tzset`, DESCRIPTION): what `TZ` names: a file, below the directory of the zones or by its whole path, and else a rule; and the machine's own zone, or universal time. -/
 def zoneOfTheMachine : Bool :=
