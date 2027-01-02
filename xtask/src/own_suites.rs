@@ -160,7 +160,8 @@ pub fn root(tree: &Tree, executable: &str) -> Result<Option<String>> {
 }
 
 /// The suites that a landing runs: those whose executable the change reaches, those whose crate or inputs are other ones, and those of
-/// a sub-project whose `tests/` have changed; all of them when nothing says what the change reaches. `modules` are those that are other ones themselves.
+/// a sub-project whose `tests/` have changed; all of them when nothing says what the change reaches. `modules` are those that are other ones themselves. One that says what it is about runs when
+/// that is another one, or a file of its own crate, its inputs or its expectations, and the cycle runs it whatever has changed.
 pub fn of_plan(
     tree: &Tree,
     changed: &Differences,
@@ -178,10 +179,13 @@ pub fn of_plan(
                 .is_some_and(|inside| inside.ends_with(&format!("/{}", examples::FILE)))
         };
         let root = root(tree, &suite.entry.runner)?;
+        // That what starts every suite, and what its crate rests on, still work is shown by those that are about everything.
+        let is_started_otherwise =
+            changed.tools.contains("own_suites") || changed.crates.contains(passed::PLACES);
         if root.is_some_and(|root| reached.contains(&root)) && suite.is_about_one_of(modules)
-            || changed.crates.contains(&suite.package)
-            || changed.tools.contains("own_suites")
-            || changed.crates.contains(passed::PLACES)
+            || changed.crates.contains(&suite.package) && suite.entry.about.is_none()
+            || changed.files.iter().any(|path| path.starts_with(&suite.directory))
+            || is_started_otherwise && suite.entry.about.is_none()
             || changed.commands.contains(&format!("conformance {}", suite.name))
             || changed.files.iter().any(|path| tests.iter().any(|tests| path.starts_with(tests)))
             || suite.name.ends_with(OF_EXAMPLES) && changed.files.iter().any(is_example)
@@ -736,6 +740,20 @@ pub mod tests {
         assert_eq!(of_modules(&["Crypto.Aes"], "a"), "crypto/cavp");
         assert_eq!(of_modules(&["Crypto.Rsa", "Crypto.Aes.Key"], "a"), "crypto/cavp");
         assert_eq!(of_modules(&["Crypto.Rsa", "Crypto.AesSiv"], "a"), "");
+        // Its own crate asks for it, and what that rests on and what starts every suite don't: those without `about` show that these work. 832a9ef40 had changed both, and its landing took 193 s more.
+        assert_eq!(
+            of_modules(&["Crypto.Rsa"], "subprojects/crypto/crates/a/src/main.rs"),
+            "crypto/cavp crypto/x509"
+        );
+        let tree =
+            Tree::of(&[("subprojects/crypto/crates/a/Cargo.toml", &about), ("lakefile.toml", LAKEFILE)]);
+        for other in [
+            Differences { crates: ["crypto-vectors".to_string()].into(), ..Differences::default() },
+            Differences { tools: ["own_suites".to_string()].into(), ..Differences::default() },
+        ] {
+            let found = of_plan(&tree, &other, Some(&BTreeSet::new()), &BTreeSet::new()).unwrap();
+            assert_eq!(found.iter().map(|suite| suite.name.as_str()).collect::<Vec<_>>(), ["crypto/x509"]);
+        }
         assert_eq!(
             of_modules(&["Crypto.Rsa"], "subprojects/crypto/tests/expectations/cavp/latest.txt"),
             "crypto/cavp crypto/x509"
