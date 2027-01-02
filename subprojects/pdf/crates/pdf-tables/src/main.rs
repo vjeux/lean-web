@@ -14,7 +14,9 @@
 //! - `try <file> [<errata>]` shows every table of entries of another tagged PDF whose tables have this form, with what is said of its corrections
 //!   in a file like `errata.txt`; one that has none needs none.
 //! - `coverage --input iso32000-2=<directory> …` counts the units of the text (spec 004 FR25).
+//! - `arlington <dir>` compares the tables of entries with the Arlington PDF Model (spec 070 FR21, DEC-4). Arlington is no source.
 
+mod arlington;
 mod constants;
 mod coverage;
 mod entries;
@@ -137,6 +139,7 @@ fn run(arguments: &[&str]) -> Result<bool> {
             coverage::print_units(rest)?;
             Ok(true)
         }
+        ["arlington", dir] => arlington::run(dir),
         ["places", list] => {
             let list = std::fs::read_to_string(list).with_context(|| format!("reading {list}"))?;
             // The places of the list in the repository can be of another text by now.
@@ -148,7 +151,7 @@ fn run(arguments: &[&str]) -> Result<bool> {
         }
         _ => bail!(
             "the commands are `gen [--check]`, `read [<clause>]`, `read table <number>`, `read open <clause>`, `read phrases`, `places <file>`, \
-             `try <file>` and `coverage`"
+             `try <file>`, `coverage` and `arlington <dir>`"
         ),
     }
 }
