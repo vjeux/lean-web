@@ -1301,6 +1301,7 @@ What the pages of the Linux manual leave to the machine, for the calls that Node
 | Where | What the page says | What a machine has | Here |
 |---|---|---|---|
 | getifaddrs(3), which networks there are | Nothing | The loopback and its own ones | The loopback alone, with 127.0.0.1 and ::1: a run has no other network |
+| signal(7), between which two instructions of a thread a signal comes that has a function or ends the process | That any function can be interrupted (signal-safety(7)) | Between any two | Where the thread waits, and between two steps of the machine: two system calls that a function of C++ makes without waiting are never torn apart by it (spec 021 DEC-16) |
 
 ## OpenSSL's functions
 
