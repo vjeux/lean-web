@@ -1022,6 +1022,20 @@
     text {"breaks":["× LB2","× LB21","× LB25","! LB3"]}
   {"ask":"breaks","of":"lines","text":"$(a}%"}
     text {"breaks":["× LB2","÷ LB31","× LB14","× LB13","÷ LB31","! LB3"]}
+  {"ask":"number","text":"$(12.35)"}
+    text {"number":true}
+  {"ask":"number","text":"% -.5/2) $"}
+    text {"number":false}
+  {"ask":"number","text":"%-.5/2)$"}
+    text {"number":true}
+  {"ask":"number","text":"$(.)"}
+    text {"number":false}
+  {"ask":"number","text":"(12))"}
+    text {"number":false}
+  {"ask":"number","text":"a1"}
+    text {"number":false}
+  {"ask":"number","text":"1.,/"}
+    text {"number":true}
 6.2/prose-68
   {"ask":"breaks","of":"lines","text":"$(12.35)"}
     text {"breaks":["× LB2","× LB25","× LB14","× LB25","× LB15d","× LB25","× LB25","× LB13","! LB3"]}
