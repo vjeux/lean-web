@@ -1868,7 +1868,7 @@ license = "Sun's notice for fdlibm, which permits using, copying, changing and d
 
 [firefox]
 title = "Firefox"
-used-by = ["differential firefox", "differential pdf/jbig2", "differential pdf/jpx", "differential compression/firefox", "differential net/firefox", "differential shaders/firefox", "differential shaders/blocks", "differential webgpu", "differential fonts/sentences"]
+used-by = ["differential firefox", "examples cipa-dc-008 --ask", "differential pdf/jbig2", "differential pdf/jpx", "differential compression/firefox", "differential net/firefox", "differential shaders/firefox", "differential shaders/blocks", "differential webgpu", "differential fonts/sentences"]
 latest = { page = "https://product-details.mozilla.org/1.0/firefox_versions.json", pattern = '"LATEST_FIREFOX_VERSION": "{version}"' }
 
 [firefox.versions."162.0.2"]
@@ -5695,6 +5695,18 @@ by-hand = "https://www.iso.org/store.html"
 files = { "iso21496-1.pdf" = "sha256:636e44e700ffa5cc84fcbbb7b57cf7d9f5094bd6362c5d840c8aea8d65b658cd" }
 hash = "sha256:0a16ea4bddbf73e0aa44bda120e69ad388eef806dc2e5dc4be2ce9b15097d95b"
 license = "ISO's, all rights reserved (\"COPYRIGHT PROTECTED DOCUMENT\")"
+
+# What a JPEG, PNG or WebP file says of itself beside its picture (spec 066 FR7). Whoever gets it accepts a page that refuses all responsibility.
+[cipa-dc-008]
+title = "CIPA DC-008-Translation-2024, Exchangeable image file format for digital still cameras: Exif Version 3.0"
+used-by = ["coverage"]
+latest = { fixed = "CIPA publishes each edition by itself" }
+
+[cipa-dc-008.versions.2024]
+by-hand = "https://www.cipa.jp/e/std/std-sec.html"
+files = { "cipa-dc-008.pdf" = "sha256:0ae2ad6094748979560dd665abe25e5c80e134492a8ce1a5af607ed152ae1f80" }
+hash = "sha256:4f7db0866e82331e9c249dab9b658e36dfeca3f5cd13aead49d3253e46de1949"
+license = "CIPA's, all rights reserved"
 
 # C and C++ (spec 072). Only the two final editions count. The drafts next to them are read beside them: C++'s source says of every paragraph what it is, and C's shows the
 # numbers of its paragraphs.

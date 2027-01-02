@@ -3,6 +3,7 @@
 
 mod answers;
 mod bmp;
+mod examples;
 mod folders;
 mod gif_files;
 mod gtests;
@@ -22,5 +23,15 @@ mod webp_files;
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
-    conformance::main(&[&bmp::Bmp, &png_files::Png, &gif_files::Gif, &webp_files::Webp, &jpeg_files::Jpeg])
+    conformance::examples::main(
+        &[
+            &bmp::Bmp,
+            &png_files::Png,
+            &gif_files::Gif,
+            &webp_files::Webp,
+            &jpeg_files::Jpeg,
+            &examples::Examples,
+        ],
+        &|input| Ok(Box::new(examples::Firefox::of(input)?)),
+    )
 }

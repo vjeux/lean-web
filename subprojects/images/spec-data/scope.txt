@@ -56,3 +56,6 @@ iso18181-1 without Foreword, Bibliography: it only introduces, compares or regis
 iso18181-1 without 6, O: nothing that a browser or Node does reaches it: it is about encoders, whose work the text leaves free
 iso18181-2 without Foreword, Bibliography, B: it only introduces, compares or registers: B is the media type as it is registered
 iso18181-3 only -: people do it: they test whether a decoder keeps to parts 1 and 2. The bounds of its suite are what `images/jxl` holds ours to
+
+# Exif, by what three browsers read of it: which way up a picture is, and how large an element is that shows it (spec 066 FR7).
+cipa-dc-008 only 4.5.2, 4.5.4/1-13, 4.6.2, 4.6.3.1, 4.6.5/1-8, 4.6.5.1.6, 4.6.5.1.8, 4.6.5.1.9, 4.6.5.1.11, 4.6.6/1-8, 4.6.6.3.1, 4.6.6.3.2, 4.7.2, 4.8.1.2, 4.8.4.1: nothing that a browser or Node does reaches it: how a camera was set, where it was and who held it, sound, notes on parts of a picture, small pictures, and files without compression

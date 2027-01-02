@@ -14,7 +14,7 @@ reads = ["adobe-core14-metrics", "adobe-glyph-list", "av1-spec", "encoding", "h2
 [package.metadata.coverage]
 takes = { megabytes = 3_400 }
 inputs = [
-    "av1-spec", "bt2020", "bt2100", "bt601", "bt709", "ebu-tech-3306", "g711", "h222-0", "h264", "h265", "h273", "icc", "icc-v2",
+    "av1-spec", "bt2020", "bt2100", "bt601", "bt709", "cipa-dc-008", "ebu-tech-3306", "g711", "h222-0", "h264", "h265", "h273", "icc", "icc-v2",
     "iso11172-3", "iso18181-1", "iso18181-2", "iso18181-3", "iso13818-3", "iso13818-7", "iso14496-1", "iso14496-12", "iso14496-14", "iso14496-15", "iso14496-26", "iso14496-3",
     "iso21496-1", "iso23000-22", "iso23001-7", "iso23008-12", "vp9-bitstream",
 ]

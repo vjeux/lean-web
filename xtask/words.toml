@@ -95,6 +95,7 @@
 "Microsoft's Intellectual Property Rights Notice for Open Specifications Documentation, as the text says" = "no: MS-NLMP"
 "the RFC Editor's, which names none for it" = "yes: the errata of RFCs, which are in this repository by vjeux's decision (spec 003 DEC-11)"
 "none that the repository names" = "no: nobody has decided on a text without a license"
+"CIPA's, all rights reserved" = "no: CIPA's standards"
 "the FIDO Alliance's, which keeps its rights" = "no: nobody has decided on it"
 "not named in the text" = "no: the texts of SM2, SM3 and SM4"
 "not named: \"provided for educational and testing purposes\" (README.md); json.org's are under the JSON License" = "no: the texts of JSON of json.org and of simdjson"
