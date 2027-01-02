@@ -1,0 +1,19 @@
+# A GIF file of 113 bytes that was made of random blocks, 4 by 2 pixels. In WebKit 2413 an element showed it with our picture in all four runs, one on Jan 1
+# and three on Jan 2 2027, and its `ImageDecoder` gave these frames: once 2 frames, where ours are 1, and none 3 times. What stands here for it is what our
+# profile gives. The frames of Firefox are those of our profile, and were not compared: asked for them, the browser's decoder ended with an error.
+
+gif 4749463837610400020082010036bcdcb9aec876162c76e71e4aa96850631544959162cb2721f90708030009000000002c000000000400020081e76e570d5bae88bb8163bb0f030138028aab01090021010488aee6750021f90406000109002c0000000002000200400302080a0109003b
+
+standard:
+63bb0fff63bb0fff63bb0fff0000000000000000000000000000000000000000
+0 ms 63bb0fff63bb0fff63bb0fff0000000000000000000000000000000000000000
+2560 ms 36bcdcff36bcdcff63bb0fff0000000036bcdcff36bcdcff0000000000000000
+chromium:
+nothing
+firefox:
+0000000000000000000000000000000000000000000000000000000000000000
+30 ms 63bb0fff63bb0fff63bb0fffe76e57ffe76e57ffe76e57ffffffffff00000000
+webkit:
+63bb0fff63bb0fff63bb0fffe76e57ff00000000000000000000000000000000
+30 ms 63bb0fff63bb0fff63bb0fffe76e57ff00000000000000000000000000000000
+2560 ms nothing

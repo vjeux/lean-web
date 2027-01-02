@@ -1,0 +1,22 @@
+# A GIF file of 171 bytes that was made of random blocks, 1 by 11 pixels. In WebKit 2413 an element showed it with our picture in all four runs, one on Jan 1
+# and three on Jan 2 2027, and its `ImageDecoder` gave these frames: ours twice, once others, which differ from them in 2 pixels, and once others, which
+# differ from them in 1 pixel. What stands here for it is what our profile gives. The frames of Chromium are those of our profile, and were not compared:
+# asked for them, the browser's decoder ended with an error.
+
+gif 47494638396101000b00f10200c442b405f31e9103c1a2c5bd21f90412020101002c0000000001000b00c0abd40123c49102040482615b0021f90409000001002c0000030001000800c1b82c2bd9e48039e38c9c6d70020494f799020021f904030100c8002c0000000001000b00c35fb7cd45ab15f113abe305ca18c2169b01169b0f0a7d89a62ecb36f3fc38a6245c4957616109fc28d55518c96a9976c10408108057823273b808003b
+
+standard:
+abd401ffabd401ff23c491ffabd401ff23c491ffabd401ff23c491ffabd401ffabd401ffabd401ff23c491ff
+2580 ms abd401ffabd401ff23c491ffabd401ff23c491ffabd401ff23c491ffabd401ffabd401ffabd401ff23c491ff
+0 ms abd401ffabd401ff23c491ff39e38cff23c491ff39e38cff23c491ff39e38cffabd401ff9c6d70ff23c491ff
+10 ms 5fb7cdff9b0f0aff9b0116ff5fb7cdff9976c1ff9976c1ff45ab15ffe305caff5fb7cdff18c96affa6245cff
+chromium:
+abd401ffabd401ff23c491ffabd401ff23c491ffabd401ff23c491ffabd401ffabd401ffabd401ff23c491ff
+2580 ms abd401ffabd401ff23c491ffabd401ff23c491ffabd401ff23c491ffabd401ffabd401ffabd401ff23c491ff
+0 ms nothing
+10 ms 5fb7cdff9b0f0aff9b0116ff5fb7cdff9976c1ff9976c1ff45ab15ffe305caff5fb7cdff18c96affa6245cff
+firefox, webkit:
+abd401ffabd401ff23c491ffabd401ff23c491ffabd401ff23c491ffabd401ffabd401ffabd401ff23c491ff
+2580 ms abd401ffabd401ff23c491ffabd401ff23c491ffabd401ff23c491ffabd401ffabd401ffabd401ff23c491ff
+100 ms 00000000000000000000000039e38cff9c6d70ff39e38cff9c6d70ff39e38cffb82c2bff9c6d70ffb82c2bff
+100 ms 5fb7cdff9b0f0aff9b0116ff5fb7cdff9976c1ff9976c1ff45ab15ffe305caff5fb7cdff18c96affa6245cff

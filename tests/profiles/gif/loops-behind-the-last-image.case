@@ -1,5 +1,6 @@
-# Netscape's extension twice: 2 in front of the images, and 5 behind them. No text says which one counts. In the browsers it is the last one of
-# the file. Wuffs' example program, which made the sums of its tests, stops looking with the last image.
+# Netscape's extension twice: 2 in front of the images, and 5 behind them. No text says which one counts. In Chromium and WebKit it is the last
+# one of the file, and Firefox's decoder has this one at its end. Firefox's `ImageDecoder` gives the one in front of the first image. Wuffs' example
+# program, which made the sums of its tests, stops looking with the last image.
 
 gif 47494638396101000100810000ff000000ff000000ffffff0021ff0b4e45545343415045322e30030102000021f904000a0000002c000000000100010000020244010021f904000a0000002c00000000010001000002024c010021ff0b4e45545343415045322e3003010500003b
 
