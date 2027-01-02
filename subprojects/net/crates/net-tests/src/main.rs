@@ -9,10 +9,12 @@
 //! - `quic` is that of QUIC: its client and its server here, each with the other end that Node has from OpenSSL;
 //! - `chromium`, `firefox` and `webkit` have each of these browsers ask a server here that does something strange, beside the client here with its profile.
 //!
-//! `net-tests <suite> …` runs a suite, as `cargo xtask conformance net/<suite>` calls it: `profiles` has the cases of `tests/profiles/` about HTTP. `net-tests given --input
+//! `net-tests <suite> …` runs a suite, as `cargo xtask conformance net/<suite>` calls it: `profiles` has the cases of `tests/profiles/` about HTTP, and `hpack` those
+//! of http2jp/hpack-test-case. `net-tests given --input
 //! node=<directory> <text> <line>` says what Node gives for such a line.
 
 mod compare;
+mod hpack;
 mod http1;
 mod http2;
 mod messages;
@@ -59,7 +61,7 @@ fn main() -> ExitCode {
     } else if arguments.next_if(|first| first == "given").is_some() {
         given(arguments.collect())
     } else {
-        return conformance::main(&[&profiles::Profiles::default()]);
+        return conformance::main(&[&hpack::Hpack, &profiles::Profiles::default()]);
     };
     match done {
         Ok(true) => ExitCode::SUCCESS,

@@ -2323,6 +2323,17 @@ paths = ["LICENSE", "xxhash.h", "tests/sanity_test_vectors.h"]
 hash = "sha256:92ca54d9b9a58fba3a4d542e012d5b207e161f5d6fe35f6a64d3b81928362ce0"
 license = "BSD-2-Clause (LICENSE)"
 
+[hpack-test-case]
+title = "Cases of HPACK: the heads of 32 connections as six programs write them in 14 ways, with the fields that they are"
+used-by = ["conformance net/hpack"]
+latest = { head = "https://github.com/http2jp/hpack-test-case" }
+
+[hpack-test-case.versions.2019-05-31]
+git = "https://github.com/http2jp/hpack-test-case"
+commit = "8a1406e7d14bfcb6c046021f13cc15cfb162726d"
+hash = "sha256:2cd2f389ec863e57b00631c441aeb5ff89fb5d05de3ee175c412cfa32161afed"
+license = "MIT (LICENSE)"
+
 [autobahn-testsuite]
 title = "The Autobahn test suite for WebSocket: its cases with compressed messages, 12.* and 13.*, and the texts that these send"
 used-by = ["conformance compression/messages"]

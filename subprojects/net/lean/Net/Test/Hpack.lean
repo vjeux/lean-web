@@ -67,4 +67,26 @@ def faults_in_header_blocks : Bool :=
 
 #guard faults_in_header_blocks
 
+/-- spec 069 FR8: what becomes of the table when a block says another size for it. "Whenever the maximum size for the dynamic table is reduced, entries are evicted from the end of the
+dynamic table until the size of the dynamic table is less than or equal to the maximum size" (RFC 7541, 4.3): of three entries of 34 bytes two are left in 101 and in 68, one in 67, none in
+33. With the size 0 a table is cleared, "which can subsequently be restored" (RFC 7541, 4.2), and then it takes as much as before and has nothing of it. -/
+def sizes_in_header_blocks : Bool :=
+  let field (n : UInt8) : Http.Field := { name := ⟨#[n]⟩, value := ⟨#[n]⟩ }
+  let literal (n : UInt8) : List UInt8 := [0x40, 1, n, 1, n]
+  let after (bytes : List UInt8) : Option (List Http.Field × Nat × Nat) := (decode {} 4096 {} ⟨bytes.toArray⟩).toOption.bind fun (table, fields) =>
+    match decode {} 4096 table ⟨(literal 0x7a).toArray⟩ with
+    | .ok (next, _) => if fields.isEmpty then some (table.entries, table.maximum, next.entries.length) else none
+    | .error _ => none
+  let filled : Table := { entries := [field 0x63, field 0x62, field 0x61] }
+  let resized (sizes : List Nat) : Option (List Http.Field × Nat × Nat) :=
+    match decode {} 4096 filled (encode (sizes.map .resize)) with
+    | .ok (table, []) => (decode {} 4096 table ⟨(literal 0x7a).toArray⟩).toOption.map fun (next, _) => (table.entries, table.maximum, next.entries.length)
+    | _ => none
+  filled.size == 102 && after [] == some ([], 4096, 1) &&
+  resized [102] == some ([field 0x63, field 0x62, field 0x61], 102, 3) && resized [101] == some ([field 0x63, field 0x62], 101, 2) &&
+  resized [68] == some ([field 0x63, field 0x62], 68, 2) && resized [67] == some ([field 0x63], 67, 1) &&
+  resized [33] == some ([], 33, 0) && resized [0, 4096] == some ([], 4096, 1) && resized [68, 4096] == some ([field 0x63, field 0x62], 4096, 3)
+
+#guard sizes_in_header_blocks
+
 end Net.Test.Hpack

@@ -127,6 +127,7 @@
 "let size = 1;" = "a declaration of WGSL that uses one of its 16 context-dependent names, made up for `Shaders.Wgsl.parse_complete_contextual_keyword`"
 "limit-of-an-iterator" = "the name of one of our corrections (spec 010 FR7), after our own program in `tests/profiles/`, which had it first"
 "link_literal: {" = "how our own command `link_literal` begins an error message"
+"public, max-age=31536000" = "RFC 9204, Appendix A: the value of entry 41 of QPACK's static table, whose line the text breaks behind `max-`"
 "mostSkipped" = "a key of the requests of `lean-web-net`: the name of a field of `Net.Tls13.Service` (spec 069 FR10)"
 "needsName" = "a key of the requests of `lean-web-net`: the name of a field of `Net.Tls13.Service` (spec 069 FR10)"
 "not a byte sequence" = "what our program says when a value is of another type"
