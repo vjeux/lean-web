@@ -310,7 +310,8 @@ impl Reader<'_> {
             excluded: tree.left_out(&of.cited, name).map(str::to_string),
             unit: format!("{}{name}", of.part),
         };
-        Some(Said { unit, section: name.to_string(), passage, by, uses: of_parts, ..Said::default() })
+        let title = section.title.clone();
+        Some(Said { unit, section: name.to_string(), passage, title, by, uses: of_parts, ..Said::default() })
     }
 
     /// What a unit names: other sections and algorithms, and other texts. `[?]` stands in front of a section that is not there.

@@ -839,7 +839,7 @@ fn marks(comment: &str) -> Vec<usize> {
 
 /// The quotations of a comment, each from its first mark to its last one, with the places in the parenthesis right behind it: `"…" (§2.1)`.
 /// Several in a row can have one for all of them, `"…", "…" and "…" (§2.1)`. `of` is the text of a section that comes without one.
-fn with_places(comment: &str, of: Option<&str>) -> Vec<(Range<usize>, Vec<Citation>)> {
+fn with_places(comment: &str, of: Option<&str>) -> Vec<(Range<usize>, Places)> {
     // A mark opens a quotation at the beginning of a word, also inside of another one.
     let mut found: Vec<Range<usize>> = Vec::new();
     let (mut depth, mut start) = (0, 0);
@@ -855,35 +855,62 @@ fn with_places(comment: &str, of: Option<&str>) -> Vec<(Range<usize>, Vec<Citati
             }
         }
     }
-    let mut all: Vec<(Range<usize>, Vec<Citation>)> = Vec::new();
+    let mut all: Vec<(Range<usize>, Places)> = Vec::new();
     for (n, own) in found.iter().enumerate().rev() {
         let rest = comment[own.end..].trim_start_matches(|c: char| c.is_whitespace() || ",;:".contains(c));
         let rest = ["and", "or"].iter().find_map(|word| rest.strip_prefix(word)).unwrap_or(rest).trim_start();
         let at = comment.len() - rest.len();
         let places = match rest.strip_prefix('(').and_then(|inside| inside.find(')')) {
             Some(length) => {
-                let before = citations(&comment[..at], of).places.len();
-                citations(&comment[..at + length + 2], of).places.split_off(before)
+                let before = citations(&comment[..at], of);
+                let mut all = citations(&comment[..at + length + 2], of);
+                let here = all.places.split_off(before.places.len());
+                let is_of_others = all.of_others > before.of_others;
+                Places { here, is_of_others, is_alone: all.alone > before.alone }
             }
             // The next one of a row.
             None if found.get(n + 1).is_some_and(|next| next.start == at) => {
-                all.last().map_or_else(Vec::new, |(_, places)| places.clone())
+                all.last().map(|(_, places)| places.clone()).unwrap_or_default()
             }
-            None => vec![],
+            None => Places::default(),
         };
         all.push((own.clone(), places));
     }
     all
 }
 
-/// The quotations of a comment that name a place right behind them, each without its marks.
-pub fn placed(comment: &str, of: Option<&str>) -> Vec<(String, Vec<Citation>)> {
-    let all = quoted_in(comment, of).into_iter();
-    all.filter(|(_, places)| !places.is_empty()).collect()
+/// The places behind a quotation.
+#[derive(Clone, Debug, Default)]
+struct Places {
+    here: Vec<Citation>,
+    /// Whether one of them is of a text that has no name here, `(§5.3.4; RFC 4648 §7)`.
+    is_of_others: bool,
+    /// Whether one of them came without a text.
+    is_alone: bool,
+}
+
+/// A quotation with the places right behind it, without its marks.
+pub struct Quoted {
+    pub quotation: String,
+    pub places: Vec<Citation>,
+    /// Whether one of them came without a text, and so is of the last one that was named.
+    pub is_alone: bool,
+}
+
+/// The quotations of a comment that name a place right behind them, each without its marks: none that can be of a text which has no name here.
+pub fn placed(comment: &str, of: Option<&str>) -> Vec<Quoted> {
+    let all = all_quoted(comment, of).into_iter();
+    all.filter(|(_, places)| !places.here.is_empty() && !places.is_of_others)
+        .map(|(quotation, Places { here, is_alone, .. })| Quoted { quotation, places: here, is_alone })
+        .collect()
 }
 
 /// All of them, in their order, each without its marks: one that stands inside of another is a part of that.
 pub fn quoted_in(comment: &str, of: Option<&str>) -> Vec<(String, Vec<Citation>)> {
+    all_quoted(comment, of).into_iter().map(|(own, places)| (own, places.here)).collect()
+}
+
+fn all_quoted(comment: &str, of: Option<&str>) -> Vec<(String, Places)> {
     let all = with_places(comment, of).into_iter().rev();
     let inside = |own: Range<usize>| {
         let text = comment[own].split_whitespace().collect::<Vec<_>>().join(" ");
@@ -924,7 +951,7 @@ pub fn quotations(comment: &str, of: Option<&str>) -> Vec<Quotation> {
             exact.dedup();
             if !pieces.is_empty() || !exact.is_empty() {
                 let own = places.iter().find(|(place, _)| place.start <= *from && *to < place.end);
-                let places = own.map_or_else(Vec::new, |(_, places)| places.clone());
+                let places = own.map_or_else(Vec::new, |(_, places)| places.here.clone());
                 found.push(Quotation { pieces, exact, places, at: Arc::default() });
             }
         }
@@ -1239,7 +1266,7 @@ mod tests {
         ] {
             assert_eq!(is_from(comment, words, &places), expected, "{words}");
         }
-        let shown: Vec<String> = placed(comment, None).into_iter().map(|(quotation, _)| quotation).collect();
+        let shown: Vec<String> = placed(comment, None).into_iter().map(|own| own.quotation).collect();
         assert_eq!(shown[..2], ["the fifth of four words", "the last of four words"]);
         assert_eq!(placed(comment, Some("rfc1951")).len(), 5);
         let comment = "\"The last of four words\" (§2 and §3), \"all of these four words\" (RFC 1951)";

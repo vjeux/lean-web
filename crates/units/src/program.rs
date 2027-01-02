@@ -19,6 +19,7 @@ use std::path::Path;
 use anyhow::{Context as _, Result, bail, ensure};
 
 use crate::marked::{self, Own};
+use crate::quoted;
 use crate::rules::{self, Other, Rules};
 use crate::scope;
 use crate::sentences::Passage;
@@ -32,6 +33,8 @@ pub struct Said {
     /// The name by which comments cite it, `5.1.7`.
     pub section: String,
     pub passage: Passage,
+    /// Its heading, where that has words of its own.
+    pub title: String,
     /// Where something cites the section, `<path>:<line>`, so that what nobody can quote of it is done; and where something names a correction.
     pub by: BTreeSet<String>,
     /// What each part of the passage refers to, as `Unit::uses` has it.
@@ -88,6 +91,10 @@ pub fn run(
                 let (parts, of_marks) =
                     marked::parts_of(root, &tree, (text, version), &all, &Own::default())?;
                 wrong.extend(of_marks);
+                let own: Vec<&Counted> = all.iter().filter(|own| own.text == *text).collect();
+                let quoted = quoted::wrong(&own, &tree);
+                let is_held = is_held || !quoted.is_empty();
+                wrong.extend(quoted);
                 Ok((is_held.then(|| wrong_line(text, &wrong)), parts))
             });
             let mut parts = Vec::new();

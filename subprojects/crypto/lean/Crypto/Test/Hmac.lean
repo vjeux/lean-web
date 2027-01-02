@@ -20,7 +20,7 @@ theorem hmac_example : hmac .sha256 (ofNatBE 20 0x0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
     ofNatBE 32 0xb0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7 := by decide +kernel
 
 set_option maxRecDepth 100000 in
-/-- spec 063 FR1, FR15: HMAC-SHA-256-128 of "Test With Truncation" (RFC 4231, 4.6). A code has no more bits than its digest
+/-- spec 063 FR1, FR15: HMAC-SHA-256-128, "Test with a truncation of output to 128 bits" (RFC 4231, 4.6). A code has no more bits than its digest
 (RFC 2104, 5), and one of 12 bits has 4 bits 0 at the end of its second byte. -/
 theorem hmac_truncated_example :
     let code (t : Nat) := (hmacTruncated .sha256 t (ofNatBE 20 0x0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c)

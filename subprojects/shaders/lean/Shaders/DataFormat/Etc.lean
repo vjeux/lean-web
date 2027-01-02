@@ -105,7 +105,7 @@ def etc1 (block : Nat) : Texels :=
 theorem etc1_is_etc2 (block : Nat) (h : etcMode (bigEndian block 0) false = .individual ∨ etcMode (bigEndian block 0) false = .differential) : etc1 block = etc2 false block := by
   rcases h with h | h <;> simp [etc1, h]
 
-/-- The modifier of a pixel in a block of EAC, and the multiplier: “Bits 51..48 form a 4-bit index used to select one of 16 pre-determined 'modifier tables'” (§22.3). -/
+/-- The modifier of a pixel in a block of EAC, and the multiplier: “Bits 51..48 form a 4-bit index used to select one of 16 pre-determined 'modifier tables'” (§22.5). -/
 def eacModifier (block x y : Nat) : Int × Int :=
   let field := Gen.eacFields.get block
   (((Gen.eacModifiers.getD (field "tableindex") []).getD (Gen.eacIndices.get block (letterOf x y)) 0), field "multiplier")

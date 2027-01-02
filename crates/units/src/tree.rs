@@ -12,7 +12,7 @@ use crate::citations::{Citation, Cited, citations, text_of_a_file};
 use crate::lean;
 use crate::marked;
 use crate::rules::{self, Rules};
-use crate::sentences::{Quotation, SHORT, placed, quotations};
+use crate::sentences::{Quotation, Quoted, SHORT, placed, quotations};
 
 /// What a module is for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -69,6 +69,8 @@ pub struct Tree {
     quotations: BTreeMap<String, Vec<Quotation>>,
     /// The quotations that name a place right behind them, of tests too: where each comment is, the quotation, and the places.
     pub placed: Vec<(String, String, Vec<Citation>)>,
+    /// Those of them that name a section without its text, which is of the last one that the comment has named then: where the comment is, and the quotation.
+    pub(crate) without_a_text: BTreeSet<(String, String)>,
     /// The places that a decision of a spec leaves out by name, with that decision: `spec 063 DEC-3`.
     left_out: BTreeMap<(String, String), String>,
     /// The modules that are there, and the generated ones that they import, by their names.
@@ -175,6 +177,7 @@ impl Tree {
             open: _,
             quotations,
             placed,
+            without_a_text,
             left_out: _,
             modules,
             generated,
@@ -190,6 +193,7 @@ impl Tree {
             self.quotations.entry(text).or_default().extend(own);
         }
         self.placed.extend(placed);
+        self.without_a_text.extend(without_a_text);
         self.modules.extend(modules);
         self.generated.extend(generated);
     }
@@ -251,8 +255,12 @@ impl Tree {
         for number in cited.errata {
             tell(self.errata.entry(number).or_default());
         }
-        let own = placed(comment, about).into_iter().map(|(text, places)| (at.to_string(), text, places));
-        self.placed.extend(own);
+        for Quoted { quotation, places, is_alone } in placed(comment, about) {
+            if is_alone {
+                self.without_a_text.insert((at.to_string(), quotation.clone()));
+            }
+            self.placed.push((at.to_string(), quotation, places));
+        }
         // A test quotes to say what it is about, and holds nothing to it.
         if role == Role::Library {
             self.quotes(texts, quotations(comment, about), at);
@@ -425,6 +433,11 @@ impl Tree {
         }
         for ((text, section), decision) in &self.left_out {
             all.entry(text).or_default().0.push(says("left out", &(section, decision)));
+        }
+        for (at, quotation, places) in &self.placed {
+            for text in places.iter().map(|place| place.text.as_str()).collect::<BTreeSet<_>>() {
+                all.entry(text).or_default().0.push(says("placed", &(at, quotation, places)));
+            }
         }
         let all: Vec<_> = all.into_iter().collect();
         let numbers = in_parallel(&all, |(text, (own, at))| -> Result<(String, u64)> {

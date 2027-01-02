@@ -32,7 +32,7 @@ def bc1 (hasAlpha : Bool) (block : Nat) : Texels := texelsOf 4 4 fun x y =>
   let (color, isBlack) := colors block false x y
   color ++ [if isBlack ∧ hasAlpha then .zero else .one]
 
-/-- “The alpha component for a texel at position (x, y) in the block is given by alpha(x,y) / 15.” (§18.3) -/
+/-- “The alpha component for a texel at position (x, y) in the block is given by” alpha(x, y) / 15 (§18.3). -/
 def bc2 (block : Nat) : Texels := texelsOf 4 4 fun x y =>
   let place := 4 * (4 * y + x)
   (colors (block >>> 64) true x y).1 ++ [.over (slice block (place + 3) place) 15]

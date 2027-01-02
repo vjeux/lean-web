@@ -32,7 +32,7 @@ structure CoseKey where
   algorithm : Option Label := none
   operations : Option (List Label) := none
   baseIv : Option ByteArray := none
-  /-- Whether the point of an EC2 key is there without y: "Compressed point encoding is also supported" (RFC 9053, 7.1.1), and Web Authentication's keys "MUST NOT use the compressed point form" (5.8.5). -/
+  /-- Whether the point of an EC2 key is there without y: "Compressed point encoding is also supported" (RFC 9053, 7.1.1), and Web Authentication's keys "MUST NOT use the compressed point form" (Web Authentication, 5.8.5). -/
   isCompressed : Bool := false
 
 /-- The names that AKP's parameter sets have as algorithms of COSE (RFC 9964, 8.1.1). -/

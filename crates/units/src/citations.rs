@@ -48,6 +48,10 @@ pub struct Cited {
     pub words: usize,
     /// What it calls a rule with a number, `rule 3`, where no section stands before it that it could be of.
     pub stray: Vec<String>,
+    /// How many sections it names of texts that have no name here: `(HTML §8.1.4.6)`, or `(§5.3.4)` in a file that is about none.
+    pub of_others: usize,
+    /// How many of the places came without a text and are of the last one that was named, or of the one that the file is about.
+    pub alone: usize,
 }
 
 /// What `comment` cites, where `of` is the text of a section that comes without one.
@@ -57,6 +61,8 @@ pub fn citations(comment: &str, of: Option<&str>) -> Cited {
     let line = without_quotations(&comment.split_whitespace().collect::<Vec<_>>().join(" "));
     let mut cursor = Cursor { line: &line, at: 0, is_ours: true };
     let mut is_only_named = false;
+    // Where the last name of a text ends: `T.81's §A.1.1` is of that one.
+    let mut behind = 0;
     while cursor.at < line.len() {
         if cursor.is_start_of_word()
             && let Some(rule) = cursor.stray_rule()
@@ -74,6 +80,7 @@ pub fn citations(comment: &str, of: Option<&str>) -> Cited {
         }
         let first = cited.places.len();
         if let Some(text) = cursor.text() {
+            behind = cursor.at;
             let sections = cursor.sections_of_a_text();
             let whole = sections.is_empty().then_some(None);
             let places = sections.into_iter().map(Some).chain(whole);
@@ -86,9 +93,19 @@ pub fn citations(comment: &str, of: Option<&str>) -> Cited {
             cited.errata.extend(errata);
         } else if let Some(parts) = cursor.parts() {
             let Some(text) = &of else { continue };
+            cited.alone += parts.len();
             cited.places.extend(parts.into_iter().map(|part| Citation::new(text, Some(part))));
+        } else if cursor.is_behind_another_name(behind) {
+            // The next ones without a text are of that one, too.
+            cursor.step();
+            cited.of_others += 1;
+            of = None;
         } else if let Some(sections) = cursor.sections_alone() {
-            let Some(text) = &of else { continue };
+            let Some(text) = &of else {
+                cited.of_others += 1;
+                continue;
+            };
+            cited.alone += sections.len();
             cited.places.extend(sections.into_iter().map(|section| Citation::new(text, Some(section))));
         } else {
             cited.words += usize::from(cursor.rest().starts_with(char::is_alphabetic));
@@ -642,6 +659,26 @@ impl<'a> Cursor<'a> {
         found
     }
 
+    /// Whether a section is here that stands behind the name of a text which has none here: `CSS Color 4 §2`, `(Infra §8)`. A word that only begins a sentence is no name, `In §3.2`.
+    fn is_behind_another_name(&self, from: usize) -> bool {
+        const BEGIN: [&str; 42] = [
+            "A", "After", "All", "Also", "An", "And", "Any", "As", "At", "Before", "Both", "But", "By",
+            "Each", "For", "From", "How", "If", "In", "It", "Its", "Like", "Of", "On", "Only", "Or", "See",
+            "So", "Steps", "Table", "That", "The", "These", "They", "This", "Those", "To", "Under", "Unlike",
+            "What", "Where", "With",
+        ];
+        if !self.rest().starts_with('§') {
+            return false;
+        }
+        let Some(before) = self.line[from..self.at].strip_suffix(' ') else { return false };
+        let is_number = |word: &str| !word.is_empty() && word.chars().all(|c| c.is_ascii_digit() || c == '.');
+        let mut words = before.split(' ').rev().skip_while(|word| is_number(word));
+        let name = words.next().unwrap_or_default().trim_start_matches(['(', '[', '“', '"', '`', '*']);
+        name.starts_with(char::is_uppercase)
+            && name.ends_with(char::is_alphanumeric)
+            && !BEGIN.contains(&name)
+    }
+
     /// `(5.1.3)`, `(5.1.7, step 2)`, `§3.2`, `appendix A`.
     fn sections_alone(&mut self) -> Option<Vec<String>> {
         let start = self.at;
@@ -1042,6 +1079,10 @@ mod tests {
             ("(3.1 and 3.2)", "rfc8032:3.1 rfc8032:3.2"),
             ("§3 and §5.1", "rfc8032:3 rfc8032:5.1"),
             ("RFC 7748, 4.1, and its ladder (5.2)", "rfc7748:4.1 rfc7748:5.2"),
+            // Of a text that has no name here, and not of the one that the file is about.
+            ("a color (CSS Color 4 §2), by 5.1 (Infra §8, 9), (HTML §4.12.5.4) and (§3)", ""),
+            ("In §3.2 and Ed25519ph (§5.1)", "rfc8032:3.2 rfc8032:5.1"),
+            ("the first example of T.81's §A.1.1", "t81:* t81:A.1.1"),
         ] {
             assert_eq!(read(comment, of).join(" "), places, "{comment}");
         }

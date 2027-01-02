@@ -359,7 +359,8 @@ fn unit(
         uses: uses(&prose).into_iter().collect(),
         excluded: tree.left_out(of.cited, &section.name).map(str::to_string),
     };
-    Some(Said { unit, section: section.name.clone(), passage, by, uses: of_parts, ..Said::default() })
+    let title = section.title.clone();
+    Some(Said { unit, section: section.name.clone(), passage, title, by, uses: of_parts, ..Said::default() })
 }
 
 /// The kind of a unit that has these notations and says this.
