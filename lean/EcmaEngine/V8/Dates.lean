@@ -14,6 +14,12 @@ beside it), for the profile that follows it (spec 012 FR8). A text is cut into t
   name of a month is that month, and `AM`, `PM` and some time zones are known. Other words before the first number, white space
   and what is between parentheses are skipped.
 
+Converted from V8 14.6.202.34, as Node 26.15.1 has it, from these files:
+
+* <https://github.com/nodejs/node/blob/941629326e97614302fbb7094fc4881da338ca26/deps/v8/src/date/dateparser.h>
+* <https://github.com/nodejs/node/blob/941629326e97614302fbb7094fc4881da338ca26/deps/v8/src/date/dateparser-inl.h>
+* <https://github.com/nodejs/node/blob/941629326e97614302fbb7094fc4881da338ca26/deps/v8/src/date/dateparser.cc>
+
 Copyright 2011 the V8 project authors. All rights reserved. V8's license is in `spec-data/v8/`.
 -/
 

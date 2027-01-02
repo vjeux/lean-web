@@ -9,7 +9,13 @@ multiply-add: where the C code adds a product that nothing else needs, the compi
 it. The names and the order of the steps are those of `math/pow.c`, and numbers are given by their bits. With another processor or
 another C library the last place of a power can be a different one (docs/open-points.md).
 
-The notice of the original (Arm's Optimized Routines, https://github.com/ARM-software/optimized-routines):
+Converted from Arm's Optimized Routines v26.07, from these files:
+
+* <https://github.com/ARM-software/optimized-routines/blob/v26.07/math/pow.c>
+* <https://github.com/ARM-software/optimized-routines/blob/v26.07/math/pow_log_data.c>
+* <https://github.com/ARM-software/optimized-routines/blob/v26.07/math/exp_data.c>
+
+The notice of the original:
 
 > MIT License
 >

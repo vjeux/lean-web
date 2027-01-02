@@ -11,6 +11,8 @@ arithmetic with one rounding (`EcmaEngine.Binary64`), as in hardware, so the res
 the steps are those of the C code, and numbers are given by their bits. The C code reads the two 32-bit halves of a Number, its
 "high word" and "low word", to compare magnitudes and to cut off digits.
 
+Converted from V8 14.6.202.34, as Node 26.15.1 has it: <https://github.com/nodejs/node/blob/941629326e97614302fbb7094fc4881da338ca26/deps/v8/src/base/ieee754.cc>.
+
 The notices of the original:
 
 > Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.

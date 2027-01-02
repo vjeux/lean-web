@@ -7,6 +7,7 @@ V8 and SpiderMonkey keep a BigInt as digits of 64 bits, and set the digits of a 
 throw at the limit for some results that would fit (spec 011 FR8, spec 012 FR8). JavaScriptCore goes by the result.
 
 V8's rules are those of `BigInt::Add`, `BigInt::Multiply` and `BigInt::Exponentiate` in its `src/objects/bigint.cc` (`spec-data/v8/LICENSE`).
+They were converted from V8 14.6.202.34, as Node 26.15.1 has it: <https://github.com/nodejs/node/blob/941629326e97614302fbb7094fc4881da338ca26/deps/v8/src/objects/bigint.cc>.
 SpiderMonkey's were found by asking it: 13,068 sums, differences and products at the edges of the digits, and 1,004 powers.
 
 `max` is the number of digits that a BigInt can have. All of this is about the size of the operands without their signs, except that a sum of

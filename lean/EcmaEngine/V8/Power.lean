@@ -8,6 +8,8 @@ import EcmaEngine.V8.Libm
 V8 computes `x ** 2` as a product and `x ** 0.5` as a square root, "to match the optimizing compilers' behavior", and leaves every
 other power to the `pow` of the platform's C library (`src/numbers/ieee754.cc`), which is glibc's for Node on Linux.
 
+Converted from V8 14.6.202.34, as Node 26.15.1 has it: <https://github.com/nodejs/node/blob/941629326e97614302fbb7094fc4881da338ca26/deps/v8/src/numbers/ieee754.cc>.
+
 Copyright 2011 the V8 project authors. All rights reserved. V8's license is in `spec-data/v8/`.
 -/
 

@@ -3,7 +3,7 @@
 # an entry that says `open` is said and fails nothing.
 
 # Where every module has a link to each file that it follows: one without is refused there.
-linked = ["subprojects/images/", "subprojects/raster/"]
+linked = ["lean/EcmaEngine/", "subprojects/images/", "subprojects/raster/"]
 
 [[port]]
 program = "boringssl"
@@ -347,7 +347,7 @@ version = "v26.07"
 license = "MIT"
 notice = "subprojects/raster/spec-data/optimized-routines/v26.07/LICENSE.md"
 [port.modules]
-"lean/EcmaEngine/V8/Libm.lean" = ["math/pow.c"]
+"lean/EcmaEngine/V8/Libm.lean" = ["math/exp_data.c", "math/pow.c", "math/pow_log_data.c"]
 "subprojects/raster/lean/Raster/Libm.lean" = ["math/cosf.c", "math/exp2f.c", "math/exp2f_data.c", "math/log2f.c", "math/log2f_data.c", "math/powf.c", "math/powf_common.h", "math/powf_log2_data.c", "math/sincosf.h", "math/sincosf_data.c", "math/sinf.c"]
 "subprojects/raster/lean/Raster/LibmWide.lean" = ["math/exp_data.c", "math/pow.c", "math/pow_log_data.c"]
 
@@ -449,7 +449,7 @@ license = "BSD-3-Clause"
 notice = "spec-data/v8/14.6.202.34/LICENSE.md"
 [port.modules]
 "lean/EcmaEngine/BigIntRoom.lean" = ["src/objects/bigint.cc"]
-"lean/EcmaEngine/V8/Dates.lean" = ["src/date/dateparser.h"]
+"lean/EcmaEngine/V8/Dates.lean" = ["src/date/dateparser-inl.h", "src/date/dateparser.cc", "src/date/dateparser.h"]
 "lean/EcmaEngine/V8/Fdlibm.lean" = ["src/base/ieee754.cc"]
 "lean/EcmaEngine/V8/Power.lean" = ["src/numbers/ieee754.cc"]
 "lean/Intl/Answers/Services.lean" = ["src/objects/intl-objects.cc"]
