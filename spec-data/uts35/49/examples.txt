@@ -2568,6 +2568,8 @@ Orderings/requirement-2
     text {"relations":["<3","<2"]}
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"&́<x","strings":[[769],[120],[32]]}
     text {"relations":["<1","<1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[strength 4]&\\u0001<<<<x","strings":[[1],[120],[769]]}
+    text {"relations":["<4","<2"]}
 Orderings/prose-8
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"&a<<x","strings":[[97],[97,769],[120],[98]]}
     text {"relations":["<2","<2","<1"]}
@@ -2947,6 +2949,10 @@ Setting_Options/table-1
     text {"relations":["=","<1"]}
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[alternate shifted][maxVariable currency]","strings":[[97],[97,36],[97,49]]}
     text {"relations":["=","<1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[alternate shifted][strength 4][hiraganaQ on]&か=カ","strings":[[12363],[12459]]}
+    text {"relations":["<4"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[alternate shifted][strength 4][hiraganaQ off]&か=カ","strings":[[12363],[12459]]}
+    text {"relations":["="]}
 Common_Settings/prose-2
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[strength 1]","strings":[[97],[225],[98]]}
     text {"relations":["=","<1"]}
