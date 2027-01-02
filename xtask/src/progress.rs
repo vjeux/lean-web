@@ -17,18 +17,20 @@ use sha2::{Digest as _, Sha256};
 
 use units::scope;
 
-use crate::branches::{self, OfBranch, Ours};
+use crate::branches::{self, OfBranch, OfMain, Ours};
 use crate::callers::Unused;
 use crate::cli::{Args, Verdict};
 use crate::coverage::{
     self, AllStates, AllUndone, Listed, State, THEOREM, Texts, UNHELD, UNSEEN, what_does_nothing,
 };
+use crate::kinds::{self, Did};
 use crate::landed::{Landed, OnMain};
 use crate::lanes::{self, Lanes, Part, Step};
+use crate::on_main::{self, Put};
 use crate::repo::{self, Repo};
 use crate::tree::Tree;
 use crate::written::{self, Cites, FIRST_ENTRY, Homes, Moved, by_name};
-use crate::{clock, counts, going, map, room};
+use crate::{clock, counts, going, map, reach, room};
 
 /// Where the branches of all lanes are, unless somebody says another place.
 const REFS: &str = "refs/remotes/hub/";
@@ -50,7 +52,7 @@ fn is_open(state: &State) -> bool {
     matches!(state, State::ToWrite(_) | State::Undecided(_))
 }
 
-/// A lane's branch, or one of them, by what it has changed since it left main.
+/// A lane's branch, or one of them, by what it brings to main.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Branch {
     lane: String,
@@ -59,28 +61,39 @@ struct Branch {
     /// The commit that was counted, and when it was made.
     commit: String,
     time: u64,
-    /// The units that are something else there than in the commit at which it left main.
+    brings: Brings,
+    /// The units that main has opened again since (`Undone:`): what an older branch has of these says nothing. Of a part of a text that is so for all of it, for who has the Lean that main has thrown away has it from before.
+    opened: AllUndone,
+}
+
+/// What the units of main are with a branch on it, where they are others.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Brings {
+    /// The units that are something else there than on main.
     changed: Vec<Change>,
     /// The texts that it takes apart in another way.
     cut: BTreeMap<String, Cut>,
-    /// The units that main has opened again since (`Undone:`): what an older branch has of these says nothing. Of a part of a text that is so for all of it, for who has the Lean that main has thrown away has it from before.
-    opened: AllUndone,
     /// The texts that its own readers count too.
     by_its_own: BTreeSet<String>,
+    /// The files in which main has changed the same lines, so that they are as main has them.
+    stays: BTreeSet<String>,
 }
 
 /// What a branch says of a unit.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Change {
-    /// How far it was where the branch left main; none when it was not there.
+    /// How far main has it without the branch; none when it is not there.
     was: Option<State>,
     unit: Listed,
     /// A commit of the branch says that it was found wrong, and it is open.
     is_undone: bool,
 }
 
-/// A text of which a branch has other units than the commit at which it left main: the names that this had, and all that it has itself.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+/// A text of which a branch has other units than main: the names that this has, and all that it has itself.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Cut {
     then: BTreeSet<String>,
     now: Vec<Listed>,
@@ -108,8 +121,8 @@ impl Owners {
     }
 }
 
-impl Branch {
-    /// What a commit has changed since the one at which its branch left main. `undone` are the units that commits of it call wrong.
+impl Brings {
+    /// What is another one with the branch than without it. `undone` are the units that commits of it call wrong.
     fn compare(&mut self, then: &[Listed], now: Vec<Listed>, undone: &AllUndone) {
         let old = by_name(then);
         let mut names: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
@@ -156,12 +169,12 @@ fn joined<'a>(
     main.iter().for_each(|unit| texts.entry(&unit.text).or_default().1.push(unit));
     let mut cuts: BTreeMap<&str, Vec<usize>> = BTreeMap::new();
     for (i, branch) in branches.iter().enumerate() {
-        branch.cut.keys().for_each(|text| cuts.entry(text).or_default().push(i));
+        branch.brings.cut.keys().for_each(|text| cuts.entry(text).or_default().push(i));
     }
     for (text, all) in cuts {
-        let rank = |i: &usize| (is_own(*i, &branches[*i].cut[text].now[0]), branches[*i].time, *i);
+        let rank = |i: &usize| (is_own(*i, &branches[*i].brings.cut[text].now[0]), branches[*i].time, *i);
         let i = all.into_iter().max_by_key(rank).expect("a branch does so");
-        let Cut { then, now } = &branches[i].cut[text];
+        let Cut { then, now } = &branches[i].brings.cut[text];
         let own = texts.get(text).map(|(_, own)| own.clone()).unwrap_or_default();
         let is_as_then = own.len() == then.len() && own.iter().all(|unit| then.contains(&unit.unit));
         let written = |units: &[&Listed]| units.iter().filter(|unit| !is_open(&unit.state)).count();
@@ -172,7 +185,7 @@ fn joined<'a>(
     }
     let mut said: BTreeMap<Name<'_>, Vec<(usize, &Change)>> = BTreeMap::new();
     for (i, branch) in branches.iter().enumerate() {
-        for change in &branch.changed {
+        for change in &branch.brings.changed {
             // Main has gone on with it since, or has found it wrong.
             let has_moved = of_main.get(&name(&change.unit)).is_some_and(|own| {
                 Some(&own.state) != change.was.as_ref() && !is_open(&own.state) && !change.is_undone
@@ -345,8 +358,9 @@ fn table(subsystems: &[String], units: &[Listed], unused: Option<&Unused>) -> St
 /// Where the trees of the branches are, `<number>` for each that is counted at the same time, and `main`.
 const TREES: &str = "target/lanes";
 
-/// How many branches are counted at once: each starts all readers of texts.
+/// How many branches are counted at once: each starts all readers of texts. And of how many it's asked at once what they bring to main: for that git alone is started.
 const AT_ONCE: usize = 8;
+const MANY: usize = 32;
 
 /// What a branch takes in this program while it is counted, in MiB: its files, and what its units and those of the commit are at which it left main.
 const A_BRANCH: u64 = 1_800;
@@ -383,6 +397,15 @@ fn git(repo: &Repo, args: &[&str]) -> Result<String> {
 /// Where the hand-offs are that wait for their landing.
 const HANDED: &str = "ready/";
 
+/// Of these commits the ones that no other of them has in it.
+fn newest(repo: &Repo, commits: &[&str]) -> Result<BTreeSet<String>> {
+    if commits.len() < 2 {
+        return Ok(commits.iter().map(ToString::to_string).collect());
+    }
+    let list = git(repo, &[&["merge-base", "--independent"], commits].concat())?;
+    Ok(list.lines().map(str::to_string).collect())
+}
+
 /// The branches of the lanes that write texts and that main does not have: `state/<lane>` and `state/<lane>-<more>`, and where a lane has no such branch at all, the one
 /// with the newest commit that names it. And what a lane has handed over and nobody has landed yet: each `ready/<what>` whose newest commit names the lane, but for one that another of these has in it. A branch that comes from no commit of main's is something else that a lane keeps there,
 /// such as the programs that it helps itself with (`state/parser-tools`): nobody can say what it has changed.
@@ -414,35 +437,18 @@ fn branches(repo: &Repo, lanes: &Lanes, refs: &str) -> Result<Vec<Ref>> {
             let is_it = |(own, said): &&(Ref, &str)| *said == lane && !own.name.starts_with("state/");
             own.extend(all.iter().find(is_it).map(|(own, _)| own));
         }
+        let handed = all.iter().filter(|(own, said)| *said == lane && own.name.starts_with(HANDED));
+        own.extend(handed.map(|(own, _)| own));
         // Of two that stand on each other the newer one says all, and of two names of one commit the first.
-        let handed: Vec<&Ref> = all
-            .iter()
-            .filter(|(own, said)| *said == lane && own.name.starts_with(HANDED))
-            .map(|(own, _)| own)
-            .collect();
-        let states = own.clone();
-        for (i, one) in handed.iter().enumerate() {
-            let mut is_new = true;
-            let others = handed.iter().enumerate().filter(|(j, other)| *j < i || other.commit != one.commit);
-            for other in states.iter().chain(others.map(|(_, other)| other)) {
-                is_new = is_new && !is_within(repo, &one.commit, &other.commit)?;
-            }
-            if is_new {
-                own.push(one);
-            }
-        }
-        for own in own {
+        let commits: Vec<&str> = own.iter().map(|own| own.commit.as_str()).collect();
+        let mut newest = newest(repo, &commits)?;
+        for own in own.into_iter().filter(|own| newest.remove(&own.commit)) {
             if is_ours(own)? {
                 found.push(Ref { lane: lane.clone(), ..own.clone() });
             }
         }
     }
     Ok(found)
-}
-
-/// Whether a commit has another one in it.
-fn is_within(repo: &Repo, older: &str, newer: &str) -> Result<bool> {
-    Ok(git(repo, &["rev-list", "--max-count=1", older, "--not", newer])?.is_empty())
 }
 
 /// Where what a commit has changed begins: where its branch left main, or the last of the commits right behind that which main has too under other names. A lane goes on
@@ -607,9 +613,16 @@ struct Counted {
     time: u64,
     /// How many units it has changed since it left main.
     changed: usize,
+    /// In how many files it has changed the same lines as main, so that main's stay (`on_main.rs`): nobody counts what it has there.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    stays: usize,
     /// The texts of which its own readers count what today's leave open: it has changed these.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     by_its_own: BTreeSet<String>,
+}
+
+fn is_zero(number: &usize) -> bool {
+    *number == 0
 }
 
 /// A unit with what the next count needs of its state: whether it is open and has a reader, whether somebody has looked at it, and why it does not count.
@@ -638,12 +651,85 @@ fn plain(unit: &Listed) -> Listed {
     Listed { state, ..unit.clone() }
 }
 
-/// Count a branch: the newest of its commits that can be counted, and the one at which it left main. When its newest cannot, that is said, and when none can, only that.
+/// Main, as the branches are counted: itself, what it has, and its files for who puts a branch on it.
+struct Base<'a> {
+    commit: &'a str,
+    has: OfMain,
+    files: on_main::Main<'a>,
+    /// When this is, in seconds, and a number for what decides whether a unit is written, and for the texts that are here: see `Kept`.
+    clock: u64,
+    rules: String,
+}
+
+/// What was found of a branch when it was counted. That holds as long as it stays where it is: main may have gone on, and where it has a unit now, main's counts anyway (`joined`).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Kept {
+    /// The sources of `units`, which every reader has: they say what the words mean (`branches::RULES`).
+    rules: String,
+    /// The commit that counted, and when it was made.
+    commit: String,
+    time: u64,
+    brings: Brings,
+    /// What could not be counted, and why.
+    why: Option<String>,
+}
+
+/// Where that is, by the newest commit of the branch; and for how many seconds.
+const KEPT_OF_BRANCHES: &str = "target/coverage/branches/brought";
+const FOR: u64 = 3 * 24 * 3600;
+
+/// How long a branch has to stand still, in seconds, until nobody tries again what could not be counted, or asks by other rules for one that has brought nothing.
+const LONG: u64 = 12 * 3600;
+
+impl Kept {
+    /// What was found of this branch, when it holds at a time and by these rules.
+    fn of(repo: &Repo, own: &Ref, rules: &str, clock: u64) -> Result<Option<Kept>> {
+        let path = repo.path(KEPT_OF_BRANCHES).join(format!("{}.json", own.commit));
+        let Ok(text) = std::fs::read_to_string(&path) else { return Ok(None) };
+        let kept: Kept =
+            serde_json::from_str(&text).with_context(|| format!("reading {}", path.display()))?;
+        let is_old = own.time + LONG < clock;
+        let is_nothing = kept.brings.changed.is_empty() && kept.brings.cut.is_empty();
+        let holds = (kept.rules == rules || is_nothing && is_old) && (kept.why.is_none() || is_old);
+        Ok(holds.then_some(kept))
+    }
+
+    fn keep(&self, repo: &Repo, own: &Ref) -> Result<()> {
+        let place = repo.path(KEPT_OF_BRANCHES);
+        std::fs::create_dir_all(&place)?;
+        // There whole, or not at all.
+        let part = place.join(format!(".{}-{}", own.commit, std::process::id()));
+        std::fs::write(&part, serde_json::to_string(self)?)?;
+        std::fs::rename(&part, place.join(format!("{}.json", own.commit)))
+            .context("keeping what a branch brings")
+    }
+
+    /// Remove what was found long ago.
+    fn forget(repo: &Repo) -> Result<()> {
+        for entry in std::fs::read_dir(repo.path(KEPT_OF_BRANCHES)).into_iter().flatten() {
+            let entry = entry?;
+            if entry.metadata()?.modified()?.elapsed().is_ok_and(|age| age.as_secs() > FOR) {
+                std::fs::remove_file(entry.path())?;
+            }
+        }
+        Ok(())
+    }
+}
+
+/// What a commit of a branch brings to main, and the commit at which it left it; none when main has all of it.
+fn brought(repo: &Repo, base: &Base, commit: &str) -> Result<(String, Option<Put>)> {
+    let left = left_main(repo, base.commit, commit)?;
+    let put = base.files.with(&left, commit)?;
+    Ok((left, put))
+}
+
+/// Count a branch: the newest of its commits that can be counted, on main. When its newest cannot, that is said, and when none can, only that. None when main has all of it.
 fn count(
     repo: &Repo,
     ours: &Ours,
     own: &Ref,
-    main: &str,
+    base: &Base,
     last: Option<&Count>,
     place: usize,
 ) -> (Option<Branch>, Option<Uncounted>) {
@@ -656,42 +742,51 @@ fn count(
         instead,
     };
     let said = |why: anyhow::Error| end_of(&format!("{why:#}"));
-    let of_branch = || -> Result<(Branch, Option<Uncounted>)> {
+    let undone = |from: &str, to: &str| -> Result<AllUndone> {
+        let log = git(repo, &["log", "--format=%B%x01", &format!("{from}..{to}")])?;
+        Ok(AllUndone::of(log.split('\u{1}')))
+    };
+    let of_commit = |commit: &str, time: u64, left: &str, brings: Brings| -> Result<Branch> {
+        let opened = undone(left, base.commit)?;
+        let (lane, name) = (own.lane.clone(), own.name.clone());
+        Ok(Branch { lane, name, commit: commit.to_string(), time, brings, opened })
+    };
+    let of_branch = || -> Result<Option<(Branch, Option<Uncounted>)>> {
+        if let Some(Kept { commit, time, brings, why, .. }) = Kept::of(repo, own, &base.rules, base.clock)? {
+            let left = left_main(repo, base.commit, &commit)?;
+            let branch = of_commit(&commit, time, &left, brings)?;
+            return Ok(Some((branch, why.map(|why| not_so(why, Some((commit, time)))))));
+        }
         let tree = format!("{TREES}/{place}");
         let log = git(repo, &["log", "--first-parent", "--format=%H", &format!("-{TRIED}"), &own.commit])?;
         let mut commits: Vec<String> = log.lines().map(str::to_string).collect();
         // What stood for it the last time can be further back.
         let before = last.and_then(|last| last.branches.iter().find(|before| before.name == own.name));
         commits.extend(before.map(|before| before.commit.clone()));
-        let (commit, OfBranch { then, now, by_its_own, left_out, .. }, why) =
-            newest_that_counts(&commits, &|commit| {
-                ours.of_branch(&tree, commit, &left_main(repo, main, commit)?)
-            })?;
+        let (commit, counted, why) = newest_that_counts(&commits, &|commit| {
+            let (left, put) = brought(repo, base, commit)?;
+            let of_put = |put: Put| anyhow::Ok((ours.of_branch(&tree, &put.commit, &base.has)?, put.stays));
+            Ok((left, put.map(of_put).transpose()?))
+        })?;
+        let (left, Some((OfBranch { then, now, by_its_own, left_out }, stays))) = counted else {
+            return Ok(None);
+        };
         let time = git(repo, &["show", "--no-patch", "--format=%ct", &commit])?.parse()?;
-        let left = left_main(repo, main, &commit)?;
-        let undone = |from: &str, to: &str| -> Result<AllUndone> {
-            let log = git(repo, &["log", "--format=%B%x01", &format!("{from}..{to}")])?;
-            Ok(AllUndone::of(log.split('\u{1}')))
-        };
-        let mut branch = Branch {
-            lane: own.lane.clone(),
-            name: own.name.clone(),
-            time,
-            changed: Vec::new(),
-            cut: BTreeMap::new(),
-            opened: undone(&left, main)?,
-            commit: commit.clone(),
-            by_its_own,
-        };
-        branch.compare(&then, now, &undone(&left, &commit)?);
-        let base = &left[..left.len().min(10)];
-        let in_part =
-            (!left_out.is_empty()).then(|| format!("It left main at {base}. {}", left_out.join("; ")));
+        let mut brings = Brings { by_its_own, stays, ..Brings::default() };
+        brings.compare(&then, now, &undone(&left, &commit)?);
+        let in_part = (!left_out.is_empty())
+            .then(|| format!("It left main at {}. {}", &left[..left.len().min(10)], left_out.join("; ")));
         // What stands for a commit is the commit itself, where only some of it does not count.
-        Ok((branch, why.map(said).or(in_part).map(|why| not_so(why, Some((commit, time))))))
+        let why = why.map(said).or(in_part);
+        let kept = Kept { rules: base.rules.clone(), commit, time, brings, why };
+        kept.keep(repo, own)?;
+        let Kept { commit, brings, why, .. } = kept;
+        let branch = of_commit(&commit, time, &left, brings)?;
+        Ok(Some((branch, why.map(|why| not_so(why, Some((commit, time)))))))
     };
     match of_branch() {
-        Ok((branch, uncounted)) => (Some(branch), uncounted),
+        Ok(Some((branch, uncounted))) => (Some(branch), uncounted),
+        Ok(None) => (None, None),
         Err(why) => (None, Some(not_so(said(why), None))),
     }
 }
@@ -726,6 +821,7 @@ impl Count {
         last: Option<&Count>,
     ) -> Result<(Count, Landed)> {
         forget_others(repo)?;
+        Kept::forget(repo)?;
         let newer = branches::newer(repo, &format!("{TREES}/main"), main)?;
         ensure!(
             newer.is_empty(),
@@ -734,21 +830,30 @@ impl Count {
         );
         // Main first: what it has built, most branches need too.
         let ours = &Ours::of(repo)?;
-        let of_main = ours.of_commit(&format!("{TREES}/main"), main)?;
-        ensure!(of_main.left_out.is_empty(), "main does not count here: {}", of_main.left_out.join("; "));
+        let has = ours.of_main(&format!("{TREES}/main"), main)?;
+        let (now_on_main, gone) = (has.units()?, has.gone());
+        let gone_here = gone.iter().map(String::as_str).collect::<Vec<_>>().join(" ");
+        let rules = format!("{} without {gone_here}", reach::number_of(&Tree::load(repo)?, "units")?);
+        let base = Base { commit: main, has, files: on_main::Main::of(repo, main)?, clock: time, rules };
+        // Most have landed, or stand within another one: these are left out before anything is checked out.
+        let brings = at_once(refs, MANY, &|own, _| Ok(brought(repo, &base, &own.commit)?.1.is_some()));
+        let brings: Vec<bool> = brings.into_iter().collect::<Result<_>>()?;
+        let refs: Vec<&Ref> =
+            refs.iter().zip(brings).filter(|(_, brings)| *brings).map(|(own, _)| own).collect();
         let most = room::at_once(AT_ONCE, A_BRANCH);
-        let found = at_once(refs, most, &|own, place| count(repo, ours, own, main, last, place));
+        let found = at_once(&refs, most, &|own, place| count(repo, ours, own, &base, last, place));
         let (mut branches, mut uncounted) = (Vec::new(), Vec::new());
         for (branch, not) in found {
             branches.extend(branch);
             uncounted.extend(not);
         }
-        let changed = branches.iter().flat_map(|branch| branch.changed.iter().map(|change| &change.unit));
-        let owners = Owners::of(lanes, of_main.now.iter().chain(changed));
+        let changed =
+            branches.iter().flat_map(|branch| branch.brings.changed.iter().map(|change| &change.unit));
+        let owners = Owners::of(lanes, now_on_main.iter().chain(changed));
         let (mut units, mut by) = (Vec::new(), BTreeMap::new());
-        let together = joined(&of_main.now, &branches, &owners);
+        let together = joined(&now_on_main, &branches, &owners);
         let unused = Unused::at(repo, main)?;
-        let mut on_main = of_main.now.clone();
+        let mut on_main = now_on_main.clone();
         unused.iter().for_each(|unused| unused.say_of(&mut on_main));
         let whose = |i: usize| (branches[i].lane.as_str(), branches[i].name.as_str());
         let mut landed =
@@ -765,7 +870,9 @@ impl Count {
         count.states = coverage::states_of(&units);
         // Of a text that is not on this machine, what a lane has counted itself, or else what the last count had.
         let given = coverage::given_by_lanes(repo, &|lane| lanes.is_writing(lane))?;
-        for text in of_main.gone.iter().filter(|text| !of_main.now.iter().any(|unit| unit.text == **text)) {
+        let gone: Vec<&String> =
+            gone.iter().filter(|text| !now_on_main.iter().any(|unit| unit.text == **text)).collect();
+        for text in gone.iter().copied() {
             let of_lane = given.iter().find_map(|(lane, time, units)| {
                 let own: Vec<Listed> = units.iter().filter(|unit| unit.text == *text).map(plain).collect();
                 (!own.is_empty()).then(|| (lane.clone(), *time, own))
@@ -783,12 +890,13 @@ impl Count {
             count.missing.insert(text.clone(), since);
             count.states.extend(before.map(|(_, states)| (text.clone(), states)));
         }
-        for text in of_main.gone.iter().filter(|text| !of_main.now.iter().any(|unit| unit.text == **text)) {
+        for text in gone {
             let own = count.states.get(text).map(|own| [(text.clone(), own.clone())].into());
             landed.not_known(&own.map(|own| coverage::units_of(&own)).unwrap_or_default());
         }
-        for commit in branches.iter().map(|branch| branch.commit.as_str()).chain([main]) {
-            for (lane, own) in signed(&readings(repo, commit)?) {
+        let commits: Vec<&str> = branches.iter().map(|branch| branch.commit.as_str()).chain([main]).collect();
+        for signed in at_once(&commits, MANY, &|commit, _| anyhow::Ok(signed(&readings(repo, commit)?))) {
+            for (lane, own) in signed? {
                 count.signed.entry(lane).or_default().extend(own);
             }
         }
@@ -797,8 +905,9 @@ impl Count {
             name: own.name,
             commit: own.commit,
             time: own.time,
-            changed: own.changed.len(),
-            by_its_own: own.by_its_own,
+            changed: own.brings.changed.len(),
+            stays: own.brings.stays.len(),
+            by_its_own: own.brings.by_its_own,
         };
         count.branches = branches.into_iter().map(shown).collect();
         Ok((count, landed))
@@ -935,16 +1044,18 @@ fn time_of(repo: &Repo, when: &str, clock: u64) -> Result<u64> {
     Ok(time)
 }
 
-/// What has become of the units of each lane from one count to another, over the texts that both have, and an hour of that. `is_known` says whether both know by one rule what does nothing.
+/// What has become of the units of each lane from one count to another, over the texts that both have, and an hour of that; and what its commits were since. `is_known` says whether both know by one rule
+/// what does nothing.
 fn rate(
     then: &Count,
     now: &Count,
     lanes: &Lanes,
     worked_on: &[Worked],
+    did: &BTreeMap<String, Did>,
     asked: u64,
     is_known: bool,
 ) -> String {
-    let minutes = now.time.saturating_sub(then.time) / 60;
+    let (minutes, clock) = (now.time.saturating_sub(then.time) / 60, now.time);
     let (old, new) = (then.units(), now.units());
     let is_in_both = |unit: &&Listed| {
         [then, now]
@@ -989,37 +1100,47 @@ fn rate(
         minutes,
         if then.time.abs_diff(asked) > 600 { ", the nearest count that was kept" } else { "" }
     );
-    out.push_str("| Lane | Written | Now used | Said to ask for nothing | Left out | Looked at | Found by a reader | Open again | Signed for others |\n|---|---|---|---|---|---|---|---|---|\n");
-    let mut sums = [0; 8];
-    let names: BTreeSet<&str> =
-        of_lane.keys().chain(now.signed.keys()).chain(found.keys()).map(String::as_str).collect();
+    out.push_str("| Lane | Written | Held | Now used | Said to ask for nothing | Left out | Looked at | Found by a reader | Open again | Signed for others | Commits |\n|---|---|---|---|---|---|---|---|---|---|---|\n");
+    let mut sums = [0; 9];
+    // Who writes texts has a row also when nothing has come of it.
+    let writing = lanes.writing().map(|(lane, _)| lane);
+    let names: BTreeSet<&str> = of_lane
+        .keys()
+        .chain(now.signed.keys())
+        .chain(found.keys())
+        .chain(writing)
+        .chain(did.keys())
+        .map(String::as_str)
+        .collect();
     // What a lane had done before the first count and that count did not see is no work of the time between them.
     let was_not_seen: BTreeMap<&str, &Uncounted> =
         then.uncounted.iter().map(|own| (own.lane.as_str(), own)).collect();
     for lane in names {
         let [then, now] = of_lane.get(lane).cloned().unwrap_or_default();
         let moved = Moved::of(&by_name(then), &by_name(now));
-        let Moved { written, used, left_out, marked, seen, taken, new, back, .. } = moved;
+        let Moved { written, held, used, left_out, marked, seen, taken, new, back, .. } = moved;
         let found = found.get(lane).copied().unwrap_or_default();
-        let cells = [written, used, marked, left_out, seen, taken + new + found, back, signed(lane)];
+        let cells =
+            [written - held, held, used, marked, left_out, seen, taken + new + found, back, signed(lane)];
         let is_seen = !was_not_seen.contains_key(lane);
-        if cells != [0; 8] {
+        if cells != [0; 9] || lanes.is_writing(lane) || did.contains_key(lane) {
             let shown = match (lane, is_seen) {
                 ("", _) => "nobody's".to_string(),
                 (lane, true) => lane.to_string(),
                 (lane, false) => format!("{lane}, and more than in this time"),
             };
-            let _ = writeln!(out, "| {shown} | {} |", cells.map(grouped).join(" | "));
+            let did = did.get(lane).map_or("none".to_string(), |did| did.show(&|time| ago(clock, time)));
+            let _ = writeln!(out, "| {shown} | {} | {did} |", cells.map(grouped).join(" | "));
         }
         for (sum, own) in sums.iter_mut().zip(cells).filter(|_| is_seen) {
             *sum += own;
         }
     }
-    let _ = writeln!(out, "| **All** | {} |", sums.map(grouped).join(" | "));
+    let _ = writeln!(out, "| **All** | {} | {} |", sums.map(grouped).join(" | "), Did::of_all(did));
     let mut an_hour = sums.map(|sum| grouped(sum * 60 / (minutes.max(1) as usize)));
     // Their Lean was written before, and one program can bring a thousand of them at once.
-    an_hour[1] = "-".to_string();
-    let _ = writeln!(out, "| **An hour** | {} |", an_hour.join(" | "));
+    an_hour[2] = "-".to_string();
+    let _ = writeln!(out, "| **An hour** | {} | |", an_hour.join(" | "));
     if !along.is_empty() {
         let mut texts: Vec<(&str, usize)> = texts.into_iter().collect();
         texts.sort_by_key(|(_, units)| std::cmp::Reverse(*units));
@@ -1102,17 +1223,19 @@ fn lost(then: &Count, now: &Count) -> Vec<String> {
 fn sources(count: &Count) -> String {
     let short = |commit: &str| commit[..10.min(commit.len())].to_string();
     let mut out = String::from(
-        "\n| Branch | Commit | How old | Changes | Counted by the readers of today, and by its own |\n|---|---|---|---|---|\n",
+        "\nWhat each branch brings to main. Where both have changed the same lines of a file, main's stay and nobody counts the branch's: its lane has to bring it onto main.\n\n\
+         | Branch | Commit | How old | Changes | Files that stay as main has them | Counted by the readers of today, and by its own |\n|---|---|---|---|---|---|\n",
     );
-    let _ = writeln!(out, "| main | {} | | | |", short(&count.main));
+    let _ = writeln!(out, "| main | {} | | | | |", short(&count.main));
     for own in &count.branches {
         let changed = grouped(own.changed);
         let _ = writeln!(
             out,
-            "| {} | {} | {} | {changed} | {} |",
+            "| {} | {} | {} | {changed} | {} | {} |",
             own.name,
             short(&own.commit),
             ago(count.time, own.time),
+            grouped(own.stays),
             some(&own.by_its_own)
         );
     }
@@ -1224,16 +1347,17 @@ fn worked_on(
     if let Some(old) = then.map(|then| then.main.as_str()).filter(|old| *old != main && is_here(old)) {
         found.push(Worked { branch: LANDED.to_string(), ..between(old, old, main)? });
     }
-    for (name, commit, time) in tips {
+    // One git behind another for hundreds of branches takes minutes.
+    let of_one = |(name, commit, time): &(String, String, u64), _: usize| -> Result<Option<Worked>> {
         // The branch with the counts comes from no commit of main's.
-        let Ok(from) = left_main(repo, main, commit) else { continue };
+        let Ok(from) = left_main(repo, main, commit) else { return Ok(None) };
         let before = then.and_then(|then| {
             let counted =
                 then.branches.iter().find(|before| before.name == *name).map(|before| &before.commit);
             then.tips.get(name).or(counted)
         });
         let old = match before {
-            Some(before) if before == commit => continue,
+            Some(before) if before == commit => return Ok(None),
             // One whose commit is not here any more counts whole.
             Some(before) => {
                 if is_here(before) {
@@ -1242,7 +1366,7 @@ fn worked_on(
                     from.clone()
                 }
             }
-            None if *time < since => continue,
+            None if *time < since => return Ok(None),
             None if then.is_none() => from.clone(),
             // One that nobody had seen counts by its commits since then.
             None => last_before(repo, since, commit, &from)?.unwrap_or_else(|| from.clone()),
@@ -1253,14 +1377,22 @@ fn worked_on(
             &["log", "--format=%(trailers:key=Lane,valueonly,separator=%x2C)", &format!("{from}..{commit}")],
         )?;
         let said = said.lines().map(str::trim).find(|lane| !lane.is_empty()).unwrap_or_default();
-        let of_name = lanes.writing().map(|(lane, _)| lane.as_str()).filter(|lane| {
-            let more = name.strip_prefix("state/").and_then(|name| name.strip_prefix(lane));
-            more.is_some_and(|more| more.is_empty() || more.starts_with('-'))
-        });
-        let lane = of_name.max_by_key(|lane| lane.len()).or(Some(said).filter(|lane| lanes.is_writing(lane)));
-        found.push(Worked { lane: lane.map(str::to_string), branch: name.clone(), ..worked });
+        let lane = lane_of(lanes, name).or(Some(said).filter(|lane| lanes.is_writing(lane)));
+        Ok(Some(Worked { lane: lane.map(str::to_string), branch: name.clone(), ..worked }))
+    };
+    for own in at_once(tips, MANY, &of_one) {
+        found.extend(own?);
     }
     Ok(found)
+}
+
+/// The lane that writes texts and whose branch this is by its name: `state/<lane>` or `state/<lane>-<more>`.
+fn lane_of<'a>(lanes: &'a Lanes, branch: &str) -> Option<&'a str> {
+    let of_name = lanes.writing().map(|(lane, _)| lane.as_str()).filter(|lane| {
+        let more = branch.strip_prefix("state/").and_then(|name| name.strip_prefix(lane));
+        more.is_some_and(|more| more.is_empty() || more.starts_with('-'))
+    });
+    of_name.max_by_key(|lane| lane.len())
 }
 
 /// Who has worked on something else than the part that they have to finish first (spec 006 FR1, DEC-19), since an earlier count: units of another text that they have
@@ -1366,7 +1498,6 @@ pub fn progress(repo: &Repo, args: &Args) -> Result<Verdict> {
     let main = git(repo, &["rev-parse", MAIN])?;
     let refs = branches(repo, &lanes, args.value("refs").unwrap_or(REFS))?;
     let (mut now, landed) = Count::of(repo, &lanes, clock, &main, &refs, last.as_ref())?;
-    println!("{}", landed.show());
     let subsystems: Vec<String> =
         map::rows(&Tree::load(repo)?)?.into_iter().map(|row| row.subsystem).collect();
     let units = now.units();
@@ -1399,7 +1530,18 @@ pub fn progress(repo: &Repo, args: &Args) -> Result<Verdict> {
     }
     let tips = tips(repo, args.value("refs").unwrap_or(REFS))?;
     let worked_on = worked_on(repo, &lanes, &Homes::of(repo)?, then.as_ref(), &now.main, &tips)?;
+    let of_branch = |branch: &str| lane_of(&lanes, branch).map(str::to_string);
+    let did =
+        then.as_ref().map(|then| kinds::since(repo, then.time, &tips, &now.main, &of_branch)).transpose()?;
     now.tips = tips.into_iter().map(|(name, commit, _)| (name, commit)).collect();
+    println!("{}", landed.show());
+    if let (Some(then), Some(did)) = (&then, &did) {
+        println!("{}", rate(then, &now, &lanes, &worked_on, did, since.unwrap_or(then.time), is_known));
+    } else {
+        println!(
+            "No count of these units was kept before this one, so nobody can say what has been done since.\n"
+        );
+    }
     let nothing = Count { states: now.states.clone(), unused: now.unused.clone(), ..Count::default() };
     let outside = outside(&lanes, &parts, then.as_ref().unwrap_or(&nothing), &now, &worked_on);
     match &outside[..] {
@@ -1419,16 +1561,6 @@ pub fn progress(repo: &Repo, args: &Args) -> Result<Verdict> {
     if !left.is_empty() {
         print!("\n{left}");
     }
-    if let Some(asked) = since {
-        match then {
-            Some(then) => print!("\n{}", rate(&then, &now, &lanes, &worked_on, asked, is_known)),
-            None => {
-                println!(
-                    "\nNo count of these units was kept before this one, so nobody can say what has been done since."
-                )
-            }
-        }
-    }
     keep(repo, all, &now, &landed)?;
     println!("\nKept on {HERE}: `git push <the hub> counted` gives it to everybody.");
     // What stands for something else says how old it is; the total is right only without it.
@@ -1438,6 +1570,7 @@ pub fn progress(repo: &Repo, args: &Args) -> Result<Verdict> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::kinds::Kind;
     use crate::repo::Scratch;
 
     const LANES: &str = "[media]\nsteps = [\"av1\"]\n[net]\nsteps = [\"rfc1\"]\n[check]\nsteps = [\"Web: html\"]\n\
@@ -1469,12 +1602,10 @@ mod tests {
             name: format!("state/{lane}"),
             commit: "1".into(),
             time,
-            changed: Vec::new(),
-            cut: BTreeMap::new(),
+            brings: Brings::default(),
             opened: AllUndone::default(),
-            by_its_own: BTreeSet::new(),
         };
-        own.compare(&units(then), units(now), &wrong(undone));
+        own.brings.compare(&units(then), units(now), &wrong(undone));
         own
     }
 
@@ -1490,7 +1621,7 @@ mod tests {
     /// What all have together, as `units` reads it, each with the lane that says so.
     fn together(main: &[&str], branches: &[Branch]) -> Vec<String> {
         let main = units(main);
-        let all = branches.iter().flat_map(|branch| branch.changed.iter().map(|change| &change.unit));
+        let all = branches.iter().flat_map(|branch| branch.brings.changed.iter().map(|change| &change.unit));
         let owners = Owners::of(&Lanes::read(LANES).unwrap(), main.iter().chain(all));
         let show = |(unit, by): (&Listed, Option<usize>)| {
             let state = match &unit.state {
@@ -1714,13 +1845,14 @@ mod tests {
         let tree = scratch.git(&["rev-parse", "HEAD^{tree}"]).trim().to_string();
         let tools = scratch.git(&["commit-tree", &tree, "-m", "Tools"]).trim().to_string();
         set("hub/state/media-tools", &tools);
-        let mut own = of("media");
-        own.sort();
-        assert_eq!(
-            own,
-            [("state/media".to_string(), state.clone()), ("state/media-2".to_string(), wip.clone())]
-        );
+        // `state/media-2` is within the newer one.
+        assert_eq!(of("media"), [("state/media".to_string(), state.clone())]);
         assert_eq!(of("media-c").len(), 1);
+        // What stands beside it counts, too.
+        scratch.git(&["checkout", "--quiet", "--detach", &wip]);
+        let beside = commit("7", "Seven\n\nLane: media");
+        set("hub/state/media-beside", &beside);
+        scratch.git(&["checkout", "--quiet", "--detach", &state]);
         // What it has handed over counts as well, once: not what stands on its own branch already, and of two on top of each other the newer one.
         let first = commit("5", "Five\n\nLane: media");
         let second = commit("6", "Six\n\nLane: media");
@@ -1729,7 +1861,8 @@ mod tests {
         set("hub/ready/media-old", &state);
         let mut own: Vec<String> = of("media").into_iter().map(|(name, _)| name).collect();
         own.sort();
-        assert_eq!(own, ["ready/media-second", "state/media", "state/media-2"]);
+        assert_eq!(own, ["ready/media-second", "state/media-beside"]);
+        scratch.git(&["update-ref", "-d", "refs/remotes/hub/state/media-beside"]);
         for name in ["first", "second", "old"] {
             scratch.git(&["update-ref", "-d", &format!("refs/remotes/hub/ready/media-{name}")]);
         }
@@ -1745,6 +1878,37 @@ mod tests {
         set("hub/state/media", &main);
         set("hub/state/media-2", &main);
         assert_eq!(of("media"), []);
+    }
+
+    /// spec 006 FR15: what a branch brings is found once for its newest commit, as long as the words mean the same and the same texts are here. What could not be counted is tried again, and by other rules it's
+    /// asked for again; but not for a branch that stands still for half a day.
+    #[test]
+    fn what_a_branch_brings_is_found_once() {
+        let scratch = Scratch::new("brought-to-main");
+        let own = Ref { lane: "media".into(), name: "state/media".into(), commit: "c1".into(), time: 1000 };
+        let of = |own: &Ref, rules: &str, clock: u64| Kept::of(&scratch.0, own, rules, clock).unwrap();
+        assert_eq!(of(&own, "one", 1000), None);
+        let brings = branch("media", 1, &["av1:1 a table"], &["av1:1 done"], &[]).brings;
+        let kept = |brings: &Brings, why: Option<&str>| Kept {
+            rules: "one".into(),
+            commit: "c0".into(),
+            time: 900,
+            brings: brings.clone(),
+            why: why.map(str::to_string),
+        };
+        kept(&brings, None).keep(&scratch.0, &own).unwrap();
+        let late = 1000 + LONG + 1;
+        assert_eq!(of(&own, "one", 1000), Some(kept(&brings, None)));
+        assert_eq!(of(&own, "two", late), None);
+        assert_eq!(of(&Ref { commit: "c2".into(), ..own.clone() }, "one", 1000), None);
+        kept(&Brings::default(), None).keep(&scratch.0, &own).unwrap();
+        assert_eq!(of(&own, "two", 1000), None);
+        assert_eq!(of(&own, "two", late), Some(kept(&Brings::default(), None)));
+        kept(&brings, Some("it does not build")).keep(&scratch.0, &own).unwrap();
+        assert_eq!(of(&own, "one", 1000), None);
+        assert_eq!(of(&own, "one", late), Some(kept(&brings, Some("it does not build"))));
+        Kept::forget(&scratch.0).unwrap();
+        assert!(of(&own, "one", late).is_some());
     }
 
     /// spec 006 FR15: a commit that does not count, for it is in the middle of something, is no reason to know nothing of its branch: the one before it counts, and that is
@@ -1967,6 +2131,7 @@ mod tests {
             commit: commit.into(),
             time: 1,
             changed: 0,
+            stays: 0,
             by_its_own: BTreeSet::new(),
         };
         let count =
@@ -2128,17 +2293,21 @@ mod tests {
             &[("net", "b c d"), ("media", "e")],
         );
         now.by = [(("rfc1".to_string(), "1".to_string()), "media".to_string())].into();
+        let did =
+            BTreeMap::from([("net".to_string(), Did::made(&[(Kind::Text, 3), (Kind::Suite, 1)], 7080))]);
         let of = |then: &Count, now: &Count, worked_on: &[Worked], asked: u64| {
-            rate(then, now, &lanes, worked_on, asked, true)
+            rate(then, now, &lanes, worked_on, &did, asked, true)
         };
         let said = of(&then, &now, &[], 3600);
         for line in [
             "From 60 minutes ago, by what is on all branches:",
             // What somebody says to ask for nothing is not written.
-            "| media | 2 | 0 | 1 | 1 | 1 | 0 | 1 | 1 |",
-            "| net | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |",
-            "| **All** | 2 | 0 | 1 | 1 | 1 | 0 | 1 | 3 |",
-            "| **An hour** | 2 | - | 1 | 1 | 1 | 0 | 1 | 3 |",
+            "| media | 2 | 0 | 0 | 1 | 1 | 1 | 0 | 1 | 1 | none |",
+            "| net | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 4: 3 text, 1 suite; the last 2 min ago |",
+            // Who writes texts has a row, whatever has come of it.
+            "| parser | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | none |",
+            "| **All** | 2 | 0 | 0 | 1 | 1 | 1 | 0 | 1 | 3 | 4: 3 text, 1 suite |",
+            "| **An hour** | 2 | 0 | - | 1 | 1 | 1 | 0 | 1 | 3 | |",
         ] {
             assert!(said.contains(line), "{line}\n{said}");
         }
@@ -2162,8 +2331,8 @@ mod tests {
         ];
         let said = of(&then, &now, &work, 3600);
         for line in [
-            "| media | 1 | 0 | 1 | 1 | 1 | 1 | 1 | 1 |",
-            "| **An hour** | 1 | - | 1 | 1 | 1 | 1 | 1 | 3 |",
+            "| media | 1 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 |",
+            "| **An hour** | 1 | 0 | - | 1 | 1 | 1 | 1 | 1 | 3 |",
             "\n1 of what a reader has found is in texts that whoever changed the program has not touched, so it is nobody's work: 1 of rfc1.\n",
         ] {
             assert!(said.contains(line), "{line}\n{said}");
@@ -2181,8 +2350,8 @@ mod tests {
         now.uncounted = vec![not("media"), not("net")];
         let said = of(&before, &now, &[], 3600);
         for line in [
-            "| media, and more than in this time | 2 | 0 | 1 | 1 | 1 | 0 | 1 | 1 |",
-            "| **An hour** | 0 | - | 0 | 0 | 0 | 0 | 0 | 2 |",
+            "| media, and more than in this time | 2 | 0 | 0 | 1 | 1 | 1 | 0 | 1 | 1 |",
+            "| **An hour** | 0 | 0 | - | 0 | 0 | 0 | 0 | 0 | 2 |",
             "media is in neither of the last two rows: state/media could not be counted then",
             "net has done more than that: state/net does not count now.",
         ] {
@@ -2213,15 +2382,22 @@ mod tests {
         let (before, is_known) = then().by_the_rule_of(&now);
         assert!(is_known && before == then());
         assert_eq!(before.units().iter().filter(|unit| unit.state.is_unused()).count(), 3);
-        let said = rate(&before, &now, &lanes, &[], 3600, is_known);
-        assert!(said.contains("| media | 1 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |"), "{said}");
-        assert!(said.contains("| **An hour** | 1 | - | 0 |"), "{said}");
+        let none = BTreeMap::new();
+        let said = rate(&before, &now, &lanes, &[], &none, 3600, is_known);
+        assert!(said.contains("| media | 1 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |"), "{said}");
+        assert!(said.contains("| **An hour** | 1 | 0 | - | 0 |"), "{said}");
+        // What a mark had said already, and somebody has held against the sentence since, is no new Lean.
+        let marked = [format!("av1:1 {UNHELD}"), "av1:2 a table".to_string()];
+        let marked = count(3600, &marked.each_ref().map(String::as_str), None);
+        let held = count(7200, &["av1:1 once", "av1:2 once"], None);
+        let said = rate(&marked, &held, &lanes, &[], &none, 3600, true);
+        assert!(said.contains("| media | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |"), "{said}");
         // By another rule, or before there was one.
         for old in [count(3600, &lines, Some(&of("another", r#""1", "2""#))), count(3600, &lines, None)] {
             let (before, is_known) = old.by_the_rule_of(&now);
             assert!(!is_known && before.unused == now.unused);
-            let said = rate(&before, &now, &lanes, &[], 3600, is_known);
-            assert!(said.contains("| media | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |"), "{said}");
+            let said = rate(&before, &now, &lanes, &[], &none, 3600, is_known);
+            assert!(said.contains("| media | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |"), "{said}");
             assert!(said.contains("What nothing used then is not known by the rule of now"), "{said}");
         }
         // One that waits is neither written nor to be written in the table.

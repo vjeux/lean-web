@@ -393,7 +393,7 @@ pub fn is_apart(why: &str) -> bool {
 pub const NO_READER: &str = "a reader of ";
 
 /// How far a unit is, for who asks what is to be written (spec 006 FR14).
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum State {
     Done,
     /// It waits for nothing but a second reader: it is written.
@@ -694,8 +694,8 @@ pub fn what_does_nothing(unused: Option<&Unused>) -> String {
 
 /// What a checkout says of its texts, before anybody reads them.
 pub struct Known {
-    /// What readers have said of the commit that is checked out, where somebody keeps that (`branches.rs`).
-    pub said: Option<ByTree>,
+    /// Where what readers say of the commit that is checked out is kept, when that is a branch's (`branches.rs`).
+    pub keeps: Option<Keeps>,
     pub tree: Tree,
     rows: Vec<Row>,
     pub versions: Versions,
@@ -726,7 +726,7 @@ impl Known {
         };
         let (there, gone) =
             texts.into_iter().partition(|text: &Text| text.directory.is_dir() && !is_old(text));
-        Ok(Known { said: None, tree, rows, versions, about, whose, there, gone })
+        Ok(Known { keeps: None, tree, rows, versions, about, whose, there, gone })
     }
 
     /// The same checkout for the readers of another one. In which files of a text nothing is depends on who reads them, so that one says it, for
@@ -916,7 +916,7 @@ impl Known {
             versions: &self.versions,
             sources,
             start,
-            said: self.said.as_ref(),
+            keeps: self.keeps.as_ref(),
         };
         let (units, mut wrong) =
             read(readers, set, &self.there, &self.whose, &files_of_rules(&self.tree), &to_ask, cannot)?;
@@ -936,7 +936,7 @@ impl Known {
 }
 
 /// A unit of a text, and how far it is.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Listed {
     pub text: String,
     pub unit: String,
@@ -1198,7 +1198,7 @@ impl Texts {
             versions: &known.versions,
             sources: &known.tree,
             start: &of_this(repo),
-            said: None,
+            keeps: None,
         };
         let (units, _) = read(&all, set, &texts, &known.whose, &BTreeMap::new(), &to_ask, cannot)?;
         Counted::new(known.rows.clone(), units, &known.there, &known.whose)
@@ -1225,7 +1225,7 @@ impl Texts {
             versions: &known.versions,
             sources: &known.tree,
             start: &start,
-            said: None,
+            keeps: None,
         };
         let mut found = BTreeMap::new();
         for ((reader, own), lines) in of_each.iter().zip(to_ask.lines(set, &of_each)?) {
@@ -2598,6 +2598,15 @@ fn of_this(repo: &Repo) -> impl Fn(&BTreeSet<String>) -> Result<Programs> + '_ {
     |packages| Programs::build_these(repo, packages)
 }
 
+/// Where somebody who counts what never lands keeps what readers say.
+#[derive(Clone, Debug)]
+pub enum Keeps {
+    /// By the tree: of a branch's own readers, which may open whatever there is.
+    ByTree(ByTree),
+    /// By what they have asked for, in this directory, for all trees together.
+    ByQuestions(PathBuf),
+}
+
 /// What the readers of a checkout are asked with.
 struct ToAsk<'a> {
     repo: &'a Repo,
@@ -2606,21 +2615,24 @@ struct ToAsk<'a> {
     /// What the readers are built from: that checkout itself, or this one where it counts another by its own readers.
     sources: &'a Tree,
     start: &'a Start<'a>,
-    /// Where the answers are taken from and kept instead of `Answers`.
-    said: Option<&'a ByTree>,
+    /// Where the answers are taken from and kept by who counts what never lands.
+    keeps: Option<&'a Keeps>,
 }
 
 impl ToAsk<'_> {
     /// What each of these readers says of its texts: as it was kept, or by its program. All that have to run are built in one go, and only these.
     fn lines(&self, set: VersionSet<'_>, of_each: &OfEach) -> Result<Vec<Result<String>>> {
         let answers = Answers::of(self.repo, self.tree, self.versions);
-        let answers = if self.said.is_some() { answers.of_no_landing() } else { answers };
-        let said_before = self.said;
+        let (answers, by_tree) = match self.keeps {
+            None => (answers, None),
+            Some(Keeps::ByTree(by_tree)) => (answers.of_no_landing(), Some(by_tree)),
+            Some(Keeps::ByQuestions(place)) => (answers.shared(place.clone()), None),
+        };
         let whats: Vec<Result<OfReader>> =
             of_each.iter().map(|(reader, own)| OfReader::of(self.sources, set, reader, own)).collect();
         let kept: Vec<Result<Option<String>>> = processors::in_parallel(&whats, |what| {
             let what = what.as_ref().map_err(|why| anyhow!("{why:#}"))?;
-            match said_before {
+            match by_tree {
                 Some(said) => said.of(&what.asked()),
                 None => answers.kept(&what.asked()),
             }
@@ -2642,7 +2654,7 @@ impl ToAsk<'_> {
             add_inputs(&mut command, &what.texts)?;
             add_inputs(&mut command, &what.beside)?;
             let answer = answers.ask(&what.asked(), &command)?;
-            said_before.map_or(Ok(()), |said| said.keep(&what.asked(), &answer))?;
+            by_tree.map_or(Ok(()), |said| said.keep(&what.asked(), &answer))?;
             Ok(answer)
         };
         Ok(std::thread::scope(|scope| {
@@ -4981,7 +4993,7 @@ mod tests {
                 versions: &versions,
                 sources: &tree,
                 start: &start,
-                said: None,
+                keeps: None,
             };
             read(&all, versions.set("latest").unwrap(), &texts, &whose, &no_rules, &to_ask, cannot)
         };
@@ -5121,7 +5133,7 @@ mod tests {
                 missing: missing.iter().map(|name| name.to_string()).collect(),
             };
             let known = Known {
-                said: None,
+                keeps: None,
                 tree: Tree::default(),
                 rows: rows(),
                 versions: changed(&[]).1,
@@ -5766,7 +5778,7 @@ mod tests {
             let there = whose_is_each(&rows(), &BTreeMap::new(), &versions, versions.set("latest")?, &whose)?;
             let (tree, about) = (Tree::default(), BTreeMap::new());
             no_text(&Known {
-                said: None,
+                keeps: None,
                 tree,
                 rows: rows(),
                 versions: versions.clone(),
@@ -5911,7 +5923,7 @@ mod tests {
         );
         let spec = "# Spec 1: X\n\n**Status**: DRAFT\n";
         let known = Known {
-            said: None,
+            keeps: None,
             tree: Tree::of(&[
                 ("subprojects/crypto/specs/001-shapes/spec.md", spec),
                 ("specs/002-words/spec.md", spec),

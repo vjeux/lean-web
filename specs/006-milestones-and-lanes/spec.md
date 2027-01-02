@@ -237,6 +237,8 @@ These two are the largest subsystems of the map, and one agent alone has them. W
 | FR12 | `review: each spec's audit commit, read` | review |
 | FR13 | `review: the map names every subsystem of spec 001 FR10 items 1 to 4 and changes with each assignment`; `the_map_is_read`; `xtask coverage` (spec 004 FR25), `xtask progress`; `a_branch_is_counted_by_the_rules_of_today`, `what_cannot_be_read_today_is_named`, `main_is_not_counted_by_older_readers`, `what_was_lost_is_named`, `coverage_prints_every_subsystem_of_the_map`, `the_rows_add_up`, `a_subsystem_is_complete_when_nothing_is_left`; `what_goes_out_gets_nothing_new`, `what_is_to_go_is_counted`; `review: each status gives every row` | review, unit |
 | FR14 | `xtask next`; `lanes_have_their_texts_in_order`, `written_is_told_from_read`, `next_prints_the_units_that_come_next`, `each_lane_is_at_its_first_open_step`, `every_name_of_a_step_has_units`; `xtask units-first`; `units_first_refuses_what_writes_none`, `a_new_reader_counts`, `a_written_text_is_measured`, `other_ways_are_held_to_the_counts`, `lines_without_their_form_are_found_early`, `every_commit_names_its_lane`, `what_does_not_count_can_be_said_at_any_time`, `a_decision_lands_before_the_work`, `a_theorem_that_was_to_do_is_proved_now`, `a_theorem_that_was_asked_for_lands_by_itself`, `a_theorem_that_was_asked_for_lands_beside_a_text_that_is_measured`, `units_move_in_one_way_each`, `what_is_taken_back_lands_by_itself`, `what_no_unit_was_written_of_goes_out_too`, `a_subsystem_is_written_and_then_measured`; `repairs_say_who_found_them`, `marks_rest_on_their_own_sentence`, `marks_alone_write_nothing`, `marks_are_held_before_the_next_subsystem`, `TODO lean_that_no_sentence_asks_for_is_refused` (DEC-26), `what_only_tests_waits_for_the_writing`, `what_only_tests_is_known_by_its_files` (DEC-28); `review: units written by each lane, every half hour` | unit, review |
+| FR15 | `a_branch_is_main_with_its_changes` | unit, review |
+| FR15 | `a_commit_is_of_one_kind` | unit, review |
 | FR15 | `a_lanes_work_is_on_its_branches` | unit, review |
 | FR15 | `a_program_is_built_once` | unit, review |
 | FR15 | `a_program_is_what_its_crates_have` | unit, review |
@@ -258,6 +260,8 @@ These two are the largest subsystems of the map, and one agent alone has them. W
 | FR15 | `units_are_shown_by_a_program` | unit, review |
 | FR15 | `unknown_options_sign_nothing` | unit, review |
 | FR15 | `web_refuses_options` | unit, review |
+| FR15 | `what_a_branch_brings_is_found_once` | unit, review |
+| FR15 | `what_a_lane_did_is_counted_once` | unit, review |
 | FR15 | `what_comments_account_for_is_read_too` | unit, review |
 | FR15 | `what_does_nothing_holds_nothing` | unit, review |
 | FR15 | `what_is_accounted_for_is_signed` | unit, review |

@@ -18,8 +18,8 @@ use std::fs;
 use std::os::unix::fs::{PermissionsExt as _, symlink};
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::OnceLock;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Mutex, OnceLock, PoisonError};
 
 use anyhow::{Context as _, Result, ensure};
 use serde::de::DeserializeOwned;
@@ -36,6 +36,9 @@ use crate::{clock, counts, fetch};
 /// Where the answers are, for each reader, below the root of the checkout, and how many of each stay.
 const KEPT: &str = "target/coverage/answers";
 const MOST: usize = 4;
+
+/// How many stay where many trees share them (`shared`): all of them together have 80 MB.
+const OF_MANY: usize = 40;
 
 /// What a reader is asked: what it has to say of these texts.
 pub struct Asked<'a> {
@@ -60,6 +63,19 @@ struct Record {
     beside: BTreeMap<String, String>,
     /// Its questions, each with the number of what the repository answered.
     questions: BTreeMap<String, String>,
+}
+
+/// The versions and the hashes of what a reader is asked about, as they are here now.
+struct Inputs {
+    texts: BTreeMap<String, String>,
+    beside: BTreeMap<String, String>,
+}
+
+impl Inputs {
+    /// None when one has no hash.
+    fn of(what: &Asked) -> Option<Inputs> {
+        Some(Inputs { texts: stamps(what.texts)?, beside: stamps(what.beside)? })
+    }
 }
 
 /// What it said, a line for each unit.
@@ -87,6 +103,11 @@ pub struct Answers<'a> {
     questions: OnceLock<Result<Questions, String>>,
     /// Whether every reader is asked here, whatever was kept: on a machine that lands.
     asks_all: bool,
+    /// Where the answers are, and how many of each reader stay there.
+    place: PathBuf,
+    most: usize,
+    /// The numbers of what readers open by themselves, by that: each of the answers that are kept asks for it, and a reader can see some thousand files.
+    seen: Mutex<BTreeMap<Vec<String>, String>>,
 }
 
 impl<'a> Answers<'a> {
@@ -99,12 +120,20 @@ impl<'a> Answers<'a> {
             paths,
             questions: OnceLock::new(),
             asks_all: counts::is_own(),
+            place: repo.path(KEPT),
+            most: MOST,
+            seen: Mutex::default(),
         }
     }
 
     /// The same for who counts what never lands: what a reader says is asked for once, and held to nothing.
     pub fn of_no_landing(self) -> Answers<'a> {
         Answers { asks_all: false, ..self }
+    }
+
+    /// The same with the answers that many trees share, in this directory: two commits differ in a few files, and most of what readers say of one holds for the other.
+    pub fn shared(self, place: PathBuf) -> Answers<'a> {
+        Answers { place, most: OF_MANY, ..self.of_no_landing() }
     }
 
     /// The files of what is kept here of all that a reader is asked, for everybody else (`counts::share`): the name that they have there, `<package>/<name>`, that with the questions and that with what it said.
@@ -129,8 +158,10 @@ impl<'a> Answers<'a> {
                 continue;
             }
             let record = counts::file(self.repo, &files.asked)?;
-            if self.is_right(what, &read_record(&record)?)? {
-                keep_both(&place, &record, &counts::file(self.repo, &files.said)?)?;
+            if let Some(there) = Inputs::of(what)
+                && self.is_right(what, &there, &read_record(&record)?)?
+            {
+                keep_both(&place, &record, &counts::file(self.repo, &files.said)?, self.most)?;
                 return self.kept_here(what);
             }
         }
@@ -138,25 +169,31 @@ impl<'a> Answers<'a> {
     }
 
     fn place(&self, what: &Asked) -> PathBuf {
-        self.repo.path(KEPT).join(what.package)
+        self.place.join(what.package)
     }
 
     fn kept_here(&self, what: &Asked) -> Result<Option<String>> {
         let Some(path) = self.found(what)? else { return Ok(None) };
-        is_used(&path)?;
-        let record = read_record(&fs::read_to_string(&path)?)?;
-        only(&fs::read_to_string(path.with_extension(SAID))?, &record, what).map(Some)
+        // Whoever counts another tree beside this one can have forgotten it since.
+        let (Some(record), Some(said)) = (there_still(&path)?, there_still(&path.with_extension(SAID))?)
+        else {
+            return Ok(None);
+        };
+        let _ = is_used(&path);
+        only(&said, &read_record(&record)?, what).map(Some)
     }
 
     /// The file with the questions of an answer that is kept here and is right.
     fn found(&self, what: &Asked) -> Result<Option<PathBuf>> {
         let place = self.place(what);
+        let Some(there) = Inputs::of(what) else { return Ok(None) };
         for name in if place.is_dir() { entries(&place)? } else { vec![] } {
             let path = place.join(&name);
             let is_one = path.extension().is_some_and(|end| end == RECORD);
             if is_one
                 && name.to_string_lossy().starts_with(what.sources)
-                && self.is_right(what, &read_record(&fs::read_to_string(&path)?)?)?
+                && let Some(record) = there_still(&path)?
+                && self.is_right(what, &there, &read_record(&record)?)?
             {
                 return Ok(Some(path));
             }
@@ -165,12 +202,10 @@ impl<'a> Answers<'a> {
     }
 
     /// Whether what a reader said then is what it would say now of these texts, which can be some of those that it was asked for.
-    fn is_right(&self, what: &Asked, record: &Record) -> Result<bool> {
+    fn is_right(&self, what: &Asked, there: &Inputs, record: &Record) -> Result<bool> {
         let Some(sees) = what.sees else { return Ok(false) };
-        let (Some(texts), Some(beside)) = (stamps(what.texts), stamps(what.beside)) else {
-            return Ok(false);
-        };
-        if beside != record.beside || texts.iter().any(|(name, stamp)| record.texts.get(name) != Some(stamp))
+        if there.beside != record.beside
+            || there.texts.iter().any(|(name, stamp)| record.texts.get(name) != Some(stamp))
         {
             return Ok(false);
         }
@@ -208,6 +243,16 @@ impl<'a> Answers<'a> {
 
     /// A number for all that a reader opens by itself: the files, and the names of what is closed beside these.
     fn number_of_what_is_seen(&self, sees: &[String]) -> Result<String> {
+        let known = || self.seen.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(number) = known().get(sees) {
+            return Ok(number.clone());
+        }
+        let number = self.made_of_what_is_seen(sees)?;
+        known().insert(sees.to_vec(), number.clone());
+        Ok(number)
+    }
+
+    fn made_of_what_is_seen(&self, sees: &[String]) -> Result<String> {
         let mut parts = Vec::new();
         for path in sees {
             for (path, file) in files(&self.repo.root, path)? {
@@ -279,13 +324,13 @@ impl<'a> Answers<'a> {
             let Some(number) = self.number(question, sees)? else { return Ok(answer) };
             record.questions.insert(question.to_string(), number);
         }
-        // A file can have changed while it ran, and then nobody knows what it has read.
+        // A file can have changed while it ran, and then nobody knows what it has read. What it opens by itself was read before.
         if state_of(self.repo, &self.paths) != self.state {
             return Ok(answer);
         }
         let record = serde_json::to_string(&record)?;
         let name = format!("{}-{:016x}", what.sources, asked::number_of([&record, &answer]));
-        keep_both(&self.place(what).join(&name), &record, &answer)?;
+        keep_both(&self.place(what).join(&name), &record, &answer, self.most)?;
         Ok(answer)
     }
 }
@@ -338,20 +383,32 @@ fn stamp_of(directory: &Path) -> Option<String> {
     directory.ancestors().take(4).find_map(versions::stamp)
 }
 
-/// Write the two files of an answer, the record last: whoever finds that finds the other.
-fn keep_both(path: &Path, record: &str, said: &str) -> Result<()> {
+/// What is in a file; none when it is gone.
+fn there_still(path: &Path) -> Result<Option<String>> {
+    match fs::read_to_string(path) {
+        Ok(text) => Ok(Some(text)),
+        Err(why) if why.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(why) => Err(why).with_context(|| format!("reading {}", path.display())),
+    }
+}
+
+/// Write the two files of an answer, the record last: whoever finds that finds the other. So many of this reader stay.
+fn keep_both(path: &Path, record: &str, said: &str, most: usize) -> Result<()> {
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
     let place = path.parent().context("an answer is in a directory")?;
     fs::create_dir_all(place)?;
+    // Two threads can have asked the same of two trees.
     let part = place.join(format!(
-        ".part-{}-{}",
+        ".part-{}-{}-{}",
         std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed),
         path.file_name().unwrap_or_default().display()
     ));
     for (end, text) in [(SAID, said), (RECORD, record)] {
         fs::write(&part, text)?;
         fs::rename(&part, path.with_extension(end))?;
     }
-    is_used(&path.with_extension(RECORD))?;
+    let _ = is_used(&path.with_extension(RECORD));
     let mut all: Vec<_> = entries(place)?
         .into_iter()
         .map(|name| place.join(name))
@@ -359,7 +416,7 @@ fn keep_both(path: &Path, record: &str, said: &str) -> Result<()> {
         .filter_map(|path| Some((fs::metadata(&path).ok()?.modified().ok()?, path)))
         .collect();
     all.sort();
-    for (_, path) in all.iter().rev().skip(MOST) {
+    for (_, path) in all.iter().rev().skip(most) {
         [RECORD, SAID].iter().for_each(|end| drop(fs::remove_file(path.with_extension(end))));
     }
     Ok(())

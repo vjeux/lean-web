@@ -651,7 +651,7 @@ const ONLY_TESTS: &str = "only tests: it brings nothing but a suite, cases, rows
 
 /// Whether a commit brings nothing but what shows whether something is right: what is below `tests/` and in crates that run suites and comparisons, the rows of what somebody does otherwise, and the links of a module to the files that it follows. What is said about that in specs and pages goes
 /// with it.
-fn only_tests(commit: &Commit) -> bool {
+pub fn only_tests(changed: &[String]) -> bool {
     let is_one = |path: &String| {
         let inside = layout::part(path).1;
         let of_a_crate = inside.strip_prefix("crates/").and_then(|inside| inside.split('/').next());
@@ -666,7 +666,7 @@ fn only_tests(commit: &Commit) -> bool {
             || inside.ends_with(".md")
             || ["Cargo.lock", "Cargo.toml", "external.toml", "versions.toml"].contains(&inside)
     };
-    commit.changed.iter().any(is_one) && commit.changed.iter().all(|path| is_one(path) || is_about_it(path))
+    changed.iter().any(is_one) && changed.iter().all(|path| is_one(path) || is_about_it(path))
 }
 
 /// The page of what the texts leave open.
@@ -874,7 +874,7 @@ impl Judge<'_> {
             if !ways.is_empty() || is_by_itself(commit) || comes_before_its_lean(commit, commits) {
                 continue;
             }
-            if !is_from_before(commit) && only_tests(commit) {
+            if !is_from_before(commit) && only_tests(&commit.changed) {
                 late.push(found(
                     commit,
                     format!(
@@ -973,7 +973,7 @@ impl Judge<'_> {
                 continue;
             }
             if is_first(commit) {
-                match only_tests(commit) {
+                match only_tests(&commit.changed) {
                     true => judged
                         .findings
                         .push(found(commit, format!("{ONLY_TESTS}, {} (spec 006 FR14, DEC-28)", waits()))),
@@ -1456,7 +1456,7 @@ mod tests {
     /// spec 006 FR14, DEC-28: what only tests is known by its files, wherever the part of the project is.
     #[test]
     fn what_only_tests_is_known_by_its_files() {
-        let is_one = |changed: &[&str]| only_tests(&commit("1", "Do it", changed));
+        let is_one = |changed: &[&str]| only_tests(&commit("1", "Do it", changed).changed);
         for all in [
             &["tests/profiles/rfc9112/a.case", "docs/disagreements.md"][..],
             &["docs/disagreements.md"],

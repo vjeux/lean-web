@@ -10,14 +10,14 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use anyhow::{Context as _, Result, bail};
+use anyhow::{Context as _, Result, bail, ensure};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest as _, Sha256};
 use versions::Versions;
 
 use crate::answers::{Asked, number_of_asked};
 use crate::coverage::{
-    Cannot, Known, Listed, Reader, Start, State, Tally, add_pins, files_of, inputs_there, readers,
+    Cannot, Keeps, Known, Listed, Reader, Start, State, Tally, add_pins, files_of, inputs_there, readers,
     readers_in, text_of,
 };
 use crate::programs::Programs;
@@ -28,8 +28,9 @@ use crate::{counts, fetch, generate, reach, second_tree};
 /// Where these counts are, by the trees of the commits.
 pub const COUNTED: &str = "target/coverage/branches";
 
-/// Where what readers have said of them is, for each tree a file for each reader.
+/// Where what readers have said of them is: what a branch's own say, for each tree a file for each reader; and what ours say, for all trees together, each with what it has asked for (`answers.rs`).
 const SAID: &str = "target/coverage/branches/said";
+const ANSWERS: &str = "target/coverage/branches/answers";
 
 /// What a word means is a rule, and each has come with something in the sources of the readers: what it says, the file, and words in it, or none where the file came with the rule. Whoever changes what a unit counts as adds
 /// a line here, so that no reader from before is believed about it.
@@ -124,7 +125,26 @@ impl Said {
     }
 }
 
-/// How far the units of a commit are, and how far they were where its branch left main, both by today's rules.
+/// What main has, for the branches that are counted on top of it.
+pub struct OfMain {
+    commit: String,
+    said: Said,
+    /// The readers of which this checkout has another one than main.
+    others: BTreeSet<String>,
+}
+
+impl OfMain {
+    pub fn units(&self) -> Result<Vec<Listed>> {
+        Ok(flat(self.said.units()?))
+    }
+
+    /// The texts that are not on this machine.
+    pub fn gone(&self) -> BTreeSet<String> {
+        self.said.counts.gone.iter().map(|name| text_of(name).to_string()).collect()
+    }
+}
+
+/// How far the units of main are with what a branch has changed, and how far they are without that, both by today's rules.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct OfBranch {
     pub then: Vec<Listed>,
@@ -133,8 +153,6 @@ pub struct OfBranch {
     pub by_its_own: BTreeSet<String>,
     /// What is in no number, each with why.
     pub left_out: Vec<String>,
-    /// The texts that are not on this machine.
-    pub gone: BTreeSet<String>,
 }
 
 /// What the branch's own readers say of the texts that they read, where the branch left main and now; and the rules that they do not know.
@@ -157,39 +175,40 @@ impl<'a> Ours<'a> {
         Ok(Ours { repo, known, readers, rules, waiting: Mutex::default() })
     }
 
-    /// What a commit has by this checkout's readers.
-    pub fn of_commit(&self, directory: &str, commit: &str) -> Result<OfBranch> {
+    /// What main has by this checkout's readers, which have to read all of it.
+    pub fn of_main(&self, directory: &str, commit: &str) -> Result<OfMain> {
         let there = second_tree::open(self.repo, directory)?;
         let said = self.by_ours(&there, commit)?;
-        let mut found = OfBranch { now: flat(said.units()?), ..OfBranch::default() };
-        found.gone = said.counts.gone.iter().map(|name| text_of(name).to_string()).collect();
-        found.left_out.extend(unread(&said.unread, &BTreeSet::new()));
-        Ok(found)
+        ensure!(
+            said.unread.is_empty(),
+            "main does not count here: {}",
+            unread(&said.unread, &BTreeSet::new()).join("; ")
+        );
+        let of_main = numbers(&tree_of(self.repo, &there, commit)?)?;
+        let ours = numbers(&self.known.tree)?;
+        let others = of_main.into_iter().filter(|(name, number)| ours.get(name) != Some(number));
+        Ok(OfMain { commit: commit.to_string(), said, others: others.map(|(name, _)| name).collect() })
     }
 
-    /// What a commit of a branch has, and what the commit had at which the branch left main.
-    pub fn of_branch(&self, directory: &str, commit: &str, left: &str) -> Result<OfBranch> {
-        // All that it had has landed.
-        if commit == left {
-            return Ok(OfBranch::default());
-        }
+    /// What main has with what a branch has changed (`on_main.rs`), and what it has without that.
+    pub fn of_branch(&self, directory: &str, commit: &str, main: &OfMain) -> Result<OfBranch> {
         let there = second_tree::open(self.repo, directory)?;
-        let (then, now) = (self.by_ours(&there, left)?, self.by_ours(&there, commit)?);
-        let changed = changed(self.repo, &there, commit, left)?;
+        let now = self.by_ours(&there, commit)?;
+        let changed = changed(self.repo, &there, commit, &main.commit)?;
         // Of a text that ours cannot read its own reader knows at least whether anything is another one there.
-        let unread: BTreeSet<String> = then.unread.keys().chain(now.unread.keys()).cloned().collect();
+        let unread: BTreeSet<String> = now.unread.keys().cloned().collect();
         let theirs = match changed.is_empty() && unread.is_empty() {
             true => Ok(None),
-            false => self.by_theirs(&there, commit, left, (&changed, &unread)).map(Some),
+            false => self.by_theirs(&there, commit, main, (&changed, &unread)).map(Some),
         };
-        join(&then, &now, theirs)
+        join(&main.said, &now, theirs)
     }
 
     /// What this checkout's readers say of a commit. One that cannot read its texts there says nothing of them, and why.
     fn by_ours(&self, there: &Repo, commit: &str) -> Result<Said> {
-        self.kept(there, commit, "ours", |by_tree| {
+        self.kept(there, commit, "ours", |_| {
             let mut known = Known::of(there)?.read_by(there, &self.known)?;
-            known.said = Some(by_tree);
+            known.keeps = Some(Keeps::ByQuestions(self.repo.path(ANSWERS)));
             // What a reader is given beside the texts can be younger than they are. Of other inputs it knows those of the commit, whatever is pinned here since.
             let is_read = |name: &str| {
                 self.readers.iter().any(|reader| reader.counts.reads.iter().any(|own| own == name))
@@ -237,7 +256,7 @@ impl<'a> Ours<'a> {
         &self,
         there: &Repo,
         commit: &str,
-        left: &str,
+        main: &OfMain,
         (changed, unread): (&BTreeSet<String>, &BTreeSet<String>),
     ) -> Result<Theirs> {
         let unknown = unknown_rules(&tree_of(self.repo, there, commit)?);
@@ -251,7 +270,7 @@ impl<'a> Ours<'a> {
                 .collect::<String>();
             self.kept(there, commit, &format!("own-{which}"), |by_tree| {
                 let mut known = Known::of(there)?;
-                known.said = Some(by_tree);
+                known.keeps = Some(Keeps::ByTree(by_tree));
                 let mut all = readers_in(&known.tree)?;
                 let of_each: Vec<(String, BTreeSet<String>)> = readers(&all, &known.there, files_of)?
                     .0
@@ -299,8 +318,12 @@ impl<'a> Ours<'a> {
         };
         let now = of(commit, None)?;
         let texts: BTreeSet<String> = now.unread.keys().cloned().collect();
-        let then = of(left, Some(&texts))?;
-        Ok(Theirs { texts, then: then.units()?, now: now.units()?, unknown })
+        // Main's own are this checkout's, unless that has changed some.
+        let then = match main.others.is_disjoint(changed) {
+            true => main.said.units()?.into_iter().filter(|(text, _)| texts.contains(text)).collect(),
+            false => of(&main.commit, Some(&texts))?.units()?,
+        };
+        Ok(Theirs { texts, then, now: now.units()?, unknown })
     }
 
     /// Have the generated Lean of a tree be there, for a reader that has to run: as it is committed, or, for a commit from before Dec 31 2026, which has none, as its generators make it.
@@ -364,10 +387,6 @@ fn changed(repo: &Repo, there: &Repo, commit: &str, older: &str) -> Result<BTree
     if git(&[&["diff", "--name-only", older, commit, "--"], &of_crates[..]].concat())?.trim().is_empty() {
         return Ok(BTreeSet::new());
     }
-    let numbers = |tree: &Tree| -> Result<BTreeMap<String, String>> {
-        let all = readers_in(tree)?.into_iter();
-        all.map(|own| Ok((own.package.clone(), reach::number_of(tree, &own.package)?))).collect()
-    };
     let then = numbers(&tree_of(repo, there, older)?)?;
     let now = numbers(&tree_of(repo, there, commit)?)?;
     Ok(now
@@ -375,6 +394,12 @@ fn changed(repo: &Repo, there: &Repo, commit: &str, older: &str) -> Result<BTree
         .filter(|(name, number)| then.get(name) != Some(number))
         .map(|(name, _)| name)
         .collect())
+}
+
+/// Every reader of a tree, with a number for what it is built from.
+fn numbers(tree: &Tree) -> Result<BTreeMap<String, String>> {
+    let all = readers_in(tree)?.into_iter();
+    all.map(|own| Ok((own.package.clone(), reach::number_of(tree, &own.package)?))).collect()
 }
 
 /// The readers that main has changed since this checkout left it: what only these find would be missing in every count that is made here, and would look like something that a lane has lost.
@@ -435,8 +460,7 @@ fn some(names: &[&str]) -> String {
 /// Of each unit what today's rules make of it: `then` and `now` are what this checkout's readers say of the commit at which a branch left main and of its own, and `theirs` what its own say, where it has changed them.
 fn join(then: &Said, now: &Said, theirs: Result<Option<Theirs>>) -> Result<OfBranch> {
     let (mut old, mut new) = (then.units()?, now.units()?);
-    let gone = now.counts.gone.iter().map(|name| text_of(name).to_string()).collect();
-    let mut found = OfBranch { gone, ..OfBranch::default() };
+    let mut found = OfBranch::default();
     let theirs = theirs.unwrap_or_else(|why| {
         found.left_out.push(format!(
             "what only its own readers find, which it has changed: they do not count here: {}",
