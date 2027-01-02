@@ -1,0 +1,10 @@
+# not yet: webkit
+# An `auxclick` event activates nothing: only a `click` is an activation event (DOM §2.9), though Pointer Events §11.4.1 asks for the activation behavior of its target. WebKit gives the control of the label a `click`. Chromium
+# 159.0.8154.112, Firefox 162.0.2 and WebKit's build 2413, Jan 2 2027.
+
+(() => { const root = document.documentElement ?? document.appendChild(document.createElement('html')), l = root.appendChild(document.createElement('label')), b = l.appendChild(document.createElement('button')); let n = 0; b.type = 'button'; b.onclick = () => n++; l.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, cancelable: true, button: 1 })); l.remove(); return n; })()
+
+standard, chromium, firefox:
+0
+webkit:
+1

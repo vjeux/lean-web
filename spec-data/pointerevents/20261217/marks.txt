@@ -1,0 +1,316 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+x2-conformance/prose-1 out it says how standards are to be written
+  #5717c9c7cc620d18
+x2-conformance/requirement-1 out it says how standards are to be written
+  #1eef94412e60a04d
+x3-1-1-1-chorded-button-interactions/prose-2 reader
+  #d22f269f80ccd724
+x3-1-3-1-attributes-and-default-actions/prose-1 head
+  #2902d0191196cc8c
+x3-1-5-converting-between-tiltx-tilty-and-altitudeangle-azimuthangle/prose-1 reader
+  #3cb60ebf7b7fd268
+x3-1-5-converting-between-tiltx-tilty-and-altitudeangle-azimuthangle/requirement-2 steps helper:TheRoundedNumberOf
+  #2603277850097d27
+x3-3-pointer-event-types/prose-1 head
+  #bcd69b729312aa2f
+x3-3-12-click-auxclick-and-contextmenu/prose-1 reader
+  #6d01b51c60cf5b9a
+x4-extensions-to-the-element-interface/prose-1 head
+  #fbc3f08a2029bdd1
+x5-extensions-to-the-globaleventhandlers-mixin/prose-1 head
+  #e653eef49190b809
+x5-extensions-to-the-globaleventhandlers-mixin/prose-2 data x5-extensions-to-the-globaleventhandlers-mixin/structure-1; text html#event-handler-idl-attributes
+  #cee7d3fc895de588
+x5-extensions-to-the-globaleventhandlers-mixin/prose-3 data x5-extensions-to-the-globaleventhandlers-mixin/structure-1; text html#event-handler-idl-attributes
+  #c54e0a7054efa23c
+x5-extensions-to-the-globaleventhandlers-mixin/prose-4 data x5-extensions-to-the-globaleventhandlers-mixin/structure-1; text html#event-handler-idl-attributes
+  #f55032dde77ca2da
+x5-extensions-to-the-globaleventhandlers-mixin/prose-5 data x5-extensions-to-the-globaleventhandlers-mixin/structure-1; text html#event-handler-idl-attributes
+  #037c0c62f3e023cd
+x5-extensions-to-the-globaleventhandlers-mixin/prose-6 data x5-extensions-to-the-globaleventhandlers-mixin/structure-1; text html#event-handler-idl-attributes
+  #6be812da16e5e0f7
+x5-extensions-to-the-globaleventhandlers-mixin/prose-7 data x5-extensions-to-the-globaleventhandlers-mixin/structure-1; text html#event-handler-idl-attributes
+  #be143b67e9f23e85
+x5-extensions-to-the-globaleventhandlers-mixin/prose-8 data x5-extensions-to-the-globaleventhandlers-mixin/structure-1; text html#event-handler-idl-attributes
+  #70910ee642b63ed8
+x5-extensions-to-the-globaleventhandlers-mixin/prose-9 data x5-extensions-to-the-globaleventhandlers-mixin/structure-1; text html#event-handler-idl-attributes
+  #5a197b16a203dc12
+x5-extensions-to-the-globaleventhandlers-mixin/prose-10 data x5-extensions-to-the-globaleventhandlers-mixin/structure-1; text html#event-handler-idl-attributes
+  #01df1c66492b46ff
+x5-extensions-to-the-globaleventhandlers-mixin/prose-11 data x5-extensions-to-the-globaleventhandlers-mixin/structure-1; text html#event-handler-idl-attributes
+  #f8f1f56271986d9c
+x5-extensions-to-the-globaleventhandlers-mixin/prose-12 data x5-extensions-to-the-globaleventhandlers-mixin/structure-1; text html#event-handler-idl-attributes
+  #e9aca18d412e5aba
+x6-extensions-to-the-navigator-interface/prose-1 head
+  #f44cd7ff763a06ba
+x7-declaring-direct-manipulation-behavior/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  #b8826726955096b5
+x7-1-the-touch-action-css-property/table-1 text compat#touch-action
+  #3d2ca98d7b5e1d94
+x7-1-the-touch-action-css-property/requirement-1 head
+  #644c0c32ac63c23f
+x9-1-coalesced-events/prose-2 head
+  #7fa0b1680bd2e722
+x9-2-predicted-events/requirement-1 reader
+  #3095cb4506e72539
+x9-2-predicted-events/prose-3 head
+  #2dff7177af4da7ab
+x10-compatibility-mapping-with-mouse-events/requirement-1 head
+  #683a97a240149ea0
+x10-1-tracking-the-effective-position-of-the-legacy-mouse-pointer/prose-1 head
+  #2c904f624ec40fd8
+x10-3-mapping-for-devices-that-do-not-support-hover/prose-1 reader
+  #d4ca2016b29d1d10
+x10-3-mapping-for-devices-that-do-not-support-hover/prose-2 reader
+  #21b627796a0f6902
+x10-3-mapping-for-devices-that-do-not-support-hover/prose-3 reader
+  #4085a6ffe1b5a011
+x11-mouse-events-and-interfaces/prose-1 reader
+  #683c61946faaa946
+x11-mouse-events-and-interfaces/prose-2 reader
+  #d0ea8317e380d63c
+x11-mouse-events-and-interfaces/prose-3 reader
+  #e0786783f8e16d03
+x11-mouse-events-and-interfaces/requirement-1 text dom#concept-event-constructor
+  #46918c58d8c6a0e6
+x11-1-mouseevent-interface/requirement-12 head
+  #607d20a9b306d715
+x11-1-mouseevent-interface/requirement-21 head
+  #2e27920b09cfca0c
+x11-1-mouseevent-interface/requirement-28 text dom#event-relatedtarget
+  #682bd3fee670f987
+x11-1-mouseevent-interface/prose-12 head
+  #946b68ed47c6ab4b
+x11-1-mouseevent-interface/prose-15 text uievents#dom-keyboardevent-getmodifierstate
+  #2372c7973ebf029e
+x11-2-1-native-os-requirements/prose-1 head
+  #92515b1f4d917235
+x11-2-1-native-os-requirements/prose-2 reader
+  #b31c6f3b5f1a2664
+x11-2-1-native-os-requirements/prose-3 reader
+  #fd69644ebf2b4f86
+x11-2-1-native-os-requirements/prose-4 reader
+  #ecccee095fcf26b4
+x11-2-1-native-os-requirements/requirement-1 reader
+  #703c0624664fe582
+x11-2-1-native-os-requirements/prose-5 reader
+  #6572d57ad66d5bb6
+x11-2-1-native-os-requirements/prose-6 reader
+  #209026c2420c5bb6
+x11-2-1-native-os-requirements/prose-7 reader
+  #cfc016eed20d6691
+x11-2-1-native-os-requirements/prose-8 reader
+  #12f3981dbc807958
+x11-2-1-native-os-requirements/prose-9 reader
+  #340a2db52a7ed882
+x11-2-1-native-os-requirements/prose-10 reader
+  #a88c0a8060eb861d
+x11-2-1-native-os-requirements/prose-11 reader
+  #5ce5becf38586b49
+x11-2-2-constructing-mouse-events/prose-1 reader
+  #34be76c6b1eadbef
+x11-2-2-constructing-mouse-events/prose-2 reader
+  #47144c142ef21461
+x11-2-2-constructing-mouse-events/requirement-1 text dom#inner-event-creation-steps
+  #91a7a3a00c5b53a2
+x11-2-2-constructing-mouse-events/prose-3 head
+  #05afe84fffd1039e
+x11-2-2-constructing-mouse-events/prose-4 steps dfn-key-modifier-name
+  #8925aec0652b02be
+x11-2-3-global-state-for-mouseevent/prose-1 reader
+  #34be76c6b1eadbef
+x11-2-3-global-state-for-mouseevent/prose-2 reader
+  #47144c142ef21461
+x11-2-3-1-user-agent-level-state/requirement-1 head
+  #59fcb5032de52743
+x11-2-3-2-window-level-state/requirement-1 head
+  #9ba14b37a22b3b64
+x11-2-4-internal-state-for-mouseevent/prose-1 reader
+  #34be76c6b1eadbef
+x11-2-4-internal-state-for-mouseevent/prose-2 reader
+  #47144c142ef21461
+dfn-shift-flag steps dfn-internal-key-modifier-state
+  #5b5d15d022e0ccc5
+dfn-control-flag steps dfn-internal-key-modifier-state
+  #5b5d15d022e0ccc5
+dfn-alt-flag steps dfn-internal-key-modifier-state
+  #5b5d15d022e0ccc5
+dfn-altgraph-flag steps dfn-internal-key-modifier-state
+  #5b5d15d022e0ccc5
+dfn-meta-flag steps dfn-internal-key-modifier-state
+  #5b5d15d022e0ccc5
+x11-2-5-hit-test/prose-1 head
+  #5ee1d8a7cb43b019
+x11-2-5-hit-test/prose-2 reader
+  #34be76c6b1eadbef
+x11-2-5-hit-test/prose-3 reader
+  #47144c142ef21461
+x11-2-6-initialize-a-mouseevent/prose-1 reader
+  #34be76c6b1eadbef
+x11-2-6-initialize-a-mouseevent/prose-2 reader
+  #47144c142ef21461
+x11-2-7-set-mouse-event-modifiers/prose-1 head
+  #1b6da4b50372e80d
+x11-2-7-set-mouse-event-modifiers/prose-2 reader
+  #34be76c6b1eadbef
+x11-2-7-set-mouse-event-modifiers/prose-3 reader
+  #47144c142ef21461
+x11-2-8-create-a-cancelable-mouseevent/prose-1 head
+  #a83ffdfeb8cd68bf
+x11-2-8-create-a-cancelable-mouseevent/prose-2 reader
+  #34be76c6b1eadbef
+x11-2-8-create-a-cancelable-mouseevent/prose-3 reader
+  #47144c142ef21461
+x11-2-9-create-a-non-cancelable-mouseevent/prose-1 head
+  #f7214e83a7141478
+x11-2-9-create-a-non-cancelable-mouseevent/prose-2 reader
+  #34be76c6b1eadbef
+x11-2-9-create-a-non-cancelable-mouseevent/prose-3 reader
+  #47144c142ef21461
+x11-2-10-calculate-mouseevent-button-attribute/prose-1 head
+  #e07b33a68a6f16e9
+x11-2-10-calculate-mouseevent-button-attribute/prose-2 reader
+  #34be76c6b1eadbef
+x11-2-10-calculate-mouseevent-button-attribute/prose-3 reader
+  #47144c142ef21461
+x11-2-11-set-mouseevent-attributes-from-native/prose-1 head
+  #c580cc177b5d4330
+x11-2-11-set-mouseevent-attributes-from-native/prose-2 reader
+  #34be76c6b1eadbef
+x11-2-11-set-mouseevent-attributes-from-native/prose-3 reader
+  #47144c142ef21461
+x11-2-12-handle-native-mouse-down/prose-2 reader
+  #34be76c6b1eadbef
+x11-2-12-handle-native-mouse-down/prose-3 reader
+  #47144c142ef21461
+x11-2-13-handle-native-mouse-up/prose-2 reader
+  #34be76c6b1eadbef
+x11-2-13-handle-native-mouse-up/prose-3 reader
+  #47144c142ef21461
+x11-2-14-handle-native-mouse-click/prose-2 reader
+  #34be76c6b1eadbef
+x11-2-14-handle-native-mouse-click/prose-3 reader
+  #47144c142ef21461
+x11-2-15-send-click-event/prose-1 head
+  #1c027e96b2a63e5d
+x11-2-15-send-click-event/prose-2 reader
+  #34be76c6b1eadbef
+x11-2-15-send-click-event/prose-3 reader
+  #47144c142ef21461
+x11-2-16-handle-native-mouse-double-click/prose-2 reader
+  #34be76c6b1eadbef
+x11-2-16-handle-native-mouse-double-click/prose-3 reader
+  #47144c142ef21461
+x11-2-17-handle-native-mouse-move/prose-2 reader
+  #34be76c6b1eadbef
+x11-2-17-handle-native-mouse-move/prose-3 reader
+  #47144c142ef21461
+x11-2-18-maybe-show-context-menu/prose-1 head
+  #ffe163ef037ebff3
+x11-2-18-maybe-show-context-menu/prose-2 reader
+  #34be76c6b1eadbef
+x11-2-18-maybe-show-context-menu/prose-3 reader
+  #47144c142ef21461
+x11-3-mouse-event-order/prose-1 reader
+  #6ba0f3d0c1c8eac9
+x11-3-mouse-event-order/prose-3 head
+  #226071e19bc3a77a
+x11-4-1-auxclick/prose-1 head
+  #25538a6e0c301361
+x11-4-1-auxclick/requirement-4 issue activation-by-an-auxclick
+  #1fca76dfe0148b1d
+x11-4-2-click/requirement-4 text html#activation
+  #3d8a7ab0de5cb351
+x11-4-2-click/prose-1 head
+  #882ca5c84b662a39
+x11-4-2-click/requirement-5 text dom#eventtarget-activation-behavior
+  #1fca76dfe0148b1d
+events-wheelevents/prose-1 reader
+  #11ae03d29063d422
+events-wheelevents/prose-2 reader
+  #5078ab7e233521a2
+interface-wheelevent/prose-1 reader
+  #95020d30c6339229
+interface-wheelevent/requirement-1 text dom#concept-event-constructor
+  #c3a8a5b0b0dc7f82
+interface-wheelevent/prose-2 text dom#inner-event-creation-steps
+  #a24ac8a3229a70db
+x14-security-and-privacy-considerations/prose-1 reader
+  #645ab0ee49d29719
+x14-security-and-privacy-considerations/prose-2 reader
+  #c3f2c0779a1cde18
+x14-security-and-privacy-considerations/prose-3 reader
+  #e333f9ad1c68f675
+x14-security-and-privacy-considerations/requirement-1 reader
+  #d1b9324956ed000a
+x14-security-and-privacy-considerations/requirement-2 out it says what others may consider
+  #654147d4b7a5249e
+x14-security-and-privacy-considerations/requirement-3 out it says what others may consider
+  #875c79f204f5a3b9
+x14-security-and-privacy-considerations/prose-4 reader
+  #2e90b32031df3e1a
+x14-security-and-privacy-considerations/prose-5 reader
+  #3c2347e50dbe211f
+x14-security-and-privacy-considerations/prose-6 reader
+  #7a775f8884186087
+x14-security-and-privacy-considerations/prose-7 reader
+  #b42d4b154a7d9036
+x14-security-and-privacy-considerations/prose-8 reader
+  #eacc6a2a6af96d92
+x14-security-and-privacy-considerations/prose-9 reader
+  #47e6dac1592e350a
+x14-security-and-privacy-considerations/prose-10 reader
+  #3b9b600d1b2d0d20
+x14-security-and-privacy-considerations/prose-11 reader
+  #176e19c5b4d627df
+x14-security-and-privacy-considerations/prose-12 reader
+  #ec5a68e453ac6349
+x14-security-and-privacy-considerations/prose-13 reader
+  #161a3d4e9eb1ad99
+x14-security-and-privacy-considerations/prose-14 reader
+  #db087f2fa19035f0
+x14-security-and-privacy-considerations/prose-15 reader
+  #218fc2a3660e51ae
+x14-security-and-privacy-considerations/prose-16 reader
+  #22f73b09d9d870bd
+x14-security-and-privacy-considerations/prose-17 reader
+  #d04f7060431f853b
+x14-security-and-privacy-considerations/prose-18 reader
+  #3c34e37ecc307a17
+legacy-event-initializers/requirement-1 steps dom-mouseevent-initmouseevent
+  #ef8aa1ad318778eb
+idl-interface-MouseEvent-initializers/prose-2 reader
+  #34be76c6b1eadbef
+idl-interface-MouseEvent-initializers/prose-3 reader
+  #2613037a854b800c
+idl-interface-MouseEvent-initializers/prose-5 text dom#dom-event-initevent
+  #140e6f0f82fae7c5
+idl-interface-MouseEvent-initializers/prose-7 text dom#dom-event-initevent
+  #140e6f0f82fae7c5
+idl-interface-MouseEvent-initializers/prose-9 text dom#dom-event-initevent
+  #140e6f0f82fae7c5
+idl-interface-MouseEvent-initializers/requirement-1 steps dom-mouseevent-initmouseevent
+  #0ab1ee3db6d2eb09
+idl-interface-MouseEvent-initializers/prose-12 steps dom-mouseevent-initmouseevent
+  #9f895abe750deb53
+idl-interface-MouseEvent-initializers/prose-14 steps dom-mouseevent-initmouseevent
+  #fbc72ace8a1a1d12
+idl-interface-MouseEvent-initializers/prose-16 steps dom-mouseevent-initmouseevent
+  #02bd75ce8d9035ad
+idl-interface-MouseEvent-initializers/prose-18 steps dom-mouseevent-initmouseevent
+  #7bf16e64032c2337
+idl-interface-MouseEvent-initializers/prose-20 steps dom-mouseevent-initmouseevent
+  #74fae363ffb59ddc
+idl-interface-MouseEvent-initializers/prose-22 steps dom-mouseevent-initmouseevent
+  #0f48986f8bc1e676
+idl-interface-MouseEvent-initializers/prose-24 steps dom-mouseevent-initmouseevent
+  #68f53ad267b8aebc
+idl-interface-MouseEvent-initializers/prose-26 steps dom-mouseevent-initmouseevent
+  #7d7f2e726bec6189
+idl-interface-MouseEvent-initializers/prose-28 steps dom-mouseevent-initmouseevent
+  #6c842f9afc9be862
+idl-interface-MouseEvent-initializers/prose-30 steps dom-mouseevent-initmouseevent
+  #62946fc2582d89ca
+idl-interface-MouseEvent-initializers/requirement-2 steps dom-mouseevent-initmouseevent
+  #ad84bbc859fb8d1e

@@ -1988,14 +1988,15 @@ fn title_of(heading: &Element) -> String {
     prose_of(heading.children.iter().filter(|node| !is_number(node))).to_string()
 }
 
-/// What a heading is called: its id, which can be on the element around it, or the name that `name_headings` gave it. An id that is a whole phrase gives way to that name.
+/// What a heading is called: its id, which can be on the element around it, or the name that `name_headings` gave it. An id that is a whole phrase gives way to that name. One that is some words with
+/// spaces between them, as HTML allows none, has `_` in their place: the name is one word of `marks.txt`, and another one than that of a definition in the heading, whose id has `-` there.
 fn id_of_heading(heading: &Element, around: &Element) -> String {
     let id = own_ids(heading)
         .into_iter()
         .chain(own_ids(around))
         .next()
         .filter(|_| heading.attribute(FOR_A_PHRASE).is_empty());
-    id.unwrap_or_else(|| heading.attribute(NAME).to_string())
+    id.unwrap_or_else(|| heading.attribute(NAME).to_string()).replace(' ', "_")
 }
 
 /// The attribute with the name of a heading without an id.
@@ -4036,6 +4037,18 @@ mod tests {
         let are = ["hats", "width", "wide", "brim", "wearing", "losing", "lose", "nowhere"]
             .map(|id| page.is_a_thing(id));
         assert_eq!(are, [true, true, true, false, false, false, false, false]);
+    }
+
+    /// spec 020 FR1, spec 010 FR12: the name of a section is one word, so that each sentence under it can have a mark: an id with spaces has `_` there, and the definition in the heading keeps its own.
+    #[test]
+    fn a_heading_with_spaces_in_its_id_has_one_word_for_a_name() {
+        let page = Standard::parse(
+            "<h3 id=\"bend a hat\"><dfn id=bend-a-hat>bend a hat</dfn></h3><p>A hat must be bent.",
+        )
+        .expect("a page");
+        assert!(page.has_a_heading("bend_a_hat") && !page.has_a_heading("bend a hat"));
+        let names: Vec<_> = page.others().into_iter().filter_map(|other| other.name).collect();
+        assert_eq!(names, ["bend_a_hat/requirement-1"]);
     }
 
     /// spec 020 FR1: a section is named by its id or, where it has none, by its number, and what it says is found with the points behind a paragraph. A list that no id names has its place in

@@ -1,0 +1,1086 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+ui-events-overview/prose-1 reader
+  #86d083a0d5f2d82e
+ui-events-overview/prose-2 reader
+  #0200d39db9699780
+previous-events/prose-1 reader
+  #11d6e8c4d4a24ffe
+ui-events-conformance/prose-1 out it says how standards are to be written
+  #bae021948bdaee71
+ui-events-conformance/requirement-1 out it says how standards are to be written
+  #b89dd7b0c6ab1a35
+ui-events-conformance/requirement-2 out it says how standards are to be written
+  #070426c4cf93d5ae
+ui-events-conformance/prose-2 head
+  #d13fb4efabb87d69
+conf-interactive-ua/prose-1 head
+  #8d0a067df8071320
+conf-interactive-ua/prose-2 text dom#nodes
+  #94f578c59c7625b3
+conf-interactive-ua/requirement-1 head
+  #2f14d8157b0cd906
+conf-interactive-ua/prose-3 head
+  #9353b371bab8b2a7
+conf-interactive-ua/prose-4 head
+  #d6bb5957668fa6fc
+conf-interactive-ua/requirement-2 head
+  #a964af1daf8982b5
+conf-interactive-ua/prose-5 head
+  #53ad41915492a29d
+conf-interactive-ua/requirement-3 head
+  #d52699e5572bddaa
+conf-interactive-ua/requirement-5 out it says what others may consider
+  #479a543317da2a1c
+conf-interactive-ua/requirement-6 out it says how standards are to be written
+  #2972fba710d86be2
+conf-interactive-ua/requirement-7 text webidl#conformance
+  #d341feb2d138e0d5
+conf-author-tools/prose-1 out it asks something of tools that check or write documents, or of user agents that are no browser
+  #4e69bd4813b84f60
+conf-author-tools/requirement-1 out it asks something of tools that check or write documents, or of user agents that are no browser
+  #f333d1c0ed25e912
+conf-author-tools/requirement-2 out it asks something of tools that check or write documents, or of user agents that are no browser
+  #04161c420116e785
+conf-authors/prose-1 out it asks something of authors, and nothing of who reads what they make
+  #928b141faad57270
+conf-authors/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  #b32dd5f226ddc65d
+conf-authors/requirement-2 out it asks something of authors, and nothing of who reads what they make
+  #a1bd30a6a273762f
+conf-specs/prose-1 out it says how standards are to be written
+  #8860a931d7494de8
+conf-specs/requirement-1 out it says how standards are to be written
+  #c96b1ba6acc92e24
+conf-specs/requirement-2 out it says how standards are to be written
+  #76e9c3b7ca61100c
+style-conventions/prose-1 head
+  #18500fa8f78eaa24
+style-conventions/prose-2 reader
+  #b42bca222df1b6da
+style-conventions/prose-3 reader
+  #d88f4282ac34e72e
+style-conventions/prose-4 reader
+  #5aeb9a9ddd0b8305
+style-conventions/prose-5 reader
+  #6ec614eaec433d22
+style-conventions/prose-6 reader
+  #890d90a6c700c8a8
+style-conventions/prose-7 reader
+  #8404a7072534075b
+style-conventions/prose-8 head
+  #6633914400805f75
+style-conventions/prose-9 reader
+  #dfcdfce9a8694db1
+style-conventions/prose-10 reader
+  #bc6a4a1daf3d2002
+style-conventions/data-1 reader
+  #a938c66ece8a2e8c
+event-interfaces/requirement-1 head
+  #7c8fdce2c25abfe3
+event-interfaces/prose-1 head
+  #4640e56ea2206ea4
+event-interfaces/prose-2 text dom#dom-event-none
+  #0b96b7c0850ed511
+event-interfaces/prose-3 text dom#dom-event-capturing_phase
+  #74cff786077571b4
+event-interfaces/prose-4 text dom#dom-event-at_target
+  #485ad83dde643ec2
+event-interfaces/prose-5 text dom#dom-event-bubbling_phase
+  #69171bdc30494216
+event-interfaces/prose-6 text dom#dom-event-type
+  #a1048d2ca1571eb5
+event-interfaces/prose-7 text dom#dom-event-target
+  #d66e8fb95a4240be
+event-interfaces/prose-8 text dom#dom-event-currenttarget
+  #65e31e5b5b7cb87b
+event-interfaces/prose-9 text dom#dom-event-eventphase
+  #46499908d60ad890
+event-interfaces/prose-10 text dom#dom-event-bubbles
+  #953959637fbaf2fe
+event-interfaces/prose-11 text dom#dom-event-cancelable
+  #b7fa925f966060eb
+event-interfaces/prose-12 text dom#dom-event-composed
+  #e4357c43dfd9e09d
+event-interfaces/prose-13 text dom#dom-event-timestamp
+  #d15ef58e45e0de1f
+event-interfaces/prose-14 text dom#dom-event-defaultprevented
+  #4c914a2039345ac9
+event-interfaces/prose-15 text dom#dom-event-istrusted
+  #e63c18923a16ced2
+event-interfaces/prose-16 text dom#dom-event-stoppropagation
+  #fcac8c5135feb1c9
+event-interfaces/prose-17 text dom#dom-event-stopimmediatepropagation
+  #2c487cb975ea8ecc
+event-interfaces/prose-18 text dom#dom-event-preventdefault
+  #136ed7824c1759da
+event-interfaces/prose-19 text dom#dom-event-initevent
+  #df2496bdd5ed9609
+event-interfaces/prose-20 head
+  #33add81280e2f7ba
+event-interfaces/prose-21 text dom#dom-customevent-initcustomevent
+  #178cc7474bf95a3c
+event-interfaces/prose-22 text dom#dom-customevent-detail
+  #56cb91fb449782ba
+event-interfaces/prose-23 head
+  #9623df283117ca54
+event-interfaces/prose-24 text dom#dom-eventtarget-addeventlistener
+  #e346853baabd8ff0
+event-interfaces/prose-25 text dom#dom-eventtarget-removeeventlistener
+  #a7eddfd4ff58f657
+event-interfaces/prose-26 text dom#dom-eventtarget-dispatchevent
+  #2da3e9c5eb8b5e4d
+event-interfaces/prose-27 text dom#callbackdef-eventlistener
+  #669e0c5f5c9dc924
+event-interfaces/prose-28 text dom#dom-document-createevent
+  #31ce1295dc8f85c8
+event-interfaces/requirement-2 Web.Idl.inheritedBy; text webidl#create-an-interface-prototype-object
+  #3a492290ee020b3a
+event-interfaces/prose-29 head
+  #f5f0d5cee3d9d234
+event-types-list/requirement-1 text dom#dom-event-type
+  #fd177fbfda8fb1c7
+event-types-list/requirement-2 reader
+  #d35962f7f8451a79
+event-types-list/prose-1 head
+  #77a77ba7454b4b9e
+event-types-list/table-1 reader
+  #a09224b43b59d525
+event-types-list/prose-2 reader
+  #cbaccc8fc4011541
+events-uievents/prose-1 reader
+  #045d129d5b68c28c
+interface-uievent/prose-1 reader
+  #b0990dde73df67f5
+interface-uievent/prose-2 reader
+  #911d92ecb778e6f7
+interface-uievent/requirement-1 text dom#concept-event-constructor
+  #778f1cc6e681965f
+idl-uieventinit/requirement-1 out it asks something of authors, and nothing of who reads what they make
+  #3b3359c48073b060
+idl-uieventinit/prose-3 reader
+  #22a334e300192baf
+initialize-a-uievent-id/prose-1 head
+  #9e47a958c3a15fe2
+initialize-a-uievent-id/prose-3 head
+  #8c335af4127f5371
+initialize-a-uievent-id/prose-4 head
+  #9e9968ee789dd296
+initialize-a-uievent-id/prose-5 head
+  #e0681113bf096a1a
+initialize-a-uievent-id/prose-6 head
+  #69fce23270c31868
+initialize-a-uievent-id/prose-7 head
+  #03fb24451373cac6
+initialize-a-uievent-id/prose-9 head
+  #669b18c6d2d9c95b
+events-uievent-types/prose-1 head
+  #cbdedb5d87b000cf
+event-type-load/table-1 text html#the-end
+  #04f78fbe569e5d83
+event-type-load/requirement-1 text html#the-end
+  #e4c7e20c2653c0a7
+event-type-unload/table-1 text html#unload-a-document
+  #b257e756123a969c
+event-type-unload/requirement-1 text html#unload-a-document
+  #555b73fc5cc6ef88
+event-type-abort/table-1 text html#event-media-abort
+  #455bf98effed7fbe
+event-type-abort/requirement-1 text html#event-media-abort
+  #4ee348d75bbaaca8
+event-type-error/table-1 text html#event-error; text html#runtime-script-errors
+  #a40268b0019a8258
+event-type-error/requirement-1 text html#event-error; text html#runtime-script-errors
+  #0053e92c7b4d6b0d
+event-type-select/table-1 text html#textFieldSelection
+  #1e16ed73b48962d5
+event-type-select/requirement-1 text html#textFieldSelection
+  #f702083726ad96cc
+event-type-select/requirement-2 out it says how standards are to be written
+  #511e383c53ef3aae
+interface-focusevent/prose-1 reader
+  #a66fef2728549832
+interface-focusevent/prose-2 reader
+  #2c75d28c10f88da9
+interface-focusevent/requirement-1 text dom#concept-event-constructor
+  #9a845333bc0c94d1
+idl-focusevent/requirement-2 text dom#event-relatedtarget
+  #682bd3fee670f987
+events-focusevent-event-order/prose-1 head
+  #92ca4d4cde307411
+events-focusevent-doc-focus/prose-1 head
+  #94ed2709d5e4a6ba
+events-focusevent-doc-focus/requirement-1 reader
+  #6688481c1b952e1a
+events-focusevent-doc-focus/prose-2 reader
+  #ba0f3f4dacd9cde5
+events-focusevent-doc-focus/prose-3 reader
+  #e7357ddd38133869
+events-focus-types/prose-1 head
+  #a11e63b69ecdf1b1
+events-inputevents/prose-1 reader
+  #87d5e1c3ba995b82
+idl-inputevent/prose-1 reader
+  #b0990cde73df6642
+idl-inputevent/prose-4 text input-events-2#interface-InputEvent-Attributes
+  #f5f2778c6097e424
+idl-inputeventinit/prose-1 text dom#inner-event-creation-steps
+  #d8269d6dda441f10
+idl-inputeventinit/prose-2 text dom#inner-event-creation-steps
+  #600283c18c1a77b7
+idl-inputeventinit/prose-3 text dom#inner-event-creation-steps
+  #0ba19a58c64b596a
+events-keyboardevents/prose-1 reader
+  #b6e6b42486aeac51
+interface-keyboardevent/prose-1 reader
+  #a66fef2728549832
+interface-keyboardevent/prose-2 reader
+  #597a3224470f3b11
+interface-keyboardevent/prose-3 steps helper:TheMembersForModifiers, event-modifier-initializers/requirement-1
+  #8a912c35743a98f6
+interface-keyboardevent/requirement-1 text dom#concept-event-constructor
+  #26329cec9cb76876
+idl-keyboardevent/prose-11 head
+  #946b68ed47c6ab4b
+idl-keyboardevent/prose-14 text uievents-key#keys-modifier
+  #d3c8fbe6e93b24e3
+idl-keyboardeventinit/requirement-1 text dom#inner-event-creation-steps
+  #8dacd8d4fe54863c
+idl-keyboardeventinit/requirement-2 text dom#inner-event-creation-steps
+  #1e2612e8e310b4f8
+idl-keyboardeventinit/prose-1 text dom#inner-event-creation-steps
+  #56d6453d56e9bd88
+idl-keyboardeventinit/prose-2 data idl-keyboardevent/structure-1
+  #1b348d6cd53e27cf
+idl-keyboardeventinit/prose-3 data idl-keyboardevent/structure-1
+  #2369ee875ca3752e
+idl-keyboardeventinit/prose-4 data idl-keyboardevent/structure-1
+  #13c6e9bad191b34c
+idl-keyboardeventinit/prose-5 data idl-keyboardevent/structure-1
+  #cc241806a6d47bfc
+idl-keyboardeventinit/requirement-3 text dom#inner-event-creation-steps
+  #0c49dec4ca0f8bd6
+idl-keyboardeventinit/requirement-4 text dom#inner-event-creation-steps
+  #275782a976bf69e8
+idl-keyboardeventinit/prose-6 reader
+  #863d6d6d2513f2cd
+idl-keyboardeventinit/prose-7 reader
+  #84d84945aa475aef
+idl-keyboardeventinit/prose-8 reader
+  #92adc5636fb32d22
+events-keyboard-key-location/prose-1 reader
+  #4ff3f21eb5b5efcf
+events-keyboard-key-location/prose-2 head
+  #015039858087f17f
+event-modifier-initializers/prose-1 reader
+  #bc0631b04c7543ed
+event-modifier-initializers/prose-2 text dom#inner-event-creation-steps
+  #811f2656c699daad
+event-modifier-initializers/prose-3 text dom#inner-event-creation-steps
+  #f2455d278ad610d1
+event-modifier-initializers/requirement-2 steps helper:TheMembersForModifiers, event-modifier-initializers/requirement-1
+  #ebc0865f29116dc1
+event-modifier-initializers/prose-4 text dom#inner-event-creation-steps
+  #2f24f2e5cc544526
+event-modifier-initializers/requirement-3 steps helper:TheMembersForModifiers, event-modifier-initializers/requirement-1
+  #651657b3da160cb0
+event-modifier-initializers/prose-5 text dom#inner-event-creation-steps
+  #aa6cc318867d4fcb
+event-modifier-initializers/requirement-4 steps helper:TheMembersForModifiers, event-modifier-initializers/requirement-1
+  #e440f559de83b7e5
+event-modifier-initializers/requirement-5 steps helper:TheMembersForModifiers, event-modifier-initializers/requirement-1
+  #d6ba1d63c2e982b6
+event-modifier-initializers/requirement-6 steps helper:TheMembersForModifiers, event-modifier-initializers/requirement-1
+  #4b047590d4b0b8cf
+event-modifier-initializers/requirement-7 steps helper:TheMembersForModifiers, event-modifier-initializers/requirement-1
+  #41bad8bde0145955
+event-modifier-initializers/requirement-8 steps helper:TheMembersForModifiers, event-modifier-initializers/requirement-1
+  #dd91099ce3464308
+event-modifier-initializers/requirement-9 steps helper:TheMembersForModifiers, event-modifier-initializers/requirement-1
+  #2edb9d8dff4f8d87
+event-modifier-initializers/requirement-10 steps helper:TheMembersForModifiers, event-modifier-initializers/requirement-1
+  #38635d14bb45aa6c
+event-modifier-initializers/requirement-11 steps helper:TheMembersForModifiers, event-modifier-initializers/requirement-1
+  #04ed10e3ac12c77f
+event-modifier-initializers/requirement-12 steps helper:TheMembersForModifiers, event-modifier-initializers/requirement-1
+  #e2dc8d7eadb4d840
+event-modifier-initializers/requirement-13 steps helper:TheMembersForModifiers, event-modifier-initializers/requirement-1
+  #4891a01161bf63f9
+event-modifier-initializers/requirement-14 steps helper:TheMembersForModifiers, event-modifier-initializers/requirement-1
+  #11ff5abc192a1d2c
+keyboardevent-global-ua/requirement-1 head
+  #59fcb5032de52743
+events-keyboard-event-order/prose-1 head
+  #2f565209e618bb9c
+event-type-keydown/prose-1 head
+  #9132eb8e895d0d9d
+events-compositionevents/prose-1 reader
+  #ee554f6008053027
+events-compositionevents/prose-2 reader
+  #05567313c1a540bf
+interface-compositionevent/prose-1 reader
+  #a66fef2728549832
+interface-compositionevent/prose-2 reader
+  #50fdeff9c2231ff9
+interface-compositionevent/requirement-1 text dom#concept-event-constructor
+  #cef12e4074c7e9db
+idl-compositioneventinit/prose-1 text dom#inner-event-creation-steps
+  #fcc7c17d467a90de
+events-composition-handwriting/prose-1 reader
+  #c56c660885a1e53d
+events-composition-handwriting/table-1 reader
+  #6cd62b93f538b641
+keys/prose-1 head
+  #b1edc276c27c105d
+keys/prose-2 reader
+  #7e6eaf57d3516e5c
+keys/prose-3 reader
+  #7896eef2917ac556
+keys/prose-4 reader
+  #8cd0129f99fc065f
+keys/prose-5 reader
+  #5ce78e0415fe9468
+keys-codevalues/prose-1 reader
+  #0c678603bafc4700
+keys-codevalues/prose-2 reader
+  #a27b45292a6d1926
+keys-codevalues/prose-3 text uievents-code#code-value-tables
+  #5605a7d03af0c853
+code-motivation/prose-1 reader
+  #ab72057863c0f8ac
+code-motivation/prose-2 reader
+  #58c412c8139d9d1e
+relationship-between-key-code/prose-2 reader
+  #d9a029cee0944810
+relationship-between-key-code/prose-4 reader
+  #edad3ad70bc6dcb3
+keys-keyvalues/requirement-1 reader
+  #77323a65b73c6a5c
+keys-keyvalues/prose-1 text uievents-key#named-key-attribute-values
+  #cd007d1a09fd8d4e
+keys-keyvalues/prose-2 reader
+  #065a49be72e1362b
+keys-keyvalues/requirement-2 out it says how standards are to be written
+  #d0059829ea829cc7
+keys-keyvalues/prose-3 reader
+  #588921c2ef19a110
+keys-keyvalues/requirement-3 reader
+  #abef15970d637bc4
+keys-keyvalues/prose-4 reader
+  #d6bbb0c87a8ead4d
+keys-modifiers/prose-1 reader
+  #6737dd5830a55558
+keys-modifiers/prose-2 reader
+  #223e854bc3bff010
+keys-dead/prose-1 reader
+  #a941701dabe8f8b7
+keys-dead/requirement-2 reader
+  #160a167bf745b8ec
+keys-dead/prose-2 reader
+  #8d5352fab98ac051
+keys-IME/requirement-1 reader
+  #0602e0dcc70bca81
+keys-IME/requirement-2 reader
+  #cf9a5a23f8c04e21
+keys-IME/prose-1 reader
+  #67ddaf2380cb5263
+keys-IME-keys/requirement-1 out it is about a user interface, which no program can see
+  #070d57997c1b5bea
+keys-IME-keys/prose-1 reader
+  #80eb4559a57657a8
+external-algorithms/requirement-1 head
+  #6d744eeada24b965
+external-algorithms/requirement-2 reader
+  #a51ac88fd9bce93e
+pointer-lock-global-window/requirement-1 head
+  #9ba14b37a22b3b64
+initialize-pointerlock-attributes-for-mouseevent-id/prose-1 head
+  #ef59d39abc41c095
+initialize-pointerlock-attributes-for-mouseevent-id/prose-3 head
+  #9f315196a209eabd
+initialize-pointerlock-attributes-for-mouseevent-id/prose-5 head
+  #669b18c6d2d9c95b
+set-pointerlock-attributes-for-mousemove-id/prose-1 head
+  #34c30aba982b471b
+set-pointerlock-attributes-for-mousemove-id/prose-3 head
+  #9f315196a209eabd
+set-pointerlock-attributes-for-mousemove-id/prose-5 head
+  #669b18c6d2d9c95b
+legacy-event-initializers/requirement-2 reader
+  #bd2db4f4991a9fc4
+legacy-event-initializers/requirement-3 reader
+  #2fa4a1fca162931e
+legacy-event-types/prose-1 reader
+  #7cb335fdaee53e88
+legacy-event-types/prose-2 head
+  #d4717263bf05ca44
+legacy-event-types/table-1 reader
+  #a2c73df6ef87237f
+event-type-DOMActivate/prose-1 reader
+  #01ba499e1f46aff2
+legacy-uievent-event-order/prose-1 head
+  #47f0ecbd3264874f
+event-type-DOMFocusIn/prose-1 reader
+  #9926c00a091a3315
+event-type-DOMFocusOut/prose-1 reader
+  #f0dc932e17d2d852
+legacy-focusevent-event-order/prose-1 head
+  #039b74c41520e35d
+legacy-keyboardevent-events/prose-1 reader
+  #4d5a6526025f93b3
+legacy-keyboardevent-events/prose-2 reader
+  #23077fb36f2eab08
+event-type-keypress/requirement-4 out it asks something of authors, and nothing of who reads what they make
+  #b2aabef7520e081f
+event-type-keypress/prose-1 reader
+  #0c9cf7464b2eb38f
+keypress-event-order/prose-1 head
+  #db050d0c7d904797
+security-considerations/requirement-1 out it says what others may consider
+  #f1ea17263f530271
+security-considerations/prose-1 reader
+  #a3c9082e68c07264
+security-considerations/prose-2 reader
+  #53d6ce8f97779414
+security-considerations/requirement-2 out it says what others may consider
+  #c70f2e54454e0340
+glossary/prose-1 reader
+  #2e31eece8c67b87d
+activation-trigger text dom#eventtarget-activation-behavior
+  #f89c8afd8f1c1629
+glossary/prose-2 text dom#eventtarget-activation-behavior
+  #abcb1c07d05091c9
+glossary/prose-3 reader
+  #da569707b3ab6ab7
+body-element text html#the-body-element-2
+  #e3f9945f4c276211
+glossary/prose-4 text html#the-body-element-2
+  #7987a99fac3a8934
+character-value reader
+  #c5c0a4c4ebbf3981
+glossary/prose-5 reader
+  #53057487fc123662
+dead-key reader
+  #dae720984a340a6c
+glossary/prose-6 reader
+  #85bee7e48217a9bf
+default-action text dom#canceled-flag
+  #4fbceb0f29153fb8
+glossary/requirement-1 text dom#canceled-flag
+  #3c16c720d4b96942
+delta reader
+  #52076675ec13a0c1
+glossary/prose-7 reader
+  #03aedb8cb95445f8
+deprecates reader
+  #ee162ee5cde2f2c4
+glossary/requirement-2 out it says how standards are to be written
+  #ea8f8ad25cabee51
+empty-string reader
+  #f705360d0e112ce3
+glossary/prose-8 reader
+  #dae542a665f2c2ff
+event-focus text html#focused-area-of-the-document
+  #3ff8bad62bc3c7bb
+glossary/prose-9 text html#focused-area-of-the-document
+  #cd0ed7e8e993951d
+focus-ring text html#sequential-focus-navigation-order
+  #8ade52b636bd2cf7
+glossary/requirement-3 text html#sequential-focus-navigation-order
+  #ad5bd7e162bbae9e
+event-target text dom#event-target
+  #c9c8951d3b6d5990
+glossary/prose-10 text dom#event-target
+  #13743558abc1f840
+event-type text dom#dom-event-type
+  #cfb69f0e2f264805
+glossary/prose-11 text dom#dom-event-type
+  #b9b983b383060181
+host-language reader
+  #963f3f4f5f8a7b93
+glossary/prose-12 reader
+  #af1599d9351457e8
+ime reader
+  #4138f019c92e7d0a
+input-method-editor reader
+  #1323da5027c77185
+glossary/requirement-4 reader
+  #944d4c65a9108a2c
+key-mapping reader
+  #849b605fce7d78e2
+glossary/prose-13 reader
+  #b9c274c8454c8c07
+key-value text uievents-key#key-attr-values
+  #abc7b165847961dd
+glossary/prose-14 text uievents-key#key-attr-values
+  #1c7823ae5b1d718b
+modifier-key text uievents-key#keys-modifier
+  #5722bd33b5019e6f
+glossary/prose-15 text uievents-key#keys-modifier
+  #1916ed6230218fb6
+namespace-uris text dom#concept-element-namespace
+  #24c236fc5bbbaeea
+glossary/prose-16 text dom#concept-element-namespace
+  #230869c3e8f09342
+qwerty reader
+  #7b7546808ed0ff79
+glossary/prose-17 reader
+  #4a9a66e8183dd2c2
+root-element text dom#document-element
+  #a46ab47ee4f5d421
+glossary/prose-18 text dom#document-element
+  #4a31e93e7c3b04d2
+text-composition-system reader
+  #a640e3fb883bd091
+glossary/prose-19 reader
+  #0f150685a091f9d9
+unicode-character-categories text uievents-key#keys-unicode
+  #53562c354835e035
+glossary/prose-20 text uievents-key#keys-unicode
+  #2e3020384ef35682
+un-initialized-value text dom#dom-document-createevent
+  #756cfeabfdd3bf8c
+glossary/prose-21 text dom#dom-document-createevent
+  #621d5c4c8991f7a6
+w3c-conformant-algorithms/requirement-1 out it says how standards are to be written
+  #76295f4a71246808
+w3c-conformant-algorithms/prose-1 out it says how standards are to be written
+  #140e261debbcf716
+intro/prose-1 reader
+  #c17911cf38d365c8
+intro/prose-2 head
+  #8c6a21da4d539240
+intro/prose-3 reader
+  #0a609b7ea0676394
+intro/prose-4 reader
+  #3b9dc189566ce203
+intro/prose-5 reader
+  #a532dfd4ed6f09ff
+intro/prose-6 reader
+  #2e09ad4df2c88f55
+native-os/prose-1 reader
+  #7764563cfc001c02
+native-os/prose-2 reader
+  #6821b71352e78f36
+req-mouse/prose-1 head
+  #a19a0b9345c3f417
+req-mouse/prose-2 reader
+  #261081ca1727fa8d
+req-mouse/prose-3 reader
+  #26a1c316a31d1c50
+req-mouse/prose-4 reader
+  #1d2cfc48391ab0fd
+req-mouse/requirement-1 reader
+  #8d6efa425f59933e
+req-mouse/prose-5 reader
+  #6572d57ad66d5bb6
+req-mouse/prose-6 reader
+  #209026c2420c5bb6
+req-mouse/prose-7 reader
+  #adc6bbcfe9cbacac
+req-mouse/prose-8 reader
+  #12f3981dbc807958
+req-mouse/prose-9 reader
+  #340a2db52a7ed882
+req-mouse/prose-10 reader
+  #a88c0a8060eb861d
+req-mouse/prose-11 reader
+  #5ce5becf38586b49
+req-touch/prose-1 reader
+  #23f64184ad1e850f
+req-keyboard/prose-1 head
+  #a19a0b9345c3f417
+req-keyboard/prose-2 reader
+  #2a4c3ec59e73e288
+req-keyboard/prose-3 reader
+  #d5b6bef25c408035
+req-keyboard/requirement-1 reader
+  #1393da3eb46ad5a3
+req-keyboard/requirement-2 reader
+  #4fde85b8abd3275a
+req-keyboard/prose-4 reader
+  #7c44403b0a07dedb
+req-keyboard/requirement-3 reader
+  #e9b205e69d97c247
+req-keyboard/prose-5 reader
+  #dec1ebb2542d60f6
+req-keyboard/requirement-4 reader
+  #1d6ce118f37bbad9
+req-keyboard/prose-6 reader
+  #42ac64a9866ff0ff
+req-keyboard/prose-7 reader
+  #8d7f07fc18087dde
+req-keyboard/prose-8 reader
+  #bb89359bc114475d
+req-keyboard/prose-9 reader
+  #3fe2db53df66f8e2
+native-mouse/prose-1 head
+  #e02f3a9224df9037
+native-mouse/prose-2 head
+  #f50213f383a46a6e
+native-mouse/prose-3 head
+  #3c21904fb04a006d
+native-mouse/prose-4 head
+  #8392f61458292612
+native-mouse/prose-5 head
+  #a735534512625ca2
+native-touch/prose-1 reader
+  #de4ff8fb10cc31b7
+native-keyboard/prose-1 head
+  #45b7fc21fae8ea0f
+native-keyboard/prose-2 head
+  #3de327cd023fedaa
+native-keyboard/prose-3 head
+  #995633b7303b8ca6
+event-interface/prose-1 head
+  #f37394c65dcc6daf
+initialize_an_event/prose-1 head
+  #26d2af07b677d9d1
+initialize_an_event/prose-3 head
+  #9397501e6b0030c3
+initialize_an_event/prose-4 head
+  #9e9968ee789dd296
+initialize_an_event/prose-5 head
+  #e0681113bf096a1a
+initialize_an_event/prose-7 head
+  #669b18c6d2d9c95b
+uievent-interface/prose-1 head
+  #e4fc12d0aa3096ec
+uievent-interface/prose-2 head
+  #b4f83a328c88e35c
+initialize_a_uievent/prose-1 head
+  #5599d951a7b030f2
+initialize_a_uievent/prose-3 head
+  #8c335af4127f5371
+initialize_a_uievent/prose-4 head
+  #9e9968ee789dd296
+initialize_a_uievent/prose-5 head
+  #e0681113bf096a1a
+initialize_a_uievent/prose-7 head
+  #669b18c6d2d9c95b
+mouseevent-interface/prose-1 head
+  #130b28d0cb01fd53
+mouseevent-interface/prose-2 text pointerevents#dom-mouseevent-getmodifierstate
+  #e11cf1b838a15a77
+mouseevent-global-ua/requirement-1 head
+  #59fcb5032de52743
+mouseevent-global-window/requirement-1 head
+  #9ba14b37a22b3b64
+initialize_a_mouseevent/prose-1 head
+  #0b6391fd45c18e16
+initialize_a_mouseevent/prose-3 head
+  #76207ef0d2203f8c
+initialize_a_mouseevent/prose-4 head
+  #9e9968ee789dd296
+initialize_a_mouseevent/prose-5 head
+  #e0681113bf096a1a
+initialize_a_mouseevent/prose-7 head
+  #669b18c6d2d9c95b
+create_a_mouseevent/prose-1 head
+  #8445ed447dad2b17
+create_a_mouseevent/prose-3 head
+  #9e9968ee789dd296
+create_a_mouseevent/prose-4 head
+  #e0681113bf096a1a
+create_a_mouseevent/prose-6 head
+  #669b18c6d2d9c95b
+calculate_mouseevent_button_attribute/prose-1 head
+  #2dda9e7aad9bb545
+calculate_mouseevent_button_attribute/prose-3 head
+  #e9a3b0adfa3807cb
+calculate_mouseevent_button_attribute/prose-5 head
+  #f46af14d5e194aa2
+set_mouseevent_attributes_from_native/prose-1 head
+  #0ebc56ad6cca3dfc
+set_mouseevent_attributes_from_native/prose-3 head
+  #76207ef0d2203f8c
+set_mouseevent_attributes_from_native/prose-4 head
+  #563503eef3aebd9f
+set_mouseevent_attributes_from_native/prose-6 head
+  #669b18c6d2d9c95b
+handle_native_mouse_down/prose-3 head
+  #c713a6fb57b40b93
+handle_native_mouse_down/prose-5 head
+  #669b18c6d2d9c95b
+handle_native_mouse_up/prose-3 head
+  #7d9c20f539928152
+handle_native_mouse_up/prose-5 head
+  #669b18c6d2d9c95b
+handle_native_mouse_click/prose-3 head
+  #d1769d838313db0f
+handle_native_mouse_click/prose-5 head
+  #669b18c6d2d9c95b
+send_click_event/prose-1 head
+  #7ea6888059e065c8
+send_click_event/prose-3 head
+  #c713a6fb57b40b93
+send_click_event/prose-4 head
+  #9f063d9dadb16866
+send_click_event/prose-6 head
+  #669b18c6d2d9c95b
+handle_native_mouse_double_click/prose-3 head
+  #3e2547760ceb0270
+handle_native_mouse_double_click/prose-5 head
+  #669b18c6d2d9c95b
+handle_native_mouse_move/prose-3 head
+  #1737dc78f0f84ab4
+handle_native_mouse_move/prose-5 head
+  #669b18c6d2d9c95b
+maybe-show-context-menu head
+  #b11baf5e970aea10
+maybe_show_context_menu/prose-2 head
+  #ea7a92c84153bc81
+maybe_show_context_menu/prose-3 head
+  #9f063d9dadb16866
+maybe_show_context_menu/prose-5 head
+  #669b18c6d2d9c95b
+initialize_an_Inputevent/prose-1 head
+  #04b309f913680ca7
+initialize_an_Inputevent/prose-3 head
+  #01b770ad8bff87ec
+initialize_an_Inputevent/prose-4 head
+  #9e9968ee789dd296
+initialize_an_Inputevent/prose-5 head
+  #e0681113bf096a1a
+initialize_an_Inputevent/prose-7 head
+  #669b18c6d2d9c95b
+create_an_inputevent/prose-1 head
+  #9b293eb3b7621990
+create_an_inputevent/prose-3 head
+  #9e9968ee789dd296
+create_an_inputevent/prose-4 head
+  #e0681113bf096a1a
+create_an_inputevent/prose-6 head
+  #669b18c6d2d9c95b
+fire_key_input_events/prose-1 head
+  #21ffd8650875b752
+fire_key_input_events/prose-3 head
+  #4b2b4e3eedf7ade0
+fire_key_input_events/prose-4 head
+  #9f063d9dadb16866
+fire_key_input_events/prose-6 head
+  #669b18c6d2d9c95b
+fire_an_inputevent/prose-1 head
+  #b6a4df7339717012
+fire_an_inputevent/prose-3 head
+  #9e9968ee789dd296
+fire_an_inputevent/prose-4 head
+  #8db9e7e95caa8816
+fire_an_inputevent/prose-5 head
+  #c4e3847edd58e823
+fire_an_inputevent/prose-7 head
+  #669b18c6d2d9c95b
+initialize-a-textevent/prose-1 head
+  #b09f1223da3dffb6
+initialize-a-textevent/prose-3 head
+  #01b770ad8bff87ec
+initialize-a-textevent/prose-4 head
+  #9e9968ee789dd296
+initialize-a-textevent/prose-5 head
+  #e0681113bf096a1a
+initialize-a-textevent/prose-7 head
+  #669b18c6d2d9c95b
+create-a-textevent/prose-1 head
+  #ba66d00bcdd1cfc3
+create-a-textevent/prose-3 head
+  #9e9968ee789dd296
+create-a-textevent/prose-4 head
+  #e0681113bf096a1a
+create-a-textevent/prose-6 head
+  #669b18c6d2d9c95b
+fire-a-textevent/prose-1 head
+  #4877c945eeb4601a
+fire-a-textevent/prose-3 head
+  #9e9968ee789dd296
+fire-a-textevent/prose-4 head
+  #1b2de86d48013dab
+fire-a-textevent/prose-6 head
+  #669b18c6d2d9c95b
+keyboardevent-interface/prose-1 head
+  #aa5ccd0ae22d7fd1
+keyboardevent-interface/prose-2 steps helper:IsTheModifierActive
+  #e074208efb4bed71
+keyboardevent-interface/prose-3 head
+  #0ba64be4cd6d0b07
+dom-keyboardevent-keychar out nothing that a browser or Node does reaches it
+  #6a4eb90d757bc21e
+keyboardevent-interface/prose-4 head
+  #807104d7a1df9900
+keyboardevent-shift-flag steps helper:IsTheModifierActive
+  #bee84f25506162b7
+keyboardevent-control-flag steps helper:IsTheModifierActive
+  #a458b11f0a0fc344
+keyboardevent-alt-flag steps helper:IsTheModifierActive
+  #5583cac6570c73ae
+keyboardevent-altgraph-flag steps helper:IsTheModifierActive
+  #6814dbd62b59efa2
+keyboardevent-meta-flag steps helper:IsTheModifierActive
+  #ab0c3b95c88eb72a
+keyboardevent-capslock-flag steps helper:IsTheModifierActive
+  #36bb25b494f2b3ff
+keyboardevent-numlock-flag steps helper:IsTheModifierActive
+  #bd96e946fd6f0bce
+keyboardevent-global-ua/requirement-2 head
+  #59fcb5032de52743
+keyboardevent-global-window/requirement-1 head
+  #9ba14b37a22b3b64
+initialize_a_keyboardevent/prose-1 head
+  #4c37ffdae0b72ad3
+initialize_a_keyboardevent/prose-3 head
+  #d3fad2acc7ad10e6
+initialize_a_keyboardevent/prose-4 head
+  #9e9968ee789dd296
+initialize_a_keyboardevent/prose-5 head
+  #e0681113bf096a1a
+initialize_a_keyboardevent/prose-7 head
+  #669b18c6d2d9c95b
+create_a_keyboardevent/prose-1 head
+  #fb1aaf64cda7b6ac
+create_a_keyboardevent/prose-3 head
+  #9e9968ee789dd296
+create_a_keyboardevent/prose-4 head
+  #e0681113bf096a1a
+create_a_keyboardevent/prose-6 head
+  #669b18c6d2d9c95b
+set_event_modifiers/prose-1 head
+  #a2c6361e20d28c7f
+set_event_modifiers/prose-3 head
+  #92c54d226d99c8a9
+set_event_modifiers/prose-5 head
+  #669b18c6d2d9c95b
+set_keyboardevent_attributes/prose-1 head
+  #de54fb944d125c8a
+set_keyboardevent_attributes/prose-3 head
+  #d3fad2acc7ad10e6
+set_keyboardevent_attributes/prose-4 head
+  #94293f19c3467a67
+set_keyboardevent_attributes/prose-6 head
+  #669b18c6d2d9c95b
+calculate_key_locationinitialize_a_keyboardevent/prose-1 head
+  #d98b567313526d93
+calculate_key_locationinitialize_a_keyboardevent/prose-3 head
+  #4d8fd1d39d860ae9
+calculate_key_locationinitialize_a_keyboardevent/prose-5 head
+  #e7144789002d1db3
+get_modifier_state/prose-3 head
+  #d3fad2acc7ad10e6
+get_modifier_state/prose-4 head
+  #fa6b7fefdca4f8b4
+get_modifier_state/prose-6 head
+  #c3c3ac28d38c7bf3
+handle_pre_browser_key/prose-1 head
+  #235d66763be9435f
+handle_pre_browser_key/prose-3 head
+  #3cb77e2d89a4d859
+handle_pre_browser_key/prose-5 head
+  #193b1fcbcca7ce13
+handle_post_browser_key/prose-1 head
+  #7b635f6067a2e84c
+handle_post_browser_key/prose-3 head
+  #3cb77e2d89a4d859
+handle_post_browser_key/prose-5 head
+  #193b1fcbcca7ce13
+handle_native_key_down/prose-3 head
+  #94293f19c3467a67
+handle_native_key_down/prose-5 head
+  #669b18c6d2d9c95b
+handle_native_key_up/prose-3 head
+  #94293f19c3467a67
+handle_native_key_up/prose-5 head
+  #669b18c6d2d9c95b
+handle_native_key_press/prose-1 head
+  #a2f6aaae3a15d765
+handle_native_key_press/prose-3 head
+  #94293f19c3467a67
+handle_native_key_press/prose-5 head
+  #669b18c6d2d9c95b
+compositionevent-global-window/requirement-1 head
+  #9ba14b37a22b3b64
+initialize_a_compositionevent/prose-1 head
+  #caf8a337ab4ba8a6
+initialize_a_compositionevent/prose-3 head
+  #01b770ad8bff87ec
+initialize_a_compositionevent/prose-4 head
+  #9e9968ee789dd296
+initialize_a_compositionevent/prose-5 head
+  #e0681113bf096a1a
+initialize_a_compositionevent/prose-7 head
+  #669b18c6d2d9c95b
+create_a_compositionevent/prose-1 head
+  #947c8b3ee6472795
+create_a_compositionevent/prose-3 head
+  #9e9968ee789dd296
+create_a_compositionevent/prose-4 head
+  #e0681113bf096a1a
+create_a_compositionevent/prose-6 head
+  #669b18c6d2d9c95b
+fire_a_compositionevent/prose-1 head
+  #45cfd14bdcb381ca
+fire_a_compositionevent/prose-3 head
+  #9e9968ee789dd296
+fire_a_compositionevent/prose-4 head
+  #c4e3847edd58e823
+fire_a_compositionevent/prose-6 head
+  #669b18c6d2d9c95b
+enter_composition_mode/prose-3 head
+  #669b18c6d2d9c95b
+enter_composition_mode/prose-5 head
+  #669b18c6d2d9c95b
+exit_composition_mode/prose-3 head
+  #669b18c6d2d9c95b
+exit_composition_mode/prose-5 head
+  #669b18c6d2d9c95b
+handle_composition_key/prose-1 head
+  #b1954c168443ce79
+handle_composition_key/prose-3 head
+  #669b18c6d2d9c95b
+handle_composition_key/prose-5 head
+  #669b18c6d2d9c95b
+begin_composition/prose-3 head
+  #669b18c6d2d9c95b
+begin_composition/prose-5 head
+  #669b18c6d2d9c95b
+end_composition/prose-1 head
+  #575a7619c076e7af
+end_composition/prose-3 head
+  #669b18c6d2d9c95b
+end_composition/prose-5 head
+  #669b18c6d2d9c95b
+initialize_a_pointerevent/prose-1 head
+  #6b29be223327af77
+initialize_a_pointerevent/prose-3 head
+  #394dfe9c6f25cfba
+initialize_a_pointerevent/prose-4 head
+  #9e9968ee789dd296
+initialize_a_pointerevent/prose-5 head
+  #e0681113bf096a1a
+initialize_a_pointerevent/prose-7 head
+  #669b18c6d2d9c95b
+create_a_pointerevent/prose-1 head
+  #0ab8657a546208e2
+create_a_pointerevent/prose-3 head
+  #9e9968ee789dd296
+create_a_pointerevent/prose-4 head
+  #e0681113bf096a1a
+create_a_pointerevent/prose-6 head
+  #669b18c6d2d9c95b
+create_pointerevent_from_mouseevent/prose-1 head
+  #c9ef46330283f54f
+create_pointerevent_from_mouseevent/prose-3 head
+  #9e9968ee789dd296
+create_pointerevent_from_mouseevent/prose-4 head
+  #635c333c3a3fbb97
+create_pointerevent_from_mouseevent/prose-6 head
+  #669b18c6d2d9c95b
+maybe_send_pointerout_event/prose-1 head
+  #d47f46081753eee7
+maybe_send_pointerout_event/prose-3 head
+  #5d0e517bdce50070
+maybe_send_pointerout_event/prose-5 head
+  #669b18c6d2d9c95b
+maybe_send_pointerleave_event/prose-1 head
+  #6f2dea5f31d65405
+maybe_send_pointerleave_event/prose-3 head
+  #5d0e517bdce50070
+maybe_send_pointerleave_event/prose-5 head
+  #669b18c6d2d9c95b
+maybe_send_pointerover_event/prose-1 head
+  #8ecb85cf7d114f2d
+maybe_send_pointerover_event/prose-3 head
+  #5d0e517bdce50070
+maybe_send_pointerover_event/prose-5 head
+  #669b18c6d2d9c95b
+maybe_send_pointerenter_event/prose-1 head
+  #897ec555ad8cde56
+maybe_send_pointerenter_event/prose-3 head
+  #5d0e517bdce50070
+maybe_send_pointerenter_event/prose-5 head
+  #669b18c6d2d9c95b
+maybe_send_pointermove_event/prose-1 head
+  #35bf8279fb194b80
+maybe_send_pointermove_event/prose-3 head
+  #5d0e517bdce50070
+maybe_send_pointermove_event/prose-5 head
+  #669b18c6d2d9c95b
+maybe_send_pointerdown_event/prose-1 head
+  #27510e5fe427425a
+maybe_send_pointerdown_event/prose-3 head
+  #5d0e517bdce50070
+maybe_send_pointerdown_event/prose-5 head
+  #669b18c6d2d9c95b
+maybe_send_pointerup_event/prose-1 head
+  #526c241f828ae511
+maybe_send_pointerup_event/prose-3 head
+  #5d0e517bdce50070
+maybe_send_pointerup_event/prose-5 head
+  #669b18c6d2d9c95b
+pointerlock-interface/prose-1 head
+  #130b28d0cb01fd53
+pointer-lock-global-window/requirement-2 head
+  #9ba14b37a22b3b64
+initialize_pointerlock_attributes_for_mouseevent/prose-1 head
+  #7caa2837f75dd0df
+initialize_pointerlock_attributes_for_mouseevent/prose-3 head
+  #9f315196a209eabd
+initialize_pointerlock_attributes_for_mouseevent/prose-5 head
+  #669b18c6d2d9c95b
+set_pointerlock_attributes_for_mousemove/prose-1 head
+  #7c41784e4efc816f
+set_pointerlock_attributes_for_mousemove/prose-3 head
+  #9f315196a209eabd
+set_pointerlock_attributes_for_mousemove/prose-5 head
+  #669b18c6d2d9c95b
+keyboard-lock-global-ua/requirement-1 head
+  #59fcb5032de52743
+keyboard-lock-global-window/requirement-1 head
+  #9ba14b37a22b3b64
+keyboard_lock_is_enabled/prose-1 head
+  #d8c46569bf4553b7
+keyboard_lock_is_enabled/prose-3 head
+  #669b18c6d2d9c95b
+keyboard_lock_is_enabled/prose-5 head
+  #bb8d1d05ec871e19
+hit_test/prose-1 head
+  #91b909308eda1eef
+hit_test/prose-3 head
+  #ab67124cd92fdb30
+hit_test/prose-5 head
+  #da87e122c8bc3703
+calculate_dom_path/prose-1 head
+  #8701416377e033b6
+calculate_dom_path/prose-3 head
+  #2dba4eb2869427be
+calculate_dom_path/prose-5 head
+  #4d5a058f9edc0582
+initialize_cssom_attributes_for_mouseevent/prose-1 head
+  #4527475b463cc4a7
+initialize_cssom_attributes_for_mouseevent/prose-3 head
+  #9f315196a209eabd
+initialize_cssom_attributes_for_mouseevent/prose-5 head
+  #669b18c6d2d9c95b
+handle_native_cut/prose-1 head
+  #1aede0784860eff3
+handle_native_cut/prose-3 head
+  #669b18c6d2d9c95b
+handle_native_cut/prose-5 head
+  #669b18c6d2d9c95b
+handle_native_copy/prose-1 head
+  #4544db86f396df11
+handle_native_copy/prose-3 head
+  #669b18c6d2d9c95b
+handle_native_copy/prose-5 head
+  #669b18c6d2d9c95b
+handle_native_paste/prose-1 head
+  #7f5765ad0485cbe6
+handle_native_paste/prose-3 head
+  #669b18c6d2d9c95b
+handle_native_paste/prose-5 head
+  #669b18c6d2d9c95b
+conformance/requirement-1 out it says how standards are to be written
+  #8a22e921d3f59a5f
+conformance/prose-1 out it says how standards are to be written
+  #8807fa0d913d6b70
+conformance/prose-2 out it says how standards are to be written
+  #5a87fda78ec78279
+conformance/prose-3 out it says how standards are to be written
+  #f1c6dd33b27cfc65
