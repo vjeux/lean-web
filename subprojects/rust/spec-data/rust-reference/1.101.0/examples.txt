@@ -2258,8 +2258,10 @@ names.scopes.associated-items.scope/1
     rustc {"error":"E0599"}
   {"edition":"2024","check":"struct S; impl S { fn g() {} } fn f() { g() }"}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
   {"edition":"2024","check":"struct S; impl S { fn g() {} } fn f() { S::g() }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 layout.primitive.size/2
   {"edition":"2024","check":"const _: () = if core::mem::size_of::<u8>() != 1 || core::mem::size_of::<i16>() != 2 || core::mem::size_of::<i32>() != 4 { [()][1] };"}
@@ -2846,694 +2848,963 @@ coerce.site.repeat/2
 macro.proc.def/1
   {"edition":"2024","check":"extern crate proc_macro; use proc_macro::TokenStream; #[proc_macro] pub fn m(x: TokenStream) -> TokenStream { x }","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"extern crate proc_macro; use proc_macro::TokenStream; #[proc_macro] pub fn m(x: TokenStream) -> TokenStream { x }"}
     text {"error":"macro.proc.def"}
+    rustc {"error":"error"}
   {"edition":"2024","check":"extern crate proc_macro; pub mod a { use proc_macro::TokenStream; #[proc_macro] pub fn m(x: TokenStream) -> TokenStream { x } }","crate type":"proc-macro"}
     text {"error":"macro.proc.def"}
+    rustc {"error":"error"}
 
 macro.proc.def/2
   {"edition":"2024","check":"extern crate proc_macro; use proc_macro::TokenStream; #[proc_macro] pub fn m(x: TokenStream) -> TokenStream { x } fn f(x: TokenStream) { m(x); }","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"extern crate proc_macro; use proc_macro::TokenStream; #[proc_macro] pub fn m(x: TokenStream) -> TokenStream { x } m!();","crate type":"proc-macro"}
     text {"error":"macro.proc.def"}
+    rustc {"error":"error"}
   {"edition":"2024","check":"extern crate proc_macro; use proc_macro::TokenStream; #[proc_macro_derive(D)] pub fn m(x: TokenStream) -> TokenStream { x } #[derive(D)] struct S;","crate type":"proc-macro"}
     text {"error":"macro.proc.def"}
+    rustc {"error":"error"}
   {"edition":"2024","check":"extern crate proc_macro; use proc_macro::TokenStream; #[proc_macro_attribute] pub fn m(x: TokenStream, y: TokenStream) -> TokenStream { y } #[m] struct S;","crate type":"proc-macro"}
     text {"error":"macro.proc.def"}
+    rustc {"error":"error"}
   {"edition":"2024","check":"m::same! { struct S; } fn f(x: S) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 macro.proc.proc_macro-crate.intro/1
   {"edition":"2024","check":"extern crate proc_macro; fn f(x: proc_macro::TokenStream) {}"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"extern crate proc_macros;"}
     text {"error":"items.extern-crate.lookup"}
+    rustc {"error":"E0463"}
 
 macro.proc.proc_macro.syntax/1
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro = \"a\"] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"error":"macro.proc.proc_macro.syntax"}
+    rustc {"error":"E0565"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro(a)] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"error":"macro.proc.proc_macro.syntax"}
+    rustc {"error":"E0565"}
 
 macro.proc.proc_macro.allowed-positions/1
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro] fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"error":"macro.proc.proc_macro.allowed-positions"}
+    rustc {"error":"error"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro] pub(crate) fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"error":"macro.proc.proc_macro.allowed-positions"}
+    rustc {"error":"error"}
   {"edition":"2024","check":"#[proc_macro] pub struct S;","crate type":"proc-macro"}
     text {"error":"macro.proc.proc_macro.allowed-positions"}
+    rustc {"error":"error"}
 
 macro.proc.proc_macro.allowed-positions/2
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro] pub extern \"Rust\" fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro] pub extern \"C\" fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"error":"macro.proc.proc_macro.allowed-positions"}
+    rustc {"error":"error"}
 
 macro.proc.proc_macro.allowed-positions/3
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro] pub unsafe fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"error":"macro.proc.proc_macro.allowed-positions"}
+    rustc {"error":"error"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro] pub async fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"error":"macro.proc.proc_macro.allowed-positions"}
+    rustc {"error":"error"}
 
 macro.proc.proc_macro.allowed-positions/4
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"extern crate proc_macro; fn f() { #[proc_macro] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x } }","crate type":"proc-macro"}
     text {"error":"macro.proc.def"}
+    rustc {"error":"error"}
 
 macro.proc.proc_macro.duplicates/1
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro] #[proc_macro] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"error":"macro.proc.proc_macro.duplicates"}
+    rustc {"error":"error"}
 
 macro.proc.proc_macro.namespace/1
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x } macro_rules! m { () => {} }","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x } use core::line as m;","crate type":"proc-macro"}
     text {"error":["names.scopes.items.duplicate","items.use.restrictions.duplicate-name"]}
+    rustc {"error":"E0255"}
   {"edition":"2024","check":"use m::same as other; other! { struct S; } fn f(x: S) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"m::missing!();","with":["m"]}
     text {"error":"names.resolution.expansion.unresolved-invocations"}
+    rustc {"error":"E0433"}
 
 macro.proc.derive.syntax/2
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_derive(A, attributes(b, c,),)] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_derive] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"error":"macro.proc.derive.syntax"}
+    rustc {"error":"E0539"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_derive(A, b)] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"error":"macro.proc.derive.syntax"}
+    rustc {"error":"E0539"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_derive(a::A)] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"error":"macro.proc.derive.syntax"}
+    rustc {"error":"E0565"}
 
 macro.proc.derive.allowed-positions/1
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_derive(A)] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_derive(A)] fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"error":"macro.proc.derive.allowed-positions"}
+    rustc {"error":"error"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_derive(A)] pub extern \"C\" fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"error":"macro.proc.derive.allowed-positions"}
+    rustc {"error":"error"}
 
 macro.proc.derive.allowed-positions/2
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_derive(A)] pub const extern \"Rust\" fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_derive(A)] pub unsafe fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"error":"macro.proc.derive.allowed-positions"}
+    rustc {"error":"error"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_derive(A)] pub async fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"error":"macro.proc.derive.allowed-positions"}
+    rustc {"error":"error"}
 
 macro.proc.derive.duplicates/1
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_derive(A)] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_derive(A)] #[proc_macro_derive(B)] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"error":"macro.proc.derive.duplicates"}
+    rustc {"error":"error"}
 
 macro.proc.derive.namespace/1
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_derive(A)] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x } #[proc_macro_derive(B)] pub fn n(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_derive(A)] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x } #[proc_macro_derive(A)] pub fn n(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"error":"names.scopes.items.duplicate"}
+    rustc {"error":"E0428"}
 
 macro.proc.attribute.syntax/1
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_attribute] pub fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_attribute(a)] pub fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }","crate type":"proc-macro"}
     text {"error":"macro.proc.attribute.syntax"}
+    rustc {"error":"E0565"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_attribute = \"a\"] pub fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }","crate type":"proc-macro"}
     text {"error":"macro.proc.attribute.syntax"}
+    rustc {"error":"E0565"}
 
 macro.proc.attribute.allowed-positions/1
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_attribute] pub fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_attribute] fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }","crate type":"proc-macro"}
     text {"error":"macro.proc.attribute.allowed-positions"}
+    rustc {"error":"error"}
 
 macro.proc.attribute.allowed-positions/2
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_attribute] pub extern \"Rust\" fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_attribute] pub extern \"C\" fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }","crate type":"proc-macro"}
     text {"error":"macro.proc.attribute.allowed-positions"}
+    rustc {"error":"error"}
 
 macro.proc.attribute.allowed-positions/3
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_attribute] pub fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_attribute] pub unsafe fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }","crate type":"proc-macro"}
     text {"error":"macro.proc.attribute.allowed-positions"}
+    rustc {"error":"error"}
 
 macro.proc.attribute.allowed-positions/4
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_attribute] pub fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"extern crate proc_macro; pub mod a { #[proc_macro_attribute] pub fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y } }","crate type":"proc-macro"}
     text {"error":"macro.proc.def"}
+    rustc {"error":"error"}
 
 macro.proc.attribute.duplicates/1
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_attribute] pub fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_attribute] #[proc_macro_attribute] pub fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }","crate type":"proc-macro"}
     text {"error":"macro.proc.attribute.duplicates"}
+    rustc {"error":"error"}
 
 macro.proc.attribute.namespace/1
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_attribute] pub fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_attribute] pub fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y } #[proc_macro_derive(m)] pub fn n(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"error":"names.scopes.items.duplicate"}
+    rustc {"error":"E0428"}
 
 link.proc-macro/2
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x } fn f() {} pub(crate) struct S;","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"pub fn f() {}","crate type":"proc-macro"}
     text {"error":"link.proc-macro"}
+    rustc {"error":"error"}
   {"edition":"2024","check":"pub struct S;","crate type":"proc-macro"}
     text {"error":"link.proc-macro"}
+    rustc {"error":"error"}
   {"edition":"2024","check":"#[macro_export] macro_rules! m { () => {} }","crate type":"proc-macro"}
     text {"error":"link.proc-macro"}
+    rustc {"error":"error"}
 
 link.proc-macro/3
   {"edition":"2024","check":"#[cfg(proc_macro)] struct S; fn f(x: S) {}","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[cfg(proc_macro)] struct S; fn f(x: S) {}"}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.result/1
   {"edition":"2024","check":"m::none!();","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"m::panics!();","with":["m"]}
     text {"error":["macro.proc.result","macro.proc.error","macros.fls_mi92etjtpamu"]}
+    rustc {"error":"error"}
 
 macro.proc.result/2
   {"edition":"2024","check":"#[derive(m::Adds)] struct S; fn f(x: S, y: Derived) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[m::sizes] struct S; fn f(x: S) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.result/3
   {"edition":"2024","check":"fn f() { m::panics!() }","with":["m"]}
     text {"error":["macro.proc.result","macro.proc.error","macros.fls_mi92etjtpamu"]}
+    rustc {"error":"error"}
   {"edition":"2024","check":"fn f() { m::none!(); }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 macro.proc.error/2
   {"edition":"2024","check":"struct S; impl S { m::panics!(); }","with":["m"]}
     text {"error":["macro.proc.error","macro.proc.result","macros.fls_mi92etjtpamu"]}
+    rustc {"error":"error"}
   {"edition":"2024","check":"struct S; impl S { m::none!(); }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 macro.proc.error/3
   {"edition":"2024","check":"m::reports!();","with":["m"]}
     text {"error":["macro.proc.error","core::compile_error"]}
+    rustc {"error":"error"}
   {"edition":"2024","check":"m::same! { struct S; }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 macro.proc.proc_macro.behavior/1
   {"edition":"2024","check":"m::count!(a b c); fn f(x: N3) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"m::count! { (a b c) } fn f(x: N1) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"m::count![]; fn f(x: N0) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"m::count!(a b c); fn f(x: N1) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.proc_macro.invocation/2
   {"edition":"2024","check":"fn f() { m::same!(let x = 1;); let y = x; }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() { m::same!(let x = 1;); let y = z; }","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.proc_macro.invocation/3
   {"edition":"2024","check":"fn f() -> u8 { m::same!(1) + 1 }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() -> u8 { 1 + m::same!(struct S;) }","with":["m"]}
     text {"error":["expr.syntax","macro.proc.proc_macro.invocation","macros.fls_n8beqlt54rhy","macros.fls_l8j2jiuuao4f"]}
+    rustc {"error":"error"}
 
 macro.proc.proc_macro.invocation/4
   {"edition":"2024","check":"fn f(x: Option<u8>) { if let m::same!(Some(_)) = x {} }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: u8) { if let m::same!(1 + 2) = x {} }","with":["m"]}
     text {"error":["patterns.syntax","macro.proc.proc_macro.invocation","macros.fls_n8beqlt54rhy","macros.fls_xvemyqj5gc6g"]}
+    rustc {"error":"error"}
 
 macro.proc.proc_macro.invocation/5
   {"edition":"2024","check":"fn f(x: m::same!((u8, u8))) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: m::same!(1)) {}","with":["m"]}
     text {"error":["type.name.syntax","macro.proc.proc_macro.invocation","macros.fls_n8beqlt54rhy","macros.fls_u11o90szy68s"]}
+    rustc {"error":"error"}
 
 macro.proc.proc_macro.invocation/6
   {"edition":"2024","check":"m::same! { struct A; struct B; } unsafe extern \"C\" { m::same!(fn g();); } fn f(x: A, y: B) { unsafe { g() } }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"m::same!(1);","with":["m"]}
     text {"error":["items.syntax","macro.proc.proc_macro.invocation","macros.fls_n8beqlt54rhy","macros.fls_vd3dzvr6re19"]}
+    rustc {"error":"error"}
   {"edition":"2024","check":"unsafe extern \"C\" { m::same!(struct S;); }","with":["m"]}
     text {"error":["items.extern.syntax","macro.proc.proc_macro.invocation","macros.fls_n8beqlt54rhy","macros.fls_vd3dzvr6re19"]}
+    rustc {"error":"error"}
 
 macro.proc.proc_macro.invocation/7
   {"edition":"2024","check":"trait T { fn g(); } struct S; impl S { m::same!(fn h() {}); } impl T for S { m::same!(fn g() {}); } fn f() { S::h(); S::g() }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"struct S; impl S { m::same!(struct A;); }","with":["m"]}
     text {"error":["items.associated.syntax","macro.proc.proc_macro.invocation","macros.fls_n8beqlt54rhy","macros.fls_vd3dzvr6re19"]}
+    rustc {"error":"error"}
 
 macro.proc.proc_macro.invocation/8
   {"edition":"2024","check":"trait T { m::same!(fn g();); } struct S; impl T for S { fn g() {} }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"trait T { m::same!(struct A;); }","with":["m"]}
     text {"error":["items.associated.syntax","macro.proc.proc_macro.invocation","macros.fls_n8beqlt54rhy","macros.fls_vd3dzvr6re19"]}
+    rustc {"error":"error"}
 
 macro.proc.derive.intro/1
   {"edition":"2024","check":"use m::Nothing; #[derive(Nothing)] struct S;","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[derive(m::same)] struct S;","with":["m"]}
     text {"error":"names.resolution.expansion.unresolved-invocations"}
+    rustc {"error":"error"}
   {"edition":"2024","check":"m::Nothing!();","with":["m"]}
     text {"error":"names.resolution.expansion.unresolved-invocations"}
+    rustc {"error":"error"}
 
 macro.proc.derive.intro/2
   {"edition":"2024","check":"#[derive(m::Counts)] struct S; fn f(x: D3) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[derive(m::Counts)] pub enum E { A, B } fn f(x: D4) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[derive(m::Counts)] union U { a: u8 } fn f(x: D3) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[derive(m::Counts)] pub enum E { A, B } fn f(x: D3) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.derive.output/1
   {"edition":"2024","check":"#[derive(m::Counts)] #[repr(C)] struct S; fn f(x: D5) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[derive(m::Counts)] #[repr(C)] struct S; fn f(x: D3) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.derive.output/2
   {"edition":"2024","check":"#[derive(m::Nothing)] struct S;","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[derive(m::Writes1)] struct S;","with":["m"]}
     text {"error":["macro.proc.derive.output","items.syntax","macros.fls_my93neopj9x0"]}
+    rustc {"verdict":"ok"}
 
 macro.proc.derive.output/3
   {"edition":"2024","check":"mod a { #[derive(m::Adds)] pub struct S; fn f(x: Derived) {} }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() { #[derive(m::Adds)] struct S; let x: Derived; }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"mod a { #[derive(m::Adds)] pub struct S; } fn f(x: Derived) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
   {"edition":"2024","check":"fn g() { #[derive(m::Adds)] struct S; } fn f(x: Derived) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.derive.attributes.intro/1
   {"edition":"2024","check":"#[derive(m::Helps)] struct S { #[help] a: u8 }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[derive(m::Helps)] #[help(a = 1, b)] struct S;","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[derive(m::Nothing)] struct S { #[help] a: u8 }","with":["m"]}
     text {"error":["attributes.kind","macro.proc.derive.attributes.intro"]}
+    rustc {"error":"error"}
   {"edition":"2024","check":"#[derive(m::Helps)] struct S; #[help] struct R;","with":["m"]}
     text {"error":["attributes.kind","macro.proc.derive.attributes.intro"]}
+    rustc {"error":"error"}
 
 macro.proc.derive.attributes.intro/2
   {"edition":"2024","check":"#[derive(m::Counts, m::Helps)] struct S { #[help] a: u8 } fn f(x: D3) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[derive(m::Counts)] #[derive(m::Helps)] #[help] struct S; fn f(x: D3) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.derive.attributes.intro/3
   {"edition":"2024","check":"#[derive(m::Helps)] #[derive(m::Counts)] #[help] struct S; fn f(x: D5) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[derive(m::Helps)] #[derive(m::Counts)] #[help] struct S; fn f(x: D3) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.derive.attributes.decl/1
   {"edition":"2024","check":"#[derive(m::Helps)] enum E { #[help] A }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[derive(m::Helps)] enum E { #[helps] A }","with":["m"]}
     text {"error":"attributes.kind"}
+    rustc {"error":"error"}
 
 macro.proc.derive.attributes.scope/1
   {"edition":"2024","check":"#[derive(m::Helps)] #[help] enum E { #[help] A { #[help] a: u8 } }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"mod a { #[derive(m::Helps)] struct S; } #[help] struct R;","with":["m"]}
     text {"error":["attributes.kind","macro.proc.derive.attributes.scope"]}
+    rustc {"error":"error"}
 
 names.scopes.derive.scope/1
   {"edition":"2024","check":"#[derive(m::Helps)] union U { #[help] a: u8 }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[derive(m::Helps)] union U { a: u8 } #[help] fn f() {}","with":["m"]}
     text {"error":["attributes.kind","names.scopes.derive.scope"]}
+    rustc {"error":"error"}
 
 macro.proc.attribute.intro/1
   {"edition":"2024","check":"#[m::keep] struct S; fn f(x: S) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"use m::keep; #[keep] fn g() {} fn f() { g() }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[m::same] struct S;","with":["m"]}
     text {"error":"attributes.kind"}
+    rustc {"error":"error"}
 
 macro.proc.attribute.use-positions/2
   {"edition":"2024","check":"#[m::keep] mod a { pub struct S; } #[m::keep] use a::S; #[m::keep] const C: u8 = 1; #[m::keep] static D: u8 = C;","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"struct S { #[m::keep] a: u8 }","with":["m"]}
     text {"error":"macro.proc.attribute.use-positions"}
+    rustc {"error":"error"}
   {"edition":"2024","check":"enum E { #[m::keep] A }","with":["m"]}
     text {"error":"macro.proc.attribute.use-positions"}
+    rustc {"error":"error"}
   {"edition":"2024","check":"fn f(#[m::keep] x: u8) {}","with":["m"]}
     text {"error":"macro.proc.attribute.use-positions"}
+    rustc {"error":"error"}
   {"edition":"2024","check":"fn f(x: u8) { match x { #[m::keep] _ => {} } }","with":["m"]}
     text {"error":"macro.proc.attribute.use-positions"}
+    rustc {"error":"error"}
 
 macro.proc.attribute.use-positions/3
   {"edition":"2024","check":"unsafe extern \"C\" { #[m::keep] fn g(); } fn f() { unsafe { g() } }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"unsafe extern \"C\" { #[m::drop] fn g(); } fn f() { unsafe { g() } }","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.attribute.use-positions/4
   {"edition":"2024","check":"struct S; #[m::keep] impl S { #[m::keep] fn g() {} } fn f() { S::g() }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"struct S; impl S { #[m::sizes] fn g() {} }","with":["m"]}
     text {"error":["items.associated.syntax","macro.proc.attribute.use-positions"]}
+    rustc {"error":"error"}
 
 macro.proc.attribute.use-positions/5
   {"edition":"2024","check":"#[m::keep] trait T { #[m::keep] fn g(); #[m::keep] const C: u8; }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"trait T { #[m::sizes] fn g(); }","with":["m"]}
     text {"error":["items.associated.syntax","macro.proc.attribute.use-positions"]}
+    rustc {"error":"error"}
 
 macro.proc.attribute.inner/1
   {"edition":"2024","check":"#[m::keep] mod a {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"mod a { #![m::keep] }","with":["m"]}
     text {"error":"macro.proc.attribute.inner"}
+    rustc {"error":"E0658"}
   {"edition":"2024","check":"fn f() { #![m::keep] }","with":["m"]}
     text {"error":"macro.proc.attribute.inner"}
+    rustc {"error":"E0658"}
 
 macro.proc.attribute.outline-mod/1
   {"edition":"2024","check":"#[m::sizes] mod a; fn f(x: I3) {}","with":["m"],"files":{"a.rs":"struct S;"}}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[m::sizes] mod a; fn f(x: I6) {}","with":["m"],"files":{"a.rs":"struct S;"}}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.attribute.behavior/1
   {"edition":"2024","check":"#[m::sizes(a b c)] struct S; fn f(x: A3) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[m::sizes[(a b) c]] struct S; fn f(x: A2) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[m::sizes(a b c)] struct S; fn f(x: A1) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.attribute.behavior/2
   {"edition":"2024","check":"#[m::sizes] struct S; fn f(x: A0) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[m::sizes()] struct S; fn f(x: A0) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[m::sizes{}] struct S; fn f(x: A0) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[m::sizes()] struct S; fn f(x: A1) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.attribute.behavior/3
   {"edition":"2024","check":"#[m::sizes] struct S; fn f(x: I3) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[m::sizes] #[repr(C)] #[must_use] struct S; fn f(x: I7) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[repr(C)] #[m::sizes] #[must_use] struct S; fn f(x: I7) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[m::sizes] #[repr(C)] struct S; fn f(x: I3) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
-  {"edition":"2024","check":"#[m::sizes] #[cfg(unix)] struct S; fn f(x: I5) {}","with":["m"]}
+    rustc {"error":"E0425"}
+  {"edition":"2024","check":"#[m::sizes] #[cfg(unix)] struct S; fn f(x: I3) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"error":"E0425"}
 
 macro.proc.attribute.behavior/4
   {"edition":"2024","check":"#[m::drop] struct S; struct S;","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[m::drop] struct S; fn f(x: S) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
   {"edition":"2024","check":"#[m::keep] struct S; struct S;","with":["m"]}
     text {"error":"names.scopes.items.duplicate"}
+    rustc {"error":"E0428"}
 
 macro.proc.hygiene/1
   {"edition":"2024","check":"fn f() -> u8 { m::same!(let x = 1;); x }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"macro_rules! n { () => { let x = 1; }; } fn f() -> u8 { n!(); x }","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.hygiene/2
   {"edition":"2024","check":"fn f() { let x = 1; let y = m::same!(x); }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() { 'a: loop { m::same!(break 'a) } }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() { let y = m::same!(x); let x = 1; }","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.hygiene/3
   {"edition":"2024","check":"struct S; m::same! { fn g(x: S) {} use self::S as R; } fn f(x: R) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"mod a { pub struct S; } m::same! { fn g(x: S) {} }","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.token.tree/2
   {"edition":"2024","check":"m::count!((a b) [c] { d e f }); fn f(x: N3) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"m::kinds!((a) [b] { c }); fn f(x: Kggg) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"m::count!((a b) [c] { d e f }); fn f(x: N6) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.token.tree/3
   {"edition":"2024","check":"m::count!(+ += <<=); fn f(x: N6) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"m::kinds!(+ -); fn f(x: Kaa) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"m::count!(+=); fn f(x: N1) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.token.tree/4
   {"edition":"2024","check":"m::kinds!(\"a\" 1 'c' b\"d\" 1.5 r#\"e\"#); fn f(x: Kllllll) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"m::kinds!(\"a\" 1); fn f(x: Kil) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.token.tree/5
   {"edition":"2024","check":"m::minus!(); const N: i8 = M;","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"m::kinds!(-1); fn f(x: Kal) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"m::kinds!(-1); fn f(x: Kl) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.token.tree/6
   {"edition":"2024","check":"m::kinds!(a r#b fn self _); fn f(x: Kiiiii) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"m::kinds!(a r#b); fn f(x: Kl) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.token.conversion.to-proc_macro/2
   {"edition":"2024","check":"m::kinds!(a += b); fn f(x: Kijai) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"m::kinds!(a ..= b); fn f(x: Kijjai) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"m::kinds!(a += b); fn f(x: Kiai) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.token.conversion.to-proc_macro/3
   {"edition":"2024","check":"m::kinds!('a 'b); fn f(x: Kjiji) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"m::count!('a); fn f(x: N1) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.token.conversion.to-proc_macro/4
   {"edition":"2024","check":"macro_rules! n { () => { m::kinds!($crate); }; } n!(); fn f(x: Ki) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"macro_rules! n { () => { m::count!($crate); }; } n!(); fn f(x: N2) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.token.conversion.to-proc_macro/5
-  {"edition":"2024","check":"macro_rules! n { ($x:lifetime) => { m::kinds!($x); }; } n!('a); fn f(x: Kji) {}","with":["m"]}
+  {"edition":"2024","check":"macro_rules! n { ($x:ty) => { m::same!(fn f(x: $x) -> bool { x }); }; } n!(bool);","with":["m"]}
     text {"verdict":"ok"}
-  {"edition":"2024","check":"macro_rules! n { ($x:literal) => { m::kinds!($x); }; } n!(1); fn f(x: Kl) {}","with":["m"]}
+    rustc {"error":"E0425"}
+  {"edition":"2024","check":"macro_rules! n { ($x:item) => { m::same!($x); }; } n!(struct S;); fn f(x: S) {}","with":["m"]}
     text {"verdict":"ok"}
-  {"edition":"2024","check":"macro_rules! n { ($x:lifetime) => { m::kinds!($x); }; } n!('a); fn f(x: Ko) {}","with":["m"]}
+    rustc {"error":"E0425"}
+  {"edition":"2024","check":"macro_rules! n { ($x:item) => { m::same!($x); }; } n!(struct R;); fn f(x: S) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"verdict":"ok"}
 
 macro.proc.token.conversion.to-proc_macro/7
   {"edition":"2024","check":"macro_rules! n { ($x:tt) => { m::kinds!($x); }; } n!((a b)); fn f(x: Kg) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"macro_rules! n { ($x:ident) => { m::kinds!($x); }; } n!(a); fn f(x: Ki) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"macro_rules! n { ($x:ident) => { m::kinds!($x); }; } n!(a); fn f(x: Ko) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.token.conversion.from-proc_macro/2
   {"edition":"2024","check":"m::joined!(); fn f() -> u8 { plus(1) }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"m::same! { fn g(mut x: u8) { x += 1; x <<= 1; } }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(mut x: u8) { x + = 1; }","with":["m"]}
     text {"error":"crate.syntax"}
+    rustc {"error":"error"}
 
 macro.proc.token.conversion.from-proc_macro/3
   {"edition":"2024","check":"m::lifetime!(); fn f() -> &'static str { L }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"m::same! { fn g<'a>(x: &'a u8) -> &'a u8 { x } }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"m::kinds!('a); fn f(x: Kl) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 macro.proc.token.conversion.from-proc_macro/4
   {"edition":"2024","check":"m::minus!(); fn f() -> i8 { M }","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"m::minus!(); fn f() -> u8 { M }","with":["m"]}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
 
 macro.proc.token.doc-comment/1
   {"edition":"2024","check":"m::kinds! { /// a\n } fn f(x: Kag) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[m::sizes] /// a\n struct S; fn f(x: I5) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"macro_rules! n { (#[doc = $x:literal]) => { struct D; }; } n! { /// a\n } fn f(x: D) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"m::count! { /// a\n } fn f(x: N1) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 names.namespaces.sub-namespaces.intro/2
   {"edition":"2024","check":"use m::keep; macro_rules! keep { () => {} } #[keep] struct S; keep!();","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"macro_rules! keep { () => {} } #[keep] struct S;","with":["m"]}
     text {"error":"attributes.kind"}
+    rustc {"error":"error"}
 
 names.namespaces.sub-namespaces.intro/3
   {"edition":"2024","check":"use m::keep; keep!();","with":["m"]}
     text {"error":"names.resolution.expansion.unresolved-invocations"}
+    rustc {"error":"error"}
   {"edition":"2024","check":"use m::same; same!();","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 attributes.activity.intro/4
-  {"edition":"2024","check":"#[m::sizes] #[m::keep] struct S; fn f(x: I8) {}","with":["m"]}
+  {"edition":"2024","check":"#[m::sizes] #[m::keep] struct S; fn f(x: I5) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"error":"E0425"}
   {"edition":"2024","check":"#[m::keep] #[m::sizes] struct S; fn f(x: I3) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[m::keep] #[m::sizes] struct S; fn f(x: I8) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 # Helper attributes, names that are reserved, and the type of a crate, with the crate of `tests/macros/m.rs`, written from the sentences before their Lean.
 
 macro.proc.derive.attributes.scope/2
   {"edition":"2024","check":"#[help] #[derive(m::Helps)] struct S;","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[help] #[derive(m::Nothing)] struct S;","with":["m"]}
     text {"error":["attributes.kind","macro.proc.derive.attributes.scope"]}
+    rustc {"error":"error"}
 
 macro.proc.derive.attributes.scope/3
   {"edition":"2024","check":"use m::keep as help; #[help] #[derive(m::Helps)] struct S;","with":["m"]}
     text {"error":"macro.proc.derive.attributes.scope"}
+    rustc {"error":"E0659"}
   {"edition":"2024","check":"use m::keep as help; #[derive(m::Helps)] #[help] struct S;","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 names.scopes.derive.shadow/1
   {"edition":"2024","check":"use m::drop as help; #[derive(m::Helps)] #[help] struct S; fn f(x: S) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"use m::drop as help; #[derive(m::Nothing)] #[help] struct S; fn f(x: S) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 names.scopes.derive.scope/2
   {"edition":"2024","check":"use m::drop as help; #[derive(m::Helps)] struct S { #[help] a: u8 } #[help] fn g() {} fn f(x: S) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"use m::drop as help; #[derive(m::Helps)] struct S { #[help] a: u8 } #[help] fn g() {} fn f(x: S) { g() }","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 names.resolution.expansion.macros.ambiguity.built-in-attr/1
   {"edition":"2024","check":"#[derive(m::Helps)] #[non_exhaustive] struct S;","with":["m"]}
     text {"error":"names.resolution.expansion.macros.ambiguity.built-in-attr"}
+    rustc {"error":"E0659"}
   {"edition":"2024","check":"#[derive(m::Nothing)] #[non_exhaustive] struct S;","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 names.resolution.expansion.macros.ambiguity.built-in-attr/4
   {"edition":"2024","check":"use inline as help; #[derive(m::Helps)] #[help] struct S;","with":["m"]}
     text {"error":"names.resolution.expansion.macros.ambiguity.built-in-attr"}
+    rustc {"error":"E0659"}
   {"edition":"2024","check":"use inline as other; #[derive(m::Helps)] #[help] struct S;","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 names.resolution.expansion.macros.reserved-names/1
   {"edition":"2024","check":"use m::keep as cfg;","with":["m"]}
     text {"error":"names.resolution.expansion.macros.reserved-names"}
+    rustc {"error":"error"}
   {"edition":"2024","check":"use m::keep as cfg_attr;","with":["m"]}
     text {"error":"names.resolution.expansion.macros.reserved-names"}
+    rustc {"error":"error"}
   {"edition":"2024","check":"use m::keep as cfg_other; #[cfg_other] struct S;","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 cfg.proc_macro/1
   {"edition":"2024","check":"#[cfg(proc_macro)] struct S; #[cfg(not(proc_macro))] struct S;","crate type":"proc-macro"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[cfg(proc_macro)] struct S; fn f(x: S) {}"}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 link.type/2
   {"edition":"2024","check":"#![crate_type = \"proc-macro\"] pub fn f() {}"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#![crate_type = \"lib\"] pub fn f() {}","crate type":"proc-macro"}
     text {"error":"link.proc-macro"}
+    rustc {"error":"error"}
 
 items.fn.param-attributes.parsed-attributes/1
   {"edition":"2024","check":"#[m::sizes] fn g(#[inert] x: u8) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[m::keep] fn g(#[inert] x: u8) {}","with":["m"]}
     text {"error":["items.fn.param-attributes.intro","attributes.kind"]}
+    rustc {"error":"error"}
 
 attributes.activity.intro/2
   {"edition":"2024","check":"#[cfg(unix)] #[m::sizes] struct S; fn f(x: I3) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[cfg(unix)] #[m::sizes] struct S; fn f(x: I5) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
   {"edition":"2024","check":"#[must_use] #[m::sizes] struct S; fn f(x: I5) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 # Paths to associated items and calls of them, written from the sentences before their Lean: what a path that leads to a type gives with one more name behind it.
 items.impl.inherent.associated-items/1
   {"edition":"2024","check":"struct S; impl S { fn g() -> u8 { 1 } } fn f() -> u8 { S::g() }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"struct S; struct R; impl S { fn g() -> u8 { 1 } } fn f() -> u8 { R::g() }"}
     text {"error":["items.impl.inherent.associated-items","names.scopes.associated-items.scope"]}
+    rustc {"error":"E0599"}
 
 items.impl.inherent.associated-item-path/1
   {"edition":"2024","check":"struct S; impl S { const C: u8 = 1; fn g() -> u8 { 2 } } fn f() -> u8 { S::C + S::g() }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"struct S; impl S { fn g() -> u8 { 2 } } fn f() -> bool { S::g() }"}
     text {"error":["type.bool.expr.intro","types-and-traits.fls_dhksyjrvx9a"]}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"mod a { pub struct S; impl S { pub fn g() -> u8 { 2 } } } use a::S as R; fn f() -> u8 { R::g() }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 items.impl.inherent.coherence/1
   {"edition":"2024","check":"struct S; impl S { fn g() -> u8 { 1 } } impl S { fn h() -> bool { true } } fn f() -> bool { S::g(); S::h() }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"struct S; impl S { fn g() -> u8 { 1 } } impl S { fn h() -> bool { true } } fn f() -> u8 { S::h() }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
 
 items.associated.fn.intro/1
   {"edition":"2024","check":"struct S; impl S { fn new(a: u8) -> S { S } } fn f() -> S { S::new(1) }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"struct S; impl S { fn new(a: u8) -> S { S } } fn f() -> S { S::new(true) }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"struct S; impl S { fn new(a: u8) -> S { S } } fn f() -> S { S::new() }"}
     text {"error":"expressions.fls_jTMQa6AJSMpE"}
+    rustc {"error":"E0061"}
 
 items.associated.const.intro/1
   {"edition":"2024","check":"struct S; impl S { const C: u8 = 1; } fn f() -> u8 { S::C }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"struct S; impl S { const C: u8 = 1; } fn f() -> bool { S::C }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
 
 items.associated.const.name/2
   {"edition":"2024","check":"struct S; impl S { const C: u8 = 1; } const D: u8 = S::C;"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"struct S; impl S { const C: u8 = true; }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
 
 items.associated.const.eval/1
   {"edition":"2024","check":"struct S; impl S { const C: u8 = 1 / 0; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"struct S; impl S { const C: u8 = 1 / 0; } const D: u8 = S::C;"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
+
+# What a macro by example passes on to a procedural one, and what comes back of it, written from the sentences before this program was asked. That a group is made of an expression `rustc` was seen to do.
+macro.proc.token.conversion.to-proc_macro/6
+  {"edition":"2024","check":"macro_rules! n { ($x:expr) => { const C: usize = m::same!($x * 3); }; } n!(1 + 2); const D: () = [()][C - 9];","with":["m"]}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"macro_rules! n { ($x:expr) => { const C: usize = m::same!($x * 3); }; } n!(1 + 2); const D: () = [()][C - 7];","with":["m"]}
+    text {"error":"const-eval.const-expr.error"}
+  {"edition":"2024","check":"macro_rules! n { ($x:expr) => { m::kinds!($x); }; } n!(1 + 2); fn f(x: Ko) {}","with":["m"]}
+    text {"verdict":"ok"}
+
+# Modules in files that stand in a block. The text has no path for one, and `rustc` was seen to refuse it (`docs/open-points.md`).
+items.mod.outlined.intro/2
+  {"edition":"2024","check":"mod a; fn f(x: a::S) {}","files":{"a.rs":"pub struct S;"}}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f() { mod a; }","files":{"a.rs":"struct S;"}}
+    text {"error":"items.mod.outlined.intro"}
+  {"edition":"2024","check":"fn f() { #[path = \"a.rs\"] mod a; }","files":{"a.rs":"struct S;"}}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f() { mod b { mod a; } }","files":{"b/a.rs":"struct S;"}}
+    text {"error":"items.mod.outlined.intro"}
