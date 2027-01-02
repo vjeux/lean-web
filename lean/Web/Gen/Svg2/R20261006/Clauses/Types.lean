@@ -4446,9 +4446,12 @@ def «UpdateAnSVGStyleElement» : Alg :=
     body := .steps
       [
         .if_ 0x01
-          (.is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"style")])
-            (.lit (.bool true))) [.perform 0x0100 (.call n%"UpdateAStyleBlock" [.var n%"element"])]
-          [],
+          (.and
+            [
+              .is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"style")])
+                (.lit (.bool true)),
+              .is (.call n%"IsOnAStackOfOpenElements" [.var n%"element"]) (.lit (.bool false))])
+          [.perform 0x0100 (.call n%"UpdateAStyleBlock" [.var n%"element"])] [],
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «get SVGStyleElement.disabled» : Alg :=

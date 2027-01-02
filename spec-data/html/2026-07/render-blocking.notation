@@ -105,6 +105,12 @@ helper update-a-style-block: “If _element_ has an associated CSS style sheet�
   fields HTMLStyleElement
     [[associated CSS style sheet]]: anything default null
 
+helper update-a-style-block: for a correction (docs/spec-issues/scripts-behind-style-sheets.md): whether the style sheet of an element waits for nothing any more
+
+  operation IsItsStyleSheetComplete(element)
+    let styleSheet = element.[[associated CSS style sheet]]
+    if styleSheet is not null and styleSheet has field [[is complete]] then return true else return false
+
 helper update-a-style-block: “The `media` attribute of _element_”, which is the empty string where there is none (CSSOM §6.2.1, media)
 
   operation TheAttributeOrTheEmptyString(element, name)
@@ -135,7 +141,7 @@ prose contributes-a-script-blocking-style-sheet: An element _el_ in the context 
     if WasCreatedByTheParserOf(element, element.[[node document]]) is false then return false
     if IsAnHTMLElementNamed(element, "style") is false and (IsAnHTMLElementNamed(element, "link") is false or HasTheKeyword(AttributeValue(element, "rel"), "stylesheet") is false) then return false
     if MatchesTheEnvironment(AttributeValue(element, "media"), element.[[node document]]) is false then return false
-    if Root(element) is element.[[node document]] then return true
+    if TheRootWhenTheEventLoopLastReachedStep1(element) is element.[[node document]] then return true
     return false
 
 prose matches-the-environment: A string matches the environment of the user if it is the empty string, a string consisting of only ASCII whitespace, or is a media query list that matches the user's environment according to the definitions given in Media Queries.

@@ -600,6 +600,33 @@ What it says of canvases and pictures stands under [Pictures and geometry](#pict
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: the page “addresses that a field takes” in `tests/pages/elements.txt`.
 
+### A `style` block is updated when its `type` changes (HTML §4.2.6)
+
+- **The reference**: it is updated when its element leaves the parser's stack, becomes connected or disconnected, or gets other children.
+- **Here** ([type-of-a-style-block](docs/spec-issues/type-of-a-style-block.md)): also when its `type` is set or removed, as `WhenTheTypeOfAStyleElementIsSet` in `spec-data/html/2026-07/hooks.notation` has it, in every profile.
+- **Why**: the algorithm asks for the type, and a page that gives a block another one sees its rules go or come at once.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 2 2027, do it.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `html/the-style-element/prose-26/3` in `tests/expectations/examples/latest.txt`.
+
+### A script waits for the imports of a `style` block, and for nothing else of it (HTML §4.2.7, and §4.2.6, “update a `style` block”)
+
+- **The reference**: a block holds up the scripts behind it until the task with its `load` event, when its element was in the document at the last turn of the event loop.
+- **Here** ([scripts-behind-style-sheets](docs/spec-issues/scripts-behind-style-sheets.md)): as long as its style sheet waits for others, also when it stands right before the script. The corrections are in `spec-data/html/2026-07/corrections.txt`, and hold in every profile.
+- **Why**: read as written, a script behind a block without imports runs after its `load`, one right behind a block with imports before their rules are there, and a block that is updated twice ends with a false assertion.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 2 2027, wait for the imports alone.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; the pages of `tests/pages/style-blocks.txt` and `tests/pages/style-blocks-that-change.txt`.
+
+### An element that the parser is about to push is on its stack (HTML §13.2.6.1, “insert a foreign element”, step 3)
+
+- **The reference**: the parser inserts an element first and pushes it afterwards, and the insertion steps ask whether it is on the stack.
+- **Here** ([elements-before-they-are-on-the-stack](docs/spec-issues/elements-before-they-are-on-the-stack.md)): it counts as being there while it is inserted. The correction is in `spec-data/html/2026-07/corrections.txt`, and holds in every profile.
+- **Why**: read as written, each `style` element of a page has its `load` event twice.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 2 2027, fire it once.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `html/the-style-element/prose-24/1` in `tests/expectations/examples/latest.txt`.
+
 ### A document of HTML without a body has no active element (HTML §6.6.6, the `activeElement` getter steps, step 6)
 
 - **The reference**: without a body, `document.activeElement` is the root of the document while nothing has the focus.

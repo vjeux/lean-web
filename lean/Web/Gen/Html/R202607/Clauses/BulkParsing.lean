@@ -5314,10 +5314,13 @@ def «InsertAForeignElement» : Alg :=
               .var n%"token",
               .var n%"namespace",
               .field (.var n%"adjustedInsertionLocation") n%"parent"]),
+        .let_ 0x03 n%"parser" (.call n%"TheParser" []),
+        .set 0x03 (.field (.var n%"parser") n%"element that it inserts") (.var n%"element"),
         .if_ 0x03 (.is (.var n%"onlyAddToElementStack") (.lit (.bool false)))
           [
             .perform 0x0300
               (.call n%"InsertAnElementAtTheAdjustedInsertionLocation" [.var n%"element"])] [],
+        .set 0x03 (.field (.var n%"parser") n%"element that it inserts") (.lit .null),
         .act 0x04 .append
           [.var n%"element", .field (.call n%"TheParser" []) n%"stack of open elements"],
         .return_ 0x05 (.var n%"element")] }

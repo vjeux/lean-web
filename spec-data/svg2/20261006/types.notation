@@ -453,7 +453,7 @@ prose TermPresentationAttribute: Some styling properties can be specified not on
 prose StyleElement: The 'style' element allows style sheets to be embedded directly within SVG content. SVG's 'style' element has the same attributes as the corresponding element in HTML.
 
   operation UpdateAnSVGStyleElement(element)
-    if IsAnSVGElementNamed(element, "style") is true then perform UpdateAStyleBlock(element)
+    if IsAnSVGElementNamed(element, "style") is true and IsOnAStackOfOpenElements(element) is false then perform UpdateAStyleBlock(element)
     return ~unused~
 
 prose StyleElement: The semantics and processing of a 'style' and its attributes must be the same as is defined for the HTML 'style' element.

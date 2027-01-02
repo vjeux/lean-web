@@ -889,17 +889,25 @@ def «attribute change steps of svg2» : Alg :=
                 (.lit (.bool true)))
               [.perform 0x030300 (.call n%"WhenTheReferenceOfAUseElementIsSet" [.var n%"element"])]
               []] [],
-        .if_ 0x04 (.is (.var n%"namespace") (.lit .null))
-          [
-            .perform 0x0400
-              (.call n%"WhenAReflectedAttributeChanges" [.var n%"element", .var n%"localName"])] [],
-        .if_ 0x05 (.is (.var n%"localName") (.lit (.string u%"id")))
+        .if_ 0x04
+          (.and
+            [
+              .is (.var n%"localName") (.lit (.string u%"type")),
+              .is (.var n%"namespace") (.lit .null),
+              .is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"style")])
+                (.lit (.bool true))])
+          [.perform 0x0400 (.call n%"WhenTheTypeOfAStyleElementIsSet" [.var n%"element"])] [],
+        .if_ 0x05 (.is (.var n%"namespace") (.lit .null))
           [
             .perform 0x0500
+              (.call n%"WhenAReflectedAttributeChanges" [.var n%"element", .var n%"localName"])] [],
+        .if_ 0x06 (.is (.var n%"localName") (.lit (.string u%"id")))
+          [
+            .perform 0x0600
               (.call n%"WhenTheElementsOfADocumentChange"
                 [.field (.var n%"element") n%"node document"])] [],
-        .perform 0x06 (.call n%"WhenAReferencedDocumentSubtreeChanges" [.var n%"element"]),
-        .return_ 0x07 (.lit (.enum n%"unused"))] }
+        .perform 0x07 (.call n%"WhenAReferencedDocumentSubtreeChanges" [.var n%"element"]),
+        .return_ 0x08 (.lit (.enum n%"unused"))] }
 
 def «activation behavior of svg2» : Alg :=
   { id := n%"activation behavior of svg2",

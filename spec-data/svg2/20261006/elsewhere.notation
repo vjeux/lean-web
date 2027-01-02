@@ -367,6 +367,7 @@ helper processingURL: “at the time when the attribute is set”: `href`, and `
       if namespace is null then perform WhenAnElementIsConnectedOrItsReferenceIsSet(element)
       if namespace is "http://www.w3.org/1999/xlink" then perform WhenXLinkHrefIsSet(element)
       if IsAnSVGElementNamed(element, "use") is true then perform WhenTheReferenceOfAUseElementIsSet(element)
+    if localName is "type" and namespace is null and IsAnSVGElementNamed(element, "style") is true then perform WhenTheTypeOfAStyleElementIsSet(element)
     if namespace is null then perform WhenAReflectedAttributeChanges(element, localName)
     if localName is "id" then perform WhenTheElementsOfADocumentChange(element.[[node document]])
     perform WhenAReferencedDocumentSubtreeChanges(element)

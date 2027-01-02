@@ -222,6 +222,12 @@ def «UpdateAStyleBlock» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"element" (.var n%"styleElement"),
+        .perform 0x02
+          (.call n%"RemoveItem"
+            [
+              .var n%"element",
+              .field (.field (.var n%"element") n%"node document")
+                n%"script-blocking style sheet set"]),
         .if_ 0x02
           (.not (.is (.field (.var n%"element") n%"associated CSS style sheet") (.lit .null)))
           [
@@ -276,8 +282,11 @@ def «UpdateAStyleBlock» : Alg :=
                   .lit .null,
                   .lit .null]]),
         .if_ 0x07
-          (.is (.call n%"ContributesAScriptBlockingStyleSheet" [.var n%"element"])
-            (.lit (.bool true)))
+          (.and
+            [
+              .is (.call n%"ContributesAScriptBlockingStyleSheet" [.var n%"element"])
+                (.lit (.bool true)),
+              .is (.call n%"IsItsStyleSheetComplete" [.var n%"element"]) (.lit (.bool false))])
           [
             .perform 0x0700
               (.call n%"AddToSet"
@@ -304,6 +313,7 @@ def «TheStyleSheetIsProcessed» : Alg :=
     quantities := true,
     body := .steps
       [
+        .set 0x01 (.field (.var n%"styleSheet") n%"is complete") (.lit (.bool true)),
         .let_ 0x01 n%"element" (.field (.var n%"styleSheet") n%"owner node"),
         .let_ 0x02 n%"success" (.record n%"Record" [n%"value"] [.lit (.bool true)]),
         .if_ 0x03 (.is (.var n%"hasFailed") (.lit (.bool true)))
@@ -313,7 +323,7 @@ def «TheStyleSheetIsProcessed» : Alg :=
             [
               .lit (.enum n%"networking task source"),
               .var n%"element",
-              .closure false [] [n%"element", n%"success"]
+              .closure false [] [n%"element", n%"styleSheet", n%"success"]
                 [
                   .if_ 0x0401 (.is (.field (.var n%"success") n%"value") (.lit (.bool true)))
                     [
@@ -333,17 +343,10 @@ def «TheStyleSheetIsProcessed» : Alg :=
                             .call n%"TheInterface" [.lit (.string u%"Event")],
                             .record n%"Record" [] []])],
                   .if_ 0x0403
-                    (.is (.call n%"ContributesAScriptBlockingStyleSheet" [.var n%"element"])
-                      (.lit (.bool true)))
+                    (.is (.field (.var n%"element") n%"associated CSS style sheet")
+                      (.var n%"styleSheet"))
                     [
-                      .assert 0x040301
-                        (.is
-                          (.call n%"IsAnItemOf"
-                            [
-                              .var n%"element",
-                              .field (.field (.var n%"element") n%"node document")
-                                n%"script-blocking style sheet set"]) (.lit (.bool true))),
-                      .perform 0x040302
+                      .perform 0x040300
                         (.call n%"RemoveItem"
                           [
                             .var n%"element",
@@ -352,6 +355,22 @@ def «TheStyleSheetIsProcessed» : Alg :=
                   .perform 0x0404 (.call n%"UnblockRendering" [.var n%"element"]),
                   .return_ 0x0405 (.lit (.enum n%"unused"))]]),
         .return_ 0x05 (.lit (.enum n%"unused"))] }
+
+def «IsItsStyleSheetComplete» : Alg :=
+  { id := n%"IsItsStyleSheetComplete",
+    clause := n%"update-a-style-block",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"styleSheet" (.field (.var n%"element") n%"associated CSS style sheet"),
+        .if_ 0x02
+          (.and
+            [
+              .not (.is (.var n%"styleSheet") (.lit .null)),
+              .hasField (.var n%"styleSheet") n%"is complete"])
+          [.return_ 0x0200 (.lit (.bool true))] [.return_ 0x0200 (.lit (.bool false))],
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
 
 def «TheAttributeOrTheEmptyString» : Alg :=
   { id := n%"TheAttributeOrTheEmptyString",

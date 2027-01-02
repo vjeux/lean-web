@@ -223,15 +223,22 @@ def «WhatTheAttributeDoes» : Alg :=
         .if_ 0x09
           (.and
             [
+              .is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"style")])
+                (.lit (.bool true)),
+              .is (.var n%"localName") (.lit (.string u%"type"))])
+          [.perform 0x0900 (.call n%"WhenTheTypeOfAStyleElementIsSet" [.var n%"element"])] [],
+        .if_ 0x0A
+          (.and
+            [
               .is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"base")])
                 (.lit (.bool true)),
               .is (.var n%"localName") (.lit (.string u%"href"))])
           [
-            .set 0x0900 (.field (.var n%"element") n%"frozen base URL") (.lit .null),
-            .perform 0x0900
+            .set 0x0A00 (.field (.var n%"element") n%"frozen base URL") (.lit .null),
+            .perform 0x0A00
               (.call n%"TheBaseElementsHaveChanged" [.field (.var n%"element") n%"node document"])]
           [],
-        .if_ 0x0A
+        .if_ 0x0B
           (.and
             [
               .is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"img")])
@@ -244,8 +251,8 @@ def «WhatTheAttributeDoes» : Alg :=
                   .lit (.string u%"sizes"),
                   .lit (.string u%"crossorigin"),
                   .lit (.string u%"referrerpolicy")]])
-          [.perform 0x0A00 (.call n%"CountAsARelevantMutation" [.var n%"element"])] [],
-        .return_ 0x0B (.lit (.enum n%"unused"))] }
+          [.perform 0x0B00 (.call n%"CountAsARelevantMutation" [.var n%"element"])] [],
+        .return_ 0x0C (.lit (.enum n%"unused"))] }
 
 def «AttributeChangeStepsForEventHandlers» : Alg :=
   { id := n%"AttributeChangeStepsForEventHandlers",

@@ -935,3 +935,54 @@ correction trusted-types-of-a-timer
     let allowed = Completion(EnsureCSPDoesNotBlockStringCompilation(realm, « », handler, handler, ~timer~, « », handler)); if allowed is a throw then perform ReportAnException(allowed.[[Value]], global); return ~unused~
   becomes
     note "asked in the call already"
+
+# A script waits for a style sheet that waits for others, also for one that stands right before it, and for none else. The page is docs/spec-issues/scripts-behind-style-sheets.md.
+correction scripts-behind-style-sheets
+  in contributes-a-script-blocking-style-sheet ContributesAScriptBlockingStyleSheet
+  step 4
+    if TheRootWhenTheEventLoopLastReachedStep1(element) is element.[[node document]] then return true
+  becomes
+    if Root(element) is element.[[node document]] then return true
+
+correction scripts-behind-style-sheets
+  in update-a-style-block UpdateAStyleBlock
+  step 2
+    if element.[[associated CSS style sheet]] is not null then perform RemoveACSSStyleSheet(element.[[associated CSS style sheet]])
+  becomes
+    #remove(element, element.[[node document]].[[script-blocking style sheet set]])
+    if element.[[associated CSS style sheet]] is not null then perform RemoveACSSStyleSheet(element.[[associated CSS style sheet]])
+
+correction scripts-behind-style-sheets
+  in update-a-style-block UpdateAStyleBlock
+  step 7
+    if ContributesAScriptBlockingStyleSheet(element) is true then perform AddToSet(element, element.[[node document]].[[script-blocking style sheet set]])
+  becomes
+    if ContributesAScriptBlockingStyleSheet(element) is true and IsItsStyleSheetComplete(element) is false then perform AddToSet(element, element.[[node document]].[[script-blocking style sheet set]])
+
+correction scripts-behind-style-sheets
+  in the-style-element:critical-subresources TheStyleSheetIsProcessed
+  step 1
+    let element = styleSheet.[[owner node]]
+  becomes
+    set styleSheet.[[is complete]] = true
+    let element = styleSheet.[[owner node]]
+
+correction scripts-behind-style-sheets
+  in the-style-element:critical-subresources TheStyleSheetIsProcessed
+  step 4.3
+    if ContributesAScriptBlockingStyleSheet(element) is true then
+      assert element.[[node document]].[[script-blocking style sheet set]] contains element
+      #remove(element, element.[[node document]].[[script-blocking style sheet set]])
+  becomes
+    if element.[[associated CSS style sheet]] is styleSheet then #remove(element, element.[[node document]].[[script-blocking style sheet set]])
+
+# The insertion steps ask whether an element is on the stack of open elements, and the parser pushes it only when it has inserted it. The page is docs/spec-issues/elements-before-they-are-on-the-stack.md.
+correction elements-before-they-are-on-the-stack
+  in insert-a-foreign-element InsertAForeignElement
+  step 3
+    if onlyAddToElementStack is false then perform InsertAnElementAtTheAdjustedInsertionLocation(element)
+  becomes
+    let parser = TheParser()
+    set parser.[[element that it inserts]] = element
+    if onlyAddToElementStack is false then perform InsertAnElementAtTheAdjustedInsertionLocation(element)
+    set parser.[[element that it inserts]] = null

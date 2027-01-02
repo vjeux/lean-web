@@ -2166,14 +2166,28 @@ the-style-element/prose-15 head
   Accessibility considerations:
 the-style-element/prose-16 out it asks something of authors, and nothing of who reads what they make
   For authors.
+the-style-element/prose-17 reader
+  #6427895452f48527
 the-style-element/prose-18 head
   Sanitization:
+the-style-element/prose-19 text html#sanitization-constants
+  #44397fe8178e7e45
 the-style-element/prose-20 head
   DOM interface:
 the-style-element/prose-21 reader
   The `style` element allows authors to embed CSS style sheets in their
+the-style-element/prose-22 steps matches-the-environment
+  #7ef3e2f2643d3db0
 the-style-element/requirement-1 out it asks something of authors, and nothing of who reads what they make
   The child text content of a `style` element must be that of a conformant
+the-style-element/prose-23 steps helper:IsImplicitlyPotentiallyRenderBlocking
+  #f5935895b1bd629a
+the-style-element/requirement-2 head
+  #766168ba62f54aad
+the-style-element/prose-24 steps helper:ANodeIsPoppedOffTheStack
+  #690f8ae449fc8051
+the-style-element/prose-26 steps helper:children changed steps of html
+  #b0e7e56565007b76
 the-style-element/requirement-3 reader
   This doesn't seem right. Presumably we should be using the element's
 interactions-of-styling-and-scripting/prose-6 reader

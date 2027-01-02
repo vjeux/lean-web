@@ -36,6 +36,7 @@ helper concept-element-attributes-change-ext: what the sections of the elements 
       perform ResetTheFormOwner(element)
       perform ItsGroupHasChanged(element)
     if IsAnHTMLElementNamed(element, "canvas") is true and localName is one of ("width", "height") then perform WhenTheSizeOfACanvasIsSet(element)
+    if IsAnHTMLElementNamed(element, "style") is true and localName is "type" then perform WhenTheTypeOfAStyleElementIsSet(element)
     if IsAnHTMLElementNamed(element, "base") is true and localName is "href" then set element.[[frozen base URL]] = null; perform TheBaseElementsHaveChanged(element.[[node document]])
     if IsAnHTMLElementNamed(element, "img") is true and localName is one of ("src", "srcset", "width", "sizes", "crossorigin", "referrerpolicy") then perform CountAsARelevantMutation(element)
 

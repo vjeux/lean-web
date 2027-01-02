@@ -1,0 +1,22 @@
+Style blocks that change before their task.
+
+== a text that changes twice
+<!DOCTYPE html><style id=s></style><script>const s = document.getElementById('s'); s.onload = () => print('load'); s.onerror = () => print('error'); s.textContent = 'a { }'; s.textContent = 'b { }'; print('changed twice');</script><script>print('the next script');</script>
+
+== a text that changes three times, each in a task of its own
+<!DOCTYPE html><style id=s></style><script>const s = document.getElementById('s'); s.onload = () => print('load'); let n = 0; const go = () => { print('change'); s.textContent = 'a { }'.repeat(++n); if (n < 3) setTimeout(go); }; setTimeout(go);</script>
+
+== a text that changes in the listener
+<!DOCTYPE html><style id=s></style><script>const s = document.getElementById('s'); let n = 0; s.onload = () => { print('load', n); if (n++ < 2) { s.textContent = 'a { }'; s.textContent = 'b { }'; } };</script>
+
+== a medium that comes to match before the task
+<!DOCTYPE html><style id=s media=print>a { }</style><script>const s = document.getElementById('s'); s.onload = () => print('load'); s.media = 'all'; print('matches now');</script><script>print('the next script');</script>
+
+== a medium that no longer matches before the task
+<!DOCTYPE html><style id=s>a { }</style><script>const s = document.getElementById('s'); s.onload = () => print('load'); s.media = 'print'; print('matches no longer');</script><script>print('the next script');</script>
+
+== a block that leaves the document after a change
+<!DOCTYPE html><style id=s></style><script>const s = document.getElementById('s'); s.onload = () => print('load'); s.textContent = 'a { }'; s.remove(); print('gone');</script><script>print('the next script');</script>
+
+== a block that a script has made
+<!DOCTYPE html><body><script>const s = document.createElement('style'); s.onload = () => print('load'); s.textContent = 'a { }'; document.body.append(s); s.textContent = 'b { }'; s.textContent = 'c { }'; print('there');</script><script>print('the next script');</script>

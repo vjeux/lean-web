@@ -7,8 +7,8 @@ namespace Web.Gen.Html.R202607
 
 open Ecma Ecma.Notation
 
-def «insertion steps of html» : Alg :=
-  { id := n%"insertion steps of html",
+def «InsertionStepsOfHTML» : Alg :=
+  { id := n%"InsertionStepsOfHTML",
     clause := n%"dom-trees:concept-node-insert-ext",
     params := [{ name := n%"insertedNode" }],
     quantities := true,
@@ -36,6 +36,18 @@ def «insertion steps of html» : Alg :=
               (.call n%"ProcessInternalResourceLinks"
                 [.field (.var n%"insertedNode") n%"node document"])] [],
         .return_ 0x04 (.lit (.enum n%"unused"))] }
+
+def «insertion steps of html» : Alg :=
+  { id := n%"insertion steps of html",
+    clause := n%"dom-trees:concept-node-insert-ext",
+    params := [{ name := n%"insertedNode" }],
+    quantities := true,
+    body := .steps
+      [
+        .perform 0x01 (.call n%"InsertionStepsOfHTML" [.var n%"insertedNode"]),
+        .perform 0x02
+          (.call n%"WhenAStyleElementBecomesConnectedOrDisconnected" [.var n%"insertedNode"]),
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
 
 def «HTMLElementInsertionSteps» : Alg :=
   { id := n%"HTMLElementInsertionSteps",
@@ -223,15 +235,17 @@ def «removing steps of html» : Alg :=
             [.var n%"removedNode", .var n%"isSubtreeRoot", .var n%"oldAncestor"]),
         .if_ 0x03 (.isA (.var n%"removedNode") (.withSlot n%"HTMLElement"))
           [.perform 0x0300 (.call n%"ItIsInAnotherTree" [.var n%"removedNode"])] [],
-        .if_ 0x04 (.is (.call n%"IsConnected" [.var n%"oldAncestor"]) (.lit (.bool true)))
+        .perform 0x04
+          (.call n%"WhenAStyleElementBecomesConnectedOrDisconnected" [.var n%"removedNode"]),
+        .if_ 0x05 (.is (.call n%"IsConnected" [.var n%"oldAncestor"]) (.lit (.bool true)))
           [
-            .perform 0x0401
+            .perform 0x0501
               (.call n%"AnElementWithAnIDComesOrGoes"
                 [.var n%"removedNode", .call n%"Root" [.var n%"oldAncestor"]]),
-            .perform 0x0402
+            .perform 0x0502
               (.call n%"AnElementWithAnIDComesOrGoes"
                 [.var n%"removedNode", .call n%"Root" [.var n%"removedNode"]])] [],
-        .return_ 0x05 (.lit (.enum n%"unused"))] }
+        .return_ 0x06 (.lit (.enum n%"unused"))] }
 
 def «HTMLElementRemovingSteps» : Alg :=
   { id := n%"HTMLElementRemovingSteps",
@@ -464,6 +478,33 @@ def «children changed steps of html» : Alg :=
           [.perform 0x0300 (.call n%"UpdateAStyleBlock" [.var n%"node"])] [],
         .return_ 0x04 (.lit (.enum n%"unused"))] }
 
+def «WhenTheTypeOfAStyleElementIsSet» : Alg :=
+  { id := n%"WhenTheTypeOfAStyleElementIsSet",
+    clause := n%"the-style-element",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"IsOnAStackOfOpenElements" [.var n%"element"]) (.lit (.bool false)))
+          [.perform 0x0100 (.call n%"UpdateAStyleBlock" [.var n%"element"])] [],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «WhenAStyleElementBecomesConnectedOrDisconnected» : Alg :=
+  { id := n%"WhenAStyleElementBecomesConnectedOrDisconnected",
+    clause := n%"the-style-element",
+    params := [{ name := n%"node" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .is (.call n%"IsAnHTMLElementNamed" [.var n%"node", .lit (.string u%"style")])
+                (.lit (.bool true)),
+              .is (.call n%"IsOnAStackOfOpenElements" [.var n%"node"]) (.lit (.bool false))])
+          [.perform 0x0100 (.call n%"UpdateAStyleBlock" [.var n%"node"])] [],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
 def «adopting steps of html» : Alg :=
   { id := n%"adopting steps of html",
     clause := n%"template-adopting-steps",
@@ -536,7 +577,13 @@ def «IsOnAStackOfOpenElements» : Alg :=
               (.is
                 (.call n%"IsAnItemOf"
                   [.var n%"node", .field (.var n%"parser") n%"stack of open elements"])
-                (.lit (.bool true))) [.return_ 0x010100 (.lit (.bool true))] []],
+                (.lit (.bool true))) [.return_ 0x010100 (.lit (.bool true))] [],
+            .if_ 0x0102
+              (.and
+                [
+                  .hasField (.var n%"parser") n%"element that it inserts",
+                  .is (.field (.var n%"parser") n%"element that it inserts") (.var n%"node")])
+              [.return_ 0x010200 (.lit (.bool true))] []],
         .let_ 0x02 n%"own" (.field (.field (.var n%"node") n%"node document") n%"parser"),
         .if_ 0x03
           (.and

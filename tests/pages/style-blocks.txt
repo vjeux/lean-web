@@ -1,0 +1,22 @@
+More about style blocks.
+
+== a style block that a script fills before it is in the document
+<!DOCTYPE html><body><script>const s = document.createElement('style'); s.onload = () => print('load'); s.textContent = 'a { }'; document.body.append(s); print('there');</script><script>print('the next script');</script>
+
+== a style block that goes and comes back
+<!DOCTYPE html><body><script>const s = document.createElement('style'); s.onload = () => print('load', s.isConnected); s.textContent = 'a { }'; document.body.append(s); setTimeout(() => { print('goes'); s.remove(); setTimeout(() => { print('comes'); document.body.append(s); setTimeout(() => print('moves') || document.body.prepend(s), 20); }, 20); }, 20);</script>
+
+== style blocks by innerHTML, in a fragment, in a shadow tree and cloned
+<!DOCTYPE html><body><div id=d></div><p id=p></p><script>const hear = (e, name) => { e.onload = () => print('load of', name); }; d.innerHTML = '<style>a { }</style>'; hear(d.firstChild, 'innerHTML'); const f = document.createDocumentFragment(), a = f.appendChild(document.createElement('style')); a.textContent = 'b { }'; hear(a, 'a fragment'); print('in the fragment'); d.append(f); const r = p.attachShadow({ mode: 'open' }); r.innerHTML = '<style>c { }</style>'; hear(r.firstChild, 'a shadow tree'); const c = a.cloneNode(true); hear(c, 'a clone'); d.append(c); print('done');</script>
+
+== style blocks that have no style sheet
+<!DOCTYPE html><body><script>for (const [name, type] of [['none', null], ['empty', ''], ['css', 'text/css'], ['CSS', 'TEXT/CSS'], ['less', 'text/less'], ['with a space', ' text/css'], ['with a charset', 'text/css; charset=utf-8']]) { const s = document.createElement('style'); if (type !== null) s.type = type; s.textContent = 'a { }'; s.onload = () => print('load of', name, s.sheet !== null); document.body.append(s); } setTimeout(() => print('done'), 50);</script>
+
+== media of a style block
+<!DOCTYPE html><style id=a media=print onload="print('a', media)"></style><style id=b media="(width: 800px)" onload="print('b', media)"></style><style id=c media="(width: 1px)" onload="print('c', media)"></style><style id=d media=" " onload="print('d')"></style><style id=e media="nonsense(" onload="print('e', media)"></style><script>print('script');</script>
+
+== a script behind a style block hears its load
+<!DOCTYPE html><style id=s>a { }</style><script>s.onload = () => print('load');</script><script>print('the next script');</script><p><script>print('a third one');</script>
+
+== the load of the window waits for that of a style block
+<!DOCTYPE html><script>addEventListener('load', () => print('window')); document.addEventListener('DOMContentLoaded', () => print('DOMContentLoaded'));</script><style onload="print('style')">a { }</style><p>x

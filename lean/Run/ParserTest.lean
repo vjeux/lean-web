@@ -1,4 +1,5 @@
 import Run.ClicksTest
+import Run.StreamsTest
 
 /-!
 # Programs that give markup to the parser
@@ -10,6 +11,7 @@ the compiled program for each by its name (`held/<name>`), for there is no `#gua
 namespace Run.ParserTest
 
 open Ecma Run.Interfaces Run.TimersTest
+open Run.StreamsTest (notesInTheEnd)
 
 /-- spec 020 FR1, spec 002 FR7 (HTML §13.2.5.33): of attributes of a tag with the same name only the first one stays, whatever ends the name of the second one, and whatever case its letters have. -/
 def an_attribute_comes_once (R : Ready) : Bool := notes R "
@@ -17,7 +19,18 @@ def an_attribute_comes_once (R : Ready) : Bool := notes R "
     const e = document.createElement('div'); e.innerHTML = text; note([...e.firstChild.attributes].map((a) => a.name + '=' + a.value).join(' ')); }"
   "b=1 c=2, b=, b=1, b=1/b, b=1 c=, b=1, b=, c= b= d="
 
+/-- spec 020 FR18, spec 002 FR7 (HTML §4.2.6): the block of a `style` element is updated once when its element becomes connected, also where a parser makes it, when it gets other children, and when its `type` changes
+(docs/spec-issues/elements-before-they-are-on-the-stack.md, docs/spec-issues/type-of-a-style-block.md), and each time its `load` event comes in a task of its own. -/
+def a_style_block_is_updated_when_its_element_is_connected (R : Ready) : Bool := notesInTheEnd R "
+  const heard = (name, s) => { s.onload = () => note(name); return s; }, make = (name) => { const s = heard(name, document.createElement('style')); s.textContent = 'a { }'; return s; };
+  const one = make('filled'); note('in no document'); document.body.append(one);
+  const d = document.body.appendChild(document.createElement('div')); d.innerHTML = '<style>a { }</style>'; heard('of innerHTML', d.firstChild);
+  const less = make('less'); less.type = 'text/less'; document.body.append(less);
+  setTimeout(() => { note('later'); one.remove(); document.body.append(one); setTimeout(() => { note('a type'); one.type = 'text/css'; setTimeout(() => { note('a text'); one.firstChild.data = 'b { }'; }); }); });"
+  "in no document, filled, of innerHTML, later, filled, a type, filled, a text, filled"
+
 /-- The tests, by the names by which the program is asked for them. -/
-def all : List (String × (Ready → Bool)) := [("an_attribute_comes_once", an_attribute_comes_once)]
+def all : List (String × (Ready → Bool)) :=
+  [("an_attribute_comes_once", an_attribute_comes_once), ("a_style_block_is_updated_when_its_element_is_connected", a_style_block_is_updated_when_its_element_is_connected)]
 
 end Run.ParserTest

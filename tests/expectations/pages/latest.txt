@@ -20,6 +20,8 @@ run fetching
 run lengths
 run scripts
 run sentences
+run style-blocks
+run style-blocks-that-change
 run things
 run writing
 
@@ -183,6 +185,7 @@ skip: unsupported: get HTMLElement.innerText
   sentences/69
 
 skip: unsupported: get LinkStyle.sheet
+  style-blocks/4
   things/69
 
 skip: unsupported: get Window.location

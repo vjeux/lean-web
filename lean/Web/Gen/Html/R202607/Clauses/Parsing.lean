@@ -183,7 +183,11 @@ def «ANodeIsPoppedOffTheStack» : Alg :=
               (.mustBeNormal (.call n%"MaybeCloneAnOptionIntoSelectedcontent" [.var n%"node"]))] [],
         .if_ 0x02 (.isA (.var n%"node") (.withSlot n%"HTMLTextAreaElement"))
           [.perform 0x0200 (.call n%"TheResetAlgorithm" [.var n%"node"])] [],
-        .if_ 0x03 (.isA (.var n%"node") (.withSlot n%"HTMLStyleElement"))
+        .if_ 0x03
+          (.or
+            [
+              .isA (.var n%"node") (.withSlot n%"HTMLStyleElement"),
+              .isA (.var n%"node") (.withSlot n%"SVGStyleElement")])
           [.perform 0x0300 (.call n%"UpdateAStyleBlock" [.var n%"node"])] [],
         .if_ 0x04 (.isA (.var n%"node") (.withSlot n%"HTMLObjectElement"))
           [.perform 0x0400 (.call n%"ConsiderTheObjectElementAgain" [.var n%"node"])] [],

@@ -2,12 +2,18 @@
 
 clause dom-trees:concept-node-insert-ext: The insertion steps for the HTML Standard, given _insertedNode_, are defined as the following:
 
-  operation insertion steps of html(insertedNode)
+  operation InsertionStepsOfHTML(insertedNode)
     if insertedNode is an Object with slot [[HTMLElement]] then perform HTMLElementInsertionSteps(insertedNode)
     for each element in InclusiveDescendants(insertedNode) satisfying (IsAFormAssociatedElement(element) is true)
       if element.[[parser inserted flag]] is true then return ~unused~
       perform ResetTheFormOwner(element)
     if insertedNode is an Object with slot [[Element]] and IsOnAStackOfOpenElements(insertedNode) is false then perform ProcessInternalResourceLinks(insertedNode.[[node document]])
+
+helper dom-trees:concept-node-insert-ext: these steps, and what the sections of the elements say of one that becomes connected
+
+  operation insertion steps of html(insertedNode)
+    perform InsertionStepsOfHTML(insertedNode)
+    perform WhenAStyleElementBecomesConnectedOrDisconnected(insertedNode)
 
 prose html-element-insertion-steps: An HTML element can have specific HTML element insertion steps, HTML element post-connection steps, HTML element removing steps, and HTML element moving steps all defined for the element's local name.
 
@@ -51,6 +57,7 @@ helper dom-trees:concept-node-remove-ext: the DOM Standard gives the removing st
     if removedNode.[[parent]] is null and removedNode is not an Object with slot [[ShadowRoot]] then let isSubtreeRoot = true else let isSubtreeRoot = false
     perform RemovingStepsOfHTML(removedNode, isSubtreeRoot, oldAncestor)
     if removedNode is an Object with slot [[HTMLElement]] then perform ItIsInAnotherTree(removedNode)
+    perform WhenAStyleElementBecomesConnectedOrDisconnected(removedNode)
     if IsConnected(oldAncestor) is true then
       perform AnElementWithAnIDComesOrGoes(removedNode, Root(oldAncestor))
       perform AnElementWithAnIDComesOrGoes(removedNode, Root(removedNode))
@@ -100,6 +107,16 @@ helper children-changed-steps: the children changed steps of `script` (§4.12.1.
     if IsAnHTMLElementNamed(node, "textarea") is true and node.[[dirty value flag]] is false then perform SetTheRelevantValue(node, ChildTextContent(node))
     if IsAnHTMLElementNamed(node, "style") is true and IsOnAStackOfOpenElements(node) is false then perform UpdateAStyleBlock(node)
 
+helper the-style-element: a `style` element gets another `type`, for which the three browsers update its block (docs/spec-issues/type-of-a-style-block.md)
+
+  operation WhenTheTypeOfAStyleElementIsSet(element)
+    if IsOnAStackOfOpenElements(element) is false then perform UpdateAStyleBlock(element)
+
+prose the-style-element: The element is not on the stack of open elements of an HTML parser or XML parser, and it becomes connected or disconnected.
+
+  operation WhenAStyleElementBecomesConnectedOrDisconnected(node)
+    if IsAnHTMLElementNamed(node, "style") is true and IsOnAStackOfOpenElements(node) is false then perform UpdateAStyleBlock(node)
+
 helper template-adopting-steps: only templates have adopting steps
 
   operation adopting steps of html(node, oldDocument)
@@ -121,6 +138,7 @@ helper dom-trees:concept-node-insert-ext: “that is not on the stack of open el
   operation IsOnAStackOfOpenElements(node)
     for each parser in #agentRecord().[[running parsers]]
       if parser.[[stack of open elements]] contains node then return true
+      if parser has field [[element that it inserts]] and parser.[[element that it inserts]] is node then return true
     let own = node.[[node document]].[[parser]]
     if own is an HTML parser and own.[[stack of open elements]] contains node then return true else return false
 

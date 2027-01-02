@@ -85,7 +85,7 @@ helper stack-of-open-elements: what the sections of the elements ask for “when
   operation ANodeIsPoppedOffTheStack(node)
     if node is an Object with slot [[HTMLOptionElement]] then perform ! MaybeCloneAnOptionIntoSelectedcontent(node)
     if node is an Object with slot [[HTMLTextAreaElement]] then perform TheResetAlgorithm(node)
-    if node is an Object with slot [[HTMLStyleElement]] then perform UpdateAStyleBlock(node)
+    if node is an Object with slot [[HTMLStyleElement]] or node is an Object with slot [[SVGStyleElement]] then perform UpdateAStyleBlock(node)
     if node is an Object with slot [[HTMLObjectElement]] then perform ConsiderTheObjectElementAgain(node)
     if node is an Object with slot [[HTMLMediaElement]] then perform AMediaElementIsPoppedOffTheStack(node)
 
