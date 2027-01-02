@@ -218,7 +218,7 @@
   The current profile version number is "2.4.0" (encoded as 02400000h).
 6.1.3/4 head
   The encoding is such that:
-6.1.3/5 Raster.Icc.Header.major, Raster.Icc.Profile.problemsOfHeader
+6.1.3/5 Raster.Icc.Profile.problemsOfHeader
   Byte Offset Content 0 Major Revision in Binary-Coded Decimal 1 Minor
 6.1.3/6 reader
   A major revision change will only happen when a profile specification
@@ -696,7 +696,7 @@
   The usage of this tag is identical as in output profiles (Section
 6.3.4.3/1 reader
   This profile represents abstract transforms and does not represent any
-6.3.4.3/2 Raster.Icc.Profile.way?
+6.3.4.3/2 Raster.Icc.Profile.along, Raster.Icc.Profile.changed?, Raster.Icc.Profile.problemsOfHeader
   Color transforma- tions using abstract profiles are performed from PCS to
 6.3.4.3/3 out it asks something of authors, and nothing of who reads what they make
   Abstract profiles cannot be embedded in images.
@@ -1152,7 +1152,7 @@
   Each new tag signa- ture and tag type signature must be registered with
 6.5/10 reader
   Where not specified otherwise, the least-significant 16 bits of all
-6.5/11 Raster.Icc.code
+6.5/11 Raster.Icc.nameAt
   When 7-bit ASCII text representation is specified in types below, each
 6.5/12 Raster.Icc.code
   The details are presented in 5.3.11.
@@ -1216,7 +1216,7 @@
   In many situations it is necessary to convert between these 16-bit values
 6.5.7/20 reader
   See Annex A for additional guidance on this topic.
-6.5.7/21 Raster.Icc.Profile.stepsOf?
+6.5.7/21 Raster.Icc.Profile.along
   The color space used on the PCS side of a lut16Type tag (which may be
 6.5.7/22 Raster.Icc.Profile.stepsOf?
   This field does not distinguish between 8-bit and 16-bit PCS encodings.
@@ -1224,7 +1224,7 @@
   For the lut16Type tag, the 'Lab' signature is defined to specify the
 6.5.7/24 Raster.Icc.Profile.stepsOf?
   Note that this definition only applies to the encoding used as the
-6.5.7/25 Raster.Icc.Profile.stepsOf?
+6.5.7/25 Raster.Icc.Profile.along
   It does NOT apply when these signatures are used on the "Color Space of
 6.5.7/26 Raster.Icc.Element.older?
   The matrix is organized as a 3 by 3 array.
@@ -1338,7 +1338,7 @@
   In many situations it is necessary to convert between these 8-bit values
 6.5.8/20 reader
   See Annex A for additional guidance on this topic.
-6.5.8/21 Raster.Icc.Profile.stepsOf?
+6.5.8/21 Raster.Icc.Profile.along
   The color space used on the PCS side of a lut8Type tag (which may be
 6.5.8/22 Raster.Icc.Profile.stepsOf?
   This field does not distinguish between 8-bit and 16-bit PCS encodings.
@@ -1346,7 +1346,7 @@
   For the lut8Type tag, the 'Lab' signature is defined to specify the 8-bit
 6.5.8/24 Raster.Icc.Profile.stepsOf?
   Note that this definition only applies to the encoding used as the
-6.5.8/25 Raster.Icc.Profile.stepsOf?
+6.5.8/25 Raster.Icc.Profile.along
   It does NOT apply when these signatures are used on the "Color Space of
 6.5.8/26 Raster.Icc.Profile.stepsOf?
   An 8-bit XYZ PCS has not been defined, so the interpretation of a
@@ -1424,63 +1424,63 @@
   ‘CMYK’ C M Y K
 6.5.8/63 Raster.Icc.channels?
   ‘CMY ’ C M Y ‘2CLR’ Ch. 1 Ch. 2 ‘3CLR’ Ch. 1 Ch. 2 Ch. 3
-6.5.11/1 Raster.Icc.Profile.named?
+6.5.11/1 Raster.Icc.namedColors
   The namedColor2Type is a count value and array of structures that provide
-6.5.11/2 Raster.Icc.Profile.named?
+6.5.11/2 Raster.Icc.Named
   For each named color, a PCS and optional device representation of the
-6.5.11/3 Raster.Icc.Profile.named?
+6.5.11/3 Raster.Icc.parts
   Both representations are 16-bit values.
 6.5.11/4 Raster.Icc.Profile.problemsOfContents
   The device representation corresponds to the header’s “color space of
 6.5.11/5 Raster.Icc.Profile.problemsOfContents
   This representation should be consistent with the “number of device
-6.5.11/6 Raster.Icc.Profile.named?
+6.5.11/6 Raster.Icc.namedColors
   If this field is 0, device coordinates are not provided.
 6.5.11/7 Raster.Icc.Profile.placeOf?
   The PCS rep- resentation corresponds to the header’s PCS field.
-6.5.11/8 Raster.Icc.Profile.named?
+6.5.11/8 Raster.Icc.Named
   The PCS representation is always provided.
-6.5.11/9 Raster.Icc.Profile.named?
+6.5.11/9 Raster.Icc.nameAt
   Color names are fixed-length, 32-byte fields including null termination.
 6.5.11/10 out it asks something of authors, and nothing of who reads what they make
   In order to maintain maximum portability, it is strongly recommended that
 6.5.11/11 out it asks something of authors, and nothing of who reads what they make
   The namedColorType should no longer be used.
-6.5.11/12 Raster.Icc.Profile.named?, Raster.Icc.Profile.problemsOfTypes
+6.5.11/12 Raster.Icc.Profile.problemsOfTypes, Raster.Icc.namedColors
   Byte Offset Content Encoded as... 0..3 ‘ncl2’ (6E636C32h) type
 6.5.11/13 out nothing that a browser or Node does reaches it
   reserved for ICC use)
-6.5.11/14 Raster.Icc.Profile.named?
+6.5.11/14 Raster.Icc.namedColors
   12..15 count of named colors uInt32Number 16..19 number of device
-6.5.11/15 Raster.Icc.Profile.named?
+6.5.11/15 Raster.Icc.namedColors
   color
-6.5.11/16 Raster.Icc.Profile.named?
+6.5.11/16 Raster.Icc.namedColors
   20..51 prefix for each color name (32-byte field includ- 7-bit ASCII
-6.5.11/17 Raster.Icc.Profile.named?
+6.5.11/17 Raster.Icc.namedColors
   ing null termination)
-6.5.11/18 Raster.Icc.Profile.named?
+6.5.11/18 Raster.Icc.namedColors
   52..83 suffix for each color name (32-byte field includ- 7-bit ASCII
-6.5.11/19 Raster.Icc.Profile.named?
+6.5.11/19 Raster.Icc.namedColors
   ing null termination)
-6.5.11/20 Raster.Icc.Profile.named?
+6.5.11/20 Raster.Icc.namedColors
   84..115 first color root name (32-byte field including null 7-bit ASCII
-6.5.11/21 Raster.Icc.Profile.named?
+6.5.11/21 Raster.Icc.namedColors
   termination)
 6.5.11/22 Raster.Icc.Profile.placeOf?
   116..121 first named color’s PCS coordinates.
 6.5.11/23 Raster.Icc.Profile.placeOf?
   The uInt16Number[] encoding is the same as the encodings for the PCS
-6.5.11/24 Raster.Icc.Profile.named?
+6.5.11/24 Raster.Icc.namedColors
   The number of coordinates is consistent with the header’s PCS.
-6.5.11/25 Raster.Icc.Profile.named?
+6.5.11/25 Raster.Icc.namedColors
   122..y first named color’s device coordinates.
-6.5.11/26 Raster.Icc.Profile.named?
+6.5.11/26 Raster.Icc.parts
   For uInt16Number[] each coordinate, 0000h represents the mini- mum value
-6.5.11/27 Raster.Icc.Profile.named?
+6.5.11/27 Raster.Icc.namedColors
   The number of coordinates is given by the "number of device coordinates"
-6.5.11/28 Raster.Icc.Profile.named?
+6.5.11/28 Raster.Icc.namedColors
   If the "number of device coordinates" field is 0, this field is not
-6.5.11/29 Raster.Icc.Profile.named?
+6.5.11/29 Raster.Icc.namedColors
   y+1..z if count > 1 the remaining count-1 colors are described in a
 6.5.14/1 Raster.Icc.Profile.adaptation?
   This type represents an array of generic 4-byte/32-bit fixed point
@@ -1634,7 +1634,7 @@ A.1/59 Raster.Icc.Encoding.scales
   Value (L*) 8-bit 16-bit 0 00h 0000h 100.0 FFh FF00h 100 + (25500/65280)
 A.1/60 reader
   You can convert between the 8-bit and 16-bit encodings by multiplying or
-A.1/61 Raster.Icc.Encoding.decode
+A.1/61 Raster.Icc.Encoding.most, Raster.Icc.Encoding.encode
   Although the 16-bit encoding can represent values slightly greater than
 A.1/62 Raster.Icc.Encoding.scales
   The a* and b* encoding is:

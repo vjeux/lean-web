@@ -1,4 +1,4 @@
-import Raster.Color.Icc.Element
+import Raster.Color.Icc.Many
 
 /-!
 # From one device to another by their ICC profiles (ICC.1:2022, 6, 8.10 and Annexes A, D.6 and F; ICC.1:2001-04, 0.8, 6.3 and Annex A)
@@ -122,6 +122,12 @@ def Encoding.isLab : Encoding → Bool
   | .lab | .older => true
   | .real isLab => isLab
 
+/-- The greatest number that each of the three has: L* ends at 100, which the older numbers have at FF00h already. -/
+def Encoding.most : Encoding → List Rat
+  -- [ICC.1:2022: 6.4/2; 10.10/90; ICC.1:2001-04: A.1/61]
+  | .older => [65280 / 65535, 1, 1]
+  | _ => [1, 1, 1]
+
 /-- From the numbers of a tag to X, Y and Z. Above 100 no L* is right (Table 42), and it is cut. -/
 def Encoding.decode (own : Encoding) (p : Nat) (color : List Interval) : Option Light := do
   let values := (own.scales.zip color).map fun ((scale, more), x) => ((x.mul (Real.ofRat p scale)).add (Real.ofRat p more)).round (p + 32)
@@ -135,7 +141,7 @@ def Encoding.encode (own : Encoding) (p : Nat) (color : Light) : Option (List In
   let (x, y, z) ← if own.isLab then toLab? p color else some color
   let all := (own.scales.zip [x, y, z]).map fun ((scale, more), x) => ((x.sub (Real.ofRat p more)).mul (Real.ofRat p (1 / scale))).round (p + 32)
   -- [ICC.1:2022: 6.3.4.1/4; 6.4/3, 5; 10.10/97; 10.17/40]
-  return if own matches .real _ then all else all.map (Curve.clip 0 1 p)
+  return if own matches .real _ then all else (all.zip own.most).map fun (x, most) => Curve.clip 0 most p x
 
 /-! ## What a profile does (8.10) -/
 
@@ -147,8 +153,8 @@ deriving Repr, DecidableEq
 
 /-- How a profile goes one way. -/
 inductive Way where
-  /-- By steps, with the encoding of the connection space at its end, or at its beginning. -/
-  | steps (all : List Element) (encoding : Encoding)
+  /-- By steps, and how the numbers of a connection space stand in front of them and behind them, where there is one: it is behind them on the way from a device, in front of them on the way back, and with an abstract profile on both sides (8.8). -/
+  | steps (all : List Element) (first last : Option Encoding)
   /-- By a curve for each channel, and a matrix whose columns are X, Y and Z of each (Annex F.3). -/
   | columns (curves : List Curve) (toXyz : Matrix3)
   /-- By one curve: gray is a part of white (Annex F.2). In a connection space with L* it is that part of 100. -/
@@ -160,20 +166,27 @@ namespace Profile
 /-- The bytes of a tag. -/
 def dataOf (own : Profile) (tag : Tag) : ByteArray := own.data.extract tag.offset (tag.offset + tag.size)
 
-/-- The steps of a tag with whole numbers, for this way. A table goes from a device to the connection space in `lutAToBType`, and the other way in `lutBToAType`; the two older types do both. -/
-def stepsOf? (own : Profile) (tag : Tag) (direction : Direction) : Option (List Element × Encoding) := do
+/-- The way that the steps of a tag go, by how this tag has the numbers of each of the two connection spaces. A link goes from device to device, and has none (8.6). -/
+def along (own : Profile) (direction : Direction) (encodingOf : (isLab : Bool) → Encoding) (all : List Element) : Way :=
   -- [ICC.1:2022: 6.3.4.1/6]
-  let isLab := own.header.connection = code "Lab "
+  let side (space : Nat) : Option Encoding := some (encodingOf (space = code "Lab "))
+  match direction with
+  | .backward => .steps all (side own.header.connection) none
+  -- [ICC.1:2022: 8.8/4; 10.10/80, 84; 10.11/34, 38; ICC.1:2001-04: 6.3.4.3/2; 6.5.7/21, 25; 6.5.8/21, 25]
+  | .forward => .steps all (if own.isOf "abst" then side own.header.space else none) (if own.isOf "link" then none else side own.header.connection)
+
+/-- The steps of a tag with whole numbers, for this way. A table goes from a device to the connection space in `lutAToBType`, and the other way in `lutBToAType`; the two older types do both. -/
+def stepsOf? (own : Profile) (tag : Tag) (direction : Direction) : Option Way := do
   let data := own.dataOf tag
   let type := characters (own.typeOf tag)
   -- [ICC.1:2022: 6.3.4.2/20; 10.10/81, 82, 85; 10.11/35, 36, 39; ICC.1:2001-04: 6.5.7/22, 23; 6.5.8/22, 23, 26]
-  let side : Encoding := if !isLab then .xyz else if type = "mft2" then .older else .lab
+  let encodingOf (isLab : Bool) : Encoding := if !isLab then .xyz else if type = "mft2" then .older else .lab
   -- The matrix of the older types is for X, Y and Z that go in, which a device can have too.
   let isXyz := (if direction = .forward then own.header.space else own.header.connection) = code "XYZ "
   -- [ICC.1:2022: 9.2.1/5; 9.2.2/6; 9.2.3/5; 9.2.6/5; 9.2.7/5; 9.2.8/6; 10.12.1/36; ICC.1:2001-04: 6.3.1.3/4; 6.3.3.2/4; 6.3.4.1/10; 6.3.4.2/9; 6.3.4.3/9; 6.4.1/3; 6.4.2/3; 6.4.3/2; 6.4.6/3; 6.4.7/3; 6.4.8/3]
   let all ← if type = "mAB " || type = "mBA " then Element.newer? data (direction = .forward) else Element.older? data isXyz
   -- [ICC.1:2022: 10.10/83; 10.11/37; ICC.1:2001-04: 6.5.7/24; 6.5.8/24]
-  return (all, side)
+  return own.along direction encodingOf all
 
 def curve? (own : Profile) (name : String) : Option Curve := (own.tag? name).bind fun tag => (Curve.read? (own.dataOf tag) 0).map (·.1)
 
@@ -194,8 +207,9 @@ def way? (own : Profile) (direction : Direction) (intent : Intent) : Option Way 
   let isLab := own.header.connection = code "Lab "
   -- [ICC.1:2022: 8.6/10; 8.10.3/1; 9.1/21, 22; ICC.1:2001-04: 6.3/20; 6.3.4.1/8]
   let single := own.isOf "link" || own.isOf "abst"
-  let real? (name : String) : Option Way := (own.tag? name).bind fun tag => (Element.many? (own.dataOf tag)).map (.steps · (.real isLab))
-  let whole? (name : String) : Option Way := (own.tag? name).bind fun tag => (own.stepsOf? tag direction).map fun (all, encoding) => .steps all encoding
+  -- [ICC.1:2022: 9.1/26]
+  let real? (name : String) : Option Way := (own.tag? name).bind fun tag => (processElements (own.dataOf tag)).value?.map (own.along direction .real)
+  let whole? (name : String) : Option Way := (own.tag? name).bind fun tag => own.stepsOf? tag direction
   -- [ICC.1:2022: 8.6/18; 8.8/6; 8.10.1/2; 8.10.2/1, 2; 8.10.3/2; 9.2.9/4, 5; 9.2.10/4, 5; 9.2.11/4, 5; 9.2.12/4, 5; 9.2.25/4, 5; 9.2.26/4, 5; 9.2.27/4, 5; 9.2.28/4, 5]
   (real? (direct ++ if single then "0" else intent.direct)).or <|
   -- [ICC.1:2022: 8.2/11; 8.3.2/4; 8.3.3/9; 8.3.4/4; 8.4.2/5; 8.4.3/9; 8.4.4/4; 8.5.3/4; 8.7/10; 8.10.2/3; 9.1/18 to 20; 9.2.2/5; 9.2.3/4; 9.2.7/4; 9.2.8/5; ICC.1:2001-04: 6.3/19; 6.3.1.1/11; 6.3.1.2/26; 6.3.1.3/8; 6.3.2.1/11; 6.3.2.2/23; 6.3.3.1/11; 6.3.3.2/5, 6, 8; 6.3.4.2/14]
@@ -207,10 +221,11 @@ def way? (own : Profile) (direction : Direction) (intent : Intent) : Option Way 
   -- [ICC.1:2022: 8.10.2/5]
   else own.columns?
 
-/-- X, Y and Z under D50 for the numbers of a device, 1 for the largest one. -/
+/-- X, Y and Z under D50 for the numbers of a device, 1 for the largest one. None for an abstract profile and a link, which have no device on one side of a connection space. -/
 def connected? (own : Profile) (p : Nat) (intent : Intent) (color : List Interval) : Option Light := do
   match ← own.way? .forward intent with
-  | .steps all encoding => encoding.decode p (← Element.runAll p all color)
+  | .steps all none (some last) => last.decode p (← Element.runAll p all color)
+  | .steps .. => none
   | .columns curves matrix =>
     guard (color.length = 3)
     -- [ICC.1:2022: F.3/2, 4; ICC.1:2001-04: 6.3.1.2/7 to 9; 6.3.2.2/6 to 8]
@@ -229,7 +244,8 @@ def connected? (own : Profile) (p : Nat) (intent : Intent) (color : List Interva
 /-- And the other way (Annex F.2, F.3): what is no color of the device is cut, each channel by itself. -/
 def device? (own : Profile) (p : Nat) (intent : Intent) (color : Light) : Option (List Interval) := do
   match ← own.way? .backward intent with
-  | .steps all encoding => Element.runAll p all (← encoding.encode p color)
+  | .steps all (some first) none => Element.runAll p all (← first.encode p color)
+  | .steps .. => none
   | .columns curves matrix =>
     -- [ICC.1:2022: F.3/10, 11; ICC.1:2001-04: 6.3.1.2/15, 16; 6.3.2.2/14, 15]
     let (r, g, b) := Coding.times p (← matrix.inverse?) color
@@ -246,7 +262,7 @@ def mediaWhite (own : Profile) : Rat × Rat × Rat := (own.point? "wtpt").getD w
 /-- Whether an intent has a transform of its own in this profile, so that the white of the medium isn't looked at (6.2.3). -/
 def isDirect (own : Profile) (direction : Direction) : Bool :=
   match own.way? direction .absolute with
-  | some (.steps _ (.real _)) => (own.tag? (if direction = .forward then "D2B3" else "B2D3")).isSome
+  | some (.steps _ (some (.real _)) _) | some (.steps _ _ (some (.real _))) => (own.tag? (if direction = .forward then "D2B3" else "B2D3")).isSome
   -- [ICC.1:2022: 6.2.3/4; 9.1/36]
   | _ => false
 
@@ -293,7 +309,13 @@ def convert? (from_ to : Profile) (intent : Intent) (color : List Rat) (digits :
 def Profile.linked? (own : Profile) (color : List Rat) (digits : Nat := 48) : Option (List Interval) := do
   guard (own.isOf "link")
   -- [ICC.1:2022: 8.6/8; ICC.1:2001-04: 6.3.4.1/13]
-  let .steps all _ ← own.way? .forward .perceptual | none
+  let .steps all none none ← own.way? .forward .perceptual | none
   Element.runAll digits all (color.map (Real.ofRat digits))
+
+/-- What an abstract profile makes of X, Y and Z under D50 (8.8): another color of the connection space. -/
+def Profile.changed? (own : Profile) (p : Nat) (color : Light) : Option Light := do
+  let .steps all (some first) (some last) ← own.way? .forward .perceptual | none
+  -- [ICC.1:2022: 8.8/4; ICC.1:2001-04: 6.3.4.3/2]
+  last.decode p (← Element.runAll p all (← first.encode p color))
 
 end Raster.Icc

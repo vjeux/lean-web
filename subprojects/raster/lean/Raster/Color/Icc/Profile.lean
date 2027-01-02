@@ -29,8 +29,43 @@ def fixed (data : ByteArray) (i : Nat) : Rat :=
 /-- `u8Fixed8Number` (4.9; version 2, 5.3.5). [ICC.1:2001-04: 5.3.5/1, 2] -/
 def smallFixed (data : ByteArray) (i : Nat) : Rat := (bigEndian data i 2 : Rat) / 256
 
-/-- `float32Number` (4.3); none for an infinity and for what is no number. -/
-def real? (data : ByteArray) (i : Nat) : Option Rat := (Real.binary32.ofBits (bigEndian data i 4)).map (·.toRat)
+/-- Whether 32 bits are a `float32Number`: a number of IEEE 754 that is 0 or normalized, and no infinity (4.3). [ICC.1:2022: 4.3/1] -/
+def isReal (bits : Nat) : Bool :=
+  let (e, fraction) := (bits / 2 ^ 23 % 2 ^ 8, bits % 2 ^ 23)
+  e ≠ 255 && (e ≠ 0 || fraction = 0)
+
+/-- `float32Number` (4.3); none where the bits are none. -/
+def real? (data : ByteArray) (i : Nat) : Option Rat :=
+  let bits := bigEndian data i 4
+  if isReal bits then (Real.binary32.ofBits bits).map (·.toRat) else none
+
+/-- So many `float32Number`s, one behind the other. -/
+def reals? (data : ByteArray) (i count : Nat) : Option (List Rat) := do
+  guard (i + 4 * count ≤ data.size)
+  (List.range count).mapM fun k => real? data (i + 4 * k)
+
+/-- `positionNumber` (4.4): where something begins, and how many bytes it has. [ICC.1:2022: 4.4/4] -/
+def position (data : ByteArray) (i : Nat) : Nat × Nat := (bigEndian data i 4, bigEndian data (i + 4) 4)
+
+/-- Whether so many bytes are 0. What is behind the end counts as such. -/
+def isZero (data : ByteArray) (i count : Nat) : Bool := (List.range count).all fun k => data[i + k]?.all (· = 0)
+
+/-! ### What is read, and whether it keeps to the text
+
+Some of what a text asks for decides whether there is anything to read, and the rest only whether whoever wrote it has kept to the text: bytes that have to be 0, and places that are only said twice. Whoever shows a picture goes by the first alone.
+So a reader says both, and is written once. -/
+
+/-- Something that is read, if it can be, and whether it has kept to all that was asked on the way. -/
+abbrev Reading (α : Type) := StateT Bool Option α
+
+/-- What has to be so, and without which it can be read all the same. -/
+def keep (isSo : Bool) : Reading Unit := modify (· && isSo)
+
+/-- What was read. -/
+def Reading.value? {α : Type} (own : Reading α) : Option α := (own.run true).map (·.1)
+
+/-- Whether it could be read and keeps to everything. -/
+def Reading.isRight {α : Type} (own : Reading α) : Bool := (own.run true).any (·.2)
 
 /-- `XYZNumber` (4.14; version 2, 5.3.10). [ICC.1:2022: 4.14/1; 6.3.4.2/3; ICC.1:2001-04: 5.3.10/1] -/
 def point (data : ByteArray) (i : Nat) : Rat × Rat × Rat := (fixed data i, fixed data (i + 4), fixed data (i + 8))
@@ -159,8 +194,8 @@ def read? (data : ByteArray) : Option Profile := do
 /-- The tag of a name, the first one if there are more. -/
 def tag? (own : Profile) (name : String) : Option Tag := own.tags.find? (·.signature = code name)
 
-/-- The type that a tag says in its first four bytes (10.1; version 2, 6.5). [ICC.1:2022: 9.1/2; 10.1/1; ICC.1:2001-04: 6.5/6] -/
-def typeOf (own : Profile) (tag : Tag) : Nat := bigEndian own.data tag.offset 4
+/-- The type that a tag says in its first four bytes (10.1; version 2, 6.5), and 0 where it has fewer. [ICC.1:2022: 9.1/2; 10.1/1; ICC.1:2001-04: 6.5/6] -/
+def typeOf (own : Profile) (tag : Tag) : Nat := if 4 ≤ tag.size then bigEndian own.data tag.offset 4 else 0
 
 /-- The data of a tag, if it has this type and as many bytes at least. -/
 def found? (own : Profile) (name type : String) (least : Nat) : Option Tag := (own.tag? name).filter fun tag => least ≤ tag.size && own.typeOf tag = code type

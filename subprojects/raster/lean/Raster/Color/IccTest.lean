@@ -95,6 +95,9 @@ def profiles_are_read_whole : Bool :=
 /-- spec 065 FR14: every rule that the header, the table and the tags of a profile break is named, and a right one breaks none. -/
 def problems_are_named : Bool :=
   let problems (said : Said) (tags : List (String × ByteArray)) := ((read said tags).map (·.problems)).getD [.size]
+  -- A tag with a table, of which only the name counts here.
+  let any : ByteArray := typed "mAB " []
+  let missing (said : Said) (tags : List String) : List Profile.Problem := (problems said (common ++ tags.map (·, any))).filter (· matches .missing _)
   let after (i : Nat) (own : ByteArray) := ((Profile.read? (changed (made {} display) i own)).map (·.problems)).getD [.size]
   let row (k field : Nat) : Nat := 132 + 12 * k + 4 * field
   let withOut (name : String) := problems {} (display.filter (·.1 != name))
@@ -115,7 +118,11 @@ def problems_are_named : Bool :=
   problems { class_ := "prtr", space := "GRAY" } common = [.missing "kTRC"] && problems { class_ := "scnr", space := "GRAY" } common = [.missing "kTRC"] && problems { space := "GRAY" } common = [.missing "kTRC"] &&
   problems { connection := "Lab " } common = [.missing "A2B0", .missing "B2A0"] && problems { class_ := "scnr", connection := "Lab " } common = [.missing "A2B0"] &&
   problems { class_ := "link", space := "3CLR", connection := "7CLR" } [] = ["desc", "cprt", "pseq", "A2B0", "clrt", "clot"].map .missing && problems { class_ := "link", connection := "CMYK" } [] = ["desc", "cprt", "pseq", "A2B0"].map .missing &&
-  problems { class_ := "spac" } common = [.missing "B2A0", .missing "A2B0"] && problems { class_ := "abst" } common = [.missing "A2B0"] && problems { class_ := "nmcl" } common = [.missing "ncl2"] &&
+  problems { class_ := "spac" } common = [.missing "B2A0", .missing "A2B0"] && problems { class_ := "abst", space := "Lab " } common = [.missing "A2B0"] && problems { class_ := "abst" } common = [.space, .missing "A2B0"] &&
+  problems { class_ := "nmcl" } common = [.missing "ncl2"] &&
+  -- Of its kinds the one counts of which it has something, and a class with one channel can have tables in the place of the curve.
+  problems { class_ := "scnr", space := "4CLR" } display = [.missing "A2B0"] && missing { space := "2CLR" } ["A2B0"] = [.missing "B2A0"] && missing { class_ := "scnr", space := "GRAY" } ["A2B0"] = [] &&
+  missing { class_ := "prtr", space := "GRAY" } ["A2B1"] = ["A2B0", "A2B2", "B2A0", "B2A1", "B2A2", "gamt"].map .missing && missing {} ["rXYZ", "A2B0", "B2A0"] = [] && missing {} ["rXYZ", "A2B0"] = ["gXYZ", "bXYZ", "rTRC", "gTRC", "bTRC"].map .missing &&
   -- Version 2 has other types and other tags, and no rule on gaps.
   problems { version := 0x02400000 } display = [.type "desc", .type "cprt"] && problems { version := 0x02100000, platform := "TGNT" } [] = ["desc", "rXYZ", "gXYZ", "bXYZ", "rTRC", "gTRC", "bTRC", "wtpt", "cprt"].map .missing &&
   problems { version := 0x02100000, class_ := "prtr", space := "CMYK", connection := "Lab " } [] = ["desc", "A2B0", "B2A0", "gamt", "A2B1", "B2A1", "A2B2", "B2A2", "wtpt", "cprt"].map .missing &&
@@ -256,7 +263,8 @@ def many (ins outs : Nat) (all : List ByteArray) : ByteArray :=
 
 /-- spec 065 FR14: `multiProcessElementsType` has curves of several pieces, matrices and tables in any order, and nothing of it is cut but what goes into a table (10.16). With a kind that nobody knows it isn't used. -/
 def elements_come_in_any_order : Bool :=
-  let run (ins outs : Nat) (all : List ByteArray) := isSteps (Element.many? (many ins outs all))
+  let read? (own : ByteArray) : Option (List Element) := (processElements own).value?
+  let run (ins outs : Nat) (all : List ByteArray) := isSteps (read? (many ins outs all))
   let only (own : ByteArray) (x y : Rat) : Bool := run 1 1 [set [own]] [x] [y]
   let line := formula 0 [1, 1, 0, 0]
   -- Below 0 a line, from there to 1 values at 1/4, 2/4, 3/4 and 1, and above it another formula.
@@ -264,14 +272,48 @@ def elements_come_in_any_order : Bool :=
   only (pieces [] [formula 0 [2, 3, 1, -1]]) (-1) 3 && only (pieces [] [formula 1 [2, 3, 99, 1, 5]]) 1 11 && only (pieces [] [formula 2 [2, 4, 1, 1 / 2, 1]]) 1 17 &&
   only three (-1) (-3 / 2) && only three 0 (1 / 2) && only three (1 / 8) (3 / 4) && only three (1 / 4) 1 && only three (5 / 8) (5 / 2) && only three 1 3 && only three 2 6 &&
   only (pieces [1 / 2] [line, formula 0 [1, 0, 0, 7]]) (1 / 2) (1 / 2) && only (pieces [1 / 2] [line, formula 0 [1, 0, 0, 7]]) (3 / 4) 7 &&
-  only (pieces [0, 0, 1] [line, samples [9], samples [5], line]) (1 / 2) (5 / 2) &&
+  -- Of two break-points at one place the samples behind them begin at the last one of those between them.
+  only (pieces [0, 0, 1] [line, samples [9], samples [5], line]) (1 / 2) 7 &&
   run 2 3 [element "matf" 2 3 ([1, 2, 3, 4, 5, 6, 10, 20, 30].map float)] [1, -1] [9, 19, 29] && run 2 1 [element "clut" 2 1 ([u8 2, u8 3, zeros 14] ++ [0, 10, 20, 100, 110, 120].map float)] [1 / 2, 3 / 4] [65] &&
   run 2 1 [element "clut" 2 1 ([u8 2, u8 3, zeros 14] ++ [0, 10, 20, 100, 110, 120].map float)] [7, -1] [100] &&
   run 1 2 [element "bACS" 1 1 [u32 0], element "matf" 1 2 ([2, 3, 0, 0].map float), element "eACS" 2 2 [u32 0], set [pieces [] [formula 0 [1, 1, 0, 1]], pieces [] [line]]] [1 / 2] [2, 3 / 2] &&
   [many 1 1 [element "abcd" 1 1 [u32 0]], many 2 1 [element "matf" 1 1 ([1, 0].map float)], many 1 2 [element "matf" 1 1 ([1, 0].map float)], many 1 1 [element "matf" 1 2 ([1, 1, 0, 0].map float), element "matf" 1 1 ([1, 0].map float)],
-    many 1 1 [], many 1 1 [set [pieces [] [samples [1]]]], many 1 1 [set [pieces [1, 0] [line, line, line]]], many 1 1 [element "clut" 1 1 ([u8 1, zeros 15] ++ [float 0])], many 1 1 [element "matf" 1 1 [float 1, u32 0x7F800000]]].all fun own => (Element.many? own).isNone
+    many 1 1 [], many 1 1 [set [pieces [] [samples [1]]]], many 1 1 [set [pieces [1, 0] [line, line, line]]], many 1 1 [element "clut" 1 1 ([u8 1, zeros 15] ++ [float 0])], many 1 1 [element "matf" 1 1 [float 1, u32 0x7F800000]]].all fun own => (read? own).isNone
 
 #guard elements_come_in_any_order
+
+/-- spec 065 FR14: some of what the text asks for makes a tag wrong, and it can be read all the same: bytes that have to be 0, sizes, and the first place. Where the rest is broken, nothing is read (10.16). -/
+def wrong_elements_are_read_all_the_same : Bool :=
+  let of (own : ByteArray) : Bool × Bool := ((processElements own).value?.isSome, (processElements own).isRight)
+  let line := formula 0 [1, 1, 0, 0]
+  let matrix := element "matf" 1 1 ([1, 0].map float)
+  let own := many 1 1 [matrix]
+  let curve := many 1 1 [set [pieces [] [line]]]
+  let middle := many 1 1 [set [pieces [0, 1] [line, samples [1], line]]]
+  let colors := many 1 1 [element "clut" 1 1 ([u8 2, zeros 15] ++ [0, 1].map float)]
+  [own, curve, middle, colors, many 1 1 [matrix, element "bACS" 1 1 [u32 7]]].all (of · = (true, true)) &&
+  -- The reserved bytes of the element, of a set of curves, of a curve, its segment and its samples, and what a table has for channels that are not there.
+  [changed own 28 (u32 1), changed curve 28 (u32 1), changed curve 48 (u32 1), changed curve 54 (u16 1), changed curve 60 (u32 1), changed curve 66 (u16 1), changed middle 96 (u32 1), changed colors 37 (u8 2)].all (of · = (true, false)) &&
+  -- A size that is not that of what stands there, for the element and for a curve.
+  [many 1 1 [matrix ++ u32 0], changed curve 40 (u32 32), many 1 1 [element "bACS" 1 1 [u32 7, u32 0], matrix]].all (of · = (true, false)) &&
+  -- A place behind the first one that is free, and one that is no multiple of 4.
+  of (changed (changed (many 1 1 [zeros 4 ++ matrix]) 16 (u32 28)) 20 (u32 20)) = (true, false) && of (changed (many 1 1 [matrix, zeros 2 ++ matrix]) 24 (u32 54)) = (true, false) &&
+  -- What cannot be read: a place outside, and a kind that the text does not have.
+  [changed own 16 (u32 28), changed own 24 "matg".toUTF8, changed curve 56 "parg".toUTF8, changed curve 64 (u16 3)].all (of · = (false, false))
+
+#guard wrong_elements_are_read_all_the_same
+
+/-- spec 065 FR14: an interval that goes over break-points has the values of all segments that it touches, and with two break-points at one place the samples behind them begin at what the last of those segments says (10.16.2.2). -/
+def curves_go_from_segment_to_segment : Bool :=
+  let samples (values : List Rat) : Piece := .sampled { data := join (values.map float), start := 0, width := 4, count := values.length }
+  let curve : Pieces := { breaks := [0, 0, 1], pieces := [.power 1 1 0 0, samples [3 / 4], samples [1 / 4, 1], .power 1 1 0 0] }
+  let at_ (low high : Rat) : Option Interval := curve.at_ 60 ⟨(Real.ofRat 60 low).low, (Real.ofRat 60 high).high⟩
+  let holds (own : Option Interval) (low high : Rat) : Bool := own.any fun own => near ⟨own.low, own.low⟩ low && near ⟨own.high, own.high⟩ high
+  holds (at_ (1 / 4) (1 / 4)) (1 / 2) (1 / 2) && holds (at_ 1 1) 1 1 && holds (at_ 0 0) 0 0 && holds (at_ 2 2) 2 2 &&
+  -- From before the one place to behind the other: from -1 to 2, and between the samples down to 1/4.
+  holds (at_ (-1) 2) (-1) 2 && holds (at_ (1 / 4) (3 / 4)) (1 / 4) (5 / 8) && holds (at_ (1 / 2) 2) (1 / 4) 2
+
+#guard curves_go_from_segment_to_segment
 
 /-! ## The connection space -/
 
@@ -305,12 +347,19 @@ def intents_choose_their_tags : Bool :=
   let tables := [("A2B0", flat 0 3277 0), ("A2B1", flat 0 6554 0), ("A2B2", flat 0 9830 0)]
   let all := curve :: tables
   let reals := [("D2B0", direct (1 / 20)), ("D2B1", direct (1 / 40)), ("D2B2", direct (1 / 50)), ("D2B3", direct (1 / 80))]
+  -- A profile that changes the connection space, and has one tag for that whatever the intent is.
+  let all3 (k : Nat) : List Nat := (List.range 8).flatMap fun _ => [0, k, 0]
+  let whole (k : Nat) : ByteArray := lut16 3 3 2 one (List.replicate 3 [0, 65535]) (all3 k) (List.replicate 3 [0, 65535])
+  let fixed (y : Rat) : ByteArray := many 3 3 [element "matf" 3 3 ([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, y, 0].map float)]
+  let isChange (tags : List (String × ByteArray)) (wanted : Rat) : Bool :=
+    ((read { class_ := "abst", space := "XYZ " } tags).bind fun own => own.changed? 60 (Real.ofRat 60 (1 / 2), Real.ofRat 60 (1 / 3), Real.ofRat 60 (1 / 4))).any fun color => near color.2.1 wanted (1 / 10000)
   isWay gray [curve] .perceptual (1 / 2) && isWay gray [curve] .absolute (1 / 2) &&
   isWay gray all .perceptual (1 / 10) && isWay gray all .relative (1 / 5) && isWay gray all .absolute (1 / 5) && isWay gray all .saturation (3 / 10) &&
   isWay gray (all.take 2) .relative (1 / 10) && isWay gray (all.take 2) .saturation (1 / 10) && isWay gray [curve, ("A2B1", flat 0 6554 0)] .perceptual (1 / 2) &&
   isWay gray (all ++ reals) .perceptual (1 / 20) && isWay gray (all ++ reals) .relative (1 / 40) && isWay gray (all ++ reals) .saturation (1 / 50) && isWay gray (all ++ reals) .absolute (1 / 80) &&
   isWay gray (all ++ reals.take 1) .relative (1 / 5) && isWay gray (("D2B0", many 1 3 [element "abcd" 1 3 []]) :: all) .perceptual (1 / 10) &&
-  isWay { gray with class_ := "abst" } (("A2B0", flat 0 3277 0) :: reals.take 2) .saturation (1 / 20) && isWay { gray with class_ := "abst" } tables .relative (1 / 10) && (way { gray with class_ := "abst" } [curve] .relative).isNone &&
+  isChange [("A2B0", whole 3277), ("D2B0", fixed (1 / 20)), ("D2B1", fixed (1 / 40))] (1 / 20) && isChange [("A2B0", whole 3277), ("A2B1", whole 6554)] (1 / 10) && !isChange [("A2B1", whole 3277)] (1 / 10) &&
+  (way { gray with class_ := "abst" } tables .relative).isNone && ((read gray all).bind fun own => own.changed? 60 (.point 0, .point 0, .point 0)).isNone &&
   (way { gray with connection := "Lab " } [curve] .relative).any (fun own => allNear own [white.1 * (18419 / 100000), 18419 / 100000, white.2.2 * (18419 / 100000)] (1 / 10000)) &&
   (way {} display .relative).isNone && ((read {} display).bind fun own => own.way? .backward .relative).isSome && ((read { connection := "Lab " } display).bind fun own => own.way? .forward .relative).isNone &&
   [0, 1, 2, 3, 4].map Intent.ofNumber? = [some .perceptual, some .relative, some .saturation, some .absolute, none]
@@ -357,15 +406,20 @@ def other_tags_are_read : Bool :=
   let own := read {} (display ++ [("chad", adapted), ("cicp", typed "cicp" [u8 9, u8 16, u8 0, u8 1])])
   let named := read { class_ := "nmcl", connection := "Lab " } (common ++ [("ncl2", inks)])
   let sum (data : ByteArray) : ByteArray := ⟨(Array.range 16).map fun k => (data.toList.zipIdx.foldl (fun n ((b, i) : UInt8 × Nat) => if i % 16 = k then n + b.toNat else n) 0).toUInt8⟩
+  -- A list of colors that says more than it has, and one whose first name goes on without an end.
+  let list (own : ByteArray) := (read { class_ := "nmcl", connection := "Lab " } (common ++ [("ncl2", own)])).map fun own => (own.named?.isSome, own.problems)
   let with_ (behind : ByteArray) (flags intent : Nat) := read { behind, flags, intent } display
   own.map (·.problems) = some [] && own.bind (·.codePoints?) = some (9, 16, 0, 1) && (read {} display).bind (·.codePoints?) = none &&
   (own.bind (·.measuredWhite?)).any (fun (x, y, z) => allNear (given_ [x, y, z]) [9505 / 10000, 1, 1089 / 1000] (1 / 1000)) && ((read {} display).bind (·.adaptation?)).isNone &&
   (read {} (display ++ [("chad", typed "sf32" ((List.replicate 9 (1 / 2)).map s15))])).map (·.problems) = some [.contents "chad"] && (read { class_ := "prtr", space := "GRAY" } (common ++ [("kTRC", gamma 1), ("cicp", typed "cicp" [u8 1, u8 1, u8 0, u8 1])])).map (·.problems) = some [.contents "cicp"] &&
   (read {} (display ++ [("cicp", typed "cicp" [u8 1, u8 1, u8 1, u8 1])])).map (·.problems) = some [.contents "cicp"] &&
+  list (changed inks 12 (u32 3)) = some (false, [.contents "ncl2"]) && list (inks ++ u16 0) = some (true, [.contents "ncl2"]) && list (changed inks 84 (join (List.replicate 32 (u8 65)))) = some (true, [.contents "ncl2"]) &&
+  list (changed inks 20 (u8 201)) = some (true, [.contents "ncl2"]) &&
   (named.bind (·.named?)).map (·.map fun one => (one.name, one.device)) = some [("ICC red C", [1, 0, 1 / 5]), ("ICC blue C", [0, 0, 1])] && named.map (·.problems) = some [] &&
   ((named.bind fun own => (own.named?.bind (·[1]?)).bind (own.placeOf? · 60)).any fun own => allNear (light own) [white.1, 1, white.2.2] (1 / 100000)) &&
   ((with_ (zeros 44) 0 0).bind (·.number?)) = none && ((with_ (zeros 44) 0 0).bind fun own => (with_ (sum own.data ++ zeros 28) 3 2).map fun given => given.number? = some (sum given.hashed) && given.hashed = own.data) = some true &&
-  ((with_ (u8 1 ++ zeros 43) 0 0).map fun own => own.number? = some (u8 1 ++ zeros 15) && own.number? ≠ some (sum own.hashed)) = some true
+  ((with_ (u8 1 ++ zeros 43) 0 0).map fun own => own.number? = some (u8 1 ++ zeros 15) && own.problems (some sum) = [.number] && own.problems = []) = some true &&
+  ((with_ (zeros 44) 0 0).bind fun own => (with_ (sum own.data ++ zeros 28) 3 2).map fun given => given.problems (some sum) = [] && own.problems (some sum) = []) = some true
 
 #guard other_tags_are_read
 

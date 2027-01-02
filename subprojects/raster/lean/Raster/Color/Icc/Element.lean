@@ -1,10 +1,10 @@
-import Raster.Color.Icc.Curve
+import Raster.Color.Icc.Pieces
 
 /-!
-# The steps of a transform in an ICC profile (ICC.1:2022, 10.10 to 10.13 and 10.16; ICC.1:2001-04, 6.5.7 and 6.5.8)
+# The steps of a transform in an ICC profile (ICC.1:2022, 10.10 to 10.13; ICC.1:2001-04, 6.5.7 and 6.5.8)
 
 A tag with tables has up to five steps: curves, a matrix, and a table of several dimensions with values for some colors, between which whoever reads interpolates. `lut8Type` and `lut16Type` have them in one order,
-`lutAToBType` and `lutBToAType` in two others, and `multiProcessElementsType` in any order and with numbers that are not between 0 and 1.
+`lutAToBType` and `lutBToAType` in two others, and `multiProcessElementsType` in any order and with numbers that are not between 0 and 1 (`Raster.Color.Icc.Many`).
 
 Values between those of a table are found along one axis after the other, each time on a line (`Element.run`): the texts speak of linear interpolation (10.10, 10.12.3) and leave open how it goes in more than one dimension.
 -/
@@ -12,119 +12,6 @@ Values between those of a table are found along one axis after the other, each t
 namespace Raster.Icc
 
 open Real (Interval)
-
-/-! ## Curves of several pieces (10.16.2.2) -/
-
-/-- A piece of a curve: one of the three formulas of Table 60, or values at even distances up to its end. -/
-inductive Piece where
-  /-- `(a * x + b) ^ g + c` -/
-  | power (g a b c : Rat)
-  /-- `a * log10 (b * x ^ g + c) + d` -/
-  | logarithm (g a b c d : Rat)
-  /-- `a * b ^ (c * x + d) + e` -/
-  | exponential (a b c d e : Rat)
-  | sampled (values : Numbers)
-deriving DecidableEq
-
-/-- The pieces, and the numbers where one ends and the next one begins: one less than pieces. -/
-structure Pieces where
-  breaks : List Rat
-  pieces : List Piece
-deriving DecidableEq
-
-namespace Pieces
-
-private def reals? (data : ByteArray) (i count : Nat) : Option (List Rat) := (List.range count).mapM fun k => if i + 4 * k + 4 ≤ data.size then real? data (i + 4 * k) else none
-
-/-- A piece at some place, and where it ends (Tables 59 to 61). -/
-def piece? (data : ByteArray) (i : Nat) : Option (Piece × Nat) := do
-  guard (i + 12 ≤ data.size)
-  if bigEndian data i 4 = code "parf" then
-    match bigEndian data (i + 8) 2 with
-    -- [ICC.1:2022: 10.16.2.2/35, 38]
-    | 0 => let [g, a, b, c] ← reals? data (i + 12) 4 | none
-           return (.power g a b c, i + 28)
-    | 1 => let [g, a, b, c, d] ← reals? data (i + 12) 5 | none
-           return (.logarithm g a b c d, i + 32)
-    | 2 => let [a, b, c, d, e] ← reals? data (i + 12) 5 | none
-           return (.exponential a b c d e, i + 32)
-    | _ => none
-  else
-    guard (bigEndian data i 4 = code "samf")
-    let count := bigEndian data (i + 8) 4
-    -- [ICC.1:2022: 10.16.2.2/45]
-    guard (0 < count)
-    return (.sampled (← Numbers.read? data (i + 12) 4 count), i + 12 + 4 * count)
-
-/-- A curve at some place (Table 58). The first and the last piece go without an end, so they are formulas. -/
-def read? (data : ByteArray) (i : Nat) : Option Pieces := do
-  guard (i + 12 ≤ data.size && bigEndian data i 4 = code "curf")
-  let count := bigEndian data (i + 8) 2
-  guard (0 < count)
-  -- [ICC.1:2022: 10.16.2.2/23 to 26]
-  let breaks ← reals? data (i + 12) (count - 1)
-  -- [ICC.1:2022: 10.16.2.2/1, 20]
-  let (pieces, _) ← several (piece? data) count (i + 12 + 4 * (count - 1))
-  let isSampled (piece : Option Piece) : Bool := piece matches some (.sampled _)
-  -- [ICC.1:2022: 10.16.2.2/11, 22, 23]
-  guard (!isSampled pieces.head? && !isSampled pieces.getLast? && (breaks.zip breaks.tail).all fun (a, b) => a ≤ b)
-  return { breaks, pieces }
-
-/-- The value of a formula. -/
-def formulaAt (p : Nat) (x : Interval) : Piece → Option Interval
-  -- [ICC.1:2022: 10.16.2.2/38, 39]
-  | .power g a b c => (Curve.raised p (((Real.ofRat p a).mul x).add (Real.ofRat p b)) g).map (·.add (Real.ofRat p c))
-  | .logarithm g a b c d => do
-    let inside := ((Real.ofRat p b).mul (← Curve.raised p x g)).add (Real.ofRat p c)
-    guard (0 < inside.low)
-    return ((Real.ofRat p a).mul ((← inside.ln p).div p (← (Interval.point 10).ln p))).add (Real.ofRat p d)
-  | .exponential a b c d e => do
-    guard (0 < b)
-    return ((Real.ofRat p a).mul (← (((Real.ofRat p c).mul x).add (Real.ofRat p d)).mul (← (Real.ofRat p b).ln p) |>.exp p)).add (Real.ofRat p e)
-  | .sampled _ => none
-
-/-- The value for a number: that of the first piece that has it. Values of a table begin with what the piece before gives at its end. -/
-def at_ (own : Pieces) (p : Nat) (x : Interval) : Option Interval :=
-  let rec go (low : Option Rat) (before : Option Interval) : (pieces : List Piece) → (breaks : List Rat) → Option Interval
-    | [], _ => none
-    | piece :: pieces, breaks =>
-      let high := breaks.head?
-      -- What the piece gives for a part of its numbers.
-      let value (x : Interval) : Option Interval := match piece, low, high with
-        | .sampled values, some low, some high => do
-          -- [ICC.1:2022: 10.16.2.2/49]
-          let first ← before
-          if high ≤ low then return first
-          let at_ (x : Dyadic) : Interval :=
-            -- [ICC.1:2022: 10.16.2.2/46, 47]
-            let place := (((Interval.point x).sub (Real.ofRat p low)).mul (Real.ofRat p (values.count / (high - low)))).round (p + 32)
-            let k := min (values.count - 1) (Real.floor place.low).toNat
-            -- [ICC.1:2022: 10.16.2.2/48]
-            let begin_ : Interval := if k = 0 then first else .point (values.scaled (k - 1))
-            let part := Curve.clip 0 1 p (place.sub (.point (.ofInt k)))
-            -- [ICC.1:2022: 10.16.2.2/50]
-            begin_.add (((Interval.point (values.scaled k)).sub begin_).mul part)
-          let inside := (List.range values.count).filterMap fun k => let here := Real.ofRat p (low + ((k + 1 : Nat) : Rat) * (high - low) / values.count)
-            if x.low ≤ here.high ∧ here.low ≤ x.high then some (values.scaled k) else none
-          return (inside.foldl (fun i v => i.hull (.point v)) ((at_ x.low).hull (at_ x.high))).round (p + 32)
-        | piece, _, _ => (formulaAt p x piece).map (·.round (p + 32))
-      match high with
-      -- [ICC.1:2022: 10.16.2.2/31]
-      | none => value x
-      | some high =>
-        -- [ICC.1:2022: 10.16.2.2/28]
-        let end_ := Real.ofRat p high
-        -- [ICC.1:2022: 10.16.2.2/10, 29]
-        if x.high ≤ end_.low then value x
-        else
-          let rest := go (some high) (value end_) pieces breaks.tail
-          -- [ICC.1:2022: 10.16.2.2/30]
-          if end_.high < x.low then rest
-          else do return (← value ⟨x.low, end_.high⟩).hull (← rest)
-  -- [ICC.1:2022: 10.16.2.2/21]
-  go none none own.pieces own.breaks
-
-end Pieces
 
 /-! ## The steps -/
 
@@ -136,6 +23,8 @@ inductive Element where
   | matrix (rows : List (List Rat × Rat)) (isCut : Bool)
   /-- Values for all combinations of so many numbers of each channel, which are at even distances from 0 to 1: the last channel's change first, and for each there are as many as channels come out. -/
   | table (grid : List Nat) (outputs : Nat) (values : Numbers)
+  /-- Nothing is done to so many channels (10.16.2.5). -/
+  | through (channels : Nat)
 deriving DecidableEq
 
 namespace Element
@@ -146,6 +35,7 @@ def channels : Element → Nat × Nat
   | .pieces all => (all.length, all.length)
   | .matrix rows _ => ((rows.head?.map (·.1.length)).getD 0, rows.length)
   | .table grid outputs _ => (grid.length, outputs)
+  | .through channels => (channels, channels)
 
 /-- A table with enough values: at least two on each axis, for there is no line with one. -/
 def table? (data : ByteArray) (start width outputs : Nat) (grid : List Nat) : Option Element := do
@@ -174,15 +64,18 @@ def interpolated (p : Nat) (values : Numbers) (outputs : Nat) : (axes : List (Na
     let l := min (count - 2) (Real.floor place.high).toNat
     if k = l then cell k else List.zipWith Interval.hull (cell k) (cell l)
 
-/-- What a step makes of a color; none where one of its formulas has no value. -/
+/-- What a step makes of a color; none where one of its formulas has no value, and for a color with another number of channels than it has. -/
 def run (p : Nat) (own : Element) (color : List Interval) : Option (List Interval) := match own with
   | .curves all => if all.length = color.length then (all.zip color).mapM fun (curve, x) => (curve.at_ p x).map (·.round (p + 32)) else none
   | .pieces all => if all.length = color.length then (all.zip color).mapM fun (curve, x) => curve.at_ p x else none
+  -- [ICC.1:2022: 10.16.2.5/2]
+  | .through channels => if channels = color.length then some color else none
   | .matrix rows isCut =>
-    some <| rows.map fun (factors, more) =>
+    -- [ICC.1:2022: 10.16.2.3/1]
+    if rows.any (·.1.length ≠ color.length) then none else some <| rows.map fun (factors, more) =>
       -- [ICC.1:2022: 10.12.5/5, 6; 10.13.3/5, 6; 10.16.2.3/8, 9]
       let sum := (factors.zip color).foldl (init := Real.ofRat p more) fun sum (factor, x) => if factor = 0 then sum else sum.add ((Real.ofRat p factor).mul x)
-      -- [ICC.1:2022: 10.10/44; 10.11/47; 10.12.5/8; 10.13.3/8; 10.16.2.1/8; 10.16.2.3/10; ICC.1:2001-04: 6.5.7/31 to 35; 6.5.8/33 to 37]
+      -- [ICC.1:2022: 6.5/3; 9.1/29, 30; 10.10/44; 10.11/47; 10.12.5/8; 10.13.3/8; 10.16.1/6; 10.16.2.1/8; 10.16.2.3/10; ICC.1:2001-04: 6.5.7/31 to 35; 6.5.8/33 to 37]
       (if isCut then Curve.clip 0 1 p sum else sum).round (p + 32)
   | .table grid outputs values =>
     if grid.length ≠ color.length then none else
@@ -267,52 +160,6 @@ def newer? (tag : ByteArray) (isForward : Bool) : Option (List Element) := do
   let first ← if place 3 = 0 then some [] else table
   -- [ICC.1:2022: 10.12.1/2 to 4; 10.13.1/2 to 4]
   return if isForward then first ++ middle ++ [last] else last :: middle.reverse ++ first.reverse
-
-/-- `multiProcessElementsType` (10.16): steps in any order. None where one is of a kind that is not known, and then the tag is not used, or where the channels of one are not those of the next. [ICC.1:2022: 9.1/29] -/
-def many? (tag : ByteArray) : Option (List Element) := do
-  -- [ICC.1:2022: 9.2.9/6; 9.2.10/6; 9.2.11/6; 9.2.12/6; 9.2.25/6; 9.2.26/6; 9.2.27/6; 9.2.28/6; 10.16.1/13, 14]
-  guard (16 ≤ tag.size && bigEndian tag 0 4 = code "mpet")
-  -- [ICC.1:2022: 10.16.1/15]
-  let (inputs, outputs, count) := (bigEndian tag 8 2, bigEndian tag 10 2, bigEndian tag 12 4)
-  -- [ICC.1:2022: 10.16.1/16]
-  guard (0 < count && 16 + 8 * count ≤ tag.size)
-  let element (k : Nat) : Option (Option Element) := do
-    -- [ICC.1:2022: 4.4/4; 10.16.1/17]
-    let (start, size) := (bigEndian tag (16 + 8 * k) 4, bigEndian tag (20 + 8 * k) 4)
-    guard (12 ≤ size && start + size ≤ tag.size)
-    -- [ICC.1:2022: 10.16.1/18]
-    let own := tag.extract start (start + size)
-    let (ins, outs) := (bigEndian own 8 2, bigEndian own 10 2)
-    -- [ICC.1:2022: 10.16.1/2]
-    match characters (bigEndian own 0 4) with
-    -- [ICC.1:2022: 10.16.1/3]
-    | "cvst" =>
-      -- [ICC.1:2022: 10.16.2.2/8, 9]
-      guard (ins = outs && 12 + 8 * ins ≤ own.size)
-      -- [ICC.1:2022: 10.16.2.2/12, 13]
-      return some (.pieces (← (List.range ins).mapM fun c => Pieces.read? own (bigEndian own (12 + 8 * c) 4)))
-    -- [ICC.1:2022: 10.16.1/3]
-    | "matf" =>
-      guard (12 + 4 * outs * (ins + 1) ≤ own.size)
-      -- [ICC.1:2022: 9.1/26; 10.16.1/6; 10.16.2.3/2]
-      let number (k : Nat) : Option Rat := real? own (12 + 4 * k)
-      -- [ICC.1:2022: 6.5/3; 9.1/30; 10.16.2.3/1, 3, 4]
-      return some (.matrix (← (List.range outs).mapM fun row => do return (← (List.range ins).mapM fun c => number (ins * row + c), ← number (ins * outs + row))) false)
-    -- [ICC.1:2022: 10.16.1/3]
-    | "clut" =>
-      guard (28 ≤ own.size && ins ≤ 16)
-      -- [ICC.1:2022: 10.16.2.4/11, 12, 14]
-      return some (← table? own 28 4 outs ((List.range ins).map fun c => bigEndian own (12 + c) 1))
-    -- For later, and until then they change nothing (10.16.2.5).
-    -- [ICC.1:2022: 10.16.2.5/1 to 3, 6]
-    | "bACS" | "eACS" => guard (ins = outs); return none
-    -- [ICC.1:2022: 10.16.1/7]
-    | _ => none
-  -- [ICC.1:2022: 10.16.1/1, 5]
-  let all := (← (List.range count).mapM element).filterMap id
-  -- [ICC.1:2022: 10.16.2.1/4 to 7]
-  guard ((all.head?.map (·.channels.1)).getD inputs = inputs && (all.getLast?.map (·.channels.2)).getD outputs = outputs && (all.zip all.tail).all fun (a, b) => a.channels.2 = b.channels.1)
-  return all
 
 /-- All steps, one after the other. [ICC.1:2022: 10.16.2.1/1 to 3] -/
 def runAll (p : Nat) (all : List Element) (color : List Interval) : Option (List Interval) := all.foldlM (fun color own => own.run p color) color

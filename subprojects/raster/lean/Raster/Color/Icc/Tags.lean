@@ -1,22 +1,12 @@
 import Raster.Color.Icc.Transform
 
 /-!
-# What else an ICC profile says (ICC.1:2022, 9.2.15, 9.2.17, 9.2.37, 10.3, 10.17 and 10.22; ICC.1:2001-04, 6.4.11, 6.4.27 and 6.5.11)
+# What else an ICC profile says (ICC.1:2022, 7.2.18, 9.2.15, 9.2.17, 10.3 and 10.22; ICC.1:2001-04, 6.4.11)
 
-The numbers of ITU-T H.273 for the same color space, the matrix by which the white of a device became D50, and the colors that have names.
+The numbers of ITU-T H.273 for the same color space, the matrix by which the white of a device became D50, and the number of a profile. The colors that have names are in `Raster.Color.Icc.Named`.
 -/
 
 namespace Raster.Icc
-
-open Real (Interval)
-
-/-- A color with a name (10.17, Table 66; version 2, 6.5.11, Table 57): its name between what all names have before and behind them, where it is in the connection space, and the numbers of the device for it, if it has any. [ICC.1:2022: 3.1/94] -/
-structure Named where
-  name : String
-  /-- Three parts of the largest number. -/
-  place : List Rat
-  device : List Rat
-deriving Repr, DecidableEq
 
 namespace Profile
 
@@ -37,39 +27,22 @@ def adaptation? (own : Profile) : Option Matrix3 := (own.found? "chad" "sf32" 44
 /-- The white of the light that a device was measured under, by its own X, Y and Z: D50 with the matrix undone (Annex E.4.1, step 2). -/
 def measuredWhite? (own : Profile) : Option (Rat × Rat × Rat) := do return (← (← own.adaptation?).inverse?).apply white
 
-/-- The colors of `ncl2`. Each has 32 bytes for its name up to a zero byte, three numbers in 16 bits, and as many for the device as the tag says. -/
-def named? (own : Profile) : Option (List Named) := do
-  -- [ICC.1:2022: 10.17/15; ICC.1:2001-04: 6.5.11/12]
-  let tag ← own.found? "ncl2" "ncl2" 84
-  let data := own.dataOf tag
-  -- [ICC.1:2022: 10.17/1, 18, 19; ICC.1:2001-04: 6.5.11/1, 14, 15]
-  let (count, channels) := (bigEndian data 12 4, bigEndian data 16 4)
-  guard (84 + count * (38 + 2 * channels) ≤ data.size)
-  let text (i : Nat) : String := .ofList (((data.extract i (i + 32)).toList.takeWhile (· ≠ 0)).map fun b => Char.ofNat b.toNat)
-  -- [ICC.1:2022: 10.17/3, 28; ICC.1:2001-04: 6.5.11/3, 26]
-  let numbers (i count : Nat) : List Rat := (List.range count).map fun k => (bigEndian data (i + 2 * k) 2 : Rat) / 65535
-  return (List.range count).map fun k =>
-    -- [ICC.1:2022: 10.17/31, 32; ICC.1:2001-04: 6.5.11/29]
-    let i := 84 + k * (38 + 2 * channels)
-    -- [ICC.1:2022: 8.9/5; 9.2.37/3; 10.17/2, 6, 8, 23, 27, 29, 30; ICC.1:2001-04: 6.3.4.4/4, 9; 6.4.27/2; 6.5.11/2, 6, 8, 24, 25, 27, 28]
-    { name := text 20 ++ text i ++ text 52, place := numbers (i + 32) 3, device := numbers (i + 38) channels }
+/-! ## The number of a profile (7.2.18) -/
 
-/-- X, Y and Z of such a color. The tag has L*, a* and b* as `lut16Type` has them. -/
-def placeOf? (own : Profile) (color : Named) (digits : Nat := 48) : Option Light :=
-  -- [ICC.1:2022: 10.17/7, 24 to 26, 33, 34; ICC.1:2001-04: 6.5.11/7, 22, 23]
-  (if own.header.connection = code "Lab " then Encoding.older else .xyz).decode digits (color.place.map (Real.ofRat digits))
-
-/-- The bytes of a profile whose MD5 sum is its number (7.2.18): all of them, with zeros for the flags, the rendering intent and the number itself. -/
+/-- The bytes over which the sum goes: the profile with 0 for its flags, its rendering intent and its number. -/
 def hashed (own : Profile) : ByteArray :=
-  let zeros (data : ByteArray) (i count : Nat) : ByteArray := data.extract 0 i ++ ⟨Array.replicate count 0⟩ ++ data.extract (i + count) data.size
+  let without (data : ByteArray) (i count : Nat) : ByteArray := data.extract 0 i ++ ⟨.replicate count 0⟩ ++ data.extract (i + count) data.size
+  -- The flags, the rendering intent, and the number.
   -- [ICC.1:2022: 7.2.18/3, 5]
-  zeros (zeros (zeros own.data 44 4) 64 4) 84 16
+  [(44, 4), (64, 4), (84, 16)].foldl (fun data (i, count) => without data i count) own.data
 
-/-- The number of a profile; none when it is 0, or when its version knows of none. -/
+/-- The number of a profile. None where it is 0, for then nobody has worked it out, and in version 2, which knows nothing of it. -/
 def number? (own : Profile) : Option ByteArray :=
-  let number := own.header.behind.extract 0 16
   -- [ICC.1:2022: 7.2.18/6]
-  if own.header.major < 4 || number.toList.all (· = 0) then none else some number
+  if own.header.major ≤ 2 || isZero own.data 84 16 then none else some (own.data.extract 84 100)
+
+/-- Whether a profile has no number, or the one that it has to have. `md5` is the MD5 of RFC 1321, which comes from whoever asks: another library has it (`Crypto.Hash.md5`), and this one needs none. [ICC.1:2022: 7.2.18/1, 2] -/
+def hasItsNumber (own : Profile) (md5 : ByteArray → ByteArray) : Bool := own.number?.all (· = md5 own.hashed)
 
 end Profile
 

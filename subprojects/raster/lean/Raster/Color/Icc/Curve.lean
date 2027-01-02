@@ -22,8 +22,11 @@ deriving DecidableEq
 
 namespace Numbers
 
-/-- So many numbers, if the bytes are there. -/
-def read? (data : ByteArray) (start width count : Nat) : Option Numbers := if start + width * count ≤ data.size then some { data, start, width, count } else none
+/-- So many numbers, if the bytes are there, and where each has four of them if all are `float32Number`s (4.3). -/
+def read? (data : ByteArray) (start width count : Nat) : Option Numbers := do
+  guard (start + width * count ≤ data.size)
+  guard (width ≠ 4 || (List.range count).all fun k => isReal (bigEndian data (start + 4 * k) 4))
+  return { data, start, width, count }
 
 /-- A number as it stands there. -/
 def raw (own : Numbers) (k : Nat) : Nat := bigEndian own.data (own.start + own.width * k) own.width
@@ -31,7 +34,7 @@ def raw (own : Numbers) (k : Nat) : Nat := bigEndian own.data (own.start + own.w
 /-- What the largest one stands for 1 with. [ICC.1:2022: 10.10/32, 33, 35; 10.11/29, 30, 32; 10.12.1/18, 19; 10.13.1/18, 19; A.4/5, 6; ICC.1:2001-04: 6.5.3/10; A.2/5 to 8] -/
 def most (own : Numbers) : Nat := if own.width = 4 then 1 else 256 ^ own.width - 1
 
-/-- A number before it is divided by `most`; an infinity and what is no number, which no profile has (4.3), count as 0. -/
+/-- A number before it is divided by `most`. Those of four bytes are all numbers (`read?`). -/
 def scaled (own : Numbers) (k : Nat) : Dyadic := if own.width = 4 then ((Real.binary32.ofBits (own.raw k)).getD 0) else .ofInt (own.raw k)
 
 end Numbers

@@ -116,14 +116,14 @@
 4.2/5 Raster.Icc.Header.of, Raster.Icc.Profile.problemsOfHeader
 4.2/6 out it asks something of authors, and nothing of who reads what they make
 4.2/7 out it is about a user interface, which no program can see
-4.3/1 Raster.Icc.real?
+4.3/1 Raster.Icc.isReal, Raster.Icc.real?
 4.3/2 reader
 4.3/3 reader
 4.3/4 reader
 4.4/1 reader
 4.4/2 reader
 4.4/3 head
-4.4/4 Raster.Icc.Element.many?
+4.4/4 Raster.Icc.position
 4.5/1 out nothing that a browser or Node does reaches it
 4.5/2 head
 4.5/3 head
@@ -263,7 +263,7 @@
 6.3.4.1/3 Raster.Icc.Encoding
 6.3.4.1/4 Raster.Icc.Encoding.encode
 6.3.4.1/5 reader
-6.3.4.1/6 Raster.Icc.Profile.stepsOf?
+6.3.4.1/6 Raster.Icc.Profile.along
 6.3.4.1/7 reader
 6.3.4.1/8 reader
 6.3.4.1/9 reader
@@ -315,14 +315,14 @@
 6.3.4.3/20 Raster.Icc.blackScaled
 6.3.4.3/21 Raster.Icc.blackScaled
 6.4/1 Raster.Icc.toLab?, Raster.Icc.toXyz
-6.4/2 Raster.Icc.Encoding.encode
+6.4/2 Raster.Icc.Encoding.most, Raster.Icc.Encoding.encode
 6.4/3 Raster.Icc.Encoding.encode
 6.4/4 Raster.Icc.Encoding.encode
 6.4/5 Raster.Icc.Encoding.encode
 6.4/6 Raster.Icc.labOf
 6.5/1 reader
 6.5/2 Raster.Run.profileAnswer
-6.5/3 Raster.Icc.Element.many?
+6.5/3 Raster.Icc.Element.run
 6.5/4 reader
 7.1.1/1 Raster.Icc.Profile.read?
 7.1.1/2 reader
@@ -358,7 +358,7 @@
 7.2.3/2 out it asks something of authors, and nothing of who reads what they make
 7.2.3/3 out it asks something of authors, and nothing of who reads what they make
 7.2.3/4 out it asks something of authors, and nothing of who reads what they make
-7.2.4/1 Raster.Icc.Header.of
+7.2.4/1 Raster.Icc.Profile.problemsOfHeader
 7.2.4/2 Raster.Icc.Header.major
 7.2.4/3 Raster.Icc.Profile.problemsOfHeader
 7.2.4/4 reader
@@ -431,8 +431,8 @@
 7.2.17/1 Raster.Icc.Header.of
 7.2.17/2 out it asks something of authors, and nothing of who reads what they make
 7.2.17/3 out it asks something of authors, and nothing of who reads what they make
-7.2.18/1 Raster.Icc.Profile.hashed
-7.2.18/2 Raster.Icc.Profile.hashed
+7.2.18/1 Raster.Icc.Profile.hasItsNumber
+7.2.18/2 Raster.Icc.Profile.hasItsNumber
 7.2.18/3 Raster.Icc.Profile.hashed
 7.2.18/4 reader
 7.2.18/5 Raster.Icc.Profile.hashed
@@ -607,7 +607,7 @@
 8.8/1 Raster.Icc.Profile.required
 8.8/2 Raster.Icc.Profile.required
 8.8/3 reader
-8.8/4 Raster.Icc.Profile.way?
+8.8/4 Raster.Icc.Profile.along, Raster.Icc.Profile.changed?, Raster.Icc.Profile.problemsOfHeader
 8.8/5 out it asks something of authors, and nothing of who reads what they make
 8.8/6 Raster.Icc.Profile.way?
 8.9/1 Raster.Icc.Profile.required
@@ -661,11 +661,11 @@
 9.1/23 Raster.Icc.Profile.way?
 9.1/24 reader
 9.1/25 reader
-9.1/26 Raster.Icc.Element.many?
+9.1/26 Raster.Icc.Profile.way?
 9.1/27 reader
 9.1/28 reader
-9.1/29 Raster.Icc.Element.many?
-9.1/30 Raster.Icc.Element.many?
+9.1/29 Raster.Icc.Element.run
+9.1/30 Raster.Icc.Element.run
 9.1/31 reader
 9.1/32 Raster.Icc.Encoding
 9.1/33 reader
@@ -716,25 +716,25 @@
 9.2.9/3 Raster.Icc.Profile.way?
 9.2.9/4 Raster.Icc.Profile.way?
 9.2.9/5 Raster.Icc.Profile.way?
-9.2.9/6 Raster.Icc.Element.many?
+9.2.9/6 Raster.Icc.processElements
 9.2.10/1 Raster.Icc.Profile.names
 9.2.10/2 Raster.Icc.Profile.problemsOfTypes
 9.2.10/3 Raster.Icc.Profile.way?
 9.2.10/4 Raster.Icc.Profile.way?
 9.2.10/5 Raster.Icc.Profile.way?
-9.2.10/6 Raster.Icc.Element.many?
+9.2.10/6 Raster.Icc.processElements
 9.2.11/1 Raster.Icc.Profile.names
 9.2.11/2 Raster.Icc.Profile.problemsOfTypes
 9.2.11/3 Raster.Icc.Profile.way?
 9.2.11/4 Raster.Icc.Profile.way?
 9.2.11/5 Raster.Icc.Profile.way?
-9.2.11/6 Raster.Icc.Element.many?
+9.2.11/6 Raster.Icc.processElements
 9.2.12/1 Raster.Icc.Profile.names
 9.2.12/2 Raster.Icc.Profile.problemsOfTypes
 9.2.12/3 Raster.Icc.Profile.way?
 9.2.12/4 Raster.Icc.Profile.way?
 9.2.12/5 Raster.Icc.Profile.way?
-9.2.12/6 Raster.Icc.Element.many?
+9.2.12/6 Raster.Icc.processElements
 9.2.13/1 Raster.Icc.Profile.names
 9.2.13/2 Raster.Icc.Profile.problemsOfTypes
 9.2.13/3 reader
@@ -847,25 +847,25 @@
 9.2.25/3 Raster.Icc.Profile.way?
 9.2.25/4 Raster.Icc.Profile.way?
 9.2.25/5 Raster.Icc.Profile.way?
-9.2.25/6 Raster.Icc.Element.many?
+9.2.25/6 Raster.Icc.processElements
 9.2.26/1 Raster.Icc.Profile.names
 9.2.26/2 Raster.Icc.Profile.problemsOfTypes
 9.2.26/3 Raster.Icc.Profile.way?
 9.2.26/4 Raster.Icc.Profile.way?
 9.2.26/5 Raster.Icc.Profile.way?
-9.2.26/6 Raster.Icc.Element.many?
+9.2.26/6 Raster.Icc.processElements
 9.2.27/1 Raster.Icc.Profile.names
 9.2.27/2 Raster.Icc.Profile.problemsOfTypes
 9.2.27/3 Raster.Icc.Profile.way?
 9.2.27/4 Raster.Icc.Profile.way?
 9.2.27/5 Raster.Icc.Profile.way?
-9.2.27/6 Raster.Icc.Element.many?
+9.2.27/6 Raster.Icc.processElements
 9.2.28/1 Raster.Icc.Profile.names
 9.2.28/2 Raster.Icc.Profile.problemsOfTypes
 9.2.28/3 Raster.Icc.Profile.way?
 9.2.28/4 Raster.Icc.Profile.way?
 9.2.28/5 Raster.Icc.Profile.way?
-9.2.28/6 Raster.Icc.Element.many?
+9.2.28/6 Raster.Icc.processElements
 9.2.29/1 Raster.Icc.Profile.names
 9.2.29/2 Raster.Icc.Profile.problemsOfTypes
 9.2.29/3 reader
@@ -1117,17 +1117,17 @@
 10.10/77 Raster.Icc.channels?
 10.10/78 Raster.Icc.channels?
 10.10/79 Raster.Icc.channels?
-10.10/80 Raster.Icc.Profile.stepsOf?
+10.10/80 Raster.Icc.Profile.along
 10.10/81 Raster.Icc.Profile.stepsOf?
 10.10/82 Raster.Icc.Profile.stepsOf?
 10.10/83 Raster.Icc.Profile.stepsOf?
-10.10/84 Raster.Icc.Profile.stepsOf?
+10.10/84 Raster.Icc.Profile.along
 10.10/85 Raster.Icc.Profile.stepsOf?
 10.10/86 reader
 10.10/87 reader
 10.10/88 head
 10.10/89 Raster.Icc.Encoding.scales
-10.10/90 Raster.Icc.Encoding.decode
+10.10/90 Raster.Icc.Encoding.most, Raster.Icc.Encoding.encode
 10.10/91 head
 10.10/92 Raster.Icc.Encoding.scales
 10.10/93 Raster.Icc.Encoding.scales
@@ -1170,11 +1170,11 @@
 10.11/31 out it asks something of authors, and nothing of who reads what they make
 10.11/32 Raster.Icc.Numbers.most
 10.11/33 reader
-10.11/34 Raster.Icc.Profile.stepsOf?
+10.11/34 Raster.Icc.Profile.along
 10.11/35 Raster.Icc.Profile.stepsOf?
 10.11/36 Raster.Icc.Profile.stepsOf?
 10.11/37 Raster.Icc.Profile.stepsOf?
-10.11/38 Raster.Icc.Profile.stepsOf?
+10.11/38 Raster.Icc.Profile.along
 10.11/39 Raster.Icc.Profile.stepsOf?
 10.11/40 out it asks something of authors, and nothing of who reads what they make
 10.11/41 Raster.Icc.Element.older?
@@ -1322,7 +1322,7 @@
 10.13.1/32 Raster.Icc.Element.newer?
 10.13.1/33 Raster.Icc.Element.newer?
 10.13.1/34 Raster.Icc.Element.newer?
-10.13.1/35 Raster.Icc.Profile.stepsOf?
+10.13.1/35 Raster.Icc.Profile.problemsOfContents
 10.13.2/1 Raster.Icc.Element.newer?
 10.13.2/2 Raster.Icc.Element.newer?
 10.13.2/3 Raster.Icc.Element.newer?
@@ -1369,160 +1369,160 @@
 10.13.6/4 Raster.Icc.Element.newer?
 10.13.6/5 Raster.Icc.Element.newer?
 10.13.6/6 Raster.Icc.Element.newer?
-10.16.1/1 Raster.Icc.Element.many?
-10.16.1/2 Raster.Icc.Element.many?
-10.16.1/3 Raster.Icc.Element.many?
+10.16.1/1 Raster.Icc.processElements
+10.16.1/2 Raster.Icc.element
+10.16.1/3 Raster.Icc.element
 10.16.1/4 reader
-10.16.1/5 Raster.Icc.Element.many?
-10.16.1/6 Raster.Icc.Element.many?
-10.16.1/7 Raster.Icc.Element.many?
-10.16.1/8 Raster.Icc.channels?
-10.16.1/9 Raster.Icc.channels?
+10.16.1/5 Raster.Icc.processElements
+10.16.1/6 Raster.Icc.Element.run
+10.16.1/7 Raster.Icc.element
+10.16.1/8 Raster.Icc.Profile.problemsOfContents, Raster.Icc.channels?
+10.16.1/9 Raster.Icc.Profile.problemsOfContents, Raster.Icc.channels?
 10.16.1/10 head
 10.16.1/11 head
 10.16.1/12 head
-10.16.1/13 Raster.Icc.Element.many?
-10.16.1/14 Raster.Icc.Element.many?
-10.16.1/15 Raster.Icc.Element.many?, Raster.Icc.Profile.problemsOfTypes
-10.16.1/16 Raster.Icc.Element.many?
-10.16.1/17 Raster.Icc.Element.many?
-10.16.1/18 Raster.Icc.Element.many?
-10.16.1/19 Raster.Icc.Profile.problemsOfContents
+10.16.1/13 Raster.Icc.processElements
+10.16.1/14 Raster.Icc.processElements
+10.16.1/15 Raster.Icc.Profile.problemsOfTypes, Raster.Icc.processElements
+10.16.1/16 Raster.Icc.processElements
+10.16.1/17 Raster.Icc.processElements
+10.16.1/18 Raster.Icc.processElements
+10.16.1/19 Raster.Icc.processElements
 10.16.1/20 reader
-10.16.1/21 Raster.Icc.Profile.problemsOfContents
+10.16.1/21 Raster.Icc.processElements
 10.16.1/22 out it asks something of authors, and nothing of who reads what they make
 10.16.1/23 reader
 10.16.1/24 reader
-10.16.2.1/1 Raster.Icc.Element.runAll
+10.16.2.1/1 Raster.Icc.Element.runAll, Raster.Icc.processElements
 10.16.2.1/2 Raster.Icc.Element.runAll
 10.16.2.1/3 Raster.Icc.Element.runAll
-10.16.2.1/4 Raster.Icc.Element.many?
-10.16.2.1/5 Raster.Icc.Element.many?
-10.16.2.1/6 Raster.Icc.Element.many?
-10.16.2.1/7 Raster.Icc.Element.many?
+10.16.2.1/4 Raster.Icc.doAgree
+10.16.2.1/5 Raster.Icc.doAgree
+10.16.2.1/6 Raster.Icc.doAgree
+10.16.2.1/7 Raster.Icc.doAgree
 10.16.2.1/8 Raster.Icc.Element.run
 10.16.2.1/9 reader
 10.16.2.1/10 reader
 10.16.2.1/11 head
-10.16.2.1/12 Raster.Icc.Element.many?
-10.16.2.2/1 Raster.Icc.Pieces.read?
+10.16.2.1/12 Raster.Icc.element
+10.16.2.2/1 Raster.Icc.curveSet
 10.16.2.2/2 head
 10.16.2.2/3 head
 10.16.2.2/4 head
-10.16.2.2/5 Raster.Icc.Element.many?
+10.16.2.2/5 Raster.Icc.curveSet, Raster.Icc.element
 10.16.2.2/6 reader
 10.16.2.2/7 reader
-10.16.2.2/8 Raster.Icc.Element.many?
-10.16.2.2/9 Raster.Icc.Element.many?
+10.16.2.2/8 Raster.Icc.curveSet
+10.16.2.2/9 Raster.Icc.curveSet
 10.16.2.2/10 Raster.Icc.Pieces.at_
-10.16.2.2/11 Raster.Icc.Pieces.read?
-10.16.2.2/12 Raster.Icc.Element.many?
-10.16.2.2/13 Raster.Icc.Element.many?
-10.16.2.2/14 Raster.Icc.Element.many?
+10.16.2.2/11 Raster.Icc.curveAt
+10.16.2.2/12 Raster.Icc.curveSet
+10.16.2.2/13 Raster.Icc.curveSet
+10.16.2.2/14 Raster.Icc.curveSet
 10.16.2.2/15 out it asks something of authors, and nothing of who reads what they make
-10.16.2.2/16 out it asks something of authors, and nothing of who reads what they make
+10.16.2.2/16 Raster.Icc.curveSet
 10.16.2.2/17 out it asks something of authors, and nothing of who reads what they make
 10.16.2.2/18 reader
 10.16.2.2/19 reader
-10.16.2.2/20 Raster.Icc.Pieces.read?
+10.16.2.2/20 Raster.Icc.curveAt, Raster.Icc.Pieces
 10.16.2.2/21 Raster.Icc.Pieces.at_
-10.16.2.2/22 Raster.Icc.Pieces.read?
-10.16.2.2/23 Raster.Icc.Pieces.read?
-10.16.2.2/24 Raster.Icc.Pieces.read?
-10.16.2.2/25 Raster.Icc.Pieces.read?
-10.16.2.2/26 Raster.Icc.Pieces.read?
-10.16.2.2/27 Raster.Icc.Pieces.read?
-10.16.2.2/28 Raster.Icc.Pieces.at_
-10.16.2.2/29 Raster.Icc.Pieces.at_
-10.16.2.2/30 Raster.Icc.Pieces.at_
-10.16.2.2/31 Raster.Icc.Pieces.at_
+10.16.2.2/22 Raster.Icc.curveAt
+10.16.2.2/23 Raster.Icc.curveAt
+10.16.2.2/24 Raster.Icc.curveAt
+10.16.2.2/25 Raster.Icc.curveAt, Raster.Icc.Pieces
+10.16.2.2/26 Raster.Icc.curveAt
+10.16.2.2/27 Raster.Icc.curveAt
+10.16.2.2/28 Raster.Icc.Pieces
+10.16.2.2/29 Raster.Icc.Pieces.valuesFrom
+10.16.2.2/30 Raster.Icc.Pieces.valuesFrom
+10.16.2.2/31 Raster.Icc.Pieces.valuesFrom
 10.16.2.2/32 head
-10.16.2.2/33 Raster.Icc.Pieces.piece?
+10.16.2.2/33 Raster.Icc.segment
 10.16.2.2/34 reader
-10.16.2.2/35 Raster.Icc.Pieces.piece?
+10.16.2.2/35 Raster.Icc.segment
 10.16.2.2/36 head
 10.16.2.2/37 head
-10.16.2.2/38 Raster.Icc.Pieces.piece?, Raster.Icc.Pieces.formulaAt
-10.16.2.2/39 Raster.Icc.Pieces.formulaAt
+10.16.2.2/38 Raster.Icc.segment, Raster.Icc.Piece.formulaAt
+10.16.2.2/39 Raster.Icc.Piece.formulaAt
 10.16.2.2/40 out it asks something of authors, and nothing of who reads what they make
 10.16.2.2/41 head
 10.16.2.2/42 head
 10.16.2.2/43 head
-10.16.2.2/44 Raster.Icc.Pieces.piece?
-10.16.2.2/45 Raster.Icc.Pieces.piece?
-10.16.2.2/46 Raster.Icc.Pieces.at_
-10.16.2.2/47 Raster.Icc.Pieces.at_; issue icc-slips
-10.16.2.2/48 Raster.Icc.Pieces.at_
-10.16.2.2/49 Raster.Icc.Pieces.at_
-10.16.2.2/50 Raster.Icc.Pieces.at_
-10.16.2.3/1 Raster.Icc.Element.many?
-10.16.2.3/2 Raster.Icc.Element.many?
-10.16.2.3/3 Raster.Icc.Element.many?
-10.16.2.3/4 Raster.Icc.Element.many?
+10.16.2.2/44 Raster.Icc.segment
+10.16.2.2/45 Raster.Icc.segment
+10.16.2.2/46 Raster.Icc.Piece.sampledAt
+10.16.2.2/47 Raster.Icc.Piece.sampledAt, Raster.Icc.Piece.atEnd?; issue icc-slips
+10.16.2.2/48 Raster.Icc.Piece.sampledAt
+10.16.2.2/49 Raster.Icc.Piece.atEnd?, Raster.Icc.Pieces.valuesFrom
+10.16.2.2/50 Raster.Icc.Piece.sampledAt
+10.16.2.3/1 Raster.Icc.Element.run, Raster.Icc.matrixElement
+10.16.2.3/2 Raster.Icc.matrixElement
+10.16.2.3/3 Raster.Icc.matrixElement
+10.16.2.3/4 Raster.Icc.matrixElement
 10.16.2.3/5 head
 10.16.2.3/6 reader
-10.16.2.3/7 Raster.Icc.Element.many?
+10.16.2.3/7 Raster.Icc.matrixElement, Raster.Icc.element
 10.16.2.3/8 Raster.Icc.Element.run
 10.16.2.3/9 Raster.Icc.Element.run
 10.16.2.3/10 Raster.Icc.Element.run
-10.16.2.4/1 Raster.Icc.Element.interpolated
-10.16.2.4/2 Raster.Icc.Element.interpolated
-10.16.2.4/3 Raster.Icc.Element.interpolated
+10.16.2.4/1 Raster.Icc.Element.interpolated, Raster.Icc.colorTable
+10.16.2.4/2 Raster.Icc.Element.interpolated, Raster.Icc.colorTable
+10.16.2.4/3 Raster.Icc.Element.interpolated, Raster.Icc.colorTable
 10.16.2.4/4 Raster.Icc.Element.interpolated
 10.16.2.4/5 Raster.Icc.Element.interpolated
 10.16.2.4/6 Raster.Icc.Element.interpolated
-10.16.2.4/7 Raster.Icc.Element.table?
-10.16.2.4/8 Raster.Icc.Element.table?
+10.16.2.4/7 Raster.Icc.Element.table?, Raster.Icc.colorTable
+10.16.2.4/8 Raster.Icc.Element.table?, Raster.Icc.colorTable
 10.16.2.4/9 head
-10.16.2.4/10 Raster.Icc.Element.many?
-10.16.2.4/11 Raster.Icc.Element.many?
-10.16.2.4/12 Raster.Icc.Element.many?
-10.16.2.4/13 Raster.Icc.Element.many?
-10.16.2.4/14 Raster.Icc.Element.many?
+10.16.2.4/10 Raster.Icc.element
+10.16.2.4/11 Raster.Icc.colorTable
+10.16.2.4/12 Raster.Icc.colorTable
+10.16.2.4/13 Raster.Icc.colorTable
+10.16.2.4/14 Raster.Icc.colorTable
 10.16.2.4/15 reader
 10.16.2.4/16 Raster.Icc.Element.interpolated
 10.16.2.4/17 Raster.Icc.Element.interpolated
 10.16.2.4/18 Raster.Icc.Element.run
 10.16.2.4/19 Raster.Icc.Element.interpolated
 10.16.2.4/20 Raster.Icc.Element.table?
-10.16.2.5/1 Raster.Icc.Element.many?
-10.16.2.5/2 Raster.Icc.Element.many?
-10.16.2.5/3 Raster.Icc.Element.many?
-10.16.2.5/4 Raster.Icc.Element.many?
-10.16.2.5/5 Raster.Icc.Element.many?
-10.16.2.5/6 Raster.Icc.Element.many?
-10.17/1 Raster.Icc.Profile.named?
-10.17/2 Raster.Icc.Profile.named?
-10.17/3 Raster.Icc.Profile.named?
+10.16.2.5/1 Raster.Icc.element
+10.16.2.5/2 Raster.Icc.Element.run, Raster.Icc.element
+10.16.2.5/3 Raster.Icc.element
+10.16.2.5/4 Raster.Icc.element
+10.16.2.5/5 Raster.Icc.element
+10.16.2.5/6 Raster.Icc.element
+10.17/1 Raster.Icc.namedColors
+10.17/2 Raster.Icc.Named
+10.17/3 Raster.Icc.parts
 10.17/4 Raster.Icc.Profile.problemsOfContents
 10.17/5 Raster.Icc.Profile.problemsOfContents
-10.17/6 Raster.Icc.Profile.named?
+10.17/6 Raster.Icc.namedColors
 10.17/7 Raster.Icc.Profile.placeOf?
-10.17/8 Raster.Icc.Profile.named?
-10.17/9 Raster.Icc.Profile.named?
+10.17/8 Raster.Icc.Named
+10.17/9 Raster.Icc.nameAt
 10.17/10 out it asks something of authors, and nothing of who reads what they make
 10.17/11 head
 10.17/12 reader
 10.17/13 head
 10.17/14 head
-10.17/15 Raster.Icc.Profile.named?, Raster.Icc.Profile.problemsOfTypes
+10.17/15 Raster.Icc.Profile.problemsOfTypes, Raster.Icc.namedColors
 10.17/16 out nothing that a browser or Node does reaches it
 10.17/17 out nothing that a browser or Node does reaches it
-10.17/18 Raster.Icc.Profile.named?
-10.17/19 Raster.Icc.Profile.named?
-10.17/20 Raster.Icc.Profile.named?
-10.17/21 Raster.Icc.Profile.named?
-10.17/22 Raster.Icc.Profile.named?
-10.17/23 Raster.Icc.Profile.named?
+10.17/18 Raster.Icc.namedColors
+10.17/19 Raster.Icc.namedColors
+10.17/20 Raster.Icc.namedColors
+10.17/21 Raster.Icc.namedColors
+10.17/22 Raster.Icc.namedColors
+10.17/23 Raster.Icc.namedColors
 10.17/24 Raster.Icc.Profile.placeOf?
 10.17/25 Raster.Icc.Profile.placeOf?
 10.17/26 Raster.Icc.Profile.placeOf?
-10.17/27 Raster.Icc.Profile.named?
-10.17/28 Raster.Icc.Profile.named?
-10.17/29 Raster.Icc.Profile.named?
-10.17/30 Raster.Icc.Profile.named?
-10.17/31 Raster.Icc.Profile.named?
-10.17/32 Raster.Icc.Profile.named?
+10.17/27 Raster.Icc.namedColors
+10.17/28 Raster.Icc.parts
+10.17/29 Raster.Icc.namedColors
+10.17/30 Raster.Icc.namedColors
+10.17/31 Raster.Icc.namedColors
+10.17/32 Raster.Icc.namedColors
 10.17/33 Raster.Icc.Profile.placeOf?
 10.17/34 Raster.Icc.Profile.placeOf?
 10.17/35 Raster.Icc.Encoding.scales
