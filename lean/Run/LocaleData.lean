@@ -7,6 +7,7 @@ import Intl.Numbers.Rbnf
 import Intl.Numbers.Samples
 import Intl.Answers.Dates
 import Protocol.Json
+import Run.LocaleNumbers
 
 /-!
 # What the locale data's own tests ask
@@ -31,6 +32,7 @@ implementation with these data says to them, and to the samples that the plural 
   `"minute"` and `"second"` that `"widths"` names are as wide as in the request;
 * `region`, with a `"tag"`: what is common where the locale is, with what the keys of its tag say: `{"first day"}`, `{"weekend"}`, `{"least days"}`, `{"calendars"}`, `{"cycles"}` or `{"preferred cycle"}`, whichever it is asked `"of"`;
 * `era`, with a `"calendar"` and a `"date"` of the Gregorian one: `{"code", "aliases"}` of the era that the day is in, or null;
+* what the sentences about numbers need is in `Run.LocaleNumbers`;
 * `field`, with a `"field"`, and with an `"offset"`, or with a `"count"`, a category of plurals, and whether it is `"past"`: `{"text": …}`, its name, that of an instance near the one of today, or the pattern for so many of them.
 -/
 
@@ -376,6 +378,6 @@ def answer? (I : Implementation) (grammars : Option Syntax.Texts) (request : Jso
     let some own := rules.find? fun e => (Locale.words ((e.attribute? "locales").getD "")).contains locale | .error s!"no plural rules are for {locale}"
     let (wrong, count) := samples grammars own
     return some (.obj [("wrong", .arr (wrong.map .str)), ("samples", .num count)])
-  | _ => return none
+  | _ => Run.LocaleNumbers.answer? I grammars locale request
 
 end Run.LocaleData
