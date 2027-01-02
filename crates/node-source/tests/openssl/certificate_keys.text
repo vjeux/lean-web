@@ -112,3 +112,21 @@
 163 | 1 1
 164 | an-algorithm-that-nobody-knows 0
 166 | 0
+168 | 1 1 1 1 1 1
+169 | pss-with-sha256 1
+170 | 1
+171 | 1 1 1 1 1 1
+172 | pss-with-another-salt 0
+174 | 1 1 1 1 1 1
+175 | pss-with-another-digest 0
+177 | 1 1 1 1 1 1
+178 | pss-as-it-is-by-itself 1
+179 | 1
+180 | 1 1 1 1 1 1
+181 | pss-with-sha256-and-nothing-said 0
+183 | 1 1 1 1 1 1
+184 | pss-without-parameters 0
+186 | 1 1 1 1 1 1
+187 | pss-with-null 0
+191 | 335 1
+194 | 1 1

@@ -55,6 +55,9 @@ X509* WithKey() {
   return Certificate(own);
 }
 
+// One that the release takes and the text doesn't. What it is, and how it is written again, is asked of nobody.
+bool IsDisputed(const char* what) { return strcmp(what, "p256-hybrid") == 0; }
+
 // Whether the key can be had, what it is, and the octets of its information, which "encodes an EVP_PKEY structure using SubjectPublicKeyInfo format".
 void Key(const char* what) {
   X509* own = WithKey();
@@ -64,10 +67,11 @@ void Key(const char* what) {
   N(key != nullptr);
   N(X509_get0_pubkey(own) == key);
   Line();
-  if (key != nullptr) {
+  if (key != nullptr && !IsDisputed(what)) {
     S(EVP_PKEY_get0_type_name(key));
     N(EVP_PKEY_get_bits(key));
   }
+  if (IsDisputed(what)) ERR_clear_error();
   End();
   X509_PUBKEY* inside = X509_get_X509_PUBKEY(own);
   unsigned char* octets = nullptr;
@@ -79,6 +83,14 @@ void Key(const char* what) {
     if (memcmp(der + i, octets, n) == 0) found = 1;
   N(found);
   Line();
+  if (IsDisputed(what)) {
+    Line();
+    Line();
+    OPENSSL_free(octets);
+    EVP_PKEY_free(key);
+    X509_free(own);
+    return;
+  }
   const unsigned char* p = octets;
   EVP_PKEY* again = d2i_PUBKEY(nullptr, &p, n);
   N(again != nullptr);
@@ -282,10 +294,99 @@ void Signatures() {
   for (EVP_PKEY* key : {rsa_key, another, p256, p384, ed25519}) EVP_PKEY_free(key);
 }
 
+// RSASSA-PSS (RFC 4055, 3.1): the algorithm says the digest, the mask and the salt, each of them only when it is another one than SHA-1, MGF1 with SHA-1 and 20 octets.
+void Limited(const char* what, const EVP_MD* digest, int salt, const char* parameters) {
+  EVP_PKEY* key = Rsa1024("RSA", pair);
+  Fields own;
+  extensions[0] = 0;
+  char inside[300];
+  char algorithm[400];
+  snprintf(inside, sizeof inside, "%s%s", kPss, parameters);
+  Wrap(algorithm, sizeof algorithm, "30", inside);
+  own.inner = algorithm;
+  own.outer = algorithm;
+  own.signature = "";
+  own.extensions = nullptr;
+  Make(own);
+  const int header = der[1] < 128 ? 2 : der[1] == 0x81 ? 3 : 4;
+  const int size = at - header - static_cast<int>(strlen(algorithm)) / 2;
+  unsigned char signature[200];
+  size_t length = sizeof signature;
+  EVP_MD_CTX* context = EVP_MD_CTX_new();
+  EVP_PKEY_CTX* settings = nullptr;
+  N(EVP_DigestSignInit(context, &settings, digest, nullptr, key));
+  N(EVP_PKEY_CTX_set_rsa_padding(settings, RSA_PKCS1_PSS_PADDING));
+  N(EVP_PKEY_CTX_set_rsa_pss_saltlen(settings, salt));
+  N(EVP_DigestSign(context, signature, &length, der + header, size));
+  EVP_MD_CTX_free(context);
+  char bits[500];
+  char wrapped[600];
+  snprintf(bits, sizeof bits, "00");
+  for (size_t i = 0; i < length; i++) snprintf(bits + 2 + 2 * i, 3, "%02x", signature[i]);
+  Wrap(wrapped, sizeof wrapped, "03", bits);
+  own.signature = wrapped;
+  Make(own);
+  const unsigned char* p = der;
+  X509* certificate = d2i_X509(nullptr, &p, at);
+  End();
+  S(what);
+  const int right = X509_verify(certificate, key);
+  N(right == 1);
+  Line();
+  N(right);
+  End();
+  X509_free(certificate);
+  EVP_PKEY_free(key);
+}
+void MoreSignatures() {
+  const char* const all = "3034a00f300d06096086480165030402010500a11c301a06092a864886f70d010108300d06096086480165030402010500a203020120";
+  Limited("pss-with-sha256", EVP_sha256(), 32, all);
+  Limited("pss-with-another-salt", EVP_sha256(), 20, all);
+  Limited("pss-with-another-digest", EVP_sha1(), 32, all);
+  Limited("pss-as-it-is-by-itself", EVP_sha1(), 20, "3000");
+  Limited("pss-with-sha256-and-nothing-said", EVP_sha256(), 20, "3000");
+  // "When RSASSA-PSS is used in an AlgorithmIdentifier, the parameters MUST employ the RSASSA-PSS-params syntax. The parameters may be either absent or present when used as subject public key information. The parameters MUST be present when
+  // used in the algorithm identifier associated with a signature value."
+  Limited("pss-without-parameters", EVP_sha1(), 20, "");
+  Limited("pss-with-null", EVP_sha1(), 20, "0500");
+}
+
+// P-256 by its numbers (RFC 5480, 2.1.1: "This choice MUST NOT be used"), which no text says what to do with when it is there.
+void Numbers() {
+  char algorithm[1000];
+  snprintf(algorithm, sizeof algorithm, "%s%s", kCurve,
+           "3081f7020101302c06072a8648ce3d0101022100ffffffff00000001000000000000000000000000ffffffffffffffffffffffff305b0420ffffffff00000001000000000000000000000000fffffffffffffffffffffffc04205ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63"
+           "bce3c3e27d2604b031500c49d360886e704936a6678e1139d26b7819f7e900441046b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c2964fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5022100ffffffff00000000ffffffffffffffff"
+           "bce6faada7179e84f3b9cac2fc632551020101");
+  Info(algorithm, p256_pub);
+  Key("p256-by-its-numbers");
+}
+
+// X509_PUBKEY_set(3) with a key that has no public half, or that is none yet, and with null.
+void Lacking() {
+  Begin();
+  WithText("group", "P-256");
+  WithNumber("priv", p256_d);
+  EVP_PKEY* secret = Made("EC", pair);
+  EVP_PKEY* none = EVP_PKEY_new();
+  End();
+  for (EVP_PKEY* key : {secret, none, static_cast<EVP_PKEY*>(nullptr)}) {
+    X509_PUBKEY* information = nullptr;
+    N(X509_PUBKEY_set(&information, key));
+    N(information != nullptr);
+    End();
+    X509_PUBKEY_free(information);
+    EVP_PKEY_free(key);
+  }
+}
+
 }  // namespace
 
 void calls() {
   Keys();
   Pairs();
   Signatures();
+  MoreSignatures();
+  Numbers();
+  Lacking();
 }

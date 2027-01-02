@@ -391,6 +391,34 @@ void Limits() {
   RSA_PSS_PARAMS_free(own);
 }
 
+// RFC 5280, 7.1: two names match after the string preparation of RFC 4518, which folds letters of every alphabet, takes characters that are made for other programs for the ones that they stand for, and knows no kinds of strings.
+void Letters() {
+  const char* const none[] = {nullptr, nullptr};
+  for (const char* names : {"0c02c389 0c02c3a9", "0c02c3a9 1e0200e9", "0c03efac81 0c026669", "0c0365cc81 0c02c3a9", "0c0161 0c0162"}) {
+    char first[40];
+    char second[40];
+    const char* gap = strstr(names, " ");
+    snprintf(first, sizeof first, "%.*s", static_cast<int>(gap - names), names);
+    snprintf(second, sizeof second, "%s", gap + 1);
+    char pair[100];
+    char set[100];
+    char subject[100];
+    char issuer[100];
+    snprintf(pair, sizeof pair, "0603550403%s", first);
+    Wrap(set, sizeof set, "30", pair);
+    Wrap(subject, sizeof subject, "31", set);
+    snprintf(pair, sizeof pair, "0603550403%s", second);
+    Wrap(set, sizeof set, "30", pair);
+    Wrap(issuer, sizeof issuer, "31", set);
+    Fields by;
+    by.subject = subject;
+    Fields of;
+    of.issuer = issuer;
+    of.inner = "300a06082a8648ce3d040302";
+    Issued(second, by, none, of, none);
+  }
+}
+
 // What X509_verify_cert_error_string(3) says of each result, and of what is none.
 void Results() {
   for (long i = -1; i < 100; i++) {
@@ -507,4 +535,5 @@ void calls() {
   Places();
   Limits();
   Results();
+  Letters();
 }
