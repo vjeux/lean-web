@@ -23,6 +23,7 @@ import Unicode.Gen.Contractions
 import Unicode.Gen.Emoji
 import Unicode.Gen.Variations
 import Unicode.Gen.Composites
+import Unicode.Gen.Lines
 
 /-! The versions of the Character Database. -/
 
@@ -53,6 +54,7 @@ def v17_0_0 : Database where
   emoji := Gen.emoji17_0_0
   variations := Gen.variations17_0_0
   composites := Gen.composites17_0_0
+  lineRules := Gen.lineRules_17_0_0
   specialCases := [
     ⟨0x3a3, [0x3c2], [0x3a3], [0x3a3], none, some .finalSigma⟩,
     ⟨0x307, [0x307], [], [], some "lt", some .afterSoftDotted⟩,
@@ -115,6 +117,7 @@ def v18_0_0 : Database where
   emoji := Gen.emoji18_0_0
   variations := Gen.variations18_0_0
   composites := Gen.composites17_0_0
+  lineRules := Gen.lineRules
   specialCases := [
     ⟨0x3a3, [0x3c2], [0x3a3], [0x3a3], none, some .finalSigma⟩,
     ⟨0x307, [0x307], [], [], some "lt", some .afterSoftDotted⟩,

@@ -12,6 +12,7 @@ use crate::names::{
     value_type, values_of,
 };
 use crate::normalize::Normalizer;
+use crate::rules::Definitions;
 use crate::sequences::{EMOJI, IDNA_2008, STATUSES};
 use crate::terms::{Shape, Terms};
 
@@ -201,6 +202,7 @@ pub fn modules(versions: &[Data], roles: &[(&str, &str, &str)]) -> Result<Vec<Mo
     let classes = making.classes()?;
     making.mappings()?;
     making.strings()?;
+    making.rules()?;
     making.short();
     making.finish(&classes, roles)
 }
@@ -574,6 +576,24 @@ impl Making<'_> {
         self.field("conjunctsBeginWithAConsonant", "Bool", about, given);
     }
 
+    /// The rules of UAX #14. The newest version comes first, so that the others have only what is another one there.
+    fn rules(&mut self) -> Result<()> {
+        let mut definitions = Definitions::default();
+        let mut given = Vec::new();
+        for data in self.versions.iter().rev() {
+            let rules = data.lines.as_ref().context("a version without its annex")?;
+            let name = definitions.rules(data, rules).with_context(|| format!("Unicode {}", data.version))?;
+            given.push(format!("Gen.{name}"));
+        }
+        given.reverse();
+        self.field("lineRules", "Segmentation.Rules", "The rules for breaks of lines (UAX #14, §6).", given);
+        let about =
+            "The rules of UAX #14, one definition for each formula of its §6, from the text of the annex.";
+        let imports = ["Unicode.Segmentation.Rule"];
+        self.modules.push(module(TABLES, "Lines", &imports, about, &definitions.body));
+        Ok(())
+    }
+
     /// The modules that are about all of it: the sequences, the values, the database and its versions.
     fn finish(mut self, classes: &str, roles: &[(&str, &str, &str)]) -> Result<Vec<Module>> {
         let shape = Shape::new(self.pool.points.iter().copied().max().unwrap_or_default(), POOL);
@@ -600,8 +620,13 @@ impl Making<'_> {
             self.functions
         );
         let about = "The Character Database, with a function for each property.";
-        let imports =
-            ["Unicode.Gen.OfClass", "Unicode.Gen.Sequences", "Unicode.Gen.Values", "Unicode.Hangul"];
+        let imports = [
+            "Unicode.Gen.OfClass",
+            "Unicode.Gen.Sequences",
+            "Unicode.Gen.Values",
+            "Unicode.Hangul",
+            "Unicode.Segmentation.Rule",
+        ];
         self.modules.push(module("Unicode", "Database", &imports, about, &database));
         let about = "The properties of the Character Database, each with its names.";
         let all = self.properties.iter().map(|p| Ok(as_value(p, &others(self.versions, p)?)));

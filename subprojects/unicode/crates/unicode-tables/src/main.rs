@@ -10,6 +10,7 @@ mod lean;
 mod names;
 mod normalize;
 mod root;
+mod rules;
 mod sequences;
 mod terms;
 
@@ -43,8 +44,8 @@ fn run(arguments: &[String]) -> Result<bool> {
     };
     let known = Versions::load(Path::new("."))?;
     // The annexes have the number of the standard's version.
-    let annex = |version: &str| {
-        let path = known.fetched("uax29", version)?.join("spec.html");
+    let annex = |name: &str, version: &str| {
+        let path = known.fetched(name, version)?.join("spec.html");
         std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))
     };
     let mut versions = Vec::new();
@@ -53,7 +54,8 @@ fn run(arguments: &[String]) -> Result<bool> {
         let read = || -> Result<data::Data> {
             let mut data = data::read(&files)?;
             data.conjuncts_begin_with_a_consonant =
-                clusters::conjuncts_begin_with_a_consonant(&annex(version)?)?;
+                clusters::conjuncts_begin_with_a_consonant(&annex("uax29", version)?)?;
+            data.lines = Some(rules::read(&annex("uax14", version)?).context("UAX #14")?);
             // What is derived has to be what the others make of it. That takes longer than all the rest.
             if is_check {
                 derive::check(&data)?;

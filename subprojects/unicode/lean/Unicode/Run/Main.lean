@@ -7,7 +7,7 @@ import Unicode.Gen.Roots
 import Unicode.Idna.Derivation
 import Unicode.Idna.Idna2008
 import Unicode.Run.Kinds
-import Unicode.Segmentation.Clusters
+import Unicode.Segmentation.Lines
 import Unicode.Text
 
 /-!
@@ -43,6 +43,11 @@ says what is asked. Values are written as the files of the Character Database wr
 * `emojiCodes`, with `"texts"` and the `"codes"` of regions and of parts of countries: `{"texts": [{"isValidFlag", "isValidTagged", "style"}, …]}`;
 * `emojiForms`, with `"texts"`: `{"texts": [{"form", "status"}, …]}`: whether each text is an emoji, by the grammar of UTS #51 §1.4, and how it is qualified, by the names of `emoji-test.txt`;
 * `clusters`, with `"texts"` of code points in hexadecimal digits: `{"texts": [[0, 2, …], …]}`: where the extended grapheme clusters of each text begin and where it ends, counted in characters (UAX #29 §3.1.1);
+* `breaks`, with `"of"` that is `lines`, and a `"text"` or its `"units"` of UTF-16: `{"breaks": ["× LB2", …, "! LB3"]}`: what stands at every place of the text, from its start to its end, and the rule that decides there (UAX #14 §6); with `"example"`
+  for a tailoring by its number in §8.2, `"context"` that is `east asian`, and `"classes"`, `{"1": "GL"}`, for the classes that somebody else gives to some characters;
+* `pair`, with a `"text"` of two characters: `{"pair": …}`: whether a break between their classes is `direct`, `indirect` or `prohibited` (UAX #14 §2);
+* `number`, with a `"text"`: `{"number": …}`: whether its classes have the form of a number that no line should divide (UAX #14 §6.2);
+* `lines`, with a `"text"`, its `"room"`, and `"emergency"`: `{"lines": […]}`: the text on lines with so many characters each (UAX #14 §3);
 * `offsets`, with `"pairs"`, each `[x, p, y, q]`: whether x and y are canonically equivalent at those places;
 * `domainNames`, with `"domains"`, `"to"` that is `ascii` or `text`, and `"transitional"`: `{"results": [{"domain", "errors"}, …]}`, each domain with all other flags of UTS #46 as
   `IdnaTestV2.txt` has them, and what is wrong with it by the names of that file.
@@ -245,12 +250,30 @@ def ofDomainNames (db : Database) (isAscii isTransitional : Bool) (domains : Lis
 /-- A number of hexadecimal digits. -/
 def hexadecimal? (digits : String) : Option Nat := if digits.isEmpty then none else digits.toList.foldlM (fun n c => (Protocol.Json.hexValue? c).map (16 * n + ·)) 0
 
+/-- What decides at a place, as the annexes write it: the sign and the name of the rule. -/
+def shownDecision : Option Segmentation.Decision → String
+  | some ⟨"cluster", .no⟩ => "× example 6"
+  | some ⟨rule, .no⟩ => "× " ++ rule
+  | some ⟨rule, .allowed⟩ => "÷ " ++ rule
+  | some ⟨rule, .mandatory⟩ => "! " ++ rule
+  | none => "nothing"
+
+/-- The tailorings of UAX #14 by their numbers in §8.2. -/
+def examplesOfLines : List (Nat × Segmentation.Tailoring) :=
+  [(3, Segmentation.koreanBySpaces), (4, Segmentation.lettersAnywhere), (5, Segmentation.smallKana), (6, Segmentation.wholeClusters), (8, Segmentation.brahmicWords)]
+
+def shownPair : Segmentation.Pair → String
+  | .direct => "direct"
+  | .indirect => "indirect"
+  | .prohibited => "prohibited"
+
 /-- The answer to a request. -/
 def respond (request : Json) : Except String (IO Json) := do
   let version ← request.get "version" Json.str?
   let some db := edition? version | .error s!"no version {version}"
+  let numbersOf (string : Json) : Option (List Nat) := string.arr?.bind (·.mapM Json.nat?)
   let strings (name : String := "strings") : Except String (List (List Nat)) := do
-    (← request.get name Json.arr?).mapM fun string => match string.arr?.bind (·.mapM Json.nat?) with
+    (← request.get name Json.arr?).mapM fun string => match numbersOf string with
       | some string => .ok string
       | none => .error "a string is a list of numbers"
   let variables : Except String Collation.VariableWeighting := do match ← request.get "variables" Json.str? with
@@ -303,6 +326,31 @@ def respond (request : Json) : Except String (IO Json) := do
     let codes (text : Json) : Option (List Nat) := do (← text.arr?).mapM fun code => code.str?.bind hexadecimal?
     let some texts := (← request.get "texts" Json.arr?).mapM codes | .error "`texts` has lists of numbers in hexadecimal digits"
     return pure (.obj [("texts", .arr (texts.map fun text => .arr ((Segmentation.boundaries db text).map fun (n : Nat) => .num n)))])
+  | "breaks" =>
+    let "lines" ← request.get "of" Json.str? | .error "only the breaks of lines are here"
+    let text ← match request.field? "units" with
+      | some units => (Segmentation.characters16 <$> numbersOf units).getDM (.error "the units are numbers")
+      | none => request.get "text" numbersOf
+    let tailoring ← match request.field? "example", request.field? "context" with
+      | none, none => pure {}
+      | none, some (.str "east asian") => pure (Segmentation.inContext .eastAsian)
+      | some number, none => ((number.nat?).bind fun n => (examplesOfLines.find? (·.1 = n)).map (·.2)).getDM (.error "no example with this number has a tailoring")
+      | _, _ => .error "an example, or the context `east asian`"
+    let others ← match request.field? "classes" with
+      | none => pure []
+      | some (.obj all) =>
+        let one : String × Json → Option (Nat × LineBreak) := fun (place, name) => do return (← place.toNat?, (← (Named.all (α := LineBreak)).find? fun (_, names) => name.str?.any names.contains).1)
+        let some all := all.mapM one | .error "classes by their places"
+        pure ((List.range text.length).map fun i => (all.find? (·.1 = i)).map (·.2))
+      | some _ => .error "classes by their places"
+    return pure (.obj [("breaks", .arr ((Segmentation.lineBreaks db text tailoring others).map (.str <| shownDecision ·)))])
+  | "pair" =>
+    let [c, d] ← request.get "text" numbersOf | .error "two characters"
+    return pure (.obj [("pair", .str (shownPair (Segmentation.pair db c d)))])
+  | "number" => return pure (.obj [("number", .bool (Segmentation.isNumber ((← request.get "text" numbersOf).map (Segmentation.traits db · |>.lineBreak))))])
+  | "lines" =>
+    let m : Segmentation.Measure := { db, room := ← request.get "room" Json.nat?, isEmergency := ← request.getD "emergency" Json.bool? false }
+    return pure (.obj [("lines", .arr ((m.lines (← request.get "text" numbersOf)).map fun line => .str (String.ofList (line.map Char.ofNat))))])
   | "emojiForms" => return pure (.obj [("texts", .arr ((← strings "texts").map (ofEmoji db)))])
   | "emojiCodes" => let codes ← strings "codes"; return pure (.obj [("texts", .arr ((← strings "texts").map (ofEmojiCodes db codes)))])
   | "offsets" =>

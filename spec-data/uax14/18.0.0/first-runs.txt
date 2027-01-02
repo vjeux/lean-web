@@ -1,0 +1,76 @@
+# How the program of this part answered each example the first time that it was asked (spec 006 FR17, DEC-27). `cargo xtask conformance` writes this, and nobody else. The number in front of a run is
+# one of its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers. Of `not recorded` ones nobody has written it down:
+# whoever knows how these went writes that behind it, with the commit or the file where it stands.
+
+cea628f427b47433: 653 of 655 passed
+  2/prose-3/1 2/prose-3/2 2/prose-4/1 2/prose-4/2 2/prose-6/1 2/prose-6/2 2/prose-6/3 2/requirement-2/1 2/requirement-2/2 2/prose-11/1 2/prose-11/2 2/prose-12/1 2/prose-12/2
+  2/prose-12/3 2/prose-13/1 2/prose-13/2 2/prose-13/3 2/prose-14/1 2/prose-14/2 2/prose-14/3 2/prose-15/1 2/prose-15/2 2/prose-16/1 2/prose-16/2 2/prose-17/1 2/prose-17/2
+  2/prose-17/3 2/prose-17/4 2/prose-18/1 2/prose-18/2 2/prose-18/3 2/prose-20/1 2/prose-20/2 6/prose-6/1 6/prose-6/2 6/prose-6/3 6/prose-3/1 6/prose-3/2 6/prose-4/1 6/prose-4/2
+  6/prose-5/1 6/prose-5/2 6/requirement-1/1 6/requirement-1/2 6/requirement-1/3 6/requirement-1/4 6/requirement-1/5 6/requirement-1/6 6/requirement-2/1 6/requirement-2/2
+  6/requirement-2/3 6/requirement-2/4 6.1/prose-2/1 6.1/prose-2/2 6.1/prose-3/1 6.1/prose-3/2 6.1/prose-3/3 6.1/table-1/1 6.1/table-1/2 6.1/table-1/3 6.1/table-1/4 6.1/table-1/5
+  6.1/table-1/6 6.1/table-1/7 6.1/table-1/8 6.1/table-1/9 6.1/table-1/10 6.1/requirement-1/1 6.1/requirement-1/2 6.1/requirement-1/3 6.1/requirement-1/4 6.1/prose-5/1 6.1/prose-5/2
+  6.1/prose-6/1 6.1/prose-6/2 6.1/prose-7/1 6.1/prose-7/2 6.1/prose-8/1 6.1/prose-8/2 6.1/prose-8/3 6.1/prose-9/1 6.1/prose-9/2 6.1/prose-9/3 6.1/prose-10/1 6.1/prose-10/2
+  6.1/prose-10/3 6.1/prose-13/1 6.1/prose-13/2 6.1/prose-13/3 6.1/prose-13/4 6.1/prose-13/5 6.1/prose-14/1 6.1/prose-14/2 6.1/prose-14/3 6.1/prose-14/4 6.1/prose-15/1 6.1/prose-15/2
+  6.1/prose-15/3 6.1/prose-15/4 6.1/prose-16/1 6.1/prose-16/2 6.1/prose-17/1 6.1/prose-17/2 6.1/prose-18/1 6.1/prose-18/2 6.1/prose-19/1 6.1/prose-19/2 6.1/prose-20/1 6.1/prose-20/2
+  6.1/prose-20/3 6.1/prose-20/4 6.1/prose-21/1 6.1/prose-21/2 6.1/prose-21/3 6.1/prose-21/4 6.1/prose-21/5 6.1/prose-23/1 6.1/prose-23/2 6.1/prose-23/3 6.1/prose-24/1 6.1/prose-24/2
+  6.1/prose-24/3 6.1/prose-25/1 6.1/prose-25/2 6.1/prose-25/3 6.1/prose-25/4 6.1/prose-26/1 6.1/prose-26/2 6.1/prose-26/3 6.1/prose-27/1 6.1/prose-27/2 6.1/prose-27/3 6.1/prose-27/4
+  6.1/prose-28/1 6.1/prose-28/2 6.1/prose-29/1 6.1/prose-29/2 6.1/prose-29/3 6.1/prose-29/4 6.1/prose-33/1 6.1/prose-33/2 6.1/prose-33/3 6.1/prose-33/4 6.1/prose-34/1 6.1/prose-34/2
+  6.1/prose-34/3 6.1/prose-34/4 6.1/prose-35/1 6.1/prose-35/2 6.1/prose-35/3 6.1/prose-35/4 6.1/prose-35/5 6.1/prose-35/6 6.1/prose-35/7 6.1/prose-35/8 6.1/prose-36/1 6.1/prose-36/2
+  6.1/prose-36/3 6.1/prose-37/1 6.1/prose-37/2 6.1/prose-37/3 6.1/prose-38/1 6.1/prose-38/2 6.1/prose-38/3 6.1/prose-38/4 6.1/prose-41/1 6.1/prose-41/2 6.1/prose-41/3 6.1/prose-42/1
+  6.1/prose-42/2 6.1/prose-42/3 6.1/prose-43/1 6.1/prose-43/2 6.1/prose-43/3 6.1/prose-45/1 6.1/prose-45/2 6.1/prose-46/1 6.1/prose-46/2 6.1/prose-46/3 6.2/prose-2/1 6.2/prose-2/2
+  6.2/prose-2/3 6.2/prose-2/4 6.2/prose-3/1 6.2/prose-3/2 6.2/prose-3/3 6.2/prose-3/4 6.2/prose-4/1 6.2/prose-4/2 6.2/prose-4/3 6.2/prose-4/4 6.2/prose-4/5 6.2/prose-7/1
+  6.2/prose-7/2 6.2/prose-7/3 6.2/prose-7/4 6.2/prose-8/1 6.2/prose-8/2 6.2/prose-8/3 6.2/prose-9/1 6.2/prose-9/2 6.2/prose-9/3 6.2/prose-10/1 6.2/prose-10/2 6.2/prose-10/3
+  6.2/prose-11/1 6.2/prose-11/2 6.2/prose-11/3 6.2/prose-12/1 6.2/prose-12/2 6.2/prose-12/3 6.2/prose-13/1 6.2/prose-13/2 6.2/prose-13/3 6.2/prose-13/4 6.2/prose-14/1 6.2/prose-14/2
+  6.2/prose-14/3 6.2/prose-14/4 6.2/prose-15/1 6.2/prose-15/2 6.2/prose-15/3 6.2/prose-15/4 6.2/prose-15/5 6.2/prose-15/6 6.2/prose-15/7 6.2/prose-15/8 6.2/prose-15/9 6.2/prose-15/10
+  6.2/prose-16/1 6.2/prose-16/2 6.2/prose-16/3 6.2/prose-16/4 6.2/prose-17/1 6.2/prose-17/2 6.2/prose-17/3 6.2/prose-17/4 6.2/prose-17/5 6.2/prose-17/6 6.2/prose-17/7 6.2/prose-17/8
+  6.2/prose-17/9 6.2/prose-17/10 6.2/prose-17/11 6.2/prose-17/12 6.2/prose-17/13 6.2/prose-17/14 6.2/prose-18/1 6.2/prose-18/2 6.2/prose-18/3 6.2/prose-19/1 6.2/prose-19/2
+  6.2/prose-19/3 6.2/prose-19/4 6.2/prose-20/1 6.2/prose-20/2 6.2/prose-20/3 6.2/prose-20/4 6.2/prose-21/1 6.2/prose-21/2 6.2/prose-21/3 6.2/prose-22/1 6.2/prose-22/2 6.2/prose-22/3
+  6.2/prose-23/1 6.2/prose-23/2 6.2/prose-23/3 6.2/prose-23/4 6.2/prose-24/1 6.2/prose-24/2 6.2/prose-24/3 6.2/prose-25/1 6.2/prose-25/2 6.2/prose-25/3 6.2/prose-27/1 6.2/prose-27/2
+  6.2/prose-27/3 6.2/prose-28/1 6.2/prose-28/2 6.2/prose-28/3 6.2/prose-30/1 6.2/prose-30/2 6.2/prose-30/3 6.2/prose-31/1 6.2/prose-31/2 6.2/prose-31/3 6.2/prose-32/1 6.2/prose-32/2
+  6.2/prose-32/3 6.2/prose-33/1 6.2/prose-33/2 6.2/prose-33/3 6.2/prose-34/1 6.2/prose-34/2 6.2/prose-35/1 6.2/prose-35/2 6.2/prose-35/3 6.2/prose-36/1 6.2/prose-36/2 6.2/prose-37/1
+  6.2/prose-37/2 6.2/prose-37/3 6.2/prose-38/1 6.2/prose-38/2 6.2/prose-39/1 6.2/prose-39/2 6.2/prose-39/3 6.2/prose-40/1 6.2/prose-40/2 6.2/requirement-2/1 6.2/requirement-2/2
+  6.2/requirement-2/3 6.2/prose-41/1 6.2/prose-41/2 6.2/prose-41/3 6.2/prose-42/1 6.2/prose-42/2 6.2/prose-42/3 6.2/prose-42/4 6.2/prose-42/5 6.2/prose-42/6 6.2/prose-42/7
+  6.2/prose-42/8 6.2/prose-42/9 6.2/prose-42/10 6.2/prose-42/11 6.2/prose-42/12 6.2/prose-43/1 6.2/prose-43/2 6.2/prose-43/3 6.2/prose-43/4 6.2/prose-43/5 6.2/prose-44/1
+  6.2/prose-44/2 6.2/prose-45/1 6.2/prose-45/2 6.2/prose-46/1 6.2/prose-46/2 6.2/prose-47/1 6.2/prose-47/2 6.2/prose-48/1 6.2/prose-48/2 6.2/prose-49/1 6.2/prose-49/2 6.2/prose-49/3
+  6.2/prose-50/1 6.2/prose-50/2 6.2/prose-50/3 6.2/prose-50/4 6.2/prose-50/5 6.2/prose-51/1 6.2/prose-51/2 6.2/prose-52/1 6.2/prose-52/2 6.2/prose-52/3 6.2/prose-53/1 6.2/prose-53/2
+  6.2/prose-54/1 6.2/prose-54/2 6.2/prose-54/3 6.2/prose-55/1 6.2/prose-55/2 6.2/prose-55/3 6.2/prose-55/4 6.2/prose-55/5 6.2/prose-58/1 6.2/prose-58/2 6.2/prose-59/1 6.2/prose-59/2
+  6.2/prose-59/3 6.2/prose-60/1 6.2/prose-60/2 6.2/prose-60/3 6.2/prose-61/1 6.2/prose-61/2 6.2/prose-61/3 6.2/prose-62/1 6.2/prose-62/2 6.2/prose-62/3 6.2/prose-62/4 6.2/prose-63/1
+  6.2/prose-63/2 6.2/prose-63/3 6.2/prose-63/4 6.2/prose-64/1 6.2/prose-64/2 6.2/prose-64/3 6.2/prose-65/1 6.2/prose-65/2 6.2/prose-65/3 6.2/prose-66/1 6.2/prose-66/2 6.2/prose-66/3
+  6.2/requirement-3/1 6.2/requirement-3/2 6.2/requirement-3/3 6.2/prose-67/1 6.2/prose-67/2 6.2/prose-67/3 6.2/prose-68/1 6.2/prose-68/2 6.2/prose-68/3 6.2/prose-68/4 6.2/prose-68/5
+  6.2/prose-68/6 6.2/prose-68/7 6.2/prose-70/1 6.2/prose-70/2 6.2/prose-71/1 6.2/prose-71/2 6.2/prose-71/3 6.2/prose-72/1 6.2/prose-72/2 6.2/prose-72/3 6.2/prose-73/1 6.2/prose-73/2
+  6.2/prose-73/3 6.2/prose-74/1 6.2/prose-74/2 6.2/prose-75/1 6.2/prose-75/2 6.2/prose-75/3 6.2/prose-76/1 6.2/prose-76/2 6.2/prose-76/3 6.2/prose-77/1 6.2/prose-77/2 6.2/prose-77/3
+  6.2/prose-78/1 6.2/prose-78/2 6.2/prose-79/1 6.2/prose-79/2 6.2/prose-80/1 6.2/prose-80/2 6.2/prose-81/1 6.2/prose-81/2 6.2/prose-82/1 6.2/prose-82/2 6.2/prose-83/1 6.2/prose-83/2
+  6.2/prose-84/1 6.2/prose-84/2 6.2/prose-85/1 6.2/prose-85/2 6.2/prose-85/3 6.2/prose-85/4 6.2/prose-87/1 6.2/prose-87/2 6.2/prose-87/3 6.2/prose-88/1 6.2/prose-88/2 6.2/prose-89/1
+  6.2/prose-89/2 6.2/prose-89/3 6.2/prose-89/4 6.2/prose-89/5 6.2/prose-90/1 6.2/prose-90/2 6.2/prose-90/3 6.2/prose-90/4 6.2/prose-90/5 6.2/prose-90/6 6.2/prose-91/1 6.2/prose-91/2
+  6.2/prose-91/3 6.2/prose-92/1 6.2/prose-92/2 6.2/prose-93/1 6.2/prose-93/2 6.2/prose-93/3 6.2/prose-94/1 6.2/prose-94/2 6.2/prose-94/3 6.2/prose-94/4 6.2/prose-94/5 6.2/prose-94/6
+  6.2/prose-95/1 6.2/prose-95/2 6.2/prose-95/3 6.2/prose-95/4 6.2/prose-95/5 6.2/prose-95/6 6.2/prose-98/1 6.2/prose-98/2 6.2/prose-99/1 6.2/prose-99/2 6.2/prose-99/3 6.2/prose-99/4
+  6.2/prose-100/1 6.2/prose-100/2 6.2/prose-101/1 6.2/prose-101/2 6.2/prose-101/3 6.2/prose-101/4 6.2/prose-101/5 6.2/prose-102/1 6.2/prose-102/2 6.2/prose-102/3 6.2/prose-102/4
+  6.2/prose-102/5 6.2/prose-103/1 6.2/prose-103/2 6.2/prose-103/3 6.2/prose-103/4 6.2/prose-104/1 6.2/prose-104/2 6.2/prose-104/3 6.2/prose-105/1 6.2/prose-105/2 6.2/prose-106/1
+  6.2/prose-106/2 6.2/prose-107/1 6.2/prose-107/2 6.2/prose-107/3 6.2/prose-108/1 6.2/prose-108/2 6.2/prose-109/1 6.2/prose-109/2 6.2/prose-109/3 6.2/prose-109/4 6.2/prose-109/5
+  6.2/prose-110/1 6.2/prose-110/2 6.2/prose-110/3 6.2/prose-110/4 6.2/prose-110/5 6.2/prose-112/1 6.2/prose-112/2 6.2/table-1/1 6.2/table-1/2 6.2/prose-113/1 6.2/prose-113/2
+  6.2/prose-113/3 6.2/prose-114/1 6.2/prose-114/2 6.2/prose-115/1 6.2/prose-115/2 6.2/prose-116/1 6.2/prose-116/2 6.2/prose-116/3 6.2/prose-117/1 6.2/prose-117/2 6.2/prose-117/3
+  6.2/prose-118/1 6.2/prose-118/2 6.2/prose-118/3 6.2/prose-119/1 6.2/prose-119/2 6.2/prose-120/1 6.2/prose-120/2 6.2/prose-121/1 6.2/prose-121/2 heading-16/prose-2/1
+  heading-16/prose-2/2 heading-16/prose-7/1 heading-16/prose-7/2 heading-24/prose-3/1 heading-24/prose-3/2 heading-24/prose-6/1 heading-24/prose-6/2 heading-24/prose-6/3
+  heading-24/prose-6/4 heading-29/requirement-1/1 heading-29/requirement-1/2 heading-30/prose-2/1 heading-30/prose-2/2 heading-35/requirement-1/1 heading-35/requirement-1/2
+  heading-36/prose-2/1 heading-36/prose-2/2 heading-36/prose-2/3 heading-37/prose-2/1 heading-37/prose-2/2 heading-38/prose-7/1 heading-38/prose-7/2 heading-38/requirement-1/1
+  heading-38/requirement-1/2 heading-41/prose-1/1 heading-41/prose-1/2 heading-41/requirement-1/1 heading-41/requirement-1/2 heading-42/requirement-1/1 heading-42/requirement-1/2
+  heading-44/prose-2/1 heading-44/prose-2/2 heading-48/prose-2/1 heading-48/prose-2/2 heading-48/prose-2/3 heading-54/prose-2/1 heading-54/prose-2/2 heading-57/prose-3/1
+  heading-57/prose-3/2 heading-57/prose-3/3 heading-57/prose-3/4 heading-59/prose-1/1 heading-59/prose-1/2 heading-59/prose-1/3 heading-60/requirement-1/1 heading-60/requirement-1/2
+  heading-60/requirement-1/3 heading-60/requirement-1/4 heading-64/prose-2/1 heading-64/prose-2/2 heading-65/requirement-1/1 heading-65/requirement-1/2 heading-68/requirement-1/1
+  heading-68/requirement-1/2 heading-69/requirement-1/1 heading-69/requirement-1/2 heading-70/requirement-1/1 heading-70/requirement-1/2 heading-72/prose-4/1 heading-72/prose-4/2
+  heading-73/requirement-1/1 heading-73/requirement-1/2 heading-74/requirement-1/1 heading-74/requirement-1/2 heading-74/requirement-1/3 heading-74/requirement-1/4
+  heading-75/prose-2/1 heading-75/prose-2/2 heading-75/prose-2/3 heading-75/prose-2/4 heading-75/prose-2/5 heading-76/prose-2/1 heading-76/prose-2/2 heading-76/prose-2/3
+  heading-79/prose-4/1 heading-79/prose-4/2 8/requirement-1/1 8/requirement-1/2 8/requirement-1/3 8.2/prose-2/1 8.2/prose-2/2 8.2/prose-3/1 8.2/prose-3/2 8.2/prose-3/3 8.2/prose-3/4
+  8.2/prose-3/5 8.2/prose-4/1 8.2/prose-4/2 8.2/prose-5/1 8.2/prose-5/2 8.2/prose-5/4 8.2/prose-5/5 8.2/prose-6/1 8.2/prose-6/2 8.2/requirement-2/1 8.2/requirement-2/2
+  8.2/requirement-2/3 8.2/requirement-2/4 8.2/requirement-2/5 8.2/requirement-2/6
+  8.2/prose-5/3 fail: {"breaks":["× LB2","× example 6","! LB5","! LB3"]}, and the text has {"breaks":["× LB2","× LB5","! LB5","! LB3"]}
+  8.2/prose-5/6 fail: {"breaks":["× LB2","× example 6","÷ LB31","! LB3"]}, and the text has {"breaks":["× LB2","× LB9","× LB8a","! LB3"]}
+
+b8f45f3e6299e6ac: 48 of 48 passed
+  2/table-1/1 2/table-1/2 2/table-1/3 2/table-1/4 2/table-1/5 2/table-1/6 2/table-1/7 2/table-1/8 2/table-1/9 2/table-1/10 2/table-1/11 2/table-1/12 2/table-1/13 2/table-1/14
+  2/table-1/15 2/table-1/16 2/table-1/17 2/table-1/18 2/table-1/19 2/table-1/20 2/table-1/21 2/table-1/22 2/table-1/23 2/table-1/24 2/table-1/25 2/table-1/26 2/table-1/27
+  2/table-1/28 2/table-1/29 2/table-1/30 2/table-1/31 2/table-1/32 2/table-1/33 2/table-1/34 2/table-1/35 2/table-1/36 2/table-1/37 2/table-1/38 2/table-1/39 heading-16/prose-7/3
+  heading-16/prose-7/4 heading-16/prose-7/5 heading-37/prose-2/3 heading-37/prose-2/4 heading-37/prose-2/5 heading-73/requirement-1/3 8.2/requirement-1/1 8.2/requirement-1/2
+
+8eff69bff38745b2: 7 of 7 passed
+  6.2/prose-67/4 6.2/prose-67/5 6.2/prose-67/6 6.2/prose-67/7 6.2/prose-67/8 6.2/prose-67/9 6.2/prose-67/10

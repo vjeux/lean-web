@@ -28,14 +28,50 @@
   #4e8faf2cca934d40
 2/prose-2 reader
   #1352655c3bdaaf3f
+2/prose-3 Unicode.Segmentation.lineBreaks
+  #3df16851b80f392c
+2/prose-4 Unicode.Segmentation.isOpportunity
+  #202491d8558f113a
 2/prose-5 reader
   #f8b9c1a10b30a552
+2/prose-6 Unicode.Segmentation.Measure.linesOf
+  #d3e8eea5102eb03b
+2/prose-7 Unicode.Segmentation.traits
+  #41aa291e5354dbc0
+2/prose-8 Unicode.Segmentation.traits, Unicode.Segmentation.Traits
+  #4637f0a65cbda588
+2/prose-9 Unicode.Segmentation.traits, Unicode.Segmentation.Traits
+  #59d305ccb935ae12
 2/prose-10 reader
   #2703f74ed89e30d5
+2/requirement-2 Unicode.Segmentation.isMandatory
+  #35afacb7e93a9d2d
+2/prose-11 Unicode.Segmentation.isMandatory, Unicode.Segmentation.Break
+  #fa3276ba5b142050
+2/prose-12 Unicode.Segmentation.pair
+  #182c274f67628a7a
+2/prose-13 Unicode.Segmentation.pair
+  #abd252b460541125
+2/prose-14 Unicode.Segmentation.pair
+  #ea2085618a830d6a
+2/prose-15 Unicode.Segmentation.pair
+  #d908237e45782c45
+2/prose-16 Unicode.Segmentation.pair
+  #55138f0b5db17520
+2/prose-17 Unicode.Segmentation.pair
+  #30ea030614531169
+2/prose-18 Unicode.Segmentation.pair
+  #ce083e8b48f7c106
+2/prose-19 out nothing that a browser or Node does reaches it
+  #318b8dfbe9c10cee
+2/prose-20 Unicode.Segmentation.lineBreaks
+  #3acfad114280cadf
 2/prose-21 reader
   #d1048dee8fd887fc
 2/prose-22 reader
   #6083b6bbd568fae9
+2/table-1 Unicode.Segmentation.LinesTest.behavior_by_table_1
+  #aff0d66a9be68925
 3/prose-1 reader
   #2cf55f4a385b3a94
 3/requirement-1 reader
@@ -106,104 +142,192 @@ heading-13/prose-3 Unicode.BreaksTest.classes_of_lines
   #e940ac9edc8f7db9
 heading-16/prose-1 reader
   #25716119b8f027ae
+heading-16/prose-2 Unicode.Segmentation.inContext, Unicode.Segmentation.resolve
+  #8dbe2e555ae35297
 heading-16/prose-3 reader
   #08616247e549f3ee
 heading-16/requirement-1 out it says what others may consider
   #97f31dbcb32a4464
 heading-16/prose-4 reader
   #8c9b6f860f1ba5d6
+heading-16/prose-5 reader
+  #f1d87715392290fa
+heading-16/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #30d40a11d1db70cc
 heading-16/prose-6 reader
   #a7576f5f5936a211
+heading-16/prose-7 Unicode.Segmentation.inContext
+  #262c5bda3720d497
 heading-16/requirement-2 reader
   #f7e230006f0112d2
 heading-17/prose-1 reader
   #67e735fbdb77bd28
+heading-17/requirement-1 Unicode.Segmentation.LinesTest.classes_of_brahmic_scripts, Unicode.Segmentation.LinesTest.bases_of_brahmic_scripts
+  #e9103f4d62bb05b7
+heading-17/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #43c19cc15e9a9ac9
 heading-18/prose-1 reader
   #31fc3ab6b9b43223
 heading-18/requirement-1 out it says what others may consider
   #5ccfd9b20bdc0062
 heading-18/prose-2 out it asks something of authors, and nothing of who reads what they make
   #c9d714766c65e66c
+heading-18/prose-3 Unicode.Segmentation.LinesTest.letters_and_symbols
+  #0d9ce4ad5cf971e8
+heading-18/table-1 Unicode.Segmentation.LinesTest.letters_and_symbols
+  #42b16d95b174754b
 heading-18/prose-4 reader
   #07fe3987ee6421ab
+heading-18/table-2 issue uax14-slips; Unicode.Segmentation.LinesTest.format_characters
+  #6ef3533c3189b814
 heading-18/requirement-2 out it says what others may consider
   #837cf57c14c7d07c
 heading-18/prose-5 reader
   #f5a3ef2cd38f6166
+heading-18/prose-6 Unicode.Segmentation.LinesTest.letters_and_symbols
+  #7e8155af7eb9f291
 heading-19/prose-1 reader
   #67e735fbdb77bd28
+heading-19/prose-2 Unicode.Segmentation.LinesTest.classes_of_brahmic_scripts
+  #0820db4bdeeb7f9a
+heading-19/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #d848433904093f67
 heading-20/prose-1 reader
   #67e735fbdb77bd28
+heading-20/requirement-1 Unicode.Segmentation.LinesTest.classes_of_brahmic_scripts, Unicode.Segmentation.LinesTest.bases_of_brahmic_scripts
+  #e7496d55c9d26097
+heading-20/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #11c0ab18aaaf6edb
 heading-21/prose-1 reader
   #8fcc15b54010363e
 heading-21/prose-2 reader
   #a5c7771206642e18
+heading-22/prose-1 Unicode.Segmentation.LinesTest.spaces_digits_and_ideographs
+  #4d89038f37096a8a
+heading-22/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #eb5f614d17712722
 heading-22/prose-2 reader
   #9671c149b97dc8d7
 heading-22/requirement-1 out it says what others may consider
   #39f4504d788509a8
 heading-22/prose-3 reader
   #d1339b3ee0547303
+heading-23/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #62e51fc66c8f88a1
 heading-23/prose-1 reader
   #bab3865e1cdc2fc0
 heading-24/prose-1 reader
   #95df4fedf34ac171
+heading-24/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #e4fa0fae24843132
 heading-24/prose-2 reader
   #77bff20a957fd463
+heading-24/prose-3 Unicode.Segmentation.LinesTest.visible_dividers
+  #f3db1bd8f230a414
+heading-24/table-2 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #0fe2ce11a70d63e7
 heading-24/prose-4 reader
   #1938b0b5fde48e30
+heading-24/table-3 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #2f8824446d566ea7
 heading-24/prose-5 reader
   #41bba1c44cf6c2a3
+heading-24/table-4 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #a39de5bc4cfa63ab
+heading-24/prose-6 Unicode.Segmentation.LinesTest.visible_dividers
+  #5b66c53a8bf8b1be
 heading-25/requirement-1 out it asks something of authors, and nothing of who reads what they make
   #cb2fec6b1a4cd41d
 heading-25/prose-1 head
   #5467659ac7fdc21e
+heading-25/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #a0958cab47c0df37
 heading-26/prose-1 reader
   #c2b8aab39c69eb44
 heading-26/prose-2 head
   #58500607c4a5e97a
+heading-26/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #744e61eed078d173
+heading-27/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #0d725bf308560a7c
 heading-27/prose-1 reader
   #fc77a849b28d55da
 heading-28/requirement-1 reader
   #406abdd7f71fc155
+heading-28/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #6029c87a61d4ddc7
+heading-29/requirement-1 Unicode.Segmentation.LinesTest.letters_behind_syllables
+  #a010c4bf73c88d1b
+heading-29/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #29b25a5ffc961ffa
 heading-30/prose-1 reader
   #8fcc15b54010363e
+heading-30/prose-2 Unicode.Segmentation.LinesTest.behavior_by_table_1
+  #e8ca265c89cd3428
 heading-30/prose-3 reader
   #bde109379483469f
+heading-31/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #a981d4aae4b8df59
 heading-31/prose-1 reader
   #7cbb8210fb1a48c6
+heading-31/table-2 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #20d8772f068857ec
 heading-31/requirement-1 reader
   #9cc88688987af64c
+heading-31/table-3 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #334317a810647584
 heading-31/prose-2 reader
   #10dd50f865a933b4
 heading-31/prose-3 reader
   #7766f1f7dd7c89ca
+heading-32/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #3772d8765c2642d2
 heading-32/prose-1 reader
   #d62d9f1ade0b97fa
+heading-33/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #939df5e66f5e5492
 heading-33/requirement-1 reader
   #6d048cc3d11f338a
 heading-34/prose-1 reader
   #8fcf97b5401348fb
+heading-34/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #8ed04df8adeede3c
 heading-34/prose-2 reader
   #ca079d468cd2ddfa
 heading-34/requirement-1 reader
   #d6e4d6f891709e81
 heading-35/prose-1 reader
   #196594e2a50fc75a
+heading-35/requirement-1 Unicode.Segmentation.LinesTest.ends_of_lines_hold
+  #c04041203d20198a
+heading-35/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #50cc976b76642aa9
 heading-35/requirement-2 reader
   #bddbabe8af30ec06
+heading-35/table-2 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #4284273d1cc7e6de
 heading-35/prose-2 reader
   #49c7395d44d136d6
+heading-35/table-3 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #1dd1815a0e27e4b7
 heading-35/prose-3 reader
   #122ba5f19d151b7f
 heading-36/prose-1 reader
   #a2e5f6698274adf1
+heading-36/prose-2 Unicode.Gen.lb5_1, Unicode.Gen.lb5_2, Unicode.Gen.lb5_3, Unicode.Gen.lb5_4
+  #9c61b6038c614abc
 heading-37/prose-1 reader
   #578360d0bb1a2765
+heading-37/prose-2 Unicode.Segmentation.withClasses, Unicode.Segmentation.LinesTest.objects_have_places
+  #6bec16e3423ee9d6
+heading-37/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #37250524494223b2
 heading-37/prose-3 out it says what others may consider
   #4b65434228c8223c
 heading-38/prose-1 reader
   #25716119b8f027ae
+heading-38/requirement-1 Unicode.Segmentation.smallKana, Unicode.Segmentation.resolve, Unicode.Segmentation.LinesTest.small_kana
+  #5e34df1237304d4b
 heading-38/prose-2 reader
   #e9739b993ca3f3e2
 heading-38/prose-3 reader
@@ -214,132 +338,232 @@ heading-38/prose-5 reader
   #c26678f4d15de867
 heading-38/prose-6 reader
   #19ee097419d2fb17
+heading-38/prose-7 Unicode.Segmentation.smallKana, Unicode.Segmentation.resolve
+  #af1f8f72753ac074
 heading-38/prose-8 reader
   #cbb0436e30f57983
+heading-38/table-1 Unicode.Segmentation.LinesTest.small_kana
+  #bdad066d24801f54
 heading-39/prose-1 reader
   #5d7be8cf8c6146e5
 heading-39/requirement-1 reader
   #61804bcbca5779da
 heading-39/prose-2 reader
   #bd3d6e2cde09d536
+heading-39/prose-3 Unicode.Segmentation.LinesTest.classes_that_have_a_category
+  #12a8a9c5ac7b531d
+heading-39/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #78e29fce62264a38
 heading-40/prose-1 reader
   #ff1f4fb468cd07c8
+heading-41/prose-1 Unicode.Segmentation.Rules.later
+  #80f93ba27ff0c132
 heading-41/prose-2 out it asks something of authors, and nothing of who reads what they make
   #de460e27accc5528
 heading-41/prose-3 reader
   #1bb4b3de60dbc6f9
+heading-41/prose-4 Unicode.Segmentation.LinesTest.marks_and_controls, Unicode.Segmentation.LinesTest.viramas_at_the_end
+  #c9a30c6e0efb7f44
+heading-41/requirement-1 Unicode.Segmentation.LinesTest.marks_and_controls
+  #47a3768f7245f5b6
 heading-42/prose-1 reader
   #5247ac5474a01e25
 heading-42/prose-2 out it says what others may consider
   #ed6d6ec5f08bb547
+heading-42/prose-3 Unicode.Segmentation.LinesTest.marks_and_controls
+  #16b0fb63ab20e063
+heading-42/requirement-1 Unicode.Segmentation.LinesTest.marks_and_controls
+  #ce70bedb0522ea25
 heading-43/prose-1 reader
   #c412c9f1a81ed13c
 heading-43/prose-2 reader
   #fc8edfa5d584dcf4
+heading-43/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #6baed3961c9dae59
 heading-44/prose-1 reader
   #5d8a3fba97c3b73b
+heading-44/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #aca9c679c5f76613
+heading-44/prose-2 Unicode.Gen.lb5_1, Unicode.Gen.lb5_2
+  #6f9e6d08e2440982
 heading-44/requirement-1 reader
   #81fa4e19d375ed64
 heading-45/prose-1 reader
   #8c8e7c09584206b0
+heading-45/prose-2 Unicode.Segmentation.LinesTest.classes_that_are_properties
+  #6000a77f33b11c02
 heading-45/prose-3 head
   #b450db2e3a9c8e08
+heading-45/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #2d733cbda8f275c6
 heading-45/prose-4 reader
   #7849c609df40d40f
 heading-46/prose-1 reader
   #8c8e7c09584206b0
+heading-46/prose-2 Unicode.Segmentation.LinesTest.classes_that_are_properties
+  #b57cb130eceba390
 heading-46/prose-3 reader
   #fb4a0a12a949e9c6
 heading-46/prose-4 reader
   #f88ff680b17d9827
+heading-46/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #6d67107dbc3a5523
 heading-47/prose-1 reader
   #71dc7ea1f370d123
 heading-47/prose-2 head
   #efc9b082303408cf
+heading-47/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #76cdd43992317274
 heading-48/prose-1 reader
   #400c7b6820369442
+heading-48/prose-2 Unicode.Segmentation.LinesTest.spaces_override_glue
+  #1965128c8e02e326
+heading-48/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #9ba5c648d6445c58
 heading-48/prose-3 reader
   #31adf9164dd6e09c
 heading-48/prose-4 reader
   #7c5f98c733865d43
 heading-48/requirement-1 out it asks something of authors, and nothing of who reads what they make
   #844ad40e98959d53
+heading-48/table-2 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #adb9e0ea859d21bb
 heading-48/prose-5 reader
   #e2e4e62fe5742f88
+heading-48/table-3 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #e867b689950b9c98
 heading-48/prose-6 reader
   #2b624f70627e4883
+heading-48/table-4 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #432246e67af34218
 heading-48/requirement-2 out it says what others may consider
   #bf02d2b6f0e01d9f
+heading-48/table-5 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #15824ae810c9d6b1
 heading-48/prose-7 reader
   #6133b96b1239f647
+heading-48/table-6 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #f5fbf987757888d1
 heading-48/prose-8 reader
   #040e06c186961533
+heading-48/table-7 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #7cecfec6ebd21129
 heading-48/prose-9 reader
   #81f400ced979d284
 heading-48/prose-10 reader
   #278057de5fd86a28
 heading-49/prose-1 reader
   #5270970ec14f095e
+heading-49/prose-2 Unicode.Segmentation.LinesTest.classes_that_are_properties
+  #c24e81439d637ab9
 heading-49/prose-3 reader
   #a8b10f0d6d7b26b5
 heading-50/prose-1 reader
   #5270970ec14f095e
+heading-50/prose-2 Unicode.Segmentation.LinesTest.classes_that_are_properties
+  #8bba948893212486
 heading-51/prose-1 reader
   #5e568286a78f6655
 heading-51/prose-2 reader
   #9a75d554b9c3913b
+heading-51/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #9aafcba956e3af85
 heading-51/prose-3 reader
   #733e7a8958dd521d
+heading-52/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #933ca0bd946dee05
 heading-52/requirement-1 reader
   #58eb1e40e2afb8b9
 heading-53/prose-1 reader
   #68ca39b30c176376
+heading-53/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #80dc9b538d300554
 heading-53/requirement-1 reader
   #941081bb8985cb50
 heading-53/prose-2 out it says what others may consider
   #e50d50da7703d28b
 heading-54/prose-1 reader
   #67f835fbdb86305b
+heading-54/prose-2 Unicode.Segmentation.LinesTest.behavior_by_table_1, Unicode.Segmentation.LinesTest.blocks_of_ideographs
+  #593ec54d193ad0f0
+heading-54/table-1 Unicode.Segmentation.LinesTest.blocks_of_ideographs
+  #4a50165d2b8075e8
 heading-54/prose-3 reader
   #5075d31e607f1396
 heading-54/prose-4 out it asks something of authors, and nothing of who reads what they make
   #e8897171978a4522
+heading-54/prose-5 Unicode.Segmentation.LinesTest.blocks_of_ideographs, Unicode.Segmentation.LinesTest.spaces_digits_and_ideographs
+  #83fcf189231f188c
+heading-54/prose-6 Unicode.Segmentation.LinesTest.spaces_digits_and_ideographs
+  #0b5e2048c1d162b4
 heading-55/prose-1 reader
   #c3e990eeb7413731
+heading-55/table-1 Unicode.Segmentation.LinesTest.blocks_of_ideographs
+  #1802d77895454236
 heading-56/prose-1 reader
   #a626808e8383fbf7
 heading-57/prose-1 reader
   #2a49b96874c36eba
 heading-57/prose-2 reader
   #6c2e3a5f42f29ae9
+heading-57/prose-3 issue uax14-slips; Unicode.Segmentation.LinesTest.hebrew_letters
+  #f5d2381e867f9bfe
+heading-57/prose-4 Unicode.Segmentation.LinesTest.classes_that_are_properties
+  #f11903156fba4372
 heading-58/prose-1 reader
   #8fcc14b54010348b
+heading-59/prose-1 Unicode.Gen.lb22
+  #c00bd6261fdb0e58
 heading-59/prose-2 head
   #b450db2e3a9c8e08
+heading-59/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #6ee88fba08243dc2
 heading-59/prose-3 reader
   #f9529dc1f1bcf798
 heading-60/prose-1 reader
   #6b726461e2d2cd4a
+heading-60/requirement-1 Unicode.Gen.lb25_14, Unicode.Segmentation.LinesTest.numbers_are_not_divided
+  #9038db2297ba2cc2
 heading-60/prose-2 head
   #b450db2e3a9c8e08
+heading-60/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #4782a7516051ac80
 heading-60/prose-3 reader
   #eb0ee3b0e07543d2
+heading-60/prose-4 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #7be0d59da5a41971
 heading-61/prose-1 reader
   #5270970ec14f095e
+heading-61/prose-2 Unicode.Segmentation.LinesTest.classes_that_are_properties
+  #2607d2e0a0c5f429
 heading-61/prose-3 reader
   #5b4f23c510aed4cf
 heading-62/prose-1 reader
   #5270970ec14f095e
+heading-62/prose-2 Unicode.Segmentation.LinesTest.classes_that_are_properties
+  #563683413327e8c5
 heading-63/prose-1 reader
   #5270970ec14f095e
+heading-63/prose-2 Unicode.Segmentation.LinesTest.classes_that_are_properties
+  #2f37abd1585aada3
 heading-64/prose-1 reader
   #5d8a3fba97c3b73b
+heading-64/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #26d053998c8a4349
+heading-64/prose-2 Unicode.Gen.lb5_3
+  #3ab394985981006d
 heading-65/prose-1 reader
   #5d8a3fba97c3b73b
+heading-65/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #fd51da5e739cdd0d
+heading-65/requirement-1 Unicode.Segmentation.LinesTest.ends_of_lines_hold
+  #2b3510c4b6110694
 heading-66/prose-1 reader
   #7bce74d1535b49e4
 heading-66/requirement-1 reader
   #10c8be2e25b7cc7c
+heading-66/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #9708de1c960f6f74
 heading-66/requirement-2 out it says what others may consider
   #51a0d554ffe5a198
 heading-66/prose-2 reader
@@ -348,24 +572,48 @@ heading-67/prose-1 reader
   #2f28c4a62ff3f56d
 heading-67/prose-2 reader
   #5d0b994f04994df3
+heading-67/prose-3 Unicode.Segmentation.LinesTest.spaces_digits_and_ideographs
+  #1d673614743047ee
+heading-67/prose-4 Unicode.Segmentation.LinesTest.spaces_digits_and_ideographs
+  #a6b5098a56cc3fc7
+heading-67/prose-5 Unicode.Segmentation.LinesTest.spaces_digits_and_ideographs, Unicode.Segmentation.LinesTest.bases_of_brahmic_scripts
+  #143f744be333f53a
+heading-67/prose-6 issue uax14-slips; Unicode.Segmentation.LinesTest.spaces_digits_and_ideographs
+  #99855cbd1747eeec
+heading-67/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #3bb1147acfec320e
 heading-67/prose-7 reader
   #10a60d70514798d9
 heading-68/prose-1 reader
   #9da18aafd915cc7f
+heading-68/requirement-1 Unicode.Gen.lb14, Unicode.Segmentation.LinesTest.classes_that_have_a_category
+  #7bd3031a6bfc0a8e
+heading-68/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #88d11c84fda1b2b4
 heading-68/prose-2 reader
   #0d60f043c72c05fb
 heading-69/prose-1 reader
   #374748ae4e4b1139
+heading-69/requirement-1 Unicode.Gen.lb25_1, Unicode.Gen.lb25_2, Unicode.Gen.lb25_5
+  #e5ab190d5eae4af9
 heading-69/prose-2 reader
   #a9e71b90982e5236
 heading-69/prose-3 head
   #afe2002519e60f76
+heading-69/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #726d1cf218caf1fa
 heading-69/prose-4 reader
   #f55a18f16008cc15
 heading-70/prose-1 reader
   #374748ae4e4b1139
+heading-70/requirement-1 Unicode.Gen.lb25_10, Unicode.Gen.lb25_11, Unicode.Gen.lb25_12
+  #dd89e67aff5d4310
 heading-70/prose-2 reader
   #a656b74a88fde49e
+heading-70/prose-3 Unicode.Segmentation.LinesTest.classes_that_have_a_category, Unicode.Segmentation.LinesTest.free_currencies
+  #7726d815dea35dbd
+heading-70/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #9eb98fb094b50d39
 heading-70/requirement-2 reader
   #26512def1ba10461
 heading-71/prose-1 reader
@@ -374,40 +622,82 @@ heading-71/prose-2 reader
   #a4dad8a271e2988a
 heading-71/prose-3 out it says what others may consider
   #56780be519163dc9
+heading-71/prose-4 Unicode.Segmentation.LinesTest.classes_that_have_a_category
+  #12791b878ffb89d2
+heading-71/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #97a4de89c0ce1c86
 heading-72/prose-1 reader
   #609eecfbd7bb9dcb
+heading-72/prose-2 Unicode.Segmentation.LinesTest.classes_that_are_properties
+  #11ae95b3c0cd9675
+heading-72/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #f5f7d95248c4057b
 heading-72/prose-3 reader
   #cf3619c5c39e5ba8
+heading-72/prose-4 Unicode.Gen.lb30a_1, Unicode.Gen.lb30a_2
+  #2b4c3f13f6359dc0
 heading-73/prose-1 reader
   #25716119b8f027ae
+heading-73/requirement-1 Unicode.Segmentation.withClasses, Unicode.Segmentation.resolve
+  #6e0bb5611f527bfe
 heading-73/prose-2 reader
   #097ee81449e3a4de
+heading-73/prose-3 issue uax14-slips; Unicode.Segmentation.LinesTest.complex_scripts
+  #e34a0db20ca9d27c
+heading-73/table-1 issue uax14-slips; Unicode.Segmentation.LinesTest.complex_scripts
+  #6f794fbbad3b276a
 heading-74/prose-1 reader
   #25716119b8f027ae
+heading-74/requirement-1 Unicode.Segmentation.characters16, Unicode.Segmentation.resolve, Unicode.Segmentation.LinesTest.classes_that_are_properties
+  #b666ccf6a04bf339
 heading-74/prose-2 reader
   #f8344236ec792f38
 heading-75/prose-1 reader
   #47049019f2bb3a29
+heading-75/prose-2 Unicode.Segmentation.Measure.of, Unicode.Segmentation.LinesTest.spaces_stay_on_their_line
+  #a3e6489710531fa1
+heading-75/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #c03e9d5892f17c59
 heading-75/prose-3 reader
   #c1358c3a2127f110
 heading-76/prose-1 reader
   #10bad01849d44889
+heading-76/prose-2 Unicode.Segmentation.LinesTest.solidus_between_digits
+  #b61cb1b25da59463
+heading-76/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #0a9204326286e752
 heading-76/prose-3 reader
   #0c991c342f07b1dd
 heading-76/prose-4 out it says what others may consider
   #1bd6eec9c8d98464
 heading-77/prose-1 reader
   #67e735fbdb77bd28
+heading-77/prose-2 issue uax14-slips; Unicode.Segmentation.LinesTest.viramas_at_the_end
+  #f2743b0d2ccd8461
+heading-77/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #9189804ef63deb71
+heading-77/prose-3 issue uax14-slips; Unicode.Segmentation.LinesTest.viramas_at_the_end
+  #3089475116d5ec15
 heading-78/prose-1 reader
   #67e735fbdb77bd28
+heading-78/prose-2 Unicode.Segmentation.LinesTest.classes_of_brahmic_scripts
+  #514af694bd1d81ed
+heading-78/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #d8360714a672107e
 heading-79/prose-1 reader
   #16fadc8ad0be4df5
 heading-79/prose-2 reader
   #88db950249b0479b
+heading-79/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #a9029f8929375299
 heading-79/prose-3 reader
   #cd9d460f67b6a31f
+heading-79/prose-4 Unicode.Segmentation.LinesTest.spaces_override_glue
+  #ae9072fdc74b58cc
 heading-80/prose-1 reader
   #25716119b8f027ae
+heading-80/prose-2 Unicode.Segmentation.LinesTest.classes_that_are_properties
+  #d953e622edeeca42
 heading-80/prose-3 reader
   #fe9608ad4cd4aa8e
 heading-80/requirement-1 out it says what others may consider
@@ -422,10 +712,14 @@ heading-80/requirement-2 reader
   #34b67af0e78477f9
 heading-81/prose-1 reader
   #187bfe7590a281bb
+heading-81/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #9e95881f5152f5f6
 heading-81/prose-2 reader
   #22bcbbab17c97354
 heading-82/prose-1 reader
   #91ade988c2b4964e
+heading-82/table-1 Unicode.Segmentation.LinesTest.classes_by_the_tables_of_5_1
+  #72bfc891bcd39e70
 heading-82/prose-2 reader
   #458044ca88a636d1
 heading-82/prose-3 reader
@@ -526,66 +820,374 @@ heading-82/prose-3 reader
   #8bd8d657212fc6c0
 6/prose-2 reader
   #6e592d77c6ef2cd0
+6/prose-3 Unicode.Segmentation.Break
+  #d23b0a2930fb451e
+6/prose-4 Unicode.Segmentation.Break
+  #218bc3dc1297d10b
+6/prose-5 Unicode.Segmentation.Break
+  #9bb10114811c3c4a
+6/requirement-1 Unicode.Segmentation.Chars, Unicode.Segmentation.Chars.has
+  #3df3193ac064e33b
+6/requirement-2 Unicode.Segmentation.Rules.decision
+  #ebce01c70b59483f
 6/prose-6 reader
   #b6ef356b7cd5398b
 6/prose-7 reader
   #02fe278d60e72d83
 6/prose-8 reader
   #8c9463febbcf2eaa
+6.1/requirement-1 Unicode.Segmentation.Tailoring.traits, Unicode.Segmentation.Rules
+  #596a13adea2f9d76
 6.1/prose-1 head
   #1b310f53c6affe46
+6.1/prose-2 Unicode.Segmentation.resolve, Unicode.Segmentation.traits
+  #a98422755ca2f66a
+6.1/prose-3 Unicode.Segmentation.resolve
+  #feff559c185617fa
+6.1/table-1 Unicode.Segmentation.resolve
+  #47d93f7a022fa768
 6.1/prose-4 head
   #9545f2970884a48f
+6.1/prose-5 Unicode.Segmentation.Rules.decisions, Unicode.Segmentation.begins
+  #32b8cfbb0885e4aa
+6.1/prose-6 Unicode.Gen.lb2
+  #ab56f16610fa3492
+6.1/prose-7 Unicode.Gen.lb2
+  #9d0fe62aa08ef7cd
+6.1/prose-8 Unicode.Gen.lb3
+  #1c579f62cef5bd39
+6.1/prose-9 Unicode.Gen.lb3
+  #66c9996b8cab1b00
 6.1/prose-10 reader
   #b8b675b06f0cf548
 6.1/prose-11 head
   #9f864bc36589d432
 6.1/prose-12 reader
   #718103a8665168d3
+6.1/prose-13 Unicode.Gen.lb4
+  #b793fc3babd2d81c
+6.1/prose-14 Unicode.Gen.lb4
+  #0486c4a73e2ced4d
+6.1/prose-15 Unicode.Gen.lb5_1, Unicode.Gen.lb5_2, Unicode.Gen.lb5_3, Unicode.Gen.lb5_4
+  #7c5e4e414971d0d5
+6.1/prose-16 Unicode.Gen.lb5_1
+  #45011324d76d6fd0
+6.1/prose-17 Unicode.Gen.lb5_2
+  #25ee5f9bef7f9273
+6.1/prose-18 Unicode.Gen.lb5_3
+  #b242bdb553884c9c
+6.1/prose-19 Unicode.Gen.lb5_4
+  #49b063c631bc82ac
 6.1/requirement-2 out it says what others may consider
   #3e4f4ed7fed818e6
+6.1/prose-20 Unicode.Gen.lb6
+  #45ca0c7d2ef79f16
+6.1/prose-21 Unicode.Gen.lb6
+  #f3d595133f193d80
 6.1/prose-22 head
   #54a7d44d35f1f01a
+6.1/prose-23 Unicode.Gen.lb7_1, Unicode.Gen.lb7_2
+  #cc94a44598528e24
+6.1/prose-24 Unicode.Gen.lb7_1
+  #4368e849865c9e3e
+6.1/prose-25 Unicode.Gen.lb7_2
+  #43511b4986486306
+6.1/prose-26 Unicode.Gen.lb8
+  #cd17ba5afbc2ff63
+6.1/prose-27 Unicode.Gen.lb8
+  #056a8061066aad65
+6.1/prose-28 Unicode.Gen.lb8a
+  #4eaecae7cb72954b
+6.1/prose-29 Unicode.Gen.lb8a
+  #8a341e2c6e532596
 6.1/prose-30 reader
   #84633d936dfe5898
 6.1/prose-31 head
   #3fd41639f01368db
 6.1/prose-32 reader
   #f85173d5d699e61b
+6.1/prose-33 Unicode.Segmentation.Rules.later, Unicode.Segmentation.Rules.decision, Unicode.Gen.lb9
+  #e31cd7983cb3e49e
+6.1/prose-34 Unicode.Segmentation.Rules.later, Unicode.Gen.lb9
+  #8fbc4b117abe97c4
+6.1/prose-35 Unicode.Segmentation.Rules.later, Unicode.Gen.lb9
+  #b4bd152206b4702b
+6.1/prose-36 Unicode.Segmentation.Rules.later, Unicode.Gen.lb9
+  #7c5ff8bde1a0343a
+6.1/prose-37 Unicode.Segmentation.Rules.later, Unicode.Gen.lb9
+  #8cb7077b8cd150b4
+6.1/prose-38 Unicode.Segmentation.Rules.later, Unicode.Gen.lb9, Unicode.Segmentation.lineBreaks
+  #03092fdc08ab8049
 6.1/prose-39 reader
   #9f28aa3dcf1faf9b
 6.1/prose-40 head
   #6323649874d45cd2
+6.1/prose-41 Unicode.Gen.lb11_1, Unicode.Gen.lb11_2
+  #2ab148159cf544f5
+6.1/prose-42 Unicode.Gen.lb11_1
+  #435ad6498650424c
+6.1/prose-43 Unicode.Gen.lb11_2
+  #5c308ce7c99fddae
 6.1/prose-44 head
   #23ea5fc4d81bc02c
+6.1/prose-45 Unicode.Gen.lb12
+  #06215c94ff17d660
+6.1/prose-46 Unicode.Gen.lb12
+  #513e4e2f48304f24
 6.2/requirement-1 out it says what others may consider
   #4dd67b2fae459965
 6.2/prose-1 head
   #23ea5fc4d81bc02c
+6.2/prose-2 Unicode.Gen.lb12a
+  #61cbac3507391c46
+6.2/prose-3 Unicode.Gen.lb12a
+  #a22120c44f2ef794
+6.2/prose-4 Unicode.Gen.lb12a
+  #a754b7d57b2c8185
 6.2/prose-5 head
   #aaab41da0b28a2e9
 6.2/prose-6 reader
   #03f3f70bf11e13b6
+6.2/prose-7 Unicode.Gen.lb13_1, Unicode.Gen.lb13_2, Unicode.Gen.lb13_3, Unicode.Gen.lb13_4
+  #a8f47a07b355d333
+6.2/prose-8 Unicode.Gen.lb13_1
+  #43321449862da692
+6.2/prose-9 Unicode.Gen.lb13_2
+  #43322849862dc88e
+6.2/prose-10 Unicode.Gen.lb13_3
+  #431e1c49861d0b20
+6.2/prose-11 Unicode.Gen.lb13_4
+  #4368e149865c9259
+6.2/prose-12 Unicode.Gen.lb14
+  #8f7490710faa1a5d
+6.2/prose-13 Unicode.Gen.lb14
+  #ddffdf91ab959761
+6.2/prose-14 Unicode.Gen.lb15a
+  #76987383e98c1ea5
+6.2/prose-15 Unicode.Gen.lb15a
+  #e60416f44e2314f6
+6.2/prose-16 Unicode.Gen.lb15b
+  #26b106baa9551d07
+6.2/prose-17 Unicode.Gen.lb15b
+  #cdbf6c5720dd14cf
+6.2/prose-18 Unicode.Gen.lb15c
+  #9a5e04a9dbdb0b29
+6.2/prose-19 Unicode.Gen.lb15c
+  #9a7ebc0fed0f7891
+6.2/prose-20 Unicode.Gen.lb15d
+  #8bc39efa572c4d74
+6.2/prose-21 Unicode.Gen.lb15d
+  #43102f498610ee0d
+6.2/prose-22 Unicode.Gen.lb16
+  #7b5840af023651cd
+6.2/prose-23 Unicode.Gen.lb16
+  #62079f1a5701726c
+6.2/prose-24 Unicode.Gen.lb17
+  #a55c4db9359d3b21
+6.2/prose-25 Unicode.Gen.lb17
+  #18bbefac7aba1c14
 6.2/prose-26 head
   #c18dbd97e66bec68
+6.2/prose-27 Unicode.Gen.lb18
+  #d42fa470dc53b13c
+6.2/prose-28 Unicode.Gen.lb18
+  #fe1fbde65b3da78c
 6.2/prose-29 head
   #b0e646da0c05b113
+6.2/prose-30 Unicode.Gen.lb19_1, Unicode.Gen.lb19_2
+  #19de99d5e7c6780b
+6.2/prose-31 Unicode.Gen.lb19_1
+  #e72532db196db10b
+6.2/prose-32 Unicode.Gen.lb19_2
+  #9c0802ddcb2f4496
+6.2/prose-33 Unicode.Gen.lb19a_1, Unicode.Gen.lb19a_2, Unicode.Gen.lb19a_3, Unicode.Gen.lb19a_4
+  #646b5d6242a6f032
+6.2/prose-34 Unicode.Gen.lb19a_1
+  #bda1058ff0b8a51a
+6.2/prose-35 Unicode.Gen.lb19a_2
+  #18ac4f074cafdc1d
+6.2/prose-36 Unicode.Gen.lb19a_3
+  #6e0b7f8b4c1c1a8e
+6.2/prose-37 Unicode.Gen.lb19a_4
+  #c4096e56149ceb7b
+6.2/prose-38 Unicode.Gen.lb20_1, Unicode.Gen.lb20_2
+  #93bb582792929fbc
+6.2/prose-39 Unicode.Gen.lb20_1
+  #6ce6d75586e5c058
+6.2/prose-40 Unicode.Gen.lb20_2
+  #cbea6a7c21ad95ba
+6.2/requirement-2 Unicode.Segmentation.withClasses, Unicode.Gen.lb20_1, Unicode.Gen.lb20_2
+  #d0f647739ec702ba
+6.2/prose-41 Unicode.Gen.lb20a
+  #56255b2cd787a289
+6.2/prose-42 Unicode.Gen.lb20a
+  #070b2a53716c1688
+6.2/prose-43 Unicode.Gen.lb21_1, Unicode.Gen.lb21_2, Unicode.Gen.lb21_3, Unicode.Gen.lb21_4, Unicode.Gen.lb21_5
+  #d689928afe051a1d
+6.2/prose-44 Unicode.Gen.lb21_1
+  #4335fd4986316854
+6.2/prose-45 Unicode.Gen.lb21_2
+  #4313fa4986147cd5
+6.2/prose-46 Unicode.Gen.lb21_3
+  #4313e94986145ff2
+6.2/prose-47 Unicode.Gen.lb21_4
+  #430d2749860eaa9e
+6.2/prose-48 Unicode.Gen.lb21_5
+  #50ac97f30e4c2039
+6.2/prose-49 Unicode.Gen.lb21a
+  #8286aabaf5a2e338
+6.2/prose-50 Unicode.Gen.lb21a
+  #7487dbb384e249c9
+6.2/prose-51 Unicode.Gen.lb21b
+  #22fa43a94aa9d7cd
+6.2/prose-52 Unicode.Gen.lb21b
+  #729d9687fb9de5db
+6.2/prose-53 Unicode.Gen.lb22
+  #4cd683320b708302
+6.2/prose-54 Unicode.Gen.lb22
+  #431012498610bcc6
+6.2/prose-55 Unicode.Gen.lb22
+  #9630384baa213980
 6.2/prose-56 head
   #0a45e63d42bfb549
 6.2/prose-57 head
   #894e2d54c2b7f8f0
+6.2/prose-58 Unicode.Gen.lb23_1, Unicode.Gen.lb23_2
+  #01295252b1225e27
+6.2/prose-59 Unicode.Gen.lb23_1
+  #62571820ea69a576
+6.2/prose-60 Unicode.Gen.lb23_2
+  #e6d7f99c35671af0
+6.2/prose-61 Unicode.Gen.lb23a_1, Unicode.Gen.lb23a_2
+  #ff4aad0e6bb7ad90
+6.2/prose-62 Unicode.Gen.lb23a_1
+  #a799314ea4d5e45c
+6.2/prose-63 Unicode.Gen.lb23a_2
+  #ac460765760160b3
+6.2/prose-64 Unicode.Gen.lb24_1, Unicode.Gen.lb24_2
+  #8a976395a03ec152
+6.2/prose-65 Unicode.Gen.lb24_1
+  #9c1b9417050deb13
+6.2/prose-66 Unicode.Gen.lb24_2
+  #a75303dde8801ac3
+6.2/requirement-3 Unicode.Segmentation.isNumber, Unicode.Segmentation.LinesTest.numbers_are_not_divided
+  #6d512e39f4ac98f8
+6.2/prose-67 Unicode.Segmentation.isNumber, Unicode.Segmentation.numberPrefix
+  #4a67afefdcdc4c4d
+6.2/prose-68 Unicode.Segmentation.LinesTest.numbers_are_not_divided
+  #28592af7592d98a5
 6.2/prose-69 reader
   #f4c74cb5ca08e655
+6.2/prose-70 Unicode.Gen.lb25_1, Unicode.Gen.lb25_2, Unicode.Gen.lb25_3, Unicode.Gen.lb25_4, Unicode.Gen.lb25_5, Unicode.Gen.lb25_6, Unicode.Gen.lb25_7, Unicode.Gen.lb25_8, Unicode.Gen.lb25_9, Unicode.Gen.lb25_10, Unicode.Gen.lb25_11, Unicode.Gen.lb25_12, Unicode.Gen.lb25_13, Unicode.Gen.lb25_14, Unicode.Gen.lb25_15
+  #b9d32545accb38cb
+6.2/prose-71 Unicode.Gen.lb25_1
+  #e03e4a82296f7ba9
+6.2/prose-72 Unicode.Gen.lb25_2
+  #74493fe2508a047d
+6.2/prose-73 Unicode.Gen.lb25_3
+  #e03e4582296f732a
+6.2/prose-74 Unicode.Gen.lb25_4
+  #744942e2508a0996
+6.2/prose-75 Unicode.Gen.lb25_5
+  #2bd47cafccd89ed4
+6.2/prose-76 Unicode.Gen.lb25_6
+  #2bd461afccd870f3
+6.2/prose-77 Unicode.Gen.lb25_7
+  #2cac8f4288a36f3e
+6.2/prose-78 Unicode.Gen.lb25_8
+  #87afd6e5d1b8e074
+6.2/prose-79 Unicode.Gen.lb25_9
+  #b16bbc245739c5ff
+6.2/prose-80 Unicode.Gen.lb25_10
+  #970dcec5c8b945d7
+6.2/prose-81 Unicode.Gen.lb25_11
+  #e1c8ef66a3a3f4bf
+6.2/prose-82 Unicode.Gen.lb25_12
+  #39a27f53a1322f64
+6.2/prose-83 Unicode.Gen.lb25_13
+  #5eb6a4eb1965495d
+6.2/prose-84 Unicode.Gen.lb25_14
+  #6c44b6348e8c239e
+6.2/prose-85 Unicode.Gen.lb25_15
+  #2c3a72afcd2f4108
 6.2/prose-86 head
   #50de05e8093b4543
+6.2/prose-87 Unicode.Gen.lb26_1, Unicode.Gen.lb26_2, Unicode.Gen.lb26_3
+  #f792df6fbbd64498
+6.2/prose-88 Unicode.Gen.lb26_1, Unicode.Gen.lb26_2, Unicode.Gen.lb26_3
+  #647ea499372c3341
+6.2/prose-89 Unicode.Gen.lb26_1
+  #764ed3e40aba97df
+6.2/prose-90 Unicode.Gen.lb26_2
+  #5b5a8fef1dbb1691
+6.2/prose-91 Unicode.Gen.lb26_3
+  #fe693efd0cef6171
+6.2/prose-92 Unicode.Gen.lb26_3, Unicode.Gen.lb27_1, Unicode.Gen.lb27_2
+  #35f867f63e2d785f
+6.2/prose-93 Unicode.Gen.lb27_1, Unicode.Gen.lb27_2
+  #5bbed5d45dd0648a
+6.2/prose-94 Unicode.Gen.lb27_1
+  #4f064d63791861c4
+6.2/prose-95 Unicode.Gen.lb27_2
+  #d58bc0ed1faa8a6b
 6.2/prose-96 out it says what others may consider
   #c71c3bc8cb0fc98d
 6.2/prose-97 head
   #3b0930164f41f915
+6.2/prose-98 Unicode.Gen.lb28
+  #3ecb0422f167fd8b
+6.2/prose-99 Unicode.Gen.lb28
+  #4901cb34323ed6ff
+6.2/prose-100 Unicode.Gen.lb28a_1, Unicode.Gen.lb28a_2, Unicode.Gen.lb28a_3, Unicode.Gen.lb28a_4
+  #9190498879df0094
+6.2/prose-101 Unicode.Gen.lb28a_1
+  #8769750752edbe08
+6.2/prose-102 Unicode.Gen.lb28a_2
+  #ba2aa512931aafb5
+6.2/prose-103 Unicode.Gen.lb28a_3
+  #58d453730d00ae44
+6.2/prose-104 Unicode.Gen.lb28a_4
+  #1eb1381acb3f1a29
+6.2/prose-105 Unicode.Gen.lb28a_1, Unicode.Gen.lb28a_2, Unicode.Gen.lb28a_3, Unicode.Gen.lb28a_4
+  #b184a14350c9453d
+6.2/prose-106 Unicode.Gen.lb29
+  #f39b2afbaad94515
+6.2/prose-107 Unicode.Gen.lb29
+  #20bf8c5130ae07e7
+6.2/prose-108 Unicode.Gen.lb30_1, Unicode.Gen.lb30_2
+  #28a347ce27811c0d
+6.2/prose-109 Unicode.Gen.lb30_1
+  #5cbe96081c220c09
+6.2/prose-110 Unicode.Gen.lb30_2
+  #0c4202cef9451ffb
 6.2/prose-111 reader
   #cf09d7e4fda15286
+6.2/prose-112 Unicode.Gen.lb30_1, Unicode.Gen.lb30_2
+  #5e2a3afd14ea81ca
+6.2/table-1 Unicode.Gen.lb30_1
+  #5f2e9dee8a9bd7be
+6.2/prose-113 Unicode.Gen.lb30a_1, Unicode.Gen.lb30a_2
+  #e9abcf9c1d173440
+6.2/prose-114 Unicode.Gen.lb30a_1
+  #3dd2d3bde9bb6fbc
+6.2/prose-115 Unicode.Gen.lb30a_2
+  #eefbd17a22fa6e35
+6.2/prose-116 Unicode.Gen.lb30b_1, Unicode.Gen.lb30b_2
+  #2c9076196afe30ec
+6.2/prose-117 Unicode.Gen.lb30b_1
+  #681a1dbb7476168a
+6.2/prose-118 Unicode.Gen.lb30b_2
+  #28d4bdecc33af2b7
+6.2/prose-119 Unicode.Gen.lb31_1, Unicode.Gen.lb31_2
+  #d21e257a0d3d42cb
+6.2/prose-120 Unicode.Gen.lb31_1
+  #f0bde2349c7cb31e
+6.2/prose-121 Unicode.Gen.lb31_2
+  #e0c1e8542ea7911c
 8/prose-1 reader
   #e726d491641d5528
+8/requirement-1 Unicode.Segmentation.koreanBySpaces, Unicode.Segmentation.smallKana
+  #fe15f3111690ad6e
 8/requirement-2 out it says what others may consider
   #79c4b3623eb69db9
 8/prose-2 reader
@@ -606,8 +1208,20 @@ heading-82/prose-3 reader
   #c77c2cdce60e4392
 8.2/prose-1 out it says what others may consider
   #d67b2e54a38d5a15
+8.2/prose-2 Unicode.Segmentation.koreanBySpaces
+  #d05f1bae0721bfda
+8.2/prose-3 Unicode.Segmentation.lettersAnywhere
+  #72eabe2a0b88e3f9
+8.2/prose-4 Unicode.Segmentation.smallKana
+  #e3f118e9194a8106
+8.2/prose-5 Unicode.Segmentation.wholeClusters, Unicode.Segmentation.Rules.decision
+  #6b8655169559a1a5
+8.2/prose-6 Unicode.Segmentation.LinesTest.a_space_and_a_mark
+  #dd824891ac98cf26
 8.2/prose-7 reader
   #d039e5fdf55fe21d
+8.2/requirement-2 Unicode.Segmentation.brahmicWords
+  #868eb0118a968f7c
 9/prose-1 reader
   #c8b2cdfc54b7b127
 9.1/prose-1 reader
@@ -652,6 +1266,8 @@ heading-82/prose-3 reader
   #96ffddc3a080feae
 10/prose-1 reader
   #5cd84dfe5cad26f4
+10/prose-2 reader
+  #f6cabd7d30aca25b
 10/prose-3 reader
   #f4fa98b866594be1
 10/prose-4 reader
@@ -674,3 +1290,5 @@ heading-82/prose-3 reader
   #4252054b4956bf99
 10/prose-13 reader
   #ca7668f2e28ceb10
+10/table-1 reader
+  #7ab03730a691ca82

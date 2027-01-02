@@ -93,6 +93,8 @@ impl Known {
             let own = part.join("lean");
             if asked::known::is_dir(&own) {
                 lean.read(&own)?;
+                // The main project's own transcriptions have other names for what they make of a text, its steps and data.
+                lean.read_generated(&own)?;
             }
         }
         Ok(Known {
@@ -264,7 +266,7 @@ mod tests {
 
     use super::*;
 
-    /// spec 010 FR12: a mark can name the Lean of the project and that of each sub-project, and nothing that is generated.
+    /// spec 010 FR12: a mark can name the Lean of the project and that of each sub-project, and what a program has made of a text there. The main project's generated Lean is called by its steps and data.
     #[test]
     fn marks_name_the_lean_of_a_sub_project() {
         let root = std::env::temp_dir().join(format!("notation-libraries-{}", std::process::id()));
@@ -274,6 +276,7 @@ mod tests {
             std::fs::write(path, text).expect("it is written");
         };
         write("lean/A/Ops.lean", "namespace A\ndef one := 1\nend A\n");
+        write("lean/A/Gen/Data.lean", "namespace A\ndef four := 4\nend A\n");
         write("subprojects/b/lean/B/Ops.lean", "namespace B\ndef two := 2\nend B\n");
         write("subprojects/b/lean/B/Gen/Data.lean", "namespace B\ndef three := 3\nend B\n");
         write("subprojects/c/README.md", "# C\n");
@@ -283,7 +286,7 @@ mod tests {
         std::fs::remove_dir_all(&root).expect("it was made");
         let known = known.expect("it reads");
         let is_there = |mark: &str| known.check(&marks(mark).expect("a mark"), "sec-a").is_ok();
-        assert_eq!(["A.one", "B.two", "B.three"].map(is_there), [true, true, false]);
+        assert_eq!(["A.one", "B.two", "B.three", "A.four"].map(is_there), [true, true, true, false]);
     }
 
     /// spec 010 FR12: what a mark names has to be there: Lean, a clause or a table, an entry of the open points, a page about the text, an

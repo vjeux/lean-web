@@ -9,11 +9,12 @@ publish.workspace = true
 
 [package.metadata.gen]
 writes = "lean/Unicode/Gen/"
-reads = ["unicode", "uax29", "cldr"]
+reads = ["unicode", "uax14", "uax29", "cldr"]
 
 [dependencies]
 anyhow.workspace = true
 generated.workspace = true
+units = { path = "../../../../crates/units" }
 versions.workspace = true
 
 [lints]

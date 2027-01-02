@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use anyhow::{Context as _, Result, bail, ensure};
 
 use crate::files::{ALL, CODE_POINTS, Files, Range, point, points, range};
+use crate::rules::Rules;
 use crate::sequences::{self, Correction, Idna, Keys};
 
 /// The properties that are left out, by their long names (spec 061 FR18): names, what is deprecated (UAX #44, table 1), and what
@@ -108,6 +109,8 @@ pub struct Data {
     pub variants: BTreeMap<Vec<u32>, u32>,
     /// Whether a conjunct of an Indic script begins with a consonant by rule GB9c of the version's UAX #29.
     pub conjuncts_begin_with_a_consonant: bool,
+    /// The rules of UAX #14, from the text of the annex.
+    pub lines: Option<Rules>,
 }
 
 /// The value of every code point of one property while it is read, 0 where there is none yet.
@@ -511,6 +514,7 @@ pub fn read(files: &Files) -> Result<Data> {
         emoji: sequences::emoji(files)?,
         variants: sequences::variants(files)?,
         conjuncts_begin_with_a_consonant: false,
+        lines: None,
     };
     data.is_whole()?;
     data.is_what_characters_say(&characters(files)?)?;
@@ -828,6 +832,7 @@ impl Data {
             emoji: BTreeMap::new(),
             variants: BTreeMap::new(),
             conjuncts_begin_with_a_consonant: false,
+            lines: None,
         };
         let hex = |digits: &str| u32::from_str_radix(digits, 16).unwrap();
         let ranges = |words: &[&str]| -> Vec<Range> {

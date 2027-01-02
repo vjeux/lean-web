@@ -618,6 +618,22 @@ impl Declarations {
         Ok(())
     }
 
+    /// Add what programs have written of texts under a directory, in the folders `Gen`.
+    pub fn read_generated(&mut self, root: &Path) -> Result<()> {
+        let mut open = vec![(root.to_path_buf(), false)];
+        while let Some((directory, is_generated)) = open.pop() {
+            for path in crate::tree::entries(&directory)? {
+                if asked::known::is_dir(&path) {
+                    let is_generated = is_generated || path.ends_with("Gen");
+                    open.push((path, is_generated));
+                } else if is_generated && path.extension().is_some_and(|end| end == "lean") {
+                    self.add_generated(&crate::tree::text(&path)?);
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// The declarations of a file that somebody has written.
     pub fn add(&mut self, text: &str) {
         self.add_as(text, false);
@@ -1258,7 +1274,14 @@ mod tests {
         ] {
             add(&mut lean, name, comment);
         }
-        lean.add_generated("def A.made := 1\n");
+        // What a program has made in a sub-project stands in a folder `Gen` there, by itself or below another one.
+        let folder = std::env::temp_dir().join(format!("lean-web-marks-{}", std::process::id()));
+        std::fs::create_dir_all(folder.join("A/Gen/B")).unwrap();
+        std::fs::write(folder.join("A/Gen/B/Made.lean"), "def A.made := 1\n").unwrap();
+        std::fs::write(folder.join("A/Other.lean"), "def A.other := 1\n").unwrap();
+        lean.read_generated(&folder).unwrap();
+        std::fs::remove_dir_all(&folder).unwrap();
+        assert!(lean.said("A.other").is_none());
         let of = |name: &str, sentence: &Sentence<'_>| lean.hold(&marks(name).unwrap(), sentence);
         let second = |words: &'static str| Sentence::of_unit(words, "4.2.p1", 2, false);
         let long = "A lid is put on the box when all of it is full, unless the box is open.";

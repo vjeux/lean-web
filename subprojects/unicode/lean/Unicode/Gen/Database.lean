@@ -3,6 +3,7 @@ import Unicode.Gen.OfClass
 import Unicode.Gen.Sequences
 import Unicode.Gen.Values
 import Unicode.Hangul
+import Unicode.Segmentation.Rule
 
 /-! The Character Database, with a function for each property. -/
 
@@ -56,6 +57,8 @@ structure Database where
   variations : Strings
   /-- The primary composites but for Hangul syllables, by the two characters that they are decomposed to. -/
   composites : Strings
+  /-- The rules for breaks of lines (UAX #14, §6). -/
+  lineRules : Segmentation.Rules
   /-- The case mappings that have a condition. -/
   specialCases : List SpecialCase
   /-- The case foldings of Turkic languages, which take the place of others. -/

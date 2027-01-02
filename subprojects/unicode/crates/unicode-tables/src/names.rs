@@ -57,12 +57,16 @@ pub fn values_of(versions: &[Data], kind: &str) -> Result<Vec<Value>> {
     Ok(all)
 }
 
+/// How a value of a property is called in Lean.
+pub fn constructor<'a>(property: &str, value: &'a Value) -> &'a str {
+    if SHORT.contains(&property) { &value.short } else { &value.long }
+}
+
 /// The type of a property's values, with all of their names. The groups of General_Category are values that no code point has.
 pub fn enumeration(property: &Property, kind: &str, values: &[Value]) -> Result<String> {
     let groups: Vec<&Value> = values.iter().filter(|value| !value.parts.is_empty()).collect();
     ensure!(groups.is_empty() || property.short == "gc", "{} has groups", property.long);
-    let is_short = SHORT.contains(&&property.short[..]);
-    let own = |value: &Value| if is_short { value.short.clone() } else { value.long.clone() };
+    let own = |value: &Value| constructor(&property.short, value).to_string();
     let constructors: String = values.iter().map(|value| format!("  | {}\n", own(value))).collect();
     let names = values.iter().map(|value| format!("(.{}, [{}])", own(value), quoted(&value.names)));
     let about = if kind == "QuickCheck" { "the four quick checks" } else { &property.long };

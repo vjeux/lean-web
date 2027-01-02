@@ -81,6 +81,15 @@ tailorings = "404 cases: the 202 sections of ICU's `collationtest.txt`, each wit
 [uts10.comparisons]
 "unicode/collator" = "strings in Node's `Intl.Collator`, with and without `ignorePunctuation`: by CLDR's root, for no engine sorts by the default table"
 
+[uax14]
+lean = ["Unicode.Segmentation.Rule", "Unicode.Segmentation.Rules", "Unicode.Segmentation.Lines", "Unicode.Gen.Lines"]
+
+[uax14.suites]
+"unicode/breaks" = "38,684 cases, all lines of Unicode's `LineBreakTest.txt`: 19,338 of 17.0.0 and 19,346 of 18.0.0, each with the sign and the number of the rule at every place"
+
+[uax14.comparisons]
+"unicode/lines" = "texts that a program makes, in Chromium's `Intl.v8BreakIterator`, which has ICU's lines: by CLDR's tailoring of UAX #14, in the three places where it has one"
+
 [domain-names]
 texts = ["uts46", "rfc3492", "rfc5891", "rfc5892", "rfc5893"]
 lean = ["Unicode.Idna"]

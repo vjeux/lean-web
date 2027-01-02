@@ -285,7 +285,26 @@ open Unicode EncodingForm
 example {units text : List Nat} : utf8.decode? units = some text ↔ utf8.encode? text = some units := utf8.decodes_iff
 ```
 
-**What isn't here yet:** the division of texts into clusters, words and sentences, line breaks, the order of bidirectional texts and the orders of single languages; [the plan](specs/061-unicode/plan.md) has their order. The data for them are here already, as `reference.wordBreak` and `reference.bidiClass`. The names of characters, such as LATIN SMALL LETTER E, are left out on purpose, because nothing in a browser reads them ([spec 061](specs/061-unicode/spec.md) FR18).
+**Lines** (UAX #14): where a line of a text can end or has to, with the rule that says so, and a text in lines with so much room each. Other ways to divide lines are a `Tailoring`, as Korean by its spaces alone:
+
+```lean
+import Unicode.Segmentation.Lines
+open Unicode Unicode.Segmentation
+
+def points (s : String) : List Nat := s.toList.map Char.toNat
+
+#eval (lineBreaks reference (points "a b")).map fun own => own.map fun d => (d.says, d.rule)
+-- [some (Unicode.Segmentation.Break.no, "LB2"),
+--  some (Unicode.Segmentation.Break.no, "LB7"),
+--  some (Unicode.Segmentation.Break.allowed, "LB18"),
+--  some (Unicode.Segmentation.Break.mandatory, "LB3")]
+#eval (({ db := reference, room := 10 } : Measure).lines (points "12.50% of (all) texts")).map (·.map Char.ofNat |> String.ofList)
+-- ["12.50% of ", "(all) ", "texts"]
+#eval ((linePieces reference (points "가나 다")).length, (linePieces reference (points "가나 다") koreanBySpaces).length)
+-- (3, 2)
+```
+
+**What isn't here yet:** the division of texts into words and sentences, the order of bidirectional texts and the orders of single languages; [the plan](specs/061-unicode/plan.md) has their order. The data for them are here already, as `reference.wordBreak` and `reference.bidiClass`. The names of characters, such as LATIN SMALL LETTER E, are left out on purpose, because nothing in a browser reads them ([spec 061](specs/061-unicode/spec.md) FR18).
 
 ## What is in this folder
 
@@ -308,5 +327,8 @@ cargo xtask conformance unicode/idna
 cargo xtask conformance unicode/emoji
 cargo xtask conformance unicode/emoji-codes
 cargo xtask conformance unicode/forms
+cargo xtask conformance unicode/clusters
+cargo xtask conformance unicode/breaks
+cargo xtask conformance unicode/unicode-examples
 cargo xtask full-check --cycle --sub-project unicode
 ```

@@ -44,6 +44,11 @@ inputs = ["unicode"]
 runner = "lean-web-unicode"
 inputs = ["unicode-tests"]
 
+# Where a line can end (UAX #14), with the rule that says so, by the file of each version.
+[package.metadata.suites.breaks]
+runner = "lean-web-unicode"
+inputs = ["unicode-tests"]
+
 # What the sentences of the annexes ask for (spec 006 FR17).
 [package.metadata.suites.unicode-examples]
 runner = "lean-web-unicode"
