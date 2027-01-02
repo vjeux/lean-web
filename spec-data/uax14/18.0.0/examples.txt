@@ -81,6 +81,87 @@
   {"ask":"breaks","of":"lines","text":"ab"}
     text {"breaks":["× LB2","× LB28","! LB3"]}
 
+# How classes behave by table 1, a row after the other. `{east}` is an East Asian text, in which ambiguous characters are wide.
+2/table-1
+  {"ask":"breaks","of":"lines","text":"a\u2028a"}
+    text {"breaks":["× LB2","× LB6","! LB4","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a\u000D\u000Aa"}
+    text {"breaks":["× LB2","× LB6","× LB5","! LB5","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a\u0308a"}
+    text {"breaks":["× LB2","× LB9","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a\u0085a"}
+    text {"breaks":["× LB2","× LB6","! LB5","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一\u2060一"}
+    text {"breaks":["× LB2","× LB11","× LB11","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a\u200Ba"}
+    text {"breaks":["× LB2","× LB7","÷ LB8","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一\u00A0一"}
+    text {"breaks":["× LB2","× LB12a","× LB12","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a a"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一\u200D一"}
+    text {"breaks":["× LB2","× LB9","× LB8a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a—a"}
+    text {"breaks":["× LB2","÷ LB31","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一|一"}
+    text {"breaks":["× LB2","× LB21","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一´一"}
+    text {"breaks":["× LB2","÷ LB31","× LB21","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一-一"}
+    text {"breaks":["× LB2","× LB21","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一-1"}
+    text {"breaks":["× LB2","× LB21","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一‐a"}
+    text {"breaks":["× LB2","× LB21","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"‐a"}
+    text {"breaks":["× LB2","× LB20a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a\uFFFCa"}
+    text {"breaks":["× LB2","÷ LB20","÷ LB20","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一}一"}
+    text {"breaks":["× LB2","× LB13","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一)一"}
+    text {"breaks":["× LB2","× LB13","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一!一"}
+    text {"breaks":["× LB2","× LB13","÷ LB31","! LB3"]}
+  {"ask":"pair","text":"……"}
+    text {"pair":"indirect"}
+  {"ask":"pair","text":"一‼"}
+    text {"pair":"indirect"}
+  {"ask":"breaks","of":"lines","text":"一(一"}
+    text {"breaks":["× LB2","÷ LB31","× LB14","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一“一”一"}
+    text {"breaks":["× LB2","÷ LB31","× LB19","× LB19","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一.1"}
+    text {"breaks":["× LB2","× LB15d","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"1¢"}
+    text {"breaks":["× LB2","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\uFFE11"}
+    text {"breaks":["× LB2","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一/一"}
+    text {"breaks":["× LB2","× LB13","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a○"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","context":"east asian","text":"a○"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一ぁ"}
+    text {"breaks":["× LB2","× LB21","! LB3"]}
+  {"ask":"breaks","of":"lines","example":5,"text":"一ぁ"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"👦🏻"}
+    text {"breaks":["× LB2","× LB30b","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"각"}
+    text {"breaks":["× LB2","× LB26","× LB26","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"/\u05D0"}
+    text {"breaks":["× LB2","× LB21b","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一一¢"}
+    text {"breaks":["× LB2","÷ LB31","× LB23a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a🇦🇧🇨🇩a"}
+    text {"breaks":["× LB2","÷ LB31","× LB30a","÷ LB31","× LB30a","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"𑼂𑼒\uD807\uDF42𑼒"}
+    text {"breaks":["× LB2","× LB28a","× LB28a","× LB28a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"ᯀᯀ\u1BF2"}
+    text {"breaks":["× LB2","× LB28a","× LB28a","! LB3"]}
+
 # The symbols and how the rules are read (§6).
 6/prose-6
   {"ask":"pair","text":"一\""}
@@ -1315,6 +1396,12 @@ heading-16/prose-7
     text {"breaks":["× LB2","÷ LB31","! LB3"]}
   {"ask":"breaks","of":"lines","text":"a○"}
     text {"breaks":["× LB2","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","context":"east asian","text":"a○a"}
+    text {"breaks":["× LB2","÷ LB31","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","context":"east asian","text":"a⓪"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","context":"east asian","text":"aa"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
 heading-24/prose-3
   {"ask":"breaks","of":"lines","text":"a፡a"}
     text {"breaks":["× LB2","× LB21","÷ LB31","! LB3"]}
@@ -1356,6 +1443,12 @@ heading-37/prose-2
     text {"breaks":["× LB2","÷ LB20","÷ LB20","! LB3"]}
   {"ask":"breaks","of":"lines","text":"aa"}
     text {"breaks":["× LB2","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","classes":{"1":"GL"},"text":"一\uFFFC一"}
+    text {"breaks":["× LB2","× LB12a","× LB12","! LB3"]}
+  {"ask":"breaks","of":"lines","classes":{"1":"BA"},"text":"一\uFFFC一"}
+    text {"breaks":["× LB2","× LB21","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","classes":{"1":"BB"},"text":"一\uFFFC一"}
+    text {"breaks":["× LB2","÷ LB31","× LB21","! LB3"]}
 heading-38/prose-7
   {"ask":"breaks","of":"lines","text":"一ぁ"}
     text {"breaks":["× LB2","× LB21","! LB3"]}
@@ -1458,6 +1551,8 @@ heading-73/requirement-1
     text {"breaks":["× LB2","× LB28","! LB3"]}
   {"ask":"breaks","of":"lines","text":"ก一"}
     text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","classes":{"2":"BB"},"text":"กกขข"}
+    text {"breaks":["× LB2","× LB28","÷ LB31","× LB21","! LB3"]}
 heading-74/requirement-1
   {"ask":"breaks","of":"lines","units":[55357,56422,55356,57339]}
     text {"breaks":["× LB2","× LB30b","! LB3"]}
@@ -1491,7 +1586,12 @@ heading-79/prose-4
   {"ask":"breaks","of":"lines","text":"a\u200B\u2060"}
     text {"breaks":["× LB2","× LB7","÷ LB8","! LB3"]}
 
-# Other ways to break lines, by the numbers of the examples (§8.2).
+# Other ways to break lines, by the numbers of the examples (§8.2). `{1=GL}` gives the character at place 1 another class: by what an object says of itself, or a dictionary.
+8.2/requirement-1
+  {"ask":"breaks","of":"lines","classes":{"1":"BB","3":"BB"},"text":"aกขกข"}
+    text {"breaks":["× LB2","÷ LB31","× LB21","÷ LB31","× LB21","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"aกขกข"}
+    text {"breaks":["× LB2","× LB28","× LB28","× LB28","× LB28","! LB3"]}
 8/requirement-1
   {"ask":"breaks","of":"lines","text":"가一가"}
     text {"breaks":["× LB2","÷ LB31","÷ LB31","! LB3"]}
