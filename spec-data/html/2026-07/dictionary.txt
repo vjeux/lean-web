@@ -360,6 +360,8 @@ $a.[[m11 element]]
   $a's ⟦m11 element⟧(geometry#matrix-m11-element)
 $a.[[map of active timers]]
   $a's ⟦map of active timers⟧(#map-of-active-timers)
+$a.[[map of animation frame callbacks]]
+  $a's ⟦map of animation frame callbacks⟧(#list-of-animation-frame-callbacks)
 $a.[[message]]
   $a's ⟦`message`⟧(#dom-errorevent-message)
 $a.[[mode]]
@@ -818,6 +820,8 @@ LookUpACustomElementDefinition($a, $b, $c, $d)
   the result of ⟦looking up a custom element definition⟧(#look-up-a-custom-element-definition) given $a, $b, $c, and $d
 LookUpACustomElementRegistry($a)
   the result of ⟦looking up a custom element registry⟧(#look-up-a-custom-element-registry) given $a
+MapKeys($a)
+  the result of ⟦getting the keys⟧(infra#map-getting-the-keys) of $a
 MapOf()
   an empty ⟦map⟧(infra#ordered-map)
   an empty ⟦ordered map⟧(infra#ordered-map)
@@ -2610,6 +2614,8 @@ for each $c in TheExpectLinksOf($b) do perform ProcessInternalResourceLink($a)
   ⟦For each⟧(infra#list-iterate) ⟦`expect`⟧(#link-type-expect) ⟦`link`⟧(#the-link-element) element $a in $b's ⟦render-blocking element set⟧(#render-blocking-element-set), ⟦process⟧(#process-internal-resource-link) _$c_.
 for each $d in $a do if $b then $c
   For each _$d_ of $a, if $b, $c.
+for each $d in $b satisfying (MapHas($c, $a) is true)
+  ⟦For each⟧(infra#list-iterate) $a in $b, if _$d_ ⟦exists⟧(infra#map-exists) in $c:
 for each $d in $b.[[attribute list]] do perform EnqueueACustomElementCallbackReaction($b, $c, « $a.[[local name]], null, $a.[[value]], $a.[[namespace]] »)
   For each $a in $b's ⟦attribute list⟧(dom#concept-element-attribute), in order, ⟦enqueue a custom element callback reaction⟧(#enqueue-a-custom-element-callback-reaction) with $b, callback name $c, and « _$d_'s local name, null, _$d_'s value, _$d_'s namespace ».
 for each $e in $a.[[$d]] satisfying ($b.[[$f]] is $c)
@@ -3464,6 +3470,8 @@ if IsASubmitButton($a) is true then perform ? SubmitAFormElement($a.[[form owner
   If $a is a ⟦submit button⟧(#concept-submit-button), then ⟦submit⟧(#concept-form-submit) $a's ⟦form owner⟧(#form-owner) from $a with ⟦userInvolvement⟧(#submit-user-involvement) set to $b's ⟦user navigation involvement⟧(#event-uni), and return.
 if IsASupportedImageFormat(format) is false or HasNoImageDimensions($a, format) is true then perform QueueAGlobalTask(~bitmap task source~, thisObject, steps(perform Reject($b, NewDOMException("InvalidStateError")))); return ~unused~
   If $a is not in a supported image file format (e.g., it's not an image at all), or if $a is corrupted in some fatal way such that the image dimensions cannot be obtained (e.g., a vector graphic with no natural size), then ⟦queue a global task⟧(#queue-a-global-task), using the ⟦bitmap task source⟧(#bitmap-task-source), to reject $b with an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#dfn-DOMException) and abort these steps.
+if IsASupportedProvider(thisObject) is false then return ThrowCompletion(NewDOMException("NotSupportedError"))
+  If ⟦this⟧(webidl#this) is not ⟦supported⟧(#concept-animationframeprovider-supported), then throw a ⟦*"NotSupportedError"*⟧(webidl#notsupportederror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if IsAValidCustomElementName($a) is true then return TheInterface("HTMLElement")
   If $a is a ⟦valid custom element name⟧(#valid-custom-element-name), then return ⟦`HTMLElement`⟧(#htmlelement).
 if IsAValueOfTheIDLType($a, TheIDLType("HTMLOrSVGImageElement")) is true then
@@ -4220,6 +4228,10 @@ let $a = TheScriptLocation()
   Let _$a_ be the script location that triggered the execution of these steps.
 let $a = TheScriptThatThrew()
   Let _$a_ be a ⟦script⟧(#concept-script) found in an ⟦implementation-defined⟧(infra#implementation-defined) way, or null. This should usually be the ⟦running script⟧(#running-script) (most notably during ⟦run a classic script⟧(#run-a-classic-script)).
+let $a = TheTargetObjectOf(thisObject)
+  Let _$a_ be ⟦this⟧(webidl#this)'s ⟦target object⟧(#concept-animationframeprovider-target-object).
+let $a = TheTargetObjectOf(thisObject).[[map of animation frame callbacks]]
+  Let _$a_ be ⟦this⟧(webidl#this)'s ⟦target object⟧(#concept-animationframeprovider-target-object)'s ⟦map of animation frame callbacks⟧(#list-of-animation-frame-callbacks).
 let $a = all textTrack in element.[[list of text tracks]] satisfying (kinds contains textTrack.[[text track kind]])
   Let _$a_ be a list consisting of the ⟦text tracks⟧(#text-track) in the ⟦media element⟧(#media-element)'s ⟦list of text tracks⟧(#list-of-text-tracks) whose ⟦text track kind⟧(#text-track-kind) is one of the kinds that were passed to the algorithm, if any, in the order given in the ⟦list of text tracks⟧(#list-of-text-tracks).
 let $a = bitmapData
@@ -4522,6 +4534,8 @@ let $c = FireAnEvent("unhandledrejection", $a, TheInterface("PromiseRejectionEve
   Let _$c_ be the result of ⟦firing an event⟧(dom#concept-event-fire) named ⟦`unhandledrejection`⟧(#event-unhandledrejection) at $a, using ⟦`PromiseRejectionEvent`⟧(#promiserejectionevent), with the ⟦`cancelable`⟧(dom#dom-event-cancelable) attribute initialized to true, the ⟦`promise`⟧(#dom-promiserejectionevent-promise) attribute initialized to $b, and the ⟦`reason`⟧(#dom-promiserejectionevent-reason) attribute initialized to $b.[[$d]].
 let $c = GetAStructuredFieldValue(`Speculation-Rules`, $a, $b.[[header list]])
   Let _$c_ be the result of ⟦getting a structured field value⟧(fetch#concept-header-list-get-structured-header) given ⟦``Speculation-Rules``⟧(#speculation-rules-2) and $a from $b's ⟦header list⟧(fetch#concept-response-header-list).
+let $c = MapGet($a, $b)
+  Let _$c_ be $a[$b].
 let $c = NamedObjectsOfTheWindow($a, $b)
   Let _$c_ be the list of ⟦named objects⟧(#dom-window-nameditem-filter) of $a with the name $b.
 let $c = NewCanvasPattern($a, $b)
@@ -4809,6 +4823,8 @@ perform ! AppendNode(created, TheParser().[[document]])
   Append it to the ⟦`Document`⟧(#document) object.
 perform ! InvokeACallbackFunction($a, $b, $c)
   ⟦Invoke⟧(webidl#invoke-a-callback-function) $a with $b and $c.
+perform ! InvokeACallbackFunction($a, « $b », $c)
+  ⟦Invoke⟧(webidl#invoke-a-callback-function) $a with « $b » and $c.
 perform ! InvokeACallbackFunction($a.[[callback]], $a.[[arguments]], $b, $c)
   ⟦Invoke⟧(webidl#invoke-a-callback-function) $a's callback function with $a's arguments and $b, and ⟦callback this value⟧(webidl#dfn-callback-this-value) set to $c.
 perform ! UponFulfillmentRun($a, closure())
@@ -5233,12 +5249,15 @@ perform KeepForWhatTheUserDoes(document, group)
   When deciding whether to execute this *"may"* step, user agents should consider _prefetchCandidate_'s ⟦eagerness⟧(#sl-candidate-eagerness), in accordance to the current behavior of the user and the definitions of ⟦speculation rule eagerness⟧(#speculation-rule-eagerness). _prefetchCandidate_'s ⟦No-Vary-Search hint⟧(#sl-candidate-nvs-hint) can also be useful in implementing the heuristics defined for the ⟦speculation rule eagerness⟧(#speculation-rule-eagerness) values. For example, a user hovering of a link whose ⟦URL⟧(#concept-hyperlink-url) is ⟦equivalent modulo search variance⟧(https://httpwg.org/http-extensions/draft-ietf-httpbis-no-vary-search.html#name-comparing) to _prefetchCandidate_'s ⟦URL⟧(#sl-candidate-url) given _prefetchCandidate_'s ⟦No-Vary-Search hint⟧(#sl-candidate-nvs-hint) could indicate to the user agent that performing this step would be useful. When deciding whether to execute this *"may"* step, user agents should prioritize user preferences (express or implied, such as data-saver or battery-saver modes) over the eagerness supplied by the web developer.
 perform MapRemove($a, $b)
   Remove $a[$b].
+  ⟦Remove⟧(infra#map-remove) $a[$b].
 perform MapRemove($a, TheKeyInAModuleMap($b, $c))
   ⟦Remove⟧(infra#map-remove) $a[($b, $c)].
 perform MapRemove($a.[[map of active timers]], $b)
   ⟦Remove⟧(infra#map-remove) $a's ⟦map of active timers⟧(#map-of-active-timers)[$b].
 perform MapRemove($a.[[target element]].[[internal content attribute map]], name)
   ⟦Remove⟧(infra#map-remove) $a's ⟦target element⟧(#internals-target)'s ⟦internal content attribute map⟧(#internal-content-attribute-map)[the ⟦reflected content attribute name⟧(#reflected-content-attribute-name)].
+perform MapSet($a, $b, $c); perform SomebodyWaitsForAFrame(target)
+  ⟦Set⟧(infra#map-set) $a[$b] to $c.
 perform MapSet($a.[[map of active timers]], $b, $c + $d)
   ⟦Set⟧(infra#map-set) $a's ⟦map of active timers⟧(#map-of-active-timers)[$b] to $c plus $d.
 perform MapSet($a.[[map of setTimeout and setInterval IDs]], $b, $c)
@@ -5909,6 +5928,8 @@ set $a.[[alpha]] = $b["alpha"]; if $a.[[output bitmap]] is not null then perform
   Set $a's ⟦alpha⟧(#concept-canvas-alpha) to $b[⟦*"alpha"*⟧(=dom-canvasrenderingcontext2dsettings-alpha)].
 set $a.[[alpha]] = true
   Initialize $a's ⟦alpha⟧(#concept-imagebitmaprenderingcontext-alpha) flag to true.
+set $a.[[animation frame callback identifier]] = $a.[[animation frame callback identifier]] + 1; let $b = $a.[[animation frame callback identifier]]
+  Increment $a's ⟦animation frame callback identifier⟧(#animation-frame-callback-identifier) by one, and let _$b_ be the result.
 set $a.[[at the end]] = true; perform RunTheParser($a)
   Start $a and let it run until it has consumed all the characters just inserted into the input stream.
 set $a.[[base URL]] = null; set $a.[[fetch options]] = null

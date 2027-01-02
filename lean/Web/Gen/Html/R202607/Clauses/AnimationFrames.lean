@@ -7,10 +7,127 @@ namespace Web.Gen.Html.R202607
 
 open Ecma Ecma.Notation
 
+def «TheTargetObjectOf» : Alg :=
+  { id := n%"TheTargetObjectOf",
+    clause := n%"concept-animationframeprovider-target-object",
+    params := [{ name := n%"provider" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.isA (.var n%"provider") (.withSlot n%"Window"))
+          [.return_ 0x0100 (.field (.var n%"provider") n%"associated Document")] [],
+        .return_ 0x02 (.var n%"provider")] }
+
 def «the first map of animation frame callbacks of Document» : Alg :=
   { id := n%"the first map of animation frame callbacks of Document",
     clause := n%"list-of-animation-frame-callbacks",
     quantities := true,
     body := .steps [.return_ 0x01 (.call n%"MapOf" [])] }
+
+def «the first map of animation frame callbacks of DedicatedWorkerGlobalScope» : Alg :=
+  { id := n%"the first map of animation frame callbacks of DedicatedWorkerGlobalScope",
+    clause := n%"concept-animationframeprovider-target-object",
+    quantities := true,
+    body := .steps [.return_ 0x01 (.call n%"MapOf" [])] }
+
+def «IsASupportedProvider» : Alg :=
+  { id := n%"IsASupportedProvider",
+    clause := n%"concept-animationframeprovider-supported",
+    params := [{ name := n%"provider" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.isA (.var n%"provider") (.withSlot n%"Window"))
+          [.return_ 0x0100 (.lit (.bool true))] [],
+        .forEach 0x02 n%"owner" (.field (.var n%"provider") n%"owner set")
+          [
+            .if_ 0x0201 (.isA (.var n%"owner") (.withSlot n%"Document"))
+              [.return_ 0x020100 (.lit (.bool true))] [],
+            .if_ 0x0202
+              (.and
+                [
+                  .isA (.var n%"owner") (.withSlot n%"DedicatedWorkerGlobalScope"),
+                  .is (.call n%"IsASupportedProvider" [.var n%"owner"]) (.lit (.bool true))])
+              [.return_ 0x020200 (.lit (.bool true))] []],
+        .return_ 0x03 (.lit (.bool false))] }
+
+set_option exponentiation.threshold 16777216 in
+def «AnimationFrameProvider.requestAnimationFrame» : Alg :=
+  { id := n%"AnimationFrameProvider.requestAnimationFrame",
+    clause := n%"dom-animationframeprovider-requestanimationframe",
+    params := [{ name := n%"thisObject" }, { name := n%"callback" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"IsASupportedProvider" [.var n%"thisObject"]) (.lit (.bool false)))
+          [
+            .return_ 0x0100
+              (.call n%"ThrowCompletion"
+                [.call n%"NewDOMException" [.lit (.string u%"NotSupportedError")]])] [],
+        .let_ 0x02 n%"target" (.call n%"TheTargetObjectOf" [.var n%"thisObject"]),
+        .set 0x03 (.field (.var n%"target") n%"animation frame callback identifier")
+          (.prim .add
+            [.field (.var n%"target") n%"animation frame callback identifier", .lit (.math 1 1)]),
+        .let_ 0x03 n%"handle" (.field (.var n%"target") n%"animation frame callback identifier"),
+        .let_ 0x04 n%"callbacks" (.field (.var n%"target") n%"map of animation frame callbacks"),
+        .perform 0x05 (.call n%"MapSet" [.var n%"callbacks", .var n%"handle", .var n%"callback"]),
+        .perform 0x05 (.call n%"SomebodyWaitsForAFrame" [.var n%"target"]),
+        .return_ 0x06 (.var n%"handle")] }
+
+def «SomebodyWaitsForAFrame» : Alg :=
+  { id := n%"SomebodyWaitsForAFrame",
+    clause := n%"dom-animationframeprovider-requestanimationframe",
+    params := [{ name := n%"target" }],
+    quantities := true,
+    body := .steps
+      [
+        .set 0x01 (.field (.var n%"target") n%"waits for a frame") (.lit (.bool true)),
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+set_option exponentiation.threshold 16777216 in
+def «AnimationFrameProvider.cancelAnimationFrame» : Alg :=
+  { id := n%"AnimationFrameProvider.cancelAnimationFrame",
+    clause := n%"animationframeprovider-cancelanimationframe",
+    params := [{ name := n%"thisObject" }, { name := n%"handle" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"IsASupportedProvider" [.var n%"thisObject"]) (.lit (.bool false)))
+          [
+            .return_ 0x0100
+              (.call n%"ThrowCompletion"
+                [.call n%"NewDOMException" [.lit (.string u%"NotSupportedError")]])] [],
+        .let_ 0x02 n%"callbacks"
+          (.field (.call n%"TheTargetObjectOf" [.var n%"thisObject"])
+            n%"map of animation frame callbacks"),
+        .perform 0x03 (.call n%"MapRemove" [.var n%"callbacks", .var n%"handle"]),
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
+
+def «RunTheAnimationFrameCallbacks» : Alg :=
+  { id := n%"RunTheAnimationFrameCallbacks",
+    clause := n%"run-the-animation-frame-callbacks",
+    params := [{ name := n%"target" }, { name := n%"now" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"callbacks" (.field (.var n%"target") n%"map of animation frame callbacks"),
+        .let_ 0x02 n%"callbackHandles" (.call n%"MapKeys" [.var n%"callbacks"]),
+        .forEach 0x03 n%"handle" (.var n%"callbackHandles")
+          [
+            .if_ 0x03
+              (.not
+                (.is (.call n%"MapHas" [.var n%"callbacks", .var n%"handle"]) (.lit (.bool true))))
+              [.continue_ 0x03] [],
+            .let_ 0x0301 n%"callback" (.call n%"MapGet" [.var n%"callbacks", .var n%"handle"]),
+            .perform 0x0302 (.call n%"MapRemove" [.var n%"callbacks", .var n%"handle"]),
+            .perform 0x0303
+              (.mustBeNormal
+                (.call n%"InvokeACallbackFunction"
+                  [.var n%"callback", .list [.var n%"now"], .lit (.string u%"report")]))],
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
 
 end Web.Gen.Html.R202607

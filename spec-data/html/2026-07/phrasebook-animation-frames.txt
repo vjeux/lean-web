@@ -2,3 +2,28 @@
 
 [slots]
 map of animation frame callbacks
+animation frame callback identifier
+
+[definitions]
+run-the-animation-frame-callbacks: operation RunTheAnimationFrameCallbacks(target, now)
+
+[callers]
+RunTheAnimationFrameCallbacks: html#update-the-rendering
+
+[line]
+let target = TheTargetObjectOf(thisObject)
+  Let _target_ be this's target object.
+perform MapSet(callbacks, handle, callback); perform SomebodyWaitsForAFrame(target)
+  Set _callbacks_[_handle_] to _callback_.
+let callbacks = TheTargetObjectOf(thisObject).[[map of animation frame callbacks]]
+  Let _callbacks_ be this's target object's map of animation frame callbacks.
+let callback = MapGet(callbacks, handle)
+  Let _callback_ be _callbacks_[_handle_].
+if IsASupportedProvider(thisObject) is false then return ThrowCompletion(NewDOMException("NotSupportedError"))
+  If this is not supported, then throw a *"NotSupportedError"* `DOMException`.
+set target.[[animation frame callback identifier]] = target.[[animation frame callback identifier]] + 1; let handle = target.[[animation frame callback identifier]]
+  Increment _target_'s animation frame callback identifier by one, and let _handle_ be the result.
+for each handle in callbackHandles satisfying (MapHas(callbacks, handle) is true)
+  For each _handle_ in _callbackHandles_, if _handle_ exists in _callbacks_:
+perform ! InvokeACallbackFunction(callback, « now », "report")
+  Invoke _callback_ with « _now_ » and *"report"*.

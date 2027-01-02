@@ -969,10 +969,6 @@ skip: no text here declares it yet
   worker/XMLHttpRequestUpload
   worker/console
 
-skip: unsupported: AnimationFrameProvider.requestAnimationFrame
-  expressions/windows/21
-  expressions/windows/22
-
 skip: unsupported: AnimationTimeline, which it inherits from
   window/ScrollTimeline
   window/ViewTimeline

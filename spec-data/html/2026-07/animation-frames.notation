@@ -1,6 +1,74 @@
-# What a document keeps for its next frame (§8.12). The event loop asks whether somebody waits for one.
+# Animation frames (§8.12): the functions that wait for the next frame, and what runs them.
+
+prose concept-animationframeprovider-target-object: Each `AnimationFrameProvider` object also has a target object that stores the provider's internal state.
+
+  operation TheTargetObjectOf(provider)
+    if provider is an Object with slot [[Window]] then return provider.[[associated Document]]
+    return provider
 
 prose list-of-animation-frame-callbacks: Each target object has a map of animation frame callbacks, which is an ordered map that must be initially empty
 
   fields Document
     [[map of animation frame callbacks]]: ordered map default MapOf()
+
+prose animation-frame-callback-identifier: an animation frame callback identifier, which is a number that must initially be zero
+
+  fields Document
+    [[animation frame callback identifier]]: Number default 0
+
+helper concept-animationframeprovider-target-object: a worker is its own target object, and has both, too
+
+  fields DedicatedWorkerGlobalScope
+    [[map of animation frame callbacks]]: ordered map default MapOf()
+    [[animation frame callback identifier]]: Number default 0
+
+prose concept-animationframeprovider-supported: An `AnimationFrameProvider` _provider_ is considered supported if any of the following are true:
+
+  operation IsASupportedProvider(provider)
+    if provider is an Object with slot [[Window]] then return true
+    for each owner in provider.[[owner set]]
+      if owner is an Object with slot [[Document]] then return true
+      if owner is an Object with slot [[DedicatedWorkerGlobalScope]] and IsASupportedProvider(owner) is true then return true
+    return false
+
+clause dom-animationframeprovider-requestanimationframe: The `requestAnimationFrame`(_callback_) method steps are:
+
+  operation AnimationFrameProvider.requestAnimationFrame(thisObject, callback): normal(anything) | throw
+    if IsASupportedProvider(thisObject) is false then return ThrowCompletion(NewDOMException("NotSupportedError"))
+    let target = TheTargetObjectOf(thisObject)
+    set target.[[animation frame callback identifier]] = target.[[animation frame callback identifier]] + 1; let handle = target.[[animation frame callback identifier]]
+    let callbacks = target.[[map of animation frame callbacks]]
+    perform MapSet(callbacks, handle, callback); perform SomebodyWaitsForAFrame(target)
+    return handle
+
+helper dom-animationframeprovider-requestanimationframe: a function waits for the next frame of this target object, which whoever gives frames has to know: “update the rendering” (§8.1.7.3) asks each document whether it has one, and what nobody waits for a page here need not do
+
+  operation SomebodyWaitsForAFrame(target)
+    set target.[[waits for a frame]] = true
+
+helper dom-animationframeprovider-requestanimationframe: whether one does since the last frame
+
+  fields Document
+    [[waits for a frame]]: Boolean default false
+
+helper dom-animationframeprovider-requestanimationframe: the same of a worker
+
+  fields DedicatedWorkerGlobalScope
+    [[waits for a frame]]: Boolean default false
+
+clause animationframeprovider-cancelanimationframe: The `cancelAnimationFrame`(_handle_) method steps are:
+
+  operation AnimationFrameProvider.cancelAnimationFrame(thisObject, handle): normal(anything) | throw
+    if IsASupportedProvider(thisObject) is false then return ThrowCompletion(NewDOMException("NotSupportedError"))
+    let callbacks = TheTargetObjectOf(thisObject).[[map of animation frame callbacks]]
+    perform MapRemove(callbacks, handle)
+
+clause run-the-animation-frame-callbacks: To run the animation frame callbacks for a target object _target_ with a timestamp _now_:
+
+  operation RunTheAnimationFrameCallbacks(target, now)
+    let callbacks = target.[[map of animation frame callbacks]]
+    let callbackHandles = MapKeys(callbacks)
+    for each handle in callbackHandles satisfying (MapHas(callbacks, handle) is true)
+      let callback = MapGet(callbacks, handle)
+      perform MapRemove(callbacks, handle)
+      perform ! InvokeACallbackFunction(callback, « now », "report")
