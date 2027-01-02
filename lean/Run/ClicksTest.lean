@@ -115,10 +115,51 @@ def handlers_without_a_window (R : Ready) : Bool := notes R "
   const e = document.createElement('div'); e.onclick = () => note('moved'); e.click(); D.body.append(e); e.click();"
   "listener null, handler true, null, undefined, again, moved, moved"
 
+/-- spec 020 FR1 (UI Events §8.1.1, §8.1.2): behind its `click`, and before what it does, an element that is activated gets a `DOMActivate`, which is trusted. When a listener prevents that one, nothing is activated, and who sent the
+click isn't told. -/
+def an_event_tells_of_an_activation (R : Ready) : Bool := notes R "
+  const html = document.documentElement ?? document.appendChild(document.createElement('html')), make = (name, p) => p.appendChild(document.createElement(name)), d = make('div', html), b = make('button', d), t = make('p', d); t.id = 'told'; b.type = 'button'; b.setAttribute('commandfor', 'told');
+  b.setAttribute('command', '--go'); for (const n of ['click', 'DOMActivate', 'command']) d.addEventListener(n, (e) => note(n, e.target.localName, e.isTrusted, e.bubbles, e.cancelable), true); b.click(); note(b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
+  const show = (e) => note(e.constructor.name, e.composed, e.view === window, e.eventPhase), no = (e) => e.preventDefault(); d.addEventListener('DOMActivate', show); b.click(); d.removeEventListener('DOMActivate', show); b.addEventListener('DOMActivate', no); b.click(); b.removeEventListener('DOMActivate', no);
+  b.onclick = () => false; b.click(); b.onclick = null; b.disabled = true; b.click(); const f = make('form', d), i = make('input', f); for (const type of ['submit', 'reset', 'image']) { i.type = type; i.onclick = null; i.addEventListener('DOMActivate', no); i.click(); } d.remove();"
+  ("click button false true true, DOMActivate button true true true, command p true false true, click button false true true, DOMActivate button true true true, command p true false true, true, click button false true true, " ++
+    "DOMActivate button true true true, UIEvent true true 3, command p true false true, click button false true true, DOMActivate button true true true, click button false true true, click input false true true, " ++
+    "DOMActivate input true true true, click input false true true, DOMActivate input true true true, click input false true true, DOMActivate input true true true")
+
+/-- spec 020 FR1, spec 002 FR7 (DOM §2.9, corrected in docs/spec-issues/clicks-of-other-buttons.md): a click that a program makes with another button than the first changes no checkbox and no radio button, and what is around it does nothing
+either. -/
+def clicks_of_other_buttons (R : Ready) : Bool := notes R "
+  const html = document.documentElement ?? document.appendChild(document.createElement('html')), make = (name, p, more) => p.appendChild(Object.assign(document.createElement(name), more)), d = make('div', html), c = make('input', d, { type: 'checkbox' }), a = make('input', d, { type: 'radio', name: 'g', checked: true });
+  const b = make('input', d, { type: 'radio', name: 'g' }); for (const t of ['click', 'input', 'change']) d.addEventListener(t, (e) => note(t, e.button, c.checked, c.indeterminate, a.checked, b.checked)); c.indeterminate = true;
+  for (const e of [c, b]) for (const button of [1, 2, 0]) e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button })); c.addEventListener('click', (e) => e.preventDefault()); c.dispatchEvent(new PointerEvent('click', { cancelable: true, button: 1 })); note(c.checked);
+  const t = make('details', html), s = make('summary', t), l = make('label', s), x = make('input', l, { type: 'checkbox' }); x.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 2 })); note(x.checked, t.open); d.remove(); t.remove();"
+  ("click 1 false true true false, click 2 false true true false, click 0 true false true false, input undefined true false true false, change undefined true false true false, click 1 true false true false, click 2 true false true false, " ++
+    "click 0 true false false true, input undefined true false false true, change undefined true false false true, true, false false")
+
+/-- spec 020 FR1, spec 002 FR7 (DOM §2.9, HTML §4.10.4, §4.10.6, §4.11.2; docs/spec-issues/clicks-on-elements-that-do-nothing.md): what is activated is asked for again behind the listeners. A label whose control is gone does nothing, a link that
+has lost its address leaves the click to the label around it, and a `summary` or a button that is for nothing any more stays still. -/
+def what_a_listener_takes_away (R : Ready) : Bool := notes R "
+  const html = document.documentElement ?? document.appendChild(document.createElement('html')), make = (name, p, more) => p.appendChild(Object.assign(document.createElement(name), more)), d = make('div', html), l = make('label', d), c = make('input', l, { type: 'checkbox' });
+  d.addEventListener('click', (e) => note(e.target.localName)); l.onclick = () => c.remove(); l.click(); note(c.checked); const k = make('label', d), u = make('button', k, { type: 'button' }), a = make('a', k, { href: 'javascript:void 0' }); a.onclick = () => a.removeAttribute('href'); a.click(); const t = make('details', d), s = make('summary', t);
+  s.onclick = () => s.remove(); s.click(); note(t.open); const r = make('summary', t); r.onclick = () => t.prepend(document.createElement('summary')); r.click(); note(t.open); const b = make('button', d, { type: 'button' }), p = make('p', d, { id: 'gone' }); b.setAttribute('commandfor', 'gone'); b.setAttribute('command', '--x');
+  p.addEventListener('command', () => note('command')); b.onclick = () => { b.disabled = true; }; b.click(); b.disabled = false; b.onclick = () => p.remove(); b.click(); d.remove();"
+  "label, false, a, button, summary, false, summary, false, button, button"
+
+/-- spec 020 FR1, spec 002 FR7 (DOM §2.9, HTML §4.10.4; docs/spec-issues/clicks-on-elements-that-do-nothing.md): a label that gets its control from a listener gives it the click, wherever it is, and not the `summary` or the label around it. What
+was clicked can be somewhere else by then: the label from before has it, as in Chromium and WebKit. In Firefox neither label does. -/
+def what_a_listener_gives (R : Ready) : Bool := notes R "
+  const html = document.documentElement ?? document.appendChild(document.createElement('html')), make = (name, p, more) => p.appendChild(Object.assign(document.createElement(name), more)), box = (l) => { l.onclick = () => { l.onclick = null; note('in', make('input', l, { type: 'checkbox' }).checked); }; return l; }, d = make('div', html);
+  const told = (l) => { l.click(); note(l.lastChild?.checked); }, x = make('details', d), s = make('summary', x), o = make('label', d), u = make('input', o, { type: 'checkbox' }); d.addEventListener('click', (e) => note(e.target.localName)); told(box(make('label', d))); told(box(make('label', s))); note(x.open); told(box(make('label', o))); note(u.checked);
+  const y = make('details', o), r = make('summary', y); r.onclick = () => y.prepend(r); y.prepend(document.createElement('summary')); r.click(); note(y.open, u.checked); d.remove();
+  const e = make('div', html), one = make('label', e), c = make('input', one, { type: 'checkbox' }), two = make('label', e), f = make('input', two, { type: 'checkbox' }), b = make('b', one); b.onclick = () => two.append(b); b.click(); note(c.checked, f.checked); b.onclick = () => b.remove(); b.click(); note(c.checked, f.checked); e.remove();"
+  "in false, label, input, true, in false, label, input, true, false, in false, label, input, true, false, summary, true false, true false, true true"
+
 /-- The tests, by the names by which the program is asked for them. -/
 def all : List (String × (Ready → Bool)) :=
   [("events_of_a_user_interface_can_be_made", events_of_a_user_interface_can_be_made), ("events_are_initialized_again", events_are_initialized_again), ("modifiers_of_an_event", modifiers_of_an_event),
     ("tilts_and_angles", tilts_and_angles), ("a_click_by_a_program", a_click_by_a_program), ("clicks_on_checkboxes", clicks_on_checkboxes), ("groups_of_radio_buttons", groups_of_radio_buttons),
-    ("labels_and_their_controls", labels_and_their_controls), ("details_open_and_close", details_open_and_close), ("handlers_without_a_window", handlers_without_a_window)]
+    ("labels_and_their_controls", labels_and_their_controls), ("details_open_and_close", details_open_and_close), ("handlers_without_a_window", handlers_without_a_window),
+    ("an_event_tells_of_an_activation", an_event_tells_of_an_activation), ("clicks_of_other_buttons", clicks_of_other_buttons), ("what_a_listener_takes_away", what_a_listener_takes_away),
+    ("what_a_listener_gives", what_a_listener_gives)]
 
 end Run.ClicksTest

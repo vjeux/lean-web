@@ -299,6 +299,23 @@ prose legacy-dictionary-KeyboardEventInit: Initializes the `keyCode` attribute o
   fields KeyboardEvent
     [[keyCode]]: integer default 0
 
+# DOMActivate (§8.1.1), which tells that an element is activated, before its activation behavior runs (§8.1.2). Every browser has it.
+
+prose event-type-DOMActivate: A user agent MUST dispatch this event when a button, link, or other state-changing element is activated.
+
+  operation TellOfAnActivation(element): Boolean
+    if IsAStateChangingElement(element) is false then return true
+    return FireAnEvent("DOMActivate", element, TheInterface("UIEvent"), Record { [[bubbles]]: true, [[cancelable]]: true, [[composed]]: true, [[view]]: TheWindowOfAnEventTarget(element), [[detail]]: 0 })
+
+helper event-type-DOMActivate: “a button, link, or other state-changing element”: a link that has an address, a button or field that changes something and isn't disabled, and the summary of a `details`
+
+  operation IsAStateChangingElement(element)
+    if IsAnHTMLElementNamedOneOf(element, « "a", "area" ») is true then return HasContentAttribute(element, "href")
+    if IsAnSVGElementNamed(element, "a") is true then return IsAnActiveLink(element)
+    if IsAnHTMLElementNamed(element, "summary") is true then return IsTheSummaryForItsParentDetails(element)
+    if IsAButton(element) is false and IsAnInputInOneOfTheseStates(element, « "checkbox", "radio", "file", "color" ») is false then return false
+    if IsADisabledFormControl(element) is true then return false else return true
+
 # TextEvent, in the algorithms that are published beside the text (§8.2).
 
 prose dom-textevent-data: The `data` attribute must return the value it was initialized to.

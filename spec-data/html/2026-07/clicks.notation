@@ -6,11 +6,10 @@ helper activation-behaviour: The activation behavior hook. By the text an elemen
     if HasAnActivationBehavior(element) is false or GivesItsClickAway(element) is true then return null
     return steps(given event: return RunTheActivationBehaviorOfAnHTMLElement(element, event))
 
-helper activation-behaviour: the elements that have one: `a` and `area` (§4.6.4), `input` (§4.10.5), `button` (§4.10.6), `summary` (§4.11.2), and a `label` that has a labeled control (§4.10.4)
+helper activation-behaviour: the elements that have one: `a` and `area` (§4.6.4), `label` (§4.10.4), `input` (§4.10.5), `button` (§4.10.6) and `summary` (§4.11.2)
 
   operation HasAnActivationBehavior(element)
-    if IsAnHTMLElementNamed(element, "label") is true and LabeledControl(element) is not null then return true
-    return IsAnHTMLElementNamedOneOf(element, « "a", "area", "input", "button", "summary" »)
+    return IsAnHTMLElementNamedOneOf(element, « "a", "area", "label", "input", "button", "summary" »)
 
 helper activation-behaviour: the activation behavior of each element that has one. That of a `summary` leaves out what is in a label or another control, as all browsers do (docs/spec-issues/clicks-on-elements-that-do-nothing.md)
 
@@ -42,11 +41,12 @@ helper activation-behaviour: whether an element does nothing when it is activate
       set node = node.[[parent]]
     return false
 
-helper activation-behaviour: whether the steps of such a link or `summary` do something; those of all others count as if they did
+helper activation-behaviour: whether the steps of such a link, `summary` or `label` do something; those of all others count as if they did
 
   operation DoesSomethingWhenActivated(element)
     if IsAnHTMLElementNamedOneOf(element, « "a", "area" ») is true then return HasContentAttribute(element, "href")
     if IsAnHTMLElementNamed(element, "summary") is true then return IsTheSummaryForItsParentDetails(element)
+    if IsAnHTMLElementNamed(element, "label") is true and LabeledControl(element) is null then return false
     return true
 
 clause event-uni: For convenience at certain call sites, the user navigation involvement for an `Event` _event_ is defined as follows:
@@ -503,11 +503,11 @@ open the-label-element: The `label` element's exact default presentation and beh
 prose the-label-element: The activation behavior of a `label` element for events targeted at interactive content descendants of a `label` element, and any descendants of those interactive content descendants, must be to do nothing.
 
   operation IsInInteractiveContentOf(target, label)
-    let node = target
+    let node = target; let isIn = false
     while node is not null and node is not label
-      if IsInteractiveContent(node) is true then return true
+      if IsInteractiveContent(node) is true then set isIn = true
       set node = node.[[parent]]
-    return false
+    if node is null then return false else return isIn
 
 prose interactive-content-2: Interactive content is content that is specifically intended for user interaction.
 

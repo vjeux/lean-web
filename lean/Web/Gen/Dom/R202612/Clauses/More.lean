@@ -708,9 +708,52 @@ def «RunTheActivationBehaviorOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"behavior" (.call n%"TheActivationBehaviorOf" [.var n%"object"]),
-        .perform 0x02 (.apply (.var n%"behavior") [.var n%"event"]),
-        .return_ 0x03 (.lit (.enum n%"unused"))] }
+        .let_ 0x01 n%"activated"
+          (.call n%"WhatIsActivatedBehindTheListeners" [.var n%"object", .var n%"event"]),
+        .if_ 0x02 (.is (.var n%"activated") (.lit .null))
+          [.return_ 0x0200 (.lit (.enum n%"unused"))] [],
+        .let_ 0x03 n%"behavior" (.call n%"TheActivationBehaviorOf" [.var n%"activated"]),
+        .if_ 0x04 (.is (.call n%"TellOfAnActivation" [.var n%"activated"]) (.lit (.bool true)))
+          [.perform 0x0400 (.apply (.var n%"behavior") [.var n%"event"])]
+          [
+            .if_ 0x05
+              (.not
+                (.is (.call n%"TheLegacyCanceledActivationBehaviorOf" [.var n%"activated"])
+                  (.lit .null)))
+              [
+                .perform 0x0500
+                  (.call n%"RunTheLegacyCanceledActivationBehaviorOf" [.var n%"activated"])] []],
+        .return_ 0x06 (.lit (.enum n%"unused"))] }
+
+def «WhatIsActivatedBehindTheListeners» : Alg :=
+  { id := n%"WhatIsActivatedBehindTheListeners",
+    clause := n%"eventtarget-activation-behavior",
+    params := [{ name := n%"object" }, { name := n%"event" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"node" (.var n%"object"),
+        .if_ 0x02
+          (.and
+            [
+              .isA (.field (.var n%"event") n%"target") (.withSlot n%"Node"),
+              .is
+                (.call n%"IsInclusiveAncestor" [.var n%"object", .field (.var n%"event") n%"target"])
+                (.lit (.bool true))])
+          [.set 0x0200 (.var n%"node") (.field (.var n%"event") n%"target")] [],
+        .while_ 0x03 (.not (.is (.var n%"node") (.lit .null)))
+          [
+            .if_ 0x0301
+              (.and
+                [
+                  .not (.is (.call n%"TheActivationBehaviorOf" [.var n%"node"]) (.lit .null)),
+                  .or
+                    [
+                      .is (.var n%"node") (.var n%"object"),
+                      .is (.call n%"TheLegacyPreActivationBehaviorOf" [.var n%"node"]) (.lit .null)]])
+              [.return_ 0x030100 (.var n%"node")] [],
+            .set 0x0302 (.var n%"node") (.field (.var n%"node") n%"parent")],
+        .return_ 0x04 (.lit .null)] }
 
 def «RunTheLegacyPreActivationBehaviorOf» : Alg :=
   { id := n%"RunTheLegacyPreActivationBehaviorOf",

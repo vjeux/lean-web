@@ -1,0 +1,10 @@
+# not yet: firefox, webkit
+# An activation behavior runs for a `click` (DOM §2.9), and a `DOMActivate` that a program sends activates nothing. In Firefox and WebKit it activates the button. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit's build 2413, Jan 2
+# 2027.
+
+(() => { const root = document.documentElement ?? document.appendChild(document.createElement('html')), b = root.appendChild(document.createElement('button')), t = root.appendChild(document.createElement('p')); let n = 0; b.type = 'button'; t.id = 'asked'; b.setAttribute('commandfor', 'asked'); b.setAttribute('command', '--go'); t.addEventListener('command', () => n++); b.dispatchEvent(new UIEvent('DOMActivate', { bubbles: true, cancelable: true })); b.remove(); t.remove(); return n; })()
+
+standard, chromium:
+0
+firefox, webkit:
+1

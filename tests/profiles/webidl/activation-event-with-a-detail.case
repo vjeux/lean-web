@@ -1,0 +1,14 @@
+# not yet: chromium, firefox, webkit
+# The `detail` of a `DOMActivate` is 0, and it is composed (UI Events §8.1.1.1, the table). Firefox gives 1, and the other two the `detail` of the click; Chromium's is composed only when the click was. Chromium 159.0.8154.112, Firefox
+# 162.0.2 and WebKit's build 2413, Jan 2 2027.
+
+(() => { const root = document.documentElement ?? document.appendChild(document.createElement('html')), b = root.appendChild(document.createElement('button')), out = []; b.type = 'button'; b.addEventListener('DOMActivate', (e) => out.push(e.detail, e.composed)); for (const detail of [0, 3]) b.dispatchEvent(new MouseEvent('click', { detail, bubbles: true })); b.remove(); return out.join(); })()
+
+standard:
+"0,true,0,true"
+chromium:
+"0,false,3,false"
+firefox:
+"1,true,1,true"
+webkit:
+"0,true,3,true"

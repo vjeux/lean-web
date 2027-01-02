@@ -11,36 +11,39 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"get KeyboardEvent.repeat" «get KeyboardEvent.repeat»
+  .node n%"get KeyboardEvent.altKey" «get KeyboardEvent.altKey»
     (.node n%"UIEvent.initUIEvent" «UIEvent.initUIEvent»
-      (.node n%"get TextEvent.data" «get TextEvent.data»
+      (.node n%"TellOfAnActivation" «TellOfAnActivation»
         (.node n%"get UIEvent.which" «get UIEvent.which»
           (.node n%"get UIEvent.view" «get UIEvent.view»
             (.node n%"TheModifiersOf" «TheModifiersOf» .leaf .leaf) .leaf)
           (.node n%"InitializeAUIEvent" «InitializeAUIEvent» .leaf .leaf))
         (.node n%"IsTheModifierActive" «IsTheModifierActive»
-          (.node n%"get UIEvent.detail" «get UIEvent.detail» .leaf .leaf)
+          (.node n%"get UIEvent.detail" «get UIEvent.detail»
+            (.node n%"get TextEvent.data" «get TextEvent.data» .leaf .leaf) .leaf)
           (.node n%"SetTheFourModifiers" «SetTheFourModifiers» .leaf .leaf)))
-      (.node n%"TextEvent.initTextEvent" «TextEvent.initTextEvent»
+      (.node n%"IsAStateChangingElement" «IsAStateChangingElement»
         (.node n%"TheMembersForModifiers" «TheMembersForModifiers»
           (.node n%"get KeyboardEvent.key" «get KeyboardEvent.key»
             (.node n%"get InputEvent.data" «get InputEvent.data» .leaf .leaf) .leaf)
           (.node n%"get KeyboardEvent.code" «get KeyboardEvent.code» .leaf .leaf))
-        (.node n%"get InputEvent.inputType" «get InputEvent.inputType»
-          (.node n%"TheWindowOfAnEventTarget" «TheWindowOfAnEventTarget» .leaf .leaf)
-          (.node n%"get KeyboardEvent.altKey" «get KeyboardEvent.altKey» .leaf .leaf))))
-    (.node n%"IsTheResultOfUserInteraction" «IsTheResultOfUserInteraction»
-      (.node n%"get InputEvent.isComposing" «get InputEvent.isComposing»
-        (.node n%"get KeyboardEvent.keyCode" «get KeyboardEvent.keyCode»
-          (.node n%"get KeyboardEvent.ctrlKey" «get KeyboardEvent.ctrlKey»
-            (.node n%"get CompositionEvent.data" «get CompositionEvent.data» .leaf .leaf) .leaf)
-          (.node n%"get KeyboardEvent.metaKey" «get KeyboardEvent.metaKey» .leaf .leaf))
-        (.node n%"get KeyboardEvent.location" «get KeyboardEvent.location»
-          (.node n%"get KeyboardEvent.charCode" «get KeyboardEvent.charCode» .leaf .leaf)
-          (.node n%"get KeyboardEvent.shiftKey" «get KeyboardEvent.shiftKey» .leaf .leaf)))
+        (.node n%"TheWindowOfAnEventTarget" «TheWindowOfAnEventTarget»
+          (.node n%"TextEvent.initTextEvent" «TextEvent.initTextEvent» .leaf .leaf)
+          (.node n%"get InputEvent.inputType" «get InputEvent.inputType» .leaf .leaf))))
+    (.node n%"get KeyboardEvent.shiftKey" «get KeyboardEvent.shiftKey»
+      (.node n%"get KeyboardEvent.metaKey" «get KeyboardEvent.metaKey»
+        (.node n%"get KeyboardEvent.ctrlKey" «get KeyboardEvent.ctrlKey»
+          (.node n%"get CompositionEvent.data" «get CompositionEvent.data»
+            (.node n%"get KeyboardEvent.repeat" «get KeyboardEvent.repeat» .leaf .leaf) .leaf)
+          (.node n%"get KeyboardEvent.keyCode" «get KeyboardEvent.keyCode» .leaf .leaf))
+        (.node n%"get KeyboardEvent.charCode" «get KeyboardEvent.charCode»
+          (.node n%"get InputEvent.isComposing" «get InputEvent.isComposing» .leaf .leaf)
+          (.node n%"get KeyboardEvent.location" «get KeyboardEvent.location» .leaf .leaf)))
       (.node n%"KeyboardEvent.initKeyboardEvent" «KeyboardEvent.initKeyboardEvent»
         (.node n%"get KeyboardEvent.isComposing" «get KeyboardEvent.isComposing»
-          (.node n%"get FocusEvent.relatedTarget" «get FocusEvent.relatedTarget» .leaf .leaf)
+          (.node n%"get FocusEvent.relatedTarget" «get FocusEvent.relatedTarget»
+            (.node n%"IsTheResultOfUserInteraction" «IsTheResultOfUserInteraction» .leaf .leaf)
+            .leaf)
           (.node n%"KeyboardEvent.getModifierState" «KeyboardEvent.getModifierState» .leaf .leaf))
         (.node n%"CompositionEvent.initCompositionEvent" «CompositionEvent.initCompositionEvent»
           (.node n%"event constructing steps of uievents" «event constructing steps of uievents»

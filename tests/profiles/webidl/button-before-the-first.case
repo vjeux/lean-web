@@ -1,0 +1,10 @@
+# not yet: chromium
+# `button` of a `MouseEvent` is a `short` (Pointer Events §11.1), so -1 stays -1, as it does for a `PointerEvent`. Chromium makes it 0 in the constructor of `MouseEvent` and in `initMouseEvent`, and leaves -2 as it is. Chromium
+# 159.0.8154.112, Firefox 162.0.2 and WebKit's build 2413, Jan 2 2027.
+
+(() => { const e = document.createEvent('MouseEvent'); e.initMouseEvent('x', true, true, null, 0, 0, 0, 0, 0, false, false, false, false, -1, null); return [new MouseEvent('x', { button: -1 }).button, e.button, new PointerEvent('x', { button: -1 }).button].join(); })()
+
+standard, firefox, webkit:
+"-1,-1,-1"
+chromium:
+"0,0,-1"

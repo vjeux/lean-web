@@ -1,0 +1,12 @@
+# not yet: chromium, firefox, webkit
+# Which element gets a `DOMActivate` for a click: the button, link or other element that changes a state and is activated (UI Events §8.1.1.1): a click in a button is one on the button, and a paragraph gets none. Firefox leaves out a
+# `summary`. Chromium and WebKit send it to whatever was clicked, a paragraph or a disabled button too, and to no link, checkbox or radio button. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit's build 2413, Jan 2 2027.
+
+(() => { const root = document.documentElement ?? document.appendChild(document.createElement('html')), d = root.appendChild(document.createElement('div')), add = (n, p = d) => p.appendChild(document.createElement(n)), out = [], b = add('button'), i = add('i', b), a = add('a'), c = add('input'), s = add('summary', add('details')), p = add('p'), l = add('label'), k = add('button', l), x = add('button'); let here; b.type = k.type = x.type = 'button'; a.href = 'javascript:void 0'; c.type = 'checkbox'; x.disabled = true; d.addEventListener('DOMActivate', (e) => { here.push(e.target.localName); if (e.target === a) e.preventDefault(); }); for (const e of [i, a, c, s, p, l, x]) { here = []; e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); out.push(here.join('+')); } d.remove(); return out.join(); })()
+
+standard:
+"button,a,input,summary,,button,"
+chromium, webkit:
+"i,,,summary,p,button+label,button"
+firefox:
+"button,a,input,,,button,"

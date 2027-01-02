@@ -78,3 +78,12 @@ correction names-of-processing-instruction-attributes
     if IsAValidAttributeLocalName(name) is false then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
   becomes
     if MatchesTheXMLNameProduction(name) is false then return ThrowCompletion(NewDOMException("InvalidCharacterError"))
+
+# A click of another button than the first changes no checkbox and no radio button: docs/spec-issues/clicks-of-other-buttons.md.
+correction clicks-of-other-buttons
+  in concept-event-dispatch Dispatch
+  step 6.12
+    if activationTarget is not null and TheLegacyPreActivationBehaviorOf(activationTarget) is not null then perform RunTheLegacyPreActivationBehaviorOf(activationTarget)
+  becomes
+    if activationTarget is not null and IsAnInputInOneOfTheseStates(activationTarget, « "checkbox", "radio" ») is true and event.[[button]] is not 0 then set activationTarget = null
+    if activationTarget is not null and TheLegacyPreActivationBehaviorOf(activationTarget) is not null then perform RunTheLegacyPreActivationBehaviorOf(activationTarget)

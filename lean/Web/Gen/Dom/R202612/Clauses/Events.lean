@@ -884,6 +884,18 @@ def «Dispatch» : Alg :=
               (.and
                 [
                   .not (.is (.var n%"activationTarget") (.lit .null)),
+                  .is
+                    (.call n%"IsAnInputInOneOfTheseStates"
+                      [
+                        .var n%"activationTarget",
+                        .list [.lit (.string u%"checkbox"), .lit (.string u%"radio")]])
+                    (.lit (.bool true)),
+                  .not (.is (.field (.var n%"event") n%"button") (.lit (.math 0 1)))])
+              [.set 0x060C00 (.var n%"activationTarget") (.lit .null)] [],
+            .if_ 0x060C
+              (.and
+                [
+                  .not (.is (.var n%"activationTarget") (.lit .null)),
                   .not
                     (.is (.call n%"TheLegacyPreActivationBehaviorOf" [.var n%"activationTarget"])
                       (.lit .null))])

@@ -1,0 +1,9 @@
+# not yet: firefox
+# A button that is activated gets a `DOMActivate` wherever it is (UI Events §8.1.1.1). Firefox sends none outside of a document. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit's build 2413, Jan 2 2027.
+
+(() => { const b = document.createElement('button'); let n = 0; b.type = 'button'; b.addEventListener('DOMActivate', () => n++); b.click(); return n; })()
+
+standard, chromium, webkit:
+1
+firefox:
+0

@@ -425,6 +425,14 @@ What High Resolution Time leaves open about the clocks, and what holds here. Wha
 | §4, “coarsen time”, how fine a page sees the clock | “100 microseconds, or a higher implementation-defined value”, and 5 microseconds for a page that is isolated | Steps of 0.1 ms in Chromium and 1 ms in Firefox and WebKit, and for a page that is isolated 0.005 ms, 0.02 ms and 0.02 ms. An event's `timeStamp` has the same steps as `performance.now()` in each (Jan 2 2027) | 0.1 ms and 0.005 ms, as in Chromium; the other two when pages have profiles. The time that is chosen is in whole nanoseconds, and what a page sees is a function of it |
 | §4, jitter | “In an implementation-defined manner, coarsen and potentially jitter” | Chromium and Firefox move the moment at which a step is seen: how much work fits between two steps differs by 41 % and 33 % of its mean, and a long time is followed by a short one (the correlation of neighbours is -0.49 and -0.35). In WebKit it differs by 3 %, and neighbours are alike | nothing is moved, in every profile. A program that measures how long its own work takes could tell; the clock here goes on by choices, which have no length of their own |
 
+## UI Events
+
+What UI Events leaves open, and what holds here, the same everywhere. What browsers do was seen on Jan 2 2027 in Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit.
+
+| Section | What it leaves open | What browsers do | Here |
+|---|---|---|---|
+| §8 (`legacy-event-types`), which of the older types of events there are | They “should only be implemented by user agents that require compatibility with legacy software” | `DOMActivate` is in all three, `DOMFocusIn` and `DOMFocusOut` are in Chromium alone, which fires them behind `focusin` and `focusout` | `DOMActivate`, and neither of the other two. `keypress` comes with the keys |
+
 ## Scalable Vector Graphics (SVG) 2
 
 What SVG 2 leaves open, and what holds here, the same everywhere (spec 065). What Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 do was seen with the pages of `tests/profiles/svg/` and the scripts of `tests/operations/`.

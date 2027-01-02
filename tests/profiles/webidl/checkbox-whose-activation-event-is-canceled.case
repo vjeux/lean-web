@@ -1,0 +1,10 @@
+# not yet: chromium, webkit
+# What a click does comes behind its `DOMActivate` (UI Events §8.1.2), so a checkbox whose `DOMActivate` is canceled is as it was. Chromium and WebKit send that event to no checkbox. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit's
+# build 2413, Jan 2 2027.
+
+(() => { const root = document.documentElement ?? document.appendChild(document.createElement('html')), c = root.appendChild(document.createElement('input')); c.type = 'checkbox'; c.addEventListener('DOMActivate', (e) => e.preventDefault()); c.click(); const is = c.checked; c.remove(); return is; })()
+
+standard, firefox:
+false
+chromium, webkit:
+true

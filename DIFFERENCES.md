@@ -250,6 +250,15 @@ Each entry gives: the reference and the clause or API, what the reference does, 
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`, and `walkers_and_imports` in `lean/Run/InterfacesTest.lean`.
 
+### A checkbox and a radio button are changed by the first button only (DOM §2.9, dispatch, step 6.12)
+
+- **The reference**: every `MouseEvent` with the type `click` activates its target, whatever `button` it names.
+- **Here** ([clicks-of-other-buttons](docs/spec-issues/clicks-of-other-buttons.md)): one with another `button` than 0 activates no checkbox and no radio button, and the click is used up all the same. The correction is in `spec-data/dom/2026-12/corrections.txt`, and holds in every profile.
+- **Why**: no browser changes them. Only a program can send such an event, for a browser fires `click` for the first button alone (Pointer Events §11.4.2).
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 2 2027, with the buttons 1, 2, 3 and 5.
+- **Approval**: vjeux, Jan 1 2027, 23:24 Paris: where all browsers agree against a standard, they are followed.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `clicks_of_other_buttons` in `lean/Run/ClicksTest.lean`.
+
 ### `importNode()` asks only a registry that is there whether it is scoped (DOM §4.5, step 5.3)
 
 - **The reference**: with a dictionary that names no registry, _registry_ is null at this step, which asks for its is scoped.
@@ -549,11 +558,11 @@ What it says of canvases and pictures stands under [Pictures and geometry](#pict
 ### What does nothing when it is clicked leaves the click to what is around it (DOM §2.9, dispatch, steps 6.5, 6.9.6.1 and 6.9.8.2; HTML §4.6.4, step 1, §4.11.2, step 1)
 
 - **The reference**: every `a`, `area` and `summary` element has activation behavior, also one without `href` or without a `details` around it, and the closest element that has it gets the click alone.
-- **Here** ([clicks-on-elements-that-do-nothing](docs/spec-issues/clicks-on-elements-that-do-nothing.md)): such a link or `summary` has none when an element around it has one, and a `summary` does nothing for a click on a `label`, `select`, `textarea` or `embed` in it. `GivesItsClickAway` in `spec-data/html/2026-07/clicks.notation` and the operation above it say so, in every profile.
+- **Here** ([clicks-on-elements-that-do-nothing](docs/spec-issues/clicks-on-elements-that-do-nothing.md)): such a link, `summary` or `label` has none when an element around it has one, and a `summary` does nothing for a click on a `label`, `select`, `textarea` or `embed` in it. Which element is activated is asked again when the listeners have run. `GivesItsClickAway` in `spec-data/html/2026-07/clicks.notation`, the operation above it, and `WhatIsActivatedBehindTheListeners` in `spec-data/dom/2026-12/more.notation` say so, in every profile.
 - **Why**: read as written, an anchor in a label keeps the label from working, and a label in a `summary` opens the `details`.
 - **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 1 2027, do both so. Buttons and fields with nothing to do pass their clicks on in them too, and stay as the text has them, since web-platform-tests assert that.
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
-- **Tests**: `details_open_and_close` in `lean/Run/ClicksTest.lean`.
+- **Tests**: `details_open_and_close`, `what_a_listener_takes_away` and `what_a_listener_gives` in `lean/Run/ClicksTest.lean`.
 
 ### A program's click on a checkbox or a radio button counts as the user's (HTML §4.10.5, the legacy-pre-activation behavior for `input` elements, steps 1 and 2)
 

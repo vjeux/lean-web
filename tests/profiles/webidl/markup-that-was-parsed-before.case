@@ -1,0 +1,10 @@
+# not yet: webkit
+# What `innerHTML` makes is new each time (HTML §8.5.4, the fragment parsing algorithm). WebKit gives a checkbox of markup that it has parsed before the state that a program gave to the one from then. Chromium 159.0.8154.112, Firefox
+# 162.0.2 and WebKit's build 2413, Jan 2 2027.
+
+(() => { const made = () => { const d = document.createElement('div'); d.innerHTML = '<input type=checkbox name=was-here-before>'; return d.firstChild; }; made().checked = true; return made().checked; })()
+
+standard, chromium, firefox:
+false
+webkit:
+true

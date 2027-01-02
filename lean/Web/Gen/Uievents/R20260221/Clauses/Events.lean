@@ -435,6 +435,71 @@ def «get KeyboardEvent.keyCode» : Alg :=
     quantities := true,
     body := .steps [.return_ 0x01 (.field (.var n%"thisObject") n%"keyCode")] }
 
+def «TellOfAnActivation» : Alg :=
+  { id := n%"TellOfAnActivation",
+    clause := n%"event-type-DOMActivate",
+    params := [{ name := n%"element" }],
+    returns := .boolean,
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"IsAStateChangingElement" [.var n%"element"]) (.lit (.bool false)))
+          [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02
+          (.call n%"FireAnEvent"
+            [
+              .lit (.string u%"DOMActivate"),
+              .var n%"element",
+              .call n%"TheInterface" [.lit (.string u%"UIEvent")],
+              .record n%"Record" [n%"bubbles", n%"cancelable", n%"composed", n%"view", n%"detail"]
+                [
+                  .lit (.bool true),
+                  .lit (.bool true),
+                  .lit (.bool true),
+                  .call n%"TheWindowOfAnEventTarget" [.var n%"element"],
+                  .lit (.math 0 1)]])] }
+
+def «IsAStateChangingElement» : Alg :=
+  { id := n%"IsAStateChangingElement",
+    clause := n%"event-type-DOMActivate",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is
+            (.call n%"IsAnHTMLElementNamedOneOf"
+              [.var n%"element", .list [.lit (.string u%"a"), .lit (.string u%"area")]])
+            (.lit (.bool true)))
+          [
+            .return_ 0x0100
+              (.call n%"HasContentAttribute" [.var n%"element", .lit (.string u%"href")])] [],
+        .if_ 0x02
+          (.is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"a")])
+            (.lit (.bool true))) [.return_ 0x0200 (.call n%"IsAnActiveLink" [.var n%"element"])] [],
+        .if_ 0x03
+          (.is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"summary")])
+            (.lit (.bool true)))
+          [.return_ 0x0300 (.call n%"IsTheSummaryForItsParentDetails" [.var n%"element"])] [],
+        .if_ 0x04
+          (.and
+            [
+              .is (.call n%"IsAButton" [.var n%"element"]) (.lit (.bool false)),
+              .is
+                (.call n%"IsAnInputInOneOfTheseStates"
+                  [
+                    .var n%"element",
+                    .list
+                      [
+                        .lit (.string u%"checkbox"),
+                        .lit (.string u%"radio"),
+                        .lit (.string u%"file"),
+                        .lit (.string u%"color")]]) (.lit (.bool false))])
+          [.return_ 0x0400 (.lit (.bool false))] [],
+        .if_ 0x05 (.is (.call n%"IsADisabledFormControl" [.var n%"element"]) (.lit (.bool true)))
+          [.return_ 0x0500 (.lit (.bool false))] [.return_ 0x0500 (.lit (.bool true))],
+        .return_ 0x06 (.lit (.enum n%"unused"))] }
+
 def «get TextEvent.data» : Alg :=
   { id := n%"get TextEvent.data",
     clause := n%"dom-textevent-data",

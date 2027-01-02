@@ -34,14 +34,7 @@ def «HasAnActivationBehavior» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
-          (.and
-            [
-              .is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"label")])
-                (.lit (.bool true)),
-              .not (.is (.call n%"LabeledControl" [.var n%"element"]) (.lit .null))])
-          [.return_ 0x0100 (.lit (.bool true))] [],
-        .return_ 0x02
+        .return_ 0x01
           (.call n%"IsAnHTMLElementNamedOneOf"
             [
               .var n%"element",
@@ -49,6 +42,7 @@ def «HasAnActivationBehavior» : Alg :=
                 [
                   .lit (.string u%"a"),
                   .lit (.string u%"area"),
+                  .lit (.string u%"label"),
                   .lit (.string u%"input"),
                   .lit (.string u%"button"),
                   .lit (.string u%"summary")]])] }
@@ -172,7 +166,14 @@ def «DoesSomethingWhenActivated» : Alg :=
           (.is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"summary")])
             (.lit (.bool true)))
           [.return_ 0x0200 (.call n%"IsTheSummaryForItsParentDetails" [.var n%"element"])] [],
-        .return_ 0x03 (.lit (.bool true))] }
+        .if_ 0x03
+          (.and
+            [
+              .is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"label")])
+                (.lit (.bool true)),
+              .is (.call n%"LabeledControl" [.var n%"element"]) (.lit .null)])
+          [.return_ 0x0300 (.lit (.bool false))] [],
+        .return_ 0x04 (.lit (.bool true))] }
 
 def «UserNavigationInvolvement» : Alg :=
   { id := n%"UserNavigationInvolvement",
@@ -1411,14 +1412,17 @@ def «IsInInteractiveContentOf» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"node" (.var n%"target"),
+        .let_ 0x01 n%"isIn" (.lit (.bool false)),
         .while_ 0x02
           (.and
             [.not (.is (.var n%"node") (.lit .null)), .not (.is (.var n%"node") (.var n%"label"))])
           [
             .if_ 0x0201 (.is (.call n%"IsInteractiveContent" [.var n%"node"]) (.lit (.bool true)))
-              [.return_ 0x020100 (.lit (.bool true))] [],
+              [.set 0x020100 (.var n%"isIn") (.lit (.bool true))] [],
             .set 0x0202 (.var n%"node") (.field (.var n%"node") n%"parent")],
-        .return_ 0x03 (.lit (.bool false))] }
+        .if_ 0x03 (.is (.var n%"node") (.lit .null)) [.return_ 0x0300 (.lit (.bool false))]
+          [.return_ 0x0300 (.var n%"isIn")],
+        /- not in the text -/ .return_ 0x04 (.lit (.bool true))] }
 
 def «IsInteractiveContent» : Alg :=
   { id := n%"IsInteractiveContent",

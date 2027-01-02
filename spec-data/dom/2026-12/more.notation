@@ -322,8 +322,21 @@ prose eventtarget-legacy-canceled-activation-behavior: Each `EventTarget` object
 prose eventtarget-activation-behavior: The activation behavior algorithm is passed _event_ (an event), as indicated in the dispatch algorithm.
 
   operation RunTheActivationBehaviorOf(object, event)
-    let behavior = TheActivationBehaviorOf(object)
-    perform behavior.(event)
+    let activated = WhatIsActivatedBehindTheListeners(object, event)
+    if activated is null then return ~unused~
+    let behavior = TheActivationBehaviorOf(activated)
+    if TellOfAnActivation(activated) is true then perform behavior.(event)
+    else if TheLegacyCanceledActivationBehaviorOf(activated) is not null then perform RunTheLegacyCanceledActivationBehaviorOf(activated)
+
+helper eventtarget-activation-behavior: “activationTarget” once more, when the listeners have run: the target of the event, or the closest one around it that has activation behavior now. A listener can give a label its control or take it away, and a link its address, and all browsers go by what there is behind them (docs/spec-issues/clicks-on-elements-that-do-nothing.md). What has legacy-pre-activation behavior is activated only when that has run
+
+  operation WhatIsActivatedBehindTheListeners(object, event)
+    let node = object
+    if event.[[target]] is an Object with slot [[Node]] and IsInclusiveAncestor(object, event.[[target]]) is true then set node = event.[[target]]
+    while node is not null
+      if TheActivationBehaviorOf(node) is not null and (node is object or TheLegacyPreActivationBehaviorOf(node) is null) then return node
+      set node = node.[[parent]]
+    return null
 
 helper eventtarget-legacy-pre-activation-behavior: runs it, without an argument (§2.9, step 5.12)
 

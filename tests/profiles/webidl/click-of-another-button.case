@@ -1,0 +1,10 @@
+# not yet: firefox
+# A `click` event activates what it is sent to, whatever button it names: DOM §2.9 asks only for a `MouseEvent` with the type `click`. Firefox activates nothing for a button other than the first. (No browser changes a checkbox or a
+# radio button then: docs/spec-issues/clicks-of-other-buttons.md.) Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit's build 2413, Jan 2 2027.
+
+(() => { const root = document.documentElement ?? document.appendChild(document.createElement('html')), d = root.appendChild(document.createElement('div')), add = (p, n) => p.appendChild(document.createElement(n)); const s = add(add(d, 'details'), 'summary'), l = add(d, 'label'), b = add(l, 'button'); let n = 0; b.type = 'button'; b.onclick = () => n++; for (const e of [s, l]) e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 1 })); d.remove(); return [s.parentNode.open, n].join(); })()
+
+standard, chromium, webkit:
+"true,1"
+firefox:
+"false,0"

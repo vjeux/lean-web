@@ -30,6 +30,8 @@ conf-interactive-ua/prose-5 head
   #53ad41915492a29d
 conf-interactive-ua/requirement-3 head
   #d52699e5572bddaa
+conf-interactive-ua/requirement-4 steps event-type-DOMActivate/requirement-1, idl-interface-UIEvent-initializers/prose-1
+  #5c92eddf87c0f1df
 conf-interactive-ua/requirement-5 out it says what others may consider
   #479a543317da2a1c
 conf-interactive-ua/requirement-6 out it says how standards are to be written
@@ -406,26 +408,50 @@ set-pointerlock-attributes-for-mousemove-id/prose-3 head
   #9f315196a209eabd
 set-pointerlock-attributes-for-mousemove-id/prose-5 head
   #669b18c6d2d9c95b
+legacy-event-initializers/requirement-1 steps idl-interface-UIEvent-initializers/prose-1, idl-interface-KeyboardEvent-initializers/prose-1, idl-interface-CompositionEvent-initializers/prose-1
+  #ddd98e06f7802cc6
 legacy-event-initializers/requirement-2 reader
   #bd2db4f4991a9fc4
 legacy-event-initializers/requirement-3 reader
   #2fa4a1fca162931e
+legacy-event-types/requirement-1 head
+  #a4f6cd5dde2d1e2a
 legacy-event-types/prose-1 reader
   #7cb335fdaee53e88
 legacy-event-types/prose-2 head
   #d4717263bf05ca44
 legacy-event-types/table-1 reader
   #a2c73df6ef87237f
+event-type-DOMActivate/table-1 steps event-type-DOMActivate/requirement-1
+  #64d4ffdb25319d31
+event-type-DOMActivate/requirement-2 reader
+  #44e314fb84e4895c
+event-type-DOMActivate/requirement-3 steps event-type-DOMActivate/requirement-1
+  #2970fa5d667879db
 event-type-DOMActivate/prose-1 reader
   #01ba499e1f46aff2
+legacy-uievent-event-order/requirement-1 steps event-type-DOMActivate/requirement-1; text dom#concept-event-dispatch
+  #334e2a3bcb43b7cc
+legacy-uievent-event-order/table-1 steps event-type-DOMActivate/requirement-1; text dom#concept-event-dispatch
+  #576d72d6ecb54927
 legacy-uievent-event-order/prose-1 head
   #47f0ecbd3264874f
+event-type-DOMFocusIn/table-1 choice legacy-event-types
+  #c0bbf4db741054fd
+event-type-DOMFocusIn/requirement-1 choice legacy-event-types
+  #5cf94de7f5f713ba
 event-type-DOMFocusIn/prose-1 reader
   #9926c00a091a3315
+event-type-DOMFocusOut/table-1 choice legacy-event-types
+  #866c25ce2892b258
+event-type-DOMFocusOut/requirement-1 choice legacy-event-types
+  #da9f3cc55f7d72c2
 event-type-DOMFocusOut/prose-1 reader
   #f0dc932e17d2d852
 legacy-focusevent-event-order/prose-1 head
   #039b74c41520e35d
+legacy-focusevent-event-order/table-1 choice legacy-event-types
+  #c98a2c43aa0be9dd
 legacy-keyboardevent-events/prose-1 reader
   #4d5a6526025f93b3
 legacy-keyboardevent-events/prose-2 reader
