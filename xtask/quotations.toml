@@ -113,9 +113,6 @@
     "`Window`'s global object is a new `Window` object",
     "the script's settings object's global object",
 ]
-"lean/Run/Operations.lean" = [
-    "The path of a basic shape",
-]
 "lean/Run/Page.lean" = [
     "User agents must decode",
 ]
