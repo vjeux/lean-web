@@ -423,7 +423,7 @@ impl Grammar<'_> {
     /// The equations that say what one phrase stands for, or those for several.
     fn equations<'d>(&self, d: &'d DefK, several: bool) -> Vec<&'d Abbrev> {
         let GramD(.., abbrevs) = d else { return vec![] };
-        abbrevs.iter().filter(|a| matches!(a.right.it, IterG(..)) == several).collect()
+        abbrevs.iter().filter(|a| gram::is_several(self.id, a) == several).collect()
     }
 
     /// What an equation asks for: that what is on its right side is derived, for what is on its left side to be.
@@ -438,7 +438,7 @@ impl Grammar<'_> {
         conditions.is_right = true;
         let right = conditions.symbol(&a.right, None);
         alternatives.clone_from(&conditions.alternatives);
-        let is_several = matches!(a.right.it, IterG(..));
+        let is_several = gram::is_several(self.id, a);
         let value = if gram::is_unit(self.typ) && !is_several { vec![] } else { vec![word(VALUE)] };
         let (name, of, left, right) = if is_several {
             let many = format!("{}.many", self.name);
@@ -717,6 +717,9 @@ fn look(source: &Source, lang: &Lang, text: &str, each: Visit) -> Vec<String> {
             }
             for a in one {
                 all.push((name.clone(), a.at.left.line, g.equation(lang, a, &mut alternatives)));
+            }
+            if all.is_empty() {
+                say(line, format!("{name} has no rule, so it derives nothing"));
             }
             if !several.is_empty() {
                 let many = format!("{name}.many");

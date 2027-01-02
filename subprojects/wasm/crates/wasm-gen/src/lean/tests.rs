@@ -597,6 +597,30 @@ fn text_grammars_are_relations_of_characters_and_tokens() {
     assert_eq!((found.untouched, missed), (0, Vec::<&String>::new()));
 }
 
+/// Declarations, and an import of several things at once, which stands for as many declarations.
+const IMPORTS: &str = r#"
+syntax decl = | IMPORT n n
+grammar Timport : decl = | "(" "import" n:Tnum m:Tnum ")" => IMPORT n m
+grammar Timports_ : decl* = | "(" "import" n:Tnum ("(" "item" m:Tnum ")")* ")" == ("(" "import" n:Tnum m:Tnum ")")*
+
+grammar Tdecldots_ : decl* = | eps => eps | decl:Timport decl'*:Tdecldots_ => decl decl'* | decl*:Timports_ decl'*:Tdecldots_ => decl* decl'*
+"#;
+
+/// spec 016 FR2: an equation whose right side another grammar derives is a rule of its own grammar, also where that side is repeated; and a grammar that
+/// has no rule is refused.
+#[test]
+fn a_phrase_can_stand_for_several_of_another_grammar() {
+    let (source, lang, out) = text_format(IMPORTS);
+    assert_eq!(out.errors, Vec::<String>::new());
+    let lean: String = out.modules.into_iter().map(|(_, text)| text).collect();
+    let rule = "
+      Spec.Tdecldots_ (bs_1s.map fun bs_2 => [\"(\", \"import\"] ++ bs ++ bs_2 ++ [\")\"]).flatten decls →
+      Spec.Timports_ ([\"(\", \"import\"] ++ bs ++ (bs_1s.map fun bs_1 => [\"(\", \"item\"] ++ bs_1 ++ [\")\"]).flatten ++ [\")\"]) decls
+";
+    assert!(lean.contains(rule.trim_matches('\n')) && !lean.contains("Timports_.many"), "{lean}");
+    assert_eq!(super::complete::missing(&source, &lang, &lean), Vec::<String>::new());
+}
+
 /// spec 016 FR2: what is on the right side of an equation is what the left side has: the generator stops at a symbol that is new
 /// there, and at one that the left side has more than once with nothing that says which is meant.
 #[test]

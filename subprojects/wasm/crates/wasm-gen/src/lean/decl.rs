@@ -147,7 +147,7 @@ impl Lang {
         let (mut lexical, mut phrases) = (BTreeSet::new(), BTreeSet::new());
         for d in source.defs.iter().flat_map(members) {
             if let GramD(x, _, _, _, abbrevs) = &d.it
-                && abbrevs.iter().any(|a| matches!(a.right.it, IterG(..)))
+                && abbrevs.iter().any(|a| super::gram::is_several(x, a))
             {
                 phrases.insert(x.it.clone());
             }

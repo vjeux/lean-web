@@ -46,7 +46,7 @@ Overview:_Proposal,_Binary/8 reader
   As any redundant module name or externtype must be at least one byte,
 Overview:_Proposal,_Text_format/1 head
   Two new forms of the import declaration are added, in addition to the
-Overview:_Proposal,_Text_format/2 Wasm.Spec.Timport_.mk, Wasm.Spec.Timports_.many.abbrev_import, Wasm.Spec.Timports_.many.abbrev_import_2
+Overview:_Proposal,_Text_format/2 Wasm.Spec.Timport_.mk, Wasm.Spec.Timports_.abbrev_import, Wasm.Spec.Timports_.abbrev_import_2
   (import "mod" "foo" ...) ;; existing (import "mod" (item "foo" ...) (item
 Overview:_Proposal,_Syntax,_Validation,_Execution/1 reader
   No changes are made to the syntax, validation, or execution sections.
@@ -114,7 +114,7 @@ core/text/modules:_Modules,_Imports,_Abbreviations/4 Wasm.Spec.Timport_.abbrev_t
   grammar Timport_(I)/plain : (import, idctxt) = | "(" "import" nm_1:Tname
 6.4-text.modules:_grammar_Timport_/2 Wasm.Spec.Timport_.mk, Wasm.Spec.Timport_.abbrev_tag, Wasm.Spec.Timport_.abbrev_global, Wasm.Spec.Timport_.abbrev_memory, Wasm.Spec.Timport_.abbrev_table, Wasm.Spec.Timport_.abbrev_func
   It takes out: grammar Timport_(I)/plain : (import, idctxt) = | "("
-6.4-text.modules:_grammar_Timports_/1 Wasm.Spec.Timports_.many.abbrev_import, Wasm.Spec.Timports_.many.abbrev_import_2
+6.4-text.modules:_grammar_Timports_/1 Wasm.Spec.Timports_.abbrev_import, Wasm.Spec.Timports_.abbrev_import_2
   grammar Timports_(I)/abbrev-compact1 : (import*, idctxt) = | "(" "import"
 6.4-text.modules:_grammar_Timport__(2)/1 Wasm.Spec.Timport_.abbrev_tag, Wasm.Spec.Timport_.abbrev_global, Wasm.Spec.Timport_.abbrev_memory, Wasm.Spec.Timport_.abbrev_table, Wasm.Spec.Timport_.abbrev_func
   grammar Timport_(I)/abbrev-tag : (import, idctxt) = ... | "(" "tag" Tid?

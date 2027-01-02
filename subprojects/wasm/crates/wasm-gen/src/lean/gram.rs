@@ -803,7 +803,7 @@ fn inductive(lang: &Lang, g: &Gram) -> Result<(String, Vec<String>)> {
     // The equations, those for one phrase and those for several.
     let mut many = String::new();
     for a in g.abbrevs {
-        let several = matches!(a.right.it, IterG(..));
+        let several = is_several(g.id, a);
         let base = abbreviation(a);
         let n = taken.entry(base.clone()).and_modify(|n| *n += 1).or_insert(1);
         let con = if *n == 1 { base } else { format!("{base}_{n}") };
@@ -893,6 +893,12 @@ pub fn expansion(x: &str) -> Option<&'static str> {
         | "Telemtable_" | "Timports_" => Some("Tdecldots_"),
         _ => None,
     }
+}
+
+/// Whether an equation stands for several phrases of its own grammar, `(param t*)` for as many parameters. One whose right side
+/// another grammar derives stands for several phrases of that one, and is one phrase itself: an import with several items.
+pub fn is_several(x: &Id, a: &Abbrev) -> bool {
+    matches!(a.right.it, IterG(..)) && expansion(&x.it).is_none()
 }
 
 /// A name for an equation, from the first word on its left side.

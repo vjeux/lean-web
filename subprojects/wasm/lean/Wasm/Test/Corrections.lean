@@ -1079,6 +1079,53 @@ theorem short_segments_can_have_names {s : List String} {name : Name} (hs : Lexe
       exact .mk (zero_is_read _)) (by decide)) ?_
   simpa [nothing, Spec.concat_idctxt] using long
 
+/-! ## Imports of several things -/
+
+/-- An imported global of the type `i32`, without a name. -/
+def global32 (module_ name : Name) : Decl × IdCtxt := (.IMPORT module_ name (.GLOBAL (.mk none .I32)), { nothing with GLOBALS := [none] })
+
+/-- What the proposal for compact imports says of `(import "m" (item "a" (global i32)) (item "b" (global i32)))`: "Multiple imports with the same name `nm_1` may be declared together", so these are the two imports `"m" "a"` and `"m" "b"`, in
+this order (`document/core/text/modules.rst`, Imports, `Timports_/abbrev-compact1`). -/
+def TwoItemsAreTwoImports (I J : IdCtxt) : Prop :=
+  Spec.Tdecldots_ I J ["(", "import", "\"m\"", "(", "item", "\"a\"", "(", "global", "i32", ")", ")", "(", "item", "\"b\"", "(", "global", "i32", ")", ")", ")"] [global32 ['m'] ['a'], global32 ['m'] ['b']]
+
+/-- And of `(import "m" (item "a") (item "b") (global i32))`: "Multiple imports with the same name `nm_1` and external type may also be declared together", so these are the same two (`Timports_/abbrev-compact2`). -/
+def TwoNamesAreTwoImports (I J : IdCtxt) : Prop :=
+  Spec.Tdecldots_ I J ["(", "import", "\"m\"", "(", "item", "\"a\"", ")", "(", "item", "\"b\"", ")", "(", "global", "i32", ")", ")"] [global32 ['m'] ['a'], global32 ['m'] ['b']]
+
+theorem module_is_read : Lexeme Spec.Tname ["\"m\""] ['m'] := .token (by decide) (.mk (.mk (bss := [[0x6d]]) (bs_1s := ["m".toList]) rfl (by
+  simp only [List.zip_cons_cons, List.zip_nil_right, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false]
+  rintro _ _ ⟨rfl, rfl⟩
+  exact .stringchar (.char (char_is_read 'm') (by decide) (by decide) (by decide) (by decide))) (by decide)) (by decide))
+
+theorem other_is_read : Lexeme Spec.Tname ["\"b\""] ['b'] := .token (by decide) (.mk (.mk (bss := [[0x62]]) (bs_1s := ["b".toList]) rfl (by
+  simp only [List.zip_cons_cons, List.zip_nil_right, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false]
+  rintro _ _ ⟨rfl, rfl⟩
+  exact .stringchar (.char (char_is_read 'b') (by decide) (by decide) (by decide) (by decide))) (by decide)) (by decide))
+
+theorem global_is_read : Spec.Texterntype_ I ["(", "global", "i32", ")"] (.GLOBAL (.mk none .I32), { nothing with GLOBALS := [none] }) :=
+  .GLOBAL (id? := none) (bs? := none) (bs_1 := ["i32"]) rfl (by simp [zip?]) (.valtype (.numtype (nt := .I32) .I32))
+
+/-- The two imports, written one behind the other. -/
+theorem two_imports {J : IdCtxt} : Spec.Tdecldots_ I J ["(", "import", "\"m\"", "\"a\"", "(", "global", "i32", ")", ")", "(", "import", "\"m\"", "\"b\"", "(", "global", "i32", ")", ")"] [global32 ['m'] ['a'], global32 ['m'] ['b']] :=
+  one_declaration (s := ["(", "import", "\"m\"", "\"a\"", "(", "global", "i32", ")", ")"]) (.import_ (v := (.IMPORT ['m'] ['a'] _, _)) (.mk (bs := ["\"m\""]) (bs_1 := ["\"a\""]) module_is_read name_is_read global_is_read))
+    (one_declaration (s := ["(", "import", "\"m\"", "\"b\"", "(", "global", "i32", ")", ")"]) (rest := []) (.import_ (v := (.IMPORT ['m'] ['b'] _, _)) (.mk (bs := ["\"m\""]) (bs_1 := ["\"b\""]) module_is_read other_is_read global_is_read)) .mk)
+
+/-- spec 016 FR2: the grammar derives both, in every context. -/
+theorem two_imports_as_one (I J : IdCtxt) : TwoItemsAreTwoImports I J ∧ TwoNamesAreTwoImports I J := by
+  have names : ∀ nm_2 bs_1, (nm_2, bs_1) ∈ List.zip [['a'], ['b']] [["\"a\""], ["\"b\""]] → Lexeme Spec.Tname bs_1 nm_2 := by
+    simp only [List.zip_cons_cons, List.zip_nil_right, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false]
+    rintro _ _ (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+    · exact name_is_read
+    · exact other_is_read
+  constructor
+  · refine several .decldots_9 ?_
+    exact .abbrev_import (bs := ["\"m\""]) (bs_1s := [["\"a\""], ["\"b\""]]) (bs_2s := [["(", "global", "i32", ")"], ["(", "global", "i32", ")"]]) (vs := [_, _]) module_is_read rfl rfl rfl names (by
+      simp only [List.zip_cons_cons, List.zip_nil_right, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false]
+      rintro _ _ (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> exact global_is_read) two_imports
+  · refine several .decldots_9 ?_
+    exact .abbrev_import_2 (bs := ["\"m\""]) (bs_1s := [["\"a\""], ["\"b\""]]) (bs_2 := ["(", "global", "i32", ")"]) module_is_read rfl names global_is_read two_imports
+
 /-! ## The chapter on numerics -/
 
 section

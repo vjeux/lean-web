@@ -743,33 +743,24 @@ inductive Spec.Telemtable_ : (I : IdCtxt) → (J : IdCtxt) → List String → L
 
 /-- `Timports_` -/
 inductive Spec.Timports_ : (I : IdCtxt) → (J : IdCtxt) → List String → List (Decl × IdCtxt) → Prop where
-
-/-- Any number of `Timports_`, some of which can be written as one. -/
-inductive Spec.Timports_.many : (I : IdCtxt) → (J : IdCtxt) → List String → List (List (Decl × IdCtxt)) → Prop where
-  | nil {I : IdCtxt} {J : IdCtxt} :
-      Spec.Timports_.many I J [] []
-  | cons {I : IdCtxt} {J : IdCtxt} {first rest : List String} {value : List (Decl × IdCtxt)} {values : List (List (Decl × IdCtxt))} :
-      Spec.Timports_ I J first value →
-      Spec.Timports_.many I J rest values →
-      Spec.Timports_.many I J (first ++ rest) ([value] ++ values)
   | abbrev_import {I J : IdCtxt} {nm_1 : Name} {nm_2s : List Name} {bs : List String} {bs_1s bs_2s : List (List String)}
-      {vs : List (ExternType × IdCtxt)} {vss : List (List (Decl × IdCtxt))} {rest : List String} :
+      {vs : List (ExternType × IdCtxt)} {vs_1 : List (Decl × IdCtxt)} :
       Lexeme Spec.Tname bs nm_1 →
       nm_2s.length = bs_1s.length →
       nm_2s.length = bs_2s.length →
       nm_2s.length = vs.length →
       (∀ nm_2 bs_1, (nm_2, bs_1) ∈ List.zip nm_2s bs_1s → Lexeme Spec.Tname bs_1 nm_2) →
       (∀ bs_2 v, (bs_2, v) ∈ List.zip bs_2s vs → Spec.Texterntype_ I bs_2 v) →
-      Spec.Timports_.many I J (((List.zip bs_1s bs_2s).map fun (bs_3, bs_4) => ["(", "import"] ++ bs ++ bs_3 ++ bs_4 ++ [")"]).flatten ++ rest) vss →
-      Spec.Timports_.many I J (["(", "import"] ++ bs ++ ((List.zip bs_1s bs_2s).map fun (bs_1, bs_2) => ["(", "item"] ++ bs_1 ++ bs_2 ++ [")"]).flatten ++ [")"] ++ rest) vss
+      Spec.Tdecldots_ I J ((List.zip bs_1s bs_2s).map fun (bs_3, bs_4) => ["(", "import"] ++ bs ++ bs_3 ++ bs_4 ++ [")"]).flatten vs_1 →
+      Spec.Timports_ I J (["(", "import"] ++ bs ++ ((List.zip bs_1s bs_2s).map fun (bs_1, bs_2) => ["(", "item"] ++ bs_1 ++ bs_2 ++ [")"]).flatten ++ [")"]) vs_1
   | abbrev_import_2 {I J : IdCtxt} {nm_1 : Name} {nm_2s : List Name} {bs : List String} {bs_1s : List (List String)}
-      {bs_2 : List String} {v : ExternType × IdCtxt} {vss : List (List (Decl × IdCtxt))} {rest : List String} :
+      {bs_2 : List String} {v : ExternType × IdCtxt} {vs : List (Decl × IdCtxt)} :
       Lexeme Spec.Tname bs nm_1 →
       nm_2s.length = bs_1s.length →
       (∀ nm_2 bs_1, (nm_2, bs_1) ∈ List.zip nm_2s bs_1s → Lexeme Spec.Tname bs_1 nm_2) →
       Spec.Texterntype_ I bs_2 v →
-      Spec.Timports_.many I J ((bs_1s.map fun bs_3 => ["(", "import"] ++ bs ++ bs_3 ++ bs_2 ++ [")"]).flatten ++ rest) vss →
-      Spec.Timports_.many I J (["(", "import"] ++ bs ++ (bs_1s.map fun bs_1 => ["(", "item"] ++ bs_1 ++ [")"]).flatten ++ bs_2 ++ [")"] ++ rest) vss
+      Spec.Tdecldots_ I J (bs_1s.map fun bs_3 => ["(", "import"] ++ bs ++ bs_3 ++ bs_2 ++ [")"]).flatten vs →
+      Spec.Timports_ I J (["(", "import"] ++ bs ++ (bs_1s.map fun bs_1 => ["(", "item"] ++ bs_1 ++ [")"]).flatten ++ bs_2 ++ [")"]) vs
 
 /-- `Tdecldots_` -/
 inductive Spec.Tdecldots_ : (I : IdCtxt) → (J : IdCtxt) → List String → List (Decl × IdCtxt) → Prop where
