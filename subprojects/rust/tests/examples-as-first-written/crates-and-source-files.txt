@@ -1,0 +1,57 @@
+# The chapter on crates and source files. 38 programs, written on Jan 1 2027 from the sentences.
+# When this file was first committed, none had been run from it. But 15 of them had been asked earlier that day, word for word, and their author knew the answers: 9 of `rustc`, for a list on `main`, and 6 in
+# the lists for the suites, on `crate_name` and on `main` in a library. Some of the others had been asked with other names in them, such as those on a `main` that is imported.
+# A sentence by its name, and under it programs: `+` is taken, `-` is refused by the sentence's own rule, and `-<rule>` by another one. `@2018` in front is the edition, 2024 without;
+# `!bin` and `!proc-macro` the crate type, a library without. Behind ` @@ <name> @@ ` comes a file beside the program.
+# crates and source files: + taken, - refused by the sentence's own rule, -<rule> by another; !bin and !proc-macro in front of a program is its crate type (a library without)
+crate.syntax/1
++ #![allow(unused)] fn f() {} struct S;
+- fn f() {} #![allow(unused)]
+- let x = 1;
+crate.input-source/2
++ mod a; fn f() { a::g() } @@ a.rs @@ pub fn g() {}
+-items.mod.outlined.search mod a;
+crate.input-source/3
++ mod a; @@ a.rs @@ pub fn g() {}
+-items.mod.outlined.search mod a; @@ a.txt @@ pub fn g() {}
+crate.module-def/1
++ #[path = "b.rs"] mod a; fn f() { a::g() } @@ b.rs @@ pub fn g() {}
+-names.scopes.intro #[path = "b.rs"] mod a; fn f() { b::g() } @@ b.rs @@ pub fn g() {}
+crate.inline-module/1
++ mod a { pub mod b { pub fn g() {} } } fn f() { a::b::g() }
+-names.scopes.intro mod a { pub mod b { pub fn g() {} } } fn f() { b::g() }
+crate.items/1
++ mod a; @@ a.rs @@ #![allow(unused)] pub fn g() {}
+-crate.syntax mod a; @@ a.rs @@ pub fn g() {} #![allow(unused)]
+crate.attributes/1
++ #![no_std] fn f() {}
+-attributes.kind #![no_such] fn f() {}
+crate.main.executable/1
++ !bin fn main() {}
+- !bin fn f() {}
+- !bin mod a { fn main() {} }
+crate.main.restriction/1
++ !bin fn main() {}
++ fn main(x: u8) {}
+- !bin fn main(x: u8) {}
+- !bin fn main<'a>() {}
+- !bin fn main<T>() {}
+- !bin fn main() where u8: Copy {}
+crate.main.import/1
++ !bin mod a { pub fn b() {} } use a::b as main;
++ !bin mod a { pub fn main() {} } use a::*;
+- !bin mod a { pub fn b(x: u8) {} } use a::b as main;
+- !bin mod a { pub struct b; } use a::b as main;
+crate.no_main/1
++ !bin #![no_main] fn f() {}
+- !bin fn f() {}
+-crate.no_main !bin #![no_main(a)] fn f() {}
+crate.crate_name.general/1
++ #![crate_name = "x"]
+- #![crate_name]
+- #![crate_name(x)]
+crate.crate_name.restriction/1
++ #![crate_name = "x"]
+- #![crate_name = ""]
+- #![crate_name = "a-b"]
+- #![crate_name = "a b"]

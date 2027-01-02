@@ -1,0 +1,90 @@
+# The chapter on procedural macros, as far as no macro has to run. 61 programs, written on Jan 1 2027 from the sentences.
+# When this file was first committed, none had been run from it. One of them, `pub fn f() {}` in such a crate, had been asked earlier that day, word for word.
+# A sentence by its name, and under it programs: `+` is taken, `-` is refused by the sentence's own rule, and `-<rule>` by another one. `@2018` in front is the edition, 2024 without;
+# `!bin` and `!proc-macro` the crate type, a library without. Behind ` @@ <name> @@ ` comes a file beside the program.
+# procedural macros, as far as no macro has to run
+macro.proc.def/1
++ !proc-macro extern crate proc_macro; use proc_macro::TokenStream; #[proc_macro] pub fn m(x: TokenStream) -> TokenStream { x }
+- extern crate proc_macro; use proc_macro::TokenStream; #[proc_macro] pub fn m(x: TokenStream) -> TokenStream { x }
+- !proc-macro extern crate proc_macro; pub mod a { use proc_macro::TokenStream; #[proc_macro] pub fn m(x: TokenStream) -> TokenStream { x } }
+macro.proc.def/2
++ !proc-macro extern crate proc_macro; use proc_macro::TokenStream; #[proc_macro] pub fn m(x: TokenStream) -> TokenStream { x } fn f(x: TokenStream) { m(x); }
+- !proc-macro extern crate proc_macro; use proc_macro::TokenStream; #[proc_macro] pub fn m(x: TokenStream) -> TokenStream { x } m!();
+- !proc-macro extern crate proc_macro; use proc_macro::TokenStream; #[proc_macro_derive(D)] pub fn m(x: TokenStream) -> TokenStream { x } #[derive(D)] struct S;
+- !proc-macro extern crate proc_macro; use proc_macro::TokenStream; #[proc_macro_attribute] pub fn m(x: TokenStream, y: TokenStream) -> TokenStream { y } #[m] struct S;
+macro.proc.proc_macro-crate.intro/1
++ extern crate proc_macro; fn f(x: proc_macro::TokenStream) {}
+-items.extern-crate.lookup extern crate proc_macros;
+macro.proc.proc_macro.syntax/1
++ !proc-macro extern crate proc_macro; #[proc_macro] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+- !proc-macro extern crate proc_macro; #[proc_macro = "a"] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+- !proc-macro extern crate proc_macro; #[proc_macro(a)] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+macro.proc.proc_macro.allowed-positions/1
++ !proc-macro extern crate proc_macro; #[proc_macro] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+- !proc-macro extern crate proc_macro; #[proc_macro] fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+- !proc-macro extern crate proc_macro; #[proc_macro] pub(crate) fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+- !proc-macro #[proc_macro] pub struct S;
+macro.proc.proc_macro.allowed-positions/2
++ !proc-macro extern crate proc_macro; #[proc_macro] pub extern "Rust" fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+- !proc-macro extern crate proc_macro; #[proc_macro] pub extern "C" fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+macro.proc.proc_macro.allowed-positions/3
++ !proc-macro extern crate proc_macro; #[proc_macro] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+- !proc-macro extern crate proc_macro; #[proc_macro] pub unsafe fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+- !proc-macro extern crate proc_macro; #[proc_macro] pub async fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+macro.proc.proc_macro.allowed-positions/4
++ !proc-macro extern crate proc_macro; #[proc_macro] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+-macro.proc.def !proc-macro extern crate proc_macro; fn f() { #[proc_macro] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x } }
+macro.proc.proc_macro.duplicates/1
++ !proc-macro extern crate proc_macro; #[proc_macro] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+- !proc-macro extern crate proc_macro; #[proc_macro] #[proc_macro] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+macro.proc.proc_macro.namespace/1
++ !proc-macro extern crate proc_macro; #[proc_macro] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x } macro_rules! m { () => {} }
+-names.scopes.items.duplicate !proc-macro extern crate proc_macro; #[proc_macro] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x } use core::line as m;
+macro.proc.derive.syntax/2
++ !proc-macro extern crate proc_macro; #[proc_macro_derive(A, attributes(b, c,),)] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+-macro.proc.derive.syntax !proc-macro extern crate proc_macro; #[proc_macro_derive] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+-macro.proc.derive.syntax !proc-macro extern crate proc_macro; #[proc_macro_derive(A, b)] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+-macro.proc.derive.syntax !proc-macro extern crate proc_macro; #[proc_macro_derive(a::A)] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+macro.proc.derive.allowed-positions/1
++ !proc-macro extern crate proc_macro; #[proc_macro_derive(A)] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+- !proc-macro extern crate proc_macro; #[proc_macro_derive(A)] fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+- !proc-macro extern crate proc_macro; #[proc_macro_derive(A)] pub extern "C" fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+macro.proc.derive.allowed-positions/2
++ !proc-macro extern crate proc_macro; #[proc_macro_derive(A)] pub const extern "Rust" fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+- !proc-macro extern crate proc_macro; #[proc_macro_derive(A)] pub unsafe fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+- !proc-macro extern crate proc_macro; #[proc_macro_derive(A)] pub async fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+macro.proc.derive.duplicates/1
++ !proc-macro extern crate proc_macro; #[proc_macro_derive(A)] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+- !proc-macro extern crate proc_macro; #[proc_macro_derive(A)] #[proc_macro_derive(B)] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+macro.proc.derive.namespace/1
++ !proc-macro extern crate proc_macro; #[proc_macro_derive(A)] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x } #[proc_macro_derive(B)] pub fn n(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+-names.scopes.items.duplicate !proc-macro extern crate proc_macro; #[proc_macro_derive(A)] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x } #[proc_macro_derive(A)] pub fn n(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+macro.proc.attribute.syntax/1
++ !proc-macro extern crate proc_macro; #[proc_macro_attribute] pub fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }
+- !proc-macro extern crate proc_macro; #[proc_macro_attribute(a)] pub fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }
+macro.proc.attribute.allowed-positions/1
++ !proc-macro extern crate proc_macro; #[proc_macro_attribute] pub fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }
+- !proc-macro extern crate proc_macro; #[proc_macro_attribute] fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }
+macro.proc.attribute.allowed-positions/2
++ !proc-macro extern crate proc_macro; #[proc_macro_attribute] pub extern "Rust" fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }
+- !proc-macro extern crate proc_macro; #[proc_macro_attribute] pub extern "C" fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }
+macro.proc.attribute.allowed-positions/3
++ !proc-macro extern crate proc_macro; #[proc_macro_attribute] pub fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }
+- !proc-macro extern crate proc_macro; #[proc_macro_attribute] pub unsafe fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }
+macro.proc.attribute.allowed-positions/4
++ !proc-macro extern crate proc_macro; #[proc_macro_attribute] pub fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }
+-macro.proc.def !proc-macro extern crate proc_macro; pub mod a { #[proc_macro_attribute] pub fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y } }
+macro.proc.attribute.duplicates/1
++ !proc-macro extern crate proc_macro; #[proc_macro_attribute] pub fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }
+- !proc-macro extern crate proc_macro; #[proc_macro_attribute] #[proc_macro_attribute] pub fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }
+macro.proc.attribute.namespace/1
++ !proc-macro extern crate proc_macro; #[proc_macro_attribute] pub fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y }
+-names.scopes.items.duplicate !proc-macro extern crate proc_macro; #[proc_macro_attribute] pub fn m(x: proc_macro::TokenStream, y: proc_macro::TokenStream) -> proc_macro::TokenStream { y } #[proc_macro_derive(m)] pub fn n(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }
+link.proc-macro/2
++ !proc-macro extern crate proc_macro; #[proc_macro] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x } fn f() {} pub(crate) struct S;
+-link.proc-macro !proc-macro pub fn f() {}
+-link.proc-macro !proc-macro pub struct S;
+-link.proc-macro !proc-macro #[macro_export] macro_rules! m { () => {} }
+link.proc-macro/3
++ !proc-macro #[cfg(proc_macro)] struct S; fn f(x: S) {}
+-names.scopes.intro #[cfg(proc_macro)] struct S; fn f(x: S) {}

@@ -1,0 +1,205 @@
+# The chapter on conditional compilation: 140 programs, written on Jan 1 2027 from the sentences. The Lean for it was written before, and its author knew it. 9 of them had been asked earlier that day, word for word.
+# The first run on our program: 137 as written, 2 refused by another rule, 1 taken instead of refused. `rustc` takes and refuses 139 as written. Three were changed after that run; here they are as they were.
+# A sentence by its name, and under it programs: `+` is taken, `-` is refused by the sentence's own rule, and `-<rule>` by another one. `@2018` in front is the edition, 2024 without;
+# `!bin` and `!proc-macro` the crate type, a library without. Behind ` @@ <name> @@ ` comes a file beside the program.
+# conditional compilation: + taken, - refused by the sentence's own rule, -<rule> by another; written from the sentences
+cfg.syntax/1
++ #[cfg(unix)] fn a() {} #[cfg(all())] fn b() {} #[cfg(any(unix))] fn c() {} #[cfg(not(unix))] fn d() {} #[cfg(true)] fn e() {} #[cfg(false)] fn g() {}
+-cfg.attr.syntax #[cfg(unix())] fn f() {}
+-cfg.attr.syntax #[cfg(1)] fn f() {}
+cfg.syntax/2
++ #[cfg(a = "b")] fn a() {} #[cfg(a = r"b")] fn b() {} #[cfg(r#fn)] fn c() {}
+-cfg.attr.syntax #[cfg(a = b)] fn f() {}
+-cfg.attr.syntax #[cfg(a = 'b')] fn f() {}
+-cfg.attr.syntax #[cfg(a = b"b")] fn f() {}
+cfg.syntax/3
++ #[cfg(all(unix, a,))] fn a() {} #[cfg(all())] fn b() {}
+-cfg.attr.syntax #[cfg(all)] fn a() {} fn f() { a() }
+-cfg.attr.syntax #[cfg(all(unix a))] fn a() {}
+cfg.syntax/5
++ #[cfg(not(a))] fn a() {} fn f() { a() }
+-cfg.attr.syntax #[cfg(not())] fn a() {}
+-cfg.attr.syntax #[cfg(not(a, b))] fn a() {}
+cfg.intro/1
++ #[cfg(a)] fn x() { no_such() } fn f() {}
+-names.scopes.intro #[cfg(unix)] fn x() { no_such() }
+cfg.attributes-macro/1
++ #[cfg(unix)] fn a() {} #[cfg_attr(unix, inline)] fn b() {} const C: bool = cfg!(unix); cfg_select! { unix => { fn c() {} } _ => {} } fn f() { a(); b(); c() }
+-names.scopes.intro #[cfg(not(unix))] fn a() {} fn f() { a() }
+cfg.predicate-option/2
++ #[cfg(unix)] struct S; fn f(x: S) {}
+-names.scopes.intro #[cfg(no_such)] struct S; fn f(x: S) {}
+cfg.predicate-all/2
++ #[cfg(all())] struct S; #[cfg(all(unix, not(a)))] struct T; fn f(x: S, y: T) {}
+-names.scopes.intro #[cfg(all(unix, a))] struct S; fn f(x: S) {}
+cfg.predicate-any/2
++ #[cfg(any(a, unix))] struct S; fn f(x: S) {}
+-names.scopes.intro #[cfg(any(a, b))] struct S; fn f(x: S) {}
+cfg.predicate-any/3
++ #[cfg(any())] fn x() { no_such() }
+-names.scopes.intro #[cfg(any())] struct S; fn f(x: S) {}
+cfg.predicate-not/2
++ #[cfg(not(a))] struct S; fn f(x: S) {}
+-names.scopes.intro #[cfg(not(unix))] struct S; fn f(x: S) {}
+cfg.predicate-literal/1
++ #[cfg(true)] struct S; #[cfg(false)] fn x() { no_such() } fn f(x: S) {}
+-names.scopes.intro #[cfg(false)] struct S; fn f(x: S) {}
+cfg.option-name/1
++ #[cfg(unix)] struct S; fn f(x: S) {}
+-cfg.attr.syntax #[cfg(a::b)] struct S;
+cfg.option-key-value/1
++ #[cfg(target_arch = "x86_64")] struct S; fn f(x: S) {}
+-cfg.attr.syntax #[cfg(target_arch = x86_64)] struct S;
+cfg.option-key-value/2
++ #[cfg(target_arch="x86_64")] struct S; #[cfg(target_arch  =  "x86_64")] struct T; fn f(x: S, y: T) {}
+-names.scopes.intro #[cfg(target_arch = " x86_64")] struct S; fn f(x: S) {}
+cfg.option-key-uniqueness/1
++ #[cfg(all(target_has_atomic = "8", target_has_atomic = "64"))] struct S; fn f(x: S) {}
+-names.scopes.intro #[cfg(target_has_atomic = "7")] struct S; fn f(x: S) {}
+cfg.options.crate/1
++ #[cfg(not(a))] struct S; fn f(x: S) {}
+-cfg.cfg_attr.syntax #![cfg_attr(a)] #[cfg(a)] struct S;
+cfg.target_arch.def/1
++ #[cfg(target_arch = "x86_64")] struct S; fn f(x: S) {}
+-names.scopes.intro #[cfg(target_arch = "aarch64")] struct S; fn f(x: S) {}
+cfg.target_feature.def/1
++ #[cfg(target_feature = "sse2")] struct S; fn f(x: S) {}
+-names.scopes.intro #[cfg(target_feature = "avx512f")] struct S; fn f(x: S) {}
+cfg.target_os.def/1
++ #[cfg(target_os = "linux")] struct S; fn f(x: S) {}
+-names.scopes.intro #[cfg(target_os = "windows")] struct S; fn f(x: S) {}
+cfg.target_family.def/1
++ #[cfg(target_family = "unix")] struct S; fn f(x: S) {}
+-names.scopes.intro #[cfg(target_family = "windows")] struct S; fn f(x: S) {}
+cfg.target_family.unix/1
++ #[cfg(all(unix, target_family = "unix"))] struct S; fn f(x: S) {}
+-names.scopes.intro #[cfg(all(target_family = "unix", not(unix)))] struct S; fn f(x: S) {}
+cfg.target_family.windows/1
++ #[cfg(not(any(windows, target_family = "windows")))] struct S; fn f(x: S) {}
+-names.scopes.intro #[cfg(windows)] struct S; fn f(x: S) {}
+cfg.target_env.def/1
++ #[cfg(target_env = "gnu")] struct S; fn f(x: S) {}
+-names.scopes.intro #[cfg(target_env = "")] struct S; fn f(x: S) {}
+cfg.target_abi.def/1
++ #[cfg(target_abi = "")] struct S; fn f(x: S) {}
+-names.scopes.intro #[cfg(target_abi = "llvm")] struct S; fn f(x: S) {}
+cfg.target_endian/1
++ #[cfg(target_endian = "little")] struct S; fn f(x: S) {}
+-names.scopes.intro #[cfg(target_endian = "big")] struct S; fn f(x: S) {}
+cfg.target_pointer_width.def/1
++ #[cfg(target_pointer_width = "64")] struct S; fn f(x: S) {}
+-names.scopes.intro #[cfg(target_pointer_width = "32")] struct S; fn f(x: S) {}
+cfg.target_vendor.def/1
++ #[cfg(target_vendor = "unknown")] struct S; fn f(x: S) {}
+-names.scopes.intro #[cfg(target_vendor = "apple")] struct S; fn f(x: S) {}
+cfg.target_has_atomic.def/1
++ #[cfg(all(target_has_atomic = "8", target_has_atomic = "16", target_has_atomic = "32", target_has_atomic = "64", target_has_atomic = "ptr"))] struct S; fn f(x: S) {}
+-names.scopes.intro #[cfg(target_has_atomic = "128")] struct S; fn f(x: S) {}
+cfg.target_has_atomic_primitive_alignment.def/1
++ #[cfg(target_has_atomic_primitive_alignment = "64")] struct S; fn f(x: S) {}
+-names.scopes.intro #[cfg(target_has_atomic_primitive_alignment = "128")] struct S; fn f(x: S) {}
+cfg.test/1
++ #[cfg(not(test))] struct S; fn f(x: S) {}
+-names.scopes.intro #[cfg(test)] struct S; fn f(x: S) {}
+cfg.debug_assertions/1
++ #[cfg(debug_assertions)] struct S; fn f(x: S) {}
+-names.scopes.intro #[cfg(not(debug_assertions))] struct S; fn f(x: S) {}
+cfg.proc_macro/1
++ #[cfg(not(proc_macro))] struct S; fn f(x: S) {}
+-names.scopes.intro #[cfg(proc_macro)] struct S; fn f(x: S) {}
+cfg.panic.def/1
++ #[cfg(panic = "unwind")] struct S; fn f(x: S) {}
+-names.scopes.intro #[cfg(panic = "abort")] struct S; fn f(x: S) {}
+cfg.attr.syntax/2
++ #[cfg(unix)] fn f() {}
+- #[cfg] fn f() {}
+- #[cfg = "unix"] fn f() {}
+- #[cfg()] fn f() {}
+- #[cfg(unix, windows)] fn f() {}
+- #[cfg[unix]] fn f() {}
+cfg.attr.allowed-positions/1
++ struct S { #[cfg(a)] x: no_such, y: u8 } enum E { #[cfg(a)] A(no_such), B } fn f(#[cfg(a)] x: no_such, y: u8) { #[cfg(a)] let x = no_such; match y { #[cfg(a)] no_such => {} _ => {} } let z = [#[cfg(a)] no_such, 1]; }
++ struct G<#[cfg(a)] T, U>(U); #[cfg(a)] mod no_such; unsafe extern "C" { #[cfg(a)] fn g(x: no_such); }
+-expr.attr.restriction fn f() { let x = #[cfg(unix)] 1; }
+cfg.attr.duplicates/1
++ #[cfg(unix)] #[cfg(not(a))] struct S; fn f(x: S) {}
+-names.scopes.intro #[cfg(unix)] #[cfg(a)] struct S; fn f(x: S) {}
+cfg.attr.duplicates/2
++ #[cfg(a)] #[cfg(unix)] fn x() { no_such() }
+-names.scopes.intro #[cfg(a)] #[cfg(unix)] struct S; fn f(x: S) {}
+cfg.attr.effect/1
++ macro_rules! m { (struct $i:ident;) => { struct $i; }; } #[cfg(unix)] m!(struct S;); fn f(x: S) {}
+-names.scopes.items.duplicate #[cfg(unix)] struct S; struct S;
+cfg.attr.effect/2
++ #[cfg(a)] struct S; struct S;
+-crate.syntax #[cfg(a)] struct S
+cfg.attr.crate-level-attrs/1
++ #![cfg(a)] fn f() { no_such() }
+-crate.syntax #![cfg(a)] fn f() { no_such( }
+cfg.attr.crate-level-attrs/2
++ #![no_std] #![cfg(a)] #![no_such] fn f() { no_such() }
+-attributes.kind #![no_such] #![cfg(a)]
+cfg.cfg_attr.intro/1
++ #[cfg_attr(unix, derive(Clone))] struct S; fn f(x: S) -> S { x }
+-attributes.kind #[cfg_attr(unix, no_such)] struct S;
+cfg.cfg_attr.syntax/2
++ #[cfg_attr(unix,)] struct S; #[cfg_attr(unix, inline, cold)] fn f() {} #[cfg_attr(a, no_such)] fn g() {}
+- #[cfg_attr] fn f() {}
+- #[cfg_attr(unix)] fn f() {}
+- #[cfg_attr()] fn f() {}
+- #[cfg_attr(inline, unix = 1 2)] fn f() {}
+cfg.cfg_attr.allowed-positions/1
++ struct S { #[cfg_attr(a, no_such)] x: u8 } fn f(#[cfg_attr(a, no_such)] x: u8) { #[cfg_attr(a, no_such)] let y = x; }
+-expr.attr.restriction fn f() { let x = #[cfg_attr(unix, allow(unused))] 1; }
+cfg.cfg_attr.duplicates/1
++ #[cfg_attr(unix, inline)] #[cfg_attr(unix, cold)] fn f() {}
+-attributes.kind #[cfg_attr(unix, inline)] #[cfg_attr(unix, no_such)] fn f() {}
+cfg.cfg_attr.attr-restriction/1
++ #![cfg_attr(unix, no_std)]
+- #![cfg_attr(unix, crate_type = "lib")]
+- #![cfg_attr(unix, crate_name = "x")]
+cfg.cfg_attr.behavior/1
++ #[cfg_attr(a, no_such)] fn f() {}
+-attributes.kind #[cfg_attr(unix, no_such)] fn f() {}
+cfg.cfg_attr.attribute-list/1
++ #[cfg_attr(unix,)] fn f() {} #[cfg_attr(unix, inline)] fn g() {} #[cfg_attr(unix, inline, cold)] fn h() {}
+-attributes.kind #[cfg_attr(unix, inline, no_such)] fn f() {}
+cfg.cfg_attr.attribute-list/2
++ #[cfg_attr(unix, derive(Clone), derive(Copy))] struct S; fn f(x: S) {}
+-names.scopes.items.duplicate #[cfg_attr(unix, cfg(unix), cfg(not(a)))] struct S; struct S;
+cfg.cfg_attr.attribute-list/4
++ #[cfg_attr(unix, cfg_attr(a, no_such))] fn f() {}
+-attributes.kind #[cfg_attr(unix, cfg_attr(unix, no_such))] fn f() {}
+cfg.macro/1
++ const A: bool = cfg!(unix); const B: bool = cfg!(all(unix, a)); const _: [(); 1] = [(); cfg!(unix) as usize];
+- const A: bool = cfg!();
+- const A: bool = cfg!(unix, windows);
+- const A: bool = cfg!(1);
+cfg.cfg_select.intro/1
++ cfg_select! { a => { fn x() { no_such() } } unix => { fn x() {} } } fn f() { x() }
+-names.scopes.intro cfg_select! { unix => { fn x() { no_such() } } _ => {} }
+cfg.cfg_select.syntax/2
++ fn f() -> u8 { cfg_select! { a => { 1 } unix => 2, _ => 3 } } cfg_select! { unix => {}, _ => {} }
+- fn f() -> u8 { cfg_select! { a => 1 _ => 2 } }
+- fn f() -> u8 { cfg_select! { a, _ => 2 } }
+- fn f() -> u8 { cfg_select! { a => } }
+cfg.cfg_select.syntax/3
++ fn f() -> u8 { cfg_select! { not(any(a, b)) => 1, _ => 2 } }
+- fn f() -> u8 { cfg_select! { 1 => 1, _ => 2 } }
+cfg.cfg_select.first-arm/1
++ cfg_select! { a => { struct A; } unix => { struct B; } all() => { struct C; } } fn f(x: B) {}
+-names.scopes.intro cfg_select! { a => { struct A; } unix => { struct B; } all() => { struct C; } } fn f(x: C) {}
+cfg.cfg_select.braces/1
++ fn f() { cfg_select! { unix => { let x = 1; let y = 2; } _ => {} } x; }
+-cfg.cfg_select.well-formed fn f() { let z = cfg_select! { unix => { let x = 1; x } _ => 1 }; }
+cfg.cfg_select.wildcard/1
++ cfg_select! { a => {} _ => { struct S; } } fn f(x: S) {}
+-names.scopes.intro cfg_select! { a => { struct S; } _ => {} } fn f(x: S) {}
+cfg.cfg_select.fallthrough/1
++ cfg_select! { a => {} unix => {} }
+- cfg_select! { a => {} b => {} }
+- cfg_select! { }
+cfg.cfg_select.well-formed/1
++ fn f() -> u8 { cfg_select! { unix => 1, _ => { 2 } } }
+- fn f() -> u8 { cfg_select! { unix => 1, _ => { struct S; } } }
+- cfg_select! { unix => { fn a() {} } _ => { 1 + 1 } }

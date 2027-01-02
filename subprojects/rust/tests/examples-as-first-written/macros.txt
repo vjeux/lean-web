@@ -1,0 +1,443 @@
+# The chapters on macros and macros by example: 308 programs, written on Jan 1 2027 from the sentences, before any file of `lean/Rust/Macro/` was opened in this pass. Nothing here was changed afterwards.
+# Their author had written most of that Lean earlier. 84 of the programs are about scopes and names of macros, and the first lines of a script that changes the Lean for these had been on the author's screen 20 minutes before.
+# The first run on our program: 246 as written, 56 refused by another rule, 6 taken instead of refused or the reverse. The pinned `rustc`, asked later, takes and refuses 300 of them as written.
+# A sentence by its name, and under it programs: `+` is taken, `-` is refused by the sentence's own rule, and `-<rule>` by another one. `@2018` in front is the edition, 2024 without;
+# `!bin` and `!proc-macro` the crate type, a library without. Behind ` @@ <name> @@ ` comes a file beside the program.
+# + taken, - refused by the sentence's own rule, -<rule> refused by another; @2018 in front of the program is its edition (2024 without)
+macro.intro/2
++ macro_rules! m { () => {}; } m!();
+-crate.syntax macro_rules! m { () => {}; } m();
+macro.invocation.syntax/1
++ macro_rules! m { () => { struct S; }; } self::n::m! {} mod n { pub(crate) use m; } macro_rules! k { () => {} }  macro_rules! m { () => { struct S; }; }
+-crate.syntax macro_rules! m { () => {}; } m::<u8>!();
+macro.invocation.syntax/2
++ macro_rules! m { ($($t:tt)*) => {}; } m!(a [b {c} (d)] ; "e"); m![]; m! { ( ) }
+-crate.syntax macro_rules! m { ($($t:tt)*) => {}; } m!(a [b);
+macro.invocation.syntax/4
++ macro_rules! m { () => {}; } m!(); m![]; m! {}
+-crate.syntax macro_rules! m { () => {}; } m!() struct S;
+-crate.syntax macro_rules! m { () => {}; } m![] struct S;
+macro.invocation.intro/1
++ macro_rules! m { () => { struct S; }; } m!(); fn f(x: S) {}
+-names.scopes.intro macro_rules! m { () => { struct S; }; } fn f(x: S) {}
+macro.invocation.expr/1
++ macro_rules! m { () => { 1 }; } fn f() -> i32 { m!() + 2 }
++ macro_rules! m { () => { let a = 1; let b = 2; }; } fn f() { m!(); }
+-macro.decl.transcription.intro macro_rules! m { () => { struct S; }; } fn f() -> i32 { 2 + m!() }
+macro.invocation.pattern/1
++ macro_rules! m { () => { Some(_) }; } fn f(x: Option<u8>) { if let m!() = x {} }
+-macro.decl.transcription.intro macro_rules! m { () => { 1 + 2 }; } fn f(x: u8) { if let m!() = x {} }
+macro.invocation.type/1
++ macro_rules! m { () => { (u8, u8) }; } fn f(x: m!()) {}
+-macro.decl.transcription.intro macro_rules! m { () => { 1 }; } fn f(x: m!()) {}
+macro.invocation.item/1
++ macro_rules! m { () => { fn g() {} const C: u8 = 1; }; } m!(); struct S; impl S { m!(); } trait T { m!(); }
+-macro.decl.transcription.intro macro_rules! m { () => { struct A; }; } struct S; impl S { m!(); }
+-macro.decl.transcription.intro macro_rules! m { () => { 1 }; } m!();
+macro.invocation.nested/1
++ macro_rules! a { () => { struct S; }; } macro_rules! b { () => { a!(); }; } b!(); fn f(x: S) {}
+-macro.decl.transcription.intro macro_rules! a { (1) => { struct S; }; } macro_rules! b { () => { a!(2); }; } b!();
+macro.invocation.extern/1
++ macro_rules! m { () => { fn g(); static X: u8; }; } unsafe extern "C" { m!(); }
+-macro.decl.transcription.intro macro_rules! m { () => { struct S; }; } unsafe extern "C" { m!(); }
+macro.invocation.item-statement/1
++ macro_rules! m { () => {}; } m! {} struct S; fn f() { m! {} m!(); }
+-crate.syntax macro_rules! m { () => {}; } m!() struct S;
+-crate.syntax macro_rules! m { () => {}; } struct S; impl S { m!() fn f() {} }
+macro.invocation.item-statement/2
++ macro_rules! m { () => { pub struct S; }; } m!();
+-macro.invocation.item-statement macro_rules! m { () => {}; } pub m!();
+-macro.invocation.item-statement pub macro_rules! m { () => {}; }
+macro.invocation.name-resolution/2
++ macro_rules! m { () => {}; } m!();
+-names.resolution.expansion.unresolved-invocations m!(); macro_rules! m { () => {}; }
+macro.invocation.name-resolution/4
++ crate::n::m!(); mod n { macro_rules! m { () => {}; } pub(crate) use m; }
+-names.scopes.intro crate::n::m!(); mod n { macro_rules! m { () => {}; } }
+macro.decl.syntax/1
++ macro_rules! m { () => {}; } macro_rules! r#fn { () => {}; }
+-crate.syntax macro_rules! { () => {}; }
+-crate.syntax macro_rules! fn { () => {}; }
+macro.decl.syntax/2
++ macro_rules! a { () => {} } macro_rules! b ( () => {} ); macro_rules! c [ () => {} ];
+-crate.syntax macro_rules! b ( () => {} ) struct S;
+macro.decl.syntax/3
++ macro_rules! a { (1) => {}; (2) => {} } macro_rules! b { (1) => {}; (2) => {}; }
+- macro_rules! a { (1) => {} (2) => {} }
+- macro_rules! a { (1) => {};; }
+macro.decl.syntax/4
++ macro_rules! a { () => {} }
+- macro_rules! a { () -> {} }
+- macro_rules! a { () {} }
+macro.decl.syntax/5
++ macro_rules! a { () => {}; [1] => {}; {2} => {} }
+- macro_rules! a { 1 => {} }
+macro.decl.syntax/6
++ macro_rules! a { ($x:tt $r#fn:tt [$y:tt] $(a)* b) => {} }
+- macro_rules! a { ($(a)) => {} }
+- macro_rules! a { ($ a b) => {} }
+macro.decl.syntax/7
++ macro_rules! a { ($a:block; $b:expr; $c:expr_2021; $d:ident; $e:item; $f:lifetime; $g:literal; $h:meta; $i:pat, $j:pat_param, $k:path; $l:stmt; $m:tt; $n:ty; $o:vis,) => {} }
+-macro.decl.meta.specifier macro_rules! a { ($a:type) => {} }
+macro.decl.syntax/9
++ macro_rules! m { ($(a)* ; $(b)+ ; $(c)?) => {} }
+- macro_rules! m { ($(a)-) => {} }
+macro.decl.syntax/10
++ macro_rules! a { () => {}; (1) => []; (2) => () }
+- macro_rules! a { () => 1 }
+macro.decl.intro/3
++ macro_rules! a { () => {} } a!();
+- macro_rules! a { }
+macro.decl.intro/5
++ macro_rules! a { (1) => { struct S; } } a!(1);
+-macro.decl.syntax macro_rules! a { 1 => { struct S; } }
+-macro.decl.syntax macro_rules! a { (1) => struct S; }
+macro.decl.intro/6
++ macro_rules! m { () => { trait T {} impl T for u8 {} }; } m!(); macro_rules! t { () => { u8 } } fn f(x: t!()) { let t!(@) = x; } macro_rules! t { () => { u8 }; (@) => { _ } }
+-macro.decl.transcription.intro macro_rules! m { () => { in }; } m!();
+macro.decl.transcription.intro/1
++ macro_rules! m { (a) => {}; (b) => {} } m!(a); m!(b);
+- macro_rules! m { (a) => {}; (b) => {} } m!(c);
+macro.decl.transcription.intro/2
++ macro_rules! m { ($x:ident) => { struct A; }; (a) => { struct B; } } m!(a); fn f(x: A) {}
+- macro_rules! m { ($x:ident) => { in }; (a) => { struct B; } } m!(a);
+- macro_rules! m { ($x:expr) => {}; (a b) => {} } m!(a b);
+macro.decl.transcription.lookahead/1
++ macro_rules! m { ($($i:ident)* ; $j:ident) => { }; } m!(a b; c);
+- macro_rules! m { ($($i:ident)* $j:ident) => { }; } m!(a);
+- macro_rules! m { ($(a)? $(a)*) => { }; } m!(a);
+macro.decl.transcription.syntax/2
++ macro_rules! m { (a + [b]) => { struct S; }; } m!(a + [b]); fn f(x: S) {}
+-macro.decl.transcription.intro macro_rules! m { (a + [b]) => {}; } m!(a - [b]);
+macro.decl.transcription.syntax/3
++ macro_rules! m { (a) => {}; } m!(a); m![a]; m! {a}
+-macro.decl.transcription.intro macro_rules! m { ((a)) => {}; } m!([a]);
+macro.decl.transcription.syntax/4
++ macro_rules! m { (()) => {}; } m! {()}
+-macro.decl.transcription.intro macro_rules! m { (()) => {}; } m! {{}}
+macro.decl.transcription.syntax/5
++ macro_rules! m { ($x:tt) => {}; } m!(a);
+- macro_rules! m { ($) => {}; }
+- macro_rules! m { ($$) => {}; }
+- macro_rules! m { () => { $ }; } m!();
+macro.decl.transcription.fragment/1
++ macro_rules! a { ($x:expr) => { b!($x); } } macro_rules! b { ($x:expr) => {} } a!(3);
+-macro.decl.transcription.intro macro_rules! a { ($x:ty) => { b!($x); } } macro_rules! b { ($x:ident) => {} } a!(u8);
+macro.decl.transcription.fragment/2
++ macro_rules! a { ($x:ty) => { b!($x); } } macro_rules! b { ($x:ty) => {} } a!(u8);
+-macro.decl.transcription.intro macro_rules! a { ($x:expr) => { b!($x); } } macro_rules! b { (3) => {} } a!(3);
+-macro.decl.transcription.intro macro_rules! a { ($x:ty) => { b!($x); } } macro_rules! b { (u8) => {} } a!(u8);
+macro.decl.transcription.fragment/3
++ macro_rules! a { ($x:ident $y:lifetime $z:tt) => { b!($x $y $z); } } macro_rules! b { (n 'a 3) => {} } a!(n 'a 3);
+-macro.decl.transcription.intro macro_rules! a { ($x:ident $y:lifetime $z:tt) => { b!($x $y $z); } } macro_rules! b { (n 'a 3) => {} } a!(n 'b 3);
+macro.decl.meta.intro/1
++ macro_rules! m { ($n:ident : $t:ty) => { fn f($n: $t) {} }; } m!(a: u8);
+-macro.decl.transcription.intro macro_rules! m { ($n:ident : $t:ty) => { fn f($n: $t) {} }; } m!(1: u8);
+macro.decl.meta.specifier/2
++ macro_rules! m { ($x:block) => {}; } m!({ 1 }); m!({});
+-macro.decl.transcription.intro macro_rules! m { ($x:block) => {}; } m!(1);
+-macro.decl.transcription.intro macro_rules! m { ($x:block) => {}; } m!(unsafe { 1 });
+macro.decl.meta.specifier/3
++ macro_rules! m { ($x:expr) => {}; } m!(a + 1); m!({ 1 }); m!(if a { b } else { c }); m!(_); m!(const { 1 });
+-macro.decl.transcription.intro macro_rules! m { ($x:expr) => {}; } m!(struct S;);
+-macro.decl.transcription.intro macro_rules! m { ($x:expr) => {}; } m!(1 2);
+macro.decl.meta.specifier/4
++ macro_rules! m { ($x:expr_2021) => {}; } m!(a + 1); m!({ const { 1 } });
+-macro.decl.transcription.intro macro_rules! m { ($x:expr_2021) => {}; } m!(_);
+-macro.decl.transcription.intro macro_rules! m { ($x:expr_2021) => {}; } m!(const { 1 });
+macro.decl.meta.specifier/5
++ macro_rules! m { ($x:ident) => {}; } m!(a); m!(fn); m!(r#fn); m!(self); m!(_a);
+-macro.decl.transcription.intro macro_rules! m { ($x:ident) => {}; } m!(_);
+-macro.decl.transcription.intro macro_rules! m { ($x:ident) => {}; } m!('a);
+macro.decl.meta.specifier/6
++ macro_rules! m { ($x:item) => { $x }; } m!(pub struct S;); m!(fn f() {});
+-macro.decl.transcription.intro macro_rules! m { ($x:item) => {}; } m!(let x = 1;);
+-macro.decl.transcription.intro macro_rules! m { ($x:item) => {}; } m!(struct S; struct T;);
+macro.decl.meta.specifier/7
++ macro_rules! m { ($x:lifetime) => {}; } m!('a); m!('static); m!('_); m!('r#fn);
+-macro.decl.transcription.intro macro_rules! m { ($x:lifetime) => {}; } m!(a);
+-macro.decl.transcription.intro macro_rules! m { ($x:lifetime) => {}; } m!('a');
+macro.decl.meta.specifier/8
++ macro_rules! m { ($x:literal) => {}; } m!(1); m!(-1); m!("a"); m!('a'); m!(true); m!(b"a"); m!(-1.5);
+-macro.decl.transcription.intro macro_rules! m { ($x:literal) => {}; } m!(--1);
+-macro.decl.transcription.intro macro_rules! m { ($x:literal) => {}; } m!(a);
+macro.decl.meta.specifier/9
++ macro_rules! m { ($x:meta) => { #[$x] struct S; }; } m!(derive(Clone));
++ macro_rules! m { ($x:meta) => {}; } m!(a::b = 1 + 2); m!(unsafe(no_mangle));
+-macro.decl.transcription.intro macro_rules! m { ($x:meta) => {}; } m!(#[a]);
+macro.decl.meta.specifier/10
++ macro_rules! m { ($x:pat) => {}; } m!(Some(_)); m!(1 | 2); m!(a @ 1..=2);
+-macro.decl.transcription.intro macro_rules! m { ($x:pat) => {}; } m!(a + b);
+macro.decl.meta.specifier/11
++ macro_rules! m { ($x:pat_param) => {}; } m!(Some(_)); m!((1 | 2));
+-macro.decl.transcription.intro macro_rules! m { ($x:pat_param) => {}; } m!(1 | 2);
+macro.decl.meta.specifier/12
++ macro_rules! m { ($x:path) => {}; } m!(a::b); m!(a::<u8>::b); m!(a<u8>); m!(Fn(u8) -> u8);
+-macro.decl.transcription.intro macro_rules! m { ($x:path) => {}; } m!(&a);
+-macro.decl.transcription.intro macro_rules! m { ($x:path) => {}; } m!(<u8 as T>::b);
+macro.decl.meta.specifier/13
++ macro_rules! m { ($x:stmt) => {}; } m!(let x = 1); m!(a()); m!(struct S;); m!(fn f() {});
+-macro.decl.transcription.intro macro_rules! m { ($x:stmt) => {}; } m!(let x = 1;);
+-macro.decl.transcription.intro macro_rules! m { ($x:stmt) => {}; } m!(struct S);
+macro.decl.meta.specifier/14
++ macro_rules! m { ($x:tt) => {}; } m!(a); m!((a b c)); m!([]); m!({ ; }); m!(>>=); m!('a);
+-macro.decl.transcription.intro macro_rules! m { ($x:tt) => {}; } m!(a b);
+-macro.decl.transcription.intro macro_rules! m { ($x:tt) => {}; } m!();
+macro.decl.meta.specifier/15
++ macro_rules! m { ($x:ty) => {}; } m!(u8); m!(&'a [u8; 2]); m!(dyn A + B); m!(impl A); m!(fn(u8) -> !);
+-macro.decl.transcription.intro macro_rules! m { ($x:ty) => {}; } m!(1);
+macro.decl.meta.specifier/16
++ macro_rules! m { ($v:vis struct) => {}; } m!(struct); m!(pub struct); m!(pub(crate) struct);
+-macro.decl.transcription.intro macro_rules! m { ($v:vis struct) => {}; } m!(private struct);
+macro.decl.meta.transcription/1
++ macro_rules! m { ($x:ident) => { struct $x; }; } m!(A); fn f(x: A) {}
+-macro.decl.transcription.intro macro_rules! m { ($x:ident) => { struct $x:ident; }; } m!(A);
+macro.decl.meta.transcription/2
++ macro_rules! m { ($x:ident $y:ty) => { type $x = $y; }; } m!(A (u8, u8)); fn f(x: A) {}
+-names.scopes.intro macro_rules! m { ($x:ident $y:ty) => { type $x = $y; }; } m!(A B);
+macro.decl.meta.transcription/3
++ macro_rules! m { ($x:ident $y:ident) => { fn f($x: u8) { let $x = $x; } }; } m!(a b);
+-names.scopes.items.duplicate macro_rules! m { ($x:ident) => { struct $x; struct $x; }; } m!(A);
+macro.decl.meta.dollar-crate/1
++ macro_rules! m { () => { fn f(x: $crate::S) {} }; } struct S; mod a { m!(); }
+-names.scopes.intro macro_rules! m { () => { fn f(x: $crate::S) {} }; } mod a { struct S; m!(); }
+macro.decl.meta.edition2021/1
++ @2021 macro_rules! m { ($x:pat) => {}; } m!(1 | 2);
+-macro.decl.transcription.intro @2018 macro_rules! m { ($x:pat) => {}; } m!(1 | 2);
+macro.decl.meta.edition2021/2
++ @2018 macro_rules! m { ($x:pat | $y:pat) => {}; } m!(1 | 2);
+-macro.decl.follow-set.token-pat @2021 macro_rules! m { ($x:pat | $y:pat) => {}; }
+macro.decl.meta.edition2024/1
++ @2024 macro_rules! m { ($x:expr) => {}; } m!(_); m!(const { 1 });
+-macro.decl.transcription.intro @2021 macro_rules! m { ($x:expr) => {}; } m!(_);
+-macro.decl.transcription.intro @2021 macro_rules! m { ($x:expr) => {}; } m!(const { 1 });
+macro.decl.meta.edition2024/2
++ @2021 macro_rules! m { ($x:expr) => {}; } m!((_, a)); m!(1 + const { 1 }); m!(a = (_));
+-macro.decl.transcription.intro @2021 macro_rules! m { ($x:expr) => {}; } m!(const { 1 } + 1);
+macro.decl.repetition.intro/1
++ macro_rules! m { ($($x:ident)*) => { $(struct $x;)* }; } m!(A B); macro_rules! n { ($($x:ident),+) => { $(fn $x() {})+ }; } n!(a, b);
+-macro.decl.syntax macro_rules! m { ($($x:ident)) => {}; }
+macro.decl.repetition.separator/1
++ macro_rules! m { ($(a);* $(b)=>* $(c)fn*) => {}; } m!(a;a b=>b c fn c);
+-macro.decl.syntax macro_rules! m { ($(a)(* b) => {}; }
+macro.decl.repetition.separator/2
++ macro_rules! m { ($($i:ident),*) => {}; } m!(a, b, c); m!(); m!(a);
+-macro.decl.transcription.intro macro_rules! m { ($($i:ident),*) => {}; } m!(a b);
+-macro.decl.transcription.intro macro_rules! m { ($($i:ident),*) => {}; } m!(a, b,);
+macro.decl.repetition.separator/3
++ macro_rules! m { ($($($i:ident),*);*) => { $($(struct $i;)*)* }; } m!(A, B; C); fn f(x: C) {}
+-macro.decl.transcription.intro macro_rules! m { ($($($i:ident),*);*) => {}; } m!(A, B, ; C);
+macro.decl.repetition.operators/2
++ macro_rules! m { ($(a)*) => {}; } m!(); m!(a); m!(a a a);
+-macro.decl.transcription.intro macro_rules! m { ($(a)*) => {}; } m!(a b);
+macro.decl.repetition.operators/3
++ macro_rules! m { ($(a)+) => {}; } m!(a); m!(a a);
+-macro.decl.transcription.intro macro_rules! m { ($(a)+) => {}; } m!();
+macro.decl.repetition.operators/4
++ macro_rules! m { ($(a)?) => {}; } m!(); m!(a);
+-macro.decl.transcription.intro macro_rules! m { ($(a)?) => {}; } m!(a a);
+macro.decl.repetition.optional-restriction/1
++ macro_rules! m { ($(a)? , b) => {}; } m!(a, b);
+- macro_rules! m { ($(a),?) => {}; }
+macro.decl.repetition.fragment/1
++ macro_rules! m { ($(a),*) => { n!($(a);*); n!(@); }; } macro_rules! n { () => {}; (@) => {} } m!();
+-macro.decl.transcription.intro macro_rules! m { ($($x:ident),*) => { n!($($x),*); }; } macro_rules! n { ($a:ident, $b:ident) => {}; } m!(a, b, c);
+macro.decl.repetition.fragment/2
++ macro_rules! m { ($($x:ident),*) => { n!($($x),*); }; } macro_rules! n { (a, b, c) => {}; } m!(a, b, c);
+-macro.decl.transcription.intro macro_rules! m { ($($x:ident),*) => { n!($($x),*); }; } macro_rules! n { (a, b, c) => {}; } m!(a, c, b);
+macro.decl.repetition.fragment/5
++ macro_rules! m { ($($x:ident),*) => { $(struct $x;)* }; } m!(A, B);
+- macro_rules! m { ($($x:ident),*) => { struct $x; }; } m!(A);
+- macro_rules! m { ($($x:ident),*) => { $(struct $x;)+ }; } m!(A);
+- macro_rules! m { ($($x:ident),*) => { $($(struct $x;)*)* }; } m!(A);
+macro.decl.repetition.fragment/8
++ macro_rules! m { ($($x:ident)* ; $y:ty) => { $(struct $x($y);)* }; } m!(A B; u8);
+- macro_rules! m { ($y:ident) => { $(struct S;)* }; } m!(a);
+- macro_rules! m { ($y:ident) => { $(struct $y;)* }; } m!(a);
+macro.decl.repetition.fragment/9
++ macro_rules! m { ($($x:ident)* ; $($y:ty)*) => { $(struct $x($y);)* }; } m!(A B; u8 u16);
+- macro_rules! m { ($($x:ident)* ; $($y:ident)*) => { $(struct $x($y);)* }; } m!(A B; u8);
+macro.decl.repetition.fragment/12
++ macro_rules! m { ($($($x:ident)* ; $($y:ident)*),*) => { $($(struct $x($y);)*)* }; } m!(A B; u8 u16, C; u8);
+- macro_rules! m { ($($($x:ident)* ; $($y:ident)*),*) => { $($(struct $x($y);)*)* }; } m!(A B; u8 u16, C; u8 u16);
+macro.decl.scope.intro/3
++ macro_rules! m { () => {}; } m!();
+-names.resolution.expansion.unresolved-invocations m!(); macro_rules! m { () => {}; }
+macro.decl.scope.intro/5
++ self::n::m!(); mod n { macro_rules! m { () => {}; } pub(crate) use m; }
+-vis.access self::n::m!(); mod n { macro_rules! m { () => {}; } use m; }
+macro.decl.scope.unqualified/1
++ mod n { macro_rules! m { (1) => {}; } pub(crate) use m; } use n::m; macro_rules! m { (2) => {}; } m!(2);
+-macro.decl.transcription.intro mod n { macro_rules! m { (1) => {}; } pub(crate) use m; } use n::m; macro_rules! m { (2) => {}; } m!(1);
+macro.decl.scope.unqualified/2
++ mod n { macro_rules! m { (1) => {}; } pub(crate) use m; } use n::m; m!(1);
+-names.resolution.expansion.unresolved-invocations mod n { macro_rules! m { (1) => {}; } pub(crate) use m; } m!(1);
+macro.decl.scope.unqualified/3
++ mod n { macro_rules! m { (1) => {}; } pub(crate) use m; } use n::m; macro_rules! m { (2) => {}; } self::m!(1);
+-macro.decl.transcription.intro mod n { macro_rules! m { (1) => {}; } pub(crate) use m; } use n::m; macro_rules! m { (2) => {}; } self::m!(2);
+-names.scopes.intro macro_rules! m { () => {}; } self::m!();
+macro.decl.scope.textual.intro/2
++ macro_rules! m { (1) => {}; ($x:tt) => { m!(1); }; } m!(2);
+-names.resolution.expansion.unresolved-invocations mod a { macro_rules! m { () => {}; } } m!();
+macro.decl.scope.textual.intro/3
++ macro_rules! m { () => {}; } mod a { m!(); mod b { m!(); } }
++ macro_rules! m { () => {}; } mod a; @@ a.rs @@ m!();
+-names.resolution.expansion.unresolved-invocations mod a; macro_rules! m { () => {}; } @@ a.rs @@ m!();
+macro.decl.scope.textual.shadow/1
++ macro_rules! m { (1) => {}; } m!(1); mod a { m!(1); macro_rules! m { (2) => {}; } m!(2); } m!(1);
+-macro.decl.transcription.intro macro_rules! m { (1) => {}; } mod a { macro_rules! m { (2) => {}; } m!(1); }
+-macro.decl.transcription.intro macro_rules! m { (1) => {}; } macro_rules! m { (2) => {}; } m!(1);
+macro.decl.scope.textual.function-local/1
++ fn f() { macro_rules! m { () => {}; } m!(); { m!(); } }
+-names.resolution.expansion.unresolved-invocations fn f() { macro_rules! m { () => {}; } } m!();
+-names.resolution.expansion.unresolved-invocations fn f() { m!(); macro_rules! m { () => {}; } }
+macro.decl.scope.textual.shadow-path-based/1
++ macro_rules! m2 { (2) => {}; } fn f() { m!(2); macro_rules! m { (1) => {}; } use m2 as m; m!(1); }
+-macro.decl.transcription.intro macro_rules! m2 { (2) => {}; } fn f() { macro_rules! m { (1) => {}; } use m2 as m; m!(2); }
+macro.decl.scope.path-based.intro/1
++ macro_rules! m { () => {}; } m!();
+-names.scopes.intro macro_rules! m { () => {}; } crate::m!();
+macro.decl.scope.path-based.intro/3
++ macro_rules! m { () => {}; } pub(crate) use m as k; crate::k!();
+-names.scopes.intro macro_rules! m { () => {}; } crate::k!();
+macro.decl.scope.path-based.intro/4
++ mod a { #[macro_export] macro_rules! m { () => {}; } } crate::m!();
+-names.scopes.intro mod a { macro_rules! m { () => {}; } } crate::m!();
+macro.decl.scope.path.reexport/1
++ a::b::m!(); mod a { pub mod b { macro_rules! m { () => {}; } pub(crate) use m; } }
+-names.scopes.intro a::m!(); mod a { pub mod b { macro_rules! m { () => {}; } pub(crate) use m; } }
+macro.decl.scope.path-based.visibility/1
++ macro_rules! m { () => {}; } pub(crate) use m as k;
+-vis.reexports.private-item macro_rules! m { () => {}; } pub use m as k;
+macro.decl.scope.path-based.visibility/2
++ #[macro_export] macro_rules! m { () => {}; } pub use m as k;
+-vis.reexports.private-item macro_rules! m { () => {}; } pub use m as k;
+macro.decl.scope.macro_use.intro/1
++ #[macro_use] mod a { macro_rules! m { () => {}; } } m!();
+-names.resolution.expansion.unresolved-invocations mod a { macro_rules! m { () => {}; } } m!();
+macro.decl.scope.macro_use.syntax/1
++ #[macro_use] mod a {}
+- #[macro_use(m)] mod a {}
+- #[macro_use = "m"] mod a {}
+macro.decl.scope.macro_use.syntax/2
++ #[macro_use(vec, format)] extern crate alloc; #[macro_use] extern crate alloc as b;
+- #[macro_use = "vec"] extern crate alloc;
+- #[macro_use(vec = 1)] extern crate alloc;
+macro.decl.scope.macro_use.extern-crate-self/1
++ extern crate self as a;
+- #[macro_use] extern crate self as a;
+macro.decl.scope.macro_use.duplicates/1
++ #[macro_use] #[macro_use] mod a { macro_rules! m { () => {}; } } m!();
+-macro.decl.scope.macro_use.syntax #[macro_use] #[macro_use(m)] mod a { macro_rules! m { () => {}; } } m!();
+macro.decl.scope.macro_use.duplicates/3
++ #![no_std] #[macro_use(vec)] #[macro_use(format)] extern crate alloc; fn f() { vec![1]; format!("a"); }
+-names.resolution.expansion.unresolved-invocations #![no_std] #[macro_use(vec)] extern crate alloc; fn f() { format!("a"); }
+macro.decl.scope.macro_use.mod-decl/1
++ #[macro_use] mod a { #[macro_use] mod b { macro_rules! m { () => {}; } } } m!();
+-names.resolution.expansion.unresolved-invocations mod a { #[macro_use] mod b { macro_rules! m { () => {}; } } } m!();
+macro.decl.scope.macro_use.prelude/1
++ #![no_std] #[macro_use] extern crate alloc; mod a { fn f() { vec![1]; } }
+- #![no_std] mod a { #[macro_use] extern crate alloc; }
+macro.decl.scope.macro_use.prelude/2
++ #![no_std] #[macro_use] extern crate alloc; mod n { macro_rules! vec { (@) => {}; } pub(crate) use vec; } use n::vec; vec!(@);
+-names.scopes.intro #![no_std] #[macro_use] extern crate alloc; fn f() { self::vec![1]; }
+macro.decl.scope.macro_use.prelude/3
++ #![no_std] fn f() { vec![1]; } #[macro_use] extern crate alloc;
+-names.resolution.expansion.unresolved-invocations #![no_std] fn f() { vec![1]; } extern crate alloc;
+macro.decl.scope.macro_use.prelude/9
++ #![no_std] #[macro_use] extern crate alloc; fn f() { vec![1]; format!("a"); }
+-names.resolution.expansion.unresolved-invocations #![no_std] extern crate alloc; fn f() { vec![1]; }
+macro.decl.scope.macro_use.prelude/10
++ #![no_std] #[macro_use(vec)] extern crate alloc; fn f() { vec![1]; }
+-names.resolution.expansion.unresolved-invocations #![no_std] #[macro_use(vec)] extern crate alloc; fn f() { format!("a"); }
+macro.decl.scope.macro_use.export/1
++ #![no_std] #[macro_use(vec)] extern crate alloc;
+- #![no_std] #[macro_use(no_such_macro)] extern crate alloc;
+macro.decl.scope.macro_export.intro/1
++ mod a { #[macro_export] macro_rules! m { () => {}; } } self::m!(); m!(); mod b { super::m!(); crate::m!(); }
+-names.scopes.intro mod a { #[macro_export] macro_rules! m { () => {}; } } mod b { self::m!(); }
+macro.decl.scope.macro_export.syntax/1
++ #[macro_export] macro_rules! a { () => {}; } #[macro_export(local_inner_macros)] macro_rules! b { () => {}; }
+- #[macro_export = "a"] macro_rules! a { () => {}; }
+macro.decl.scope.macro_export.duplicates/1
++ #[macro_export] #[macro_export] macro_rules! a { () => {}; } crate::a!();
+-names.resolution.expansion.unresolved-invocations mod h { #[macro_export(local_inner_macros)] #[macro_export] macro_rules! a { () => { b!(); }; } macro_rules! b { () => {} } } mod k { macro_rules! b { () => {} } crate::a!(); }
+macro.decl.scope.macro_export.path-based/1
++ macro_rules! m { () => {}; } m!();
+-names.scopes.intro macro_rules! m { () => {}; } self::m!();
+macro.decl.scope.macro_export.path-based/2
++ #[macro_export] macro_rules! m { () => {}; } self::m!(); crate::m!();
+-names.scopes.intro macro_rules! m { () => {}; } crate::m!();
+macro.decl.scope.macro_export.export/1
++ #![no_std] extern crate alloc; fn f() { alloc::vec![1]; }
+-names.scopes.intro #![no_std] extern crate alloc; fn f() { alloc::no_such_macro!(); }
+macro.decl.scope.macro_export.macro_use/1
++ #![no_std] #[macro_use] extern crate alloc; mod a { mod b { fn f() { format!("a"); } } }
+-names.resolution.expansion.unresolved-invocations #![no_std] extern crate alloc; mod a { mod b { fn f() { format!("a"); } } }
+macro.decl.scope.macro_export.local_inner_macros/1
++ mod a { #[macro_export(local_inner_macros)] macro_rules! helped { () => { helper!(); } } #[macro_export] macro_rules! helper { (()) => {}; () => {} } } crate::helped!();
+-macro.decl.transcription.intro mod a { #[macro_export(local_inner_macros)] macro_rules! helped { () => { helper!(1); } } #[macro_export] macro_rules! helper { () => {} } } mod b { macro_rules! helper { (1) => {} } crate::helped!(); }
+macro.decl.hygiene.intro/2
++ fn f() { let x = 1; macro_rules! m { () => { x }; } { let y = 2; m!(); } }
++ macro_rules! m { () => { g() }; } fn f() { fn g() {} m!(); }
+-names.scopes.intro macro_rules! m { () => { x }; } fn f() { let x = 1; m!(); }
+-names.scopes.loop-label.scope macro_rules! m { () => { break 'a }; } fn f() { 'a: loop { m!(); } }
+macro.decl.hygiene.intro/5
++ macro_rules! m { ($x:ident) => { let $x = 1; }; } fn f() { m!(y); y; }
+-names.scopes.intro macro_rules! m { (d) => { let x = 1; }; (r) => { x; }; } fn f() { m!(d); m!(r); }
+-names.scopes.intro macro_rules! m { () => { let x = 1; }; } fn f() { m!(); x; }
+macro.decl.hygiene.crate/2
++ mod a { #[macro_export] macro_rules! p { () => { $crate::q!() } } #[macro_export] macro_rules! q { () => {} } } mod b { crate::p!(); }
+-names.scopes.intro macro_rules! p { () => { $crate::q!(); } } macro_rules! q { () => {} } p!();
+macro.decl.hygiene.crate/4
++ mod a { #[macro_export] macro_rules! p { () => { $crate::a::g() } } pub fn g() {} } fn f() { p!(); }
+-names.scopes.intro mod a { #[macro_export] macro_rules! p { () => { $crate::g() } } pub fn g() {} } fn f() { p!(); }
+macro.decl.hygiene.vis/2
++ mod a { #[macro_export] macro_rules! p { () => { $crate::a::g() } } pub fn g() {} } fn f() { crate::p!(); }
+-vis.access mod a { #[macro_export] macro_rules! p { () => { $crate::a::g() } } fn g() {} } fn f() { crate::p!(); }
+macro.decl.follow-set.token-restriction/2
++ macro_rules! m { ($i:expr , [ , ]) => {}; }
+-macro.decl.follow-set.token-expr-stmt macro_rules! m { ($i:expr [ , ]) => {}; }
+macro.decl.follow-set.token-expr-stmt/1
++ macro_rules! m { ($a:expr => $b:expr, $c:stmt ; $d:stmt => $e:stmt, $f:expr) => {}; }
+- macro_rules! m { ($a:expr + b) => {}; }
+- macro_rules! m { ($a:stmt | b) => {}; }
+macro.decl.follow-set.token-pat_param/1
++ macro_rules! m { ($a:pat_param => $b:pat_param, $c:pat_param = $d:pat_param | $e:pat_param if $f:pat_param in) => {}; }
+- macro_rules! m { ($a:pat_param ; b) => {}; }
+- macro_rules! m { ($a:pat_param as) => {}; }
+macro.decl.follow-set.token-pat/1
++ macro_rules! m { ($a:pat => $b:pat, $c:pat = $d:pat if $e:pat in) => {}; }
+- macro_rules! m { ($a:pat | b) => {}; }
+- macro_rules! m { ($a:pat : b) => {}; }
+macro.decl.follow-set.token-path-ty/1
++ macro_rules! m { ($a:ty => $b:path, $c:ty = $d:path | $e:ty ; $f:path : $g:ty > $h:path >> $i:ty [] $j:path {} $k:ty as $l:path where $m:ty $n:block) => {}; }
+- macro_rules! m { ($a:ty + b) => {}; }
+- macro_rules! m { ($a:path ()) => {}; }
+- macro_rules! m { ($a:ty $b:expr) => {}; }
+macro.decl.follow-set.token-vis/1
++ macro_rules! m { ($a:vis, $b:vis x $c:vis r#priv $d:vis fn $e:vis & $f:vis [] $g:vis $h:ident $i:vis $j:ty, $k:vis $l:path) => {}; }
+- macro_rules! m { ($a:vis priv) => {}; }
+- macro_rules! m { ($a:vis ;) => {}; }
+- macro_rules! m { ($a:vis $b:expr) => {}; }
+macro.decl.follow-set.token-other/1
++ macro_rules! m { ($a:block + $b:ident - $c:item * $d:lifetime / $e:literal ( $f:meta ) $g:tt $h:meta #) => {}; }
+-macro.decl.follow-set.token-path-ty macro_rules! m { ($a:ty +) => {}; }
+macro.decl.follow-set.edition2021/1
++ @2018 macro_rules! m { ($a:pat | b) => {}; }
+-macro.decl.follow-set.token-pat @2021 macro_rules! m { ($a:pat | b) => {}; }
+macro.decl.follow-set.repetition/3
++ macro_rules! m { ($($a:expr),*) => {}; }
+-macro.decl.follow-set.token-expr-stmt macro_rules! m { ($($a:expr)+*) => {}; }
+-macro.decl.follow-set.token-path-ty macro_rules! m { ($($a:ty)-*) => {}; }
+macro.decl.follow-set.repetition/4
++ macro_rules! m { ($(; $a:expr)*) => {}; } macro_rules! n { ($($a:expr)?) => {}; }
+-macro.decl.follow-set.token-path-ty macro_rules! m { ($(+ $a:ty)*) => {}; }
+macro.decl.follow-set.repetition/5
++ macro_rules! m { ($a:expr $(, b)+ c) => {}; }
+-macro.decl.follow-set.token-expr-stmt macro_rules! m { ($a:expr $(b)+) => {}; }
+-macro.decl.follow-set.token-expr-stmt macro_rules! m { ($(, $a:expr)+ c) => {}; }
+macro.decl.follow-set.repetition/6
++ macro_rules! m { ($a:expr $(, b)* ; c) => {}; } macro_rules! n { ($a:expr $(, b)+ c) => {}; }
+-macro.decl.follow-set.token-expr-stmt macro_rules! m { ($a:expr $(, b)* c) => {}; }
+-macro.decl.follow-set.token-expr-stmt macro_rules! m { ($a:expr $(, b)? c) => {}; }
