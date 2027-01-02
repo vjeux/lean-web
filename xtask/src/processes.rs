@@ -489,9 +489,10 @@ pub fn as_they_come(source: &mut dyn Source, logs: &Path) -> Result<Vec<Ended>> 
             let output = fs::File::create(&log).with_context(|| format!("creating {}", log.display()))?;
             let mut command = source.command(&job);
             command.stdin(Stdio::null()).stdout(output.try_clone()?).stderr(output);
+            let started = Instant::now();
             let child = command.spawn().with_context(|| format!("starting a process for {job}"))?;
             let expected = expected(&known, &job);
-            running.push(Running { job, child, log, expected, size: None, started: Instant::now() });
+            running.push(Running { job, child, log, expected, size: None, started });
         }
         if running.is_empty() && waiting.is_empty() && !will_come {
             // Nobody needs it, so it is no failure when it cannot be written.
@@ -699,9 +700,9 @@ mod tests {
         let at = |line: &str| order.lines().position(|own| own == line).unwrap();
         assert!(at("+b") < at("-a") && at("+c") < at("-a"), "{order}");
 
-        // Each of these has its own directory, which it would take away at its end.
+        // Nothing but the process itself is stopped, so it starts no other one: a `mkdir` of it went on, and made its directory in `logs` while that was being removed.
         let started = Instant::now();
-        let mut long = Lists(vec![vec!["a", "b"]], true, &logs, "mkdir $1; exec sleep 61");
+        let mut long = Lists(vec![vec!["a", "b"]], true, &logs, "exec sleep 61");
         let failed = as_they_come(&mut long, &logs).unwrap_err();
         fs::remove_dir_all(&logs).unwrap();
         assert!(failed.to_string() == "no more" && started.elapsed() < Duration::from_secs(30), "{failed}");
