@@ -229,8 +229,8 @@ fn check_with(
     let unneeded = unneeded.map(|(_, turn)| {
         Finding::new(LIST, 0, format!("`[turns]`: nothing says `{turn}`, or no such text has it"))
     });
-    findings.extend(judged_by_the_cycle(unneeded, lands));
-    findings.extend(of_quotations(repo, program, &versions, &tree, base)?);
+    findings.extend(judged_by_the_cycle(unneeded.into_iter(), lands));
+    findings.extend(of_quotations(repo, program, &versions, &tree, base, lands)?);
     // A file in another encoding would be passed over, and nobody would know.
     for path in
         tree.binary.iter().filter(|path| path.ends_with(".md") || path.ends_with(".txt") || is_source(path))
@@ -532,12 +532,22 @@ fn listed(tree: &Tree) -> Result<Listed> {
         .map_or(Ok(Listed::new()), |text| toml::from_str(text).with_context(|| format!("reading {NOWHERE}")))
 }
 
-/// What the list has more than at the base: nothing may come into it.
+/// What the list has more than at the base: nothing may come into it, but in a commit that changes what `crates/words` sees, for that finds what was there before.
 fn longer_lists(repo: &Repo, base: &str, tree: &Tree) -> Result<Vec<Finding>> {
     let at =
         |path: &str| crate::repo::output(repo.command("git").args(["show", &format!("{base}:{path}")])).ok();
     // It came with this check: before that nobody had one.
     let Some(before) = at(NOWHERE) else { return Ok(Vec::new()) };
+    let changes = |commit: &commits::Commit, is_one: &dyn Fn(&str) -> bool| {
+        commit.changed.iter().any(|path| is_one(path))
+    };
+    let sees_more = |commit: &commits::Commit| {
+        changes(commit, &|path| path == NOWHERE)
+            && changes(commit, &|path| path.starts_with("crates/words/src/"))
+    };
+    if commits::since(repo, base)?.iter().any(sees_more) {
+        return Ok(Vec::new());
+    }
     let before: Listed = toml::from_str(&before).with_context(|| format!("reading {NOWHERE} at {base}"))?;
     let known: Vec<&String> = before.values().flatten().collect();
     let mut findings = Vec::new();
@@ -585,7 +595,7 @@ fn in_no_text(
     // What is kept of other versions, and for another program, goes.
     let keys: BTreeSet<&str> = sources.values().map(|source| source.key.as_str()).collect();
     for entry in fs::read_dir(&place).into_iter().flatten().flatten() {
-        if !keys.contains(entry.file_name().to_string_lossy().as_ref()) {
+        if !keys.contains(entry.file_name().to_string_lossy().trim_end_matches(".found")) {
             let _ = fs::remove_file(entry.path());
         }
     }
@@ -619,12 +629,13 @@ fn of_quotations(
     versions: &Versions,
     tree: &Tree,
     base: &str,
+    lands: bool,
 ) -> Result<Vec<Finding>> {
     let all = quotations(tree);
     let of_all = all.len();
     let (found, gone) = in_no_text(repo, program, versions, all)?;
     println!("words: {} of {of_all} quotations are in no text", found.len());
-    let all = not_listed(&found, &listed(tree)?);
+    let Held { new: all, gone: unneeded } = not_listed(&found, &listed(tree)?);
     // A program that nobody has fetched yet is quoted nowhere.
     let texts = inputs(repo, versions)?;
     let is_needed = |name: &&str| texts.contains(*name) && !versions.may_be_gone(name);
@@ -632,6 +643,8 @@ fn of_quotations(
     let mut findings = Vec::new();
     if needed.is_empty() {
         findings.extend(all.into_iter().map(|(_, finding)| finding));
+        // Two lanes can have repaired what they have in the list, each in a hand-off of its own, and whoever lands them is not to blame for a line that is left.
+        findings.extend(judged_by_the_cycle(unneeded.into_iter(), lands));
     } else {
         let changed: BTreeSet<String> = gates::changed(repo, base)?.into_iter().collect();
         let own: Vec<Finding> =
@@ -645,10 +658,17 @@ fn of_quotations(
     Ok(findings)
 }
 
-/// The quotations that no text has and the list doesn't have either, and those of the list that are found now, or stand in their file no more: each with its file.
-fn not_listed(nowhere: &[NoText], listed: &Listed) -> Vec<(String, Finding)> {
+/// What the list and the quotations of no text don't have in common.
+struct Held {
+    /// Those that the list doesn't have, each with its file.
+    new: Vec<(String, Finding)>,
+    /// The lines that nothing needs: a text has it now, or it stands in its file no more.
+    gone: Vec<Finding>,
+}
+
+fn not_listed(nowhere: &[NoText], listed: &Listed) -> Held {
     let mut left = listed.clone();
-    let mut findings = Vec::new();
+    let mut new = Vec::new();
     for NoText { quotation: Quotation { path, line, text }, without } in nowhere {
         let own = left.entry(path.clone()).or_default();
         match own.iter().position(|one| one == text) {
@@ -662,16 +682,15 @@ fn not_listed(nowhere: &[NoText], listed: &Listed) -> Vec<(String, Finding)> {
                     "“{text}” stands in no pinned text, word for word: {no}. What is in quotation marks is a text's: `…` is for what is left out, and `[…]` for another word; what somebody says in words of his own has no marks (spec 003 FR14, \
                      spec 006 DEC-26)"
                 );
-                findings.push((path.clone(), Finding::new(path, *line, what)));
+                new.push((path.clone(), Finding::new(path, *line, what)));
             }
         }
     }
     let gone = left.into_iter().flat_map(|(path, all)| all.into_iter().map(move |text| (path.clone(), text)));
-    findings.extend(gone.map(|(path, text)| {
-        let what = format!("{path} has “{text}” no more, or a text has it now: the line goes");
-        (path, Finding::new(NOWHERE, 0, what))
-    }));
-    findings
+    let gone = gone.map(|(path, text)| {
+        Finding::new(NOWHERE, 0, format!("{path} has “{text}” no more, or a text has it now: the line goes"))
+    });
+    Held { new, gone: gone.collect() }
 }
 
 /// The file with what only those texts have, written if it is not there. It is another one for other texts, for other files of these, and for another
@@ -790,8 +809,17 @@ mod tests {
         base: &str,
         is_of_what_is_here: bool,
     ) -> Result<(bool, Option<String>)> {
+        lands_with(scratch, base, is_of_what_is_here, false)
+    }
+
+    fn lands_with(
+        scratch: &Scratch,
+        base: &str,
+        is_of_what_is_here: bool,
+        lands: bool,
+    ) -> Result<(bool, Option<String>)> {
         let program = built(&Repo::find()?)?;
-        let (verdict, without) = check_with(&scratch.0, &program, base, is_of_what_is_here, false)?;
+        let (verdict, without) = check_with(&scratch.0, &program, base, is_of_what_is_here, lands)?;
         Ok((verdict == Verdict::Pass, without))
     }
 
@@ -1067,6 +1095,12 @@ mod tests {
         ] {
             assert_eq!(of(comment, list).0, passes, "{comment} {list:?}");
         }
+        // In a landing that line is only said: two lanes can have repaired what they had there, each in a hand-off of its own. One that is new is refused there, too.
+        let lands = |comment: &str, list: Option<&str>| {
+            let (_, scratch, base) = of(comment, list);
+            lands_with(&scratch, &base, false, true).unwrap().0
+        };
+        assert!(lands(right, Some(listed)) && !lands(wrong, None));
         // Nobody writes one in: the list is what it was where the change starts, or shorter.
         let (_, scratch, base) = of(wrong, Some(listed));
         let more = format!("{listed}\"lean/Other.lean\" = [\n    \"a lamp that somebody has made up\",\n]\n");
@@ -1078,6 +1112,10 @@ mod tests {
             "Quote",
         );
         assert!(!passes(&scratch, &base).unwrap().0);
+        // But in the commit that lets the check see more.
+        scratch.git(&["reset", "--quiet", "--soft", &base]);
+        scratch.commit(&[("crates/words/src/quoted.rs", Some("// more"))], "See more");
+        assert!(passes(&scratch, &base).unwrap().0);
         // The same in a file with another name isn't new.
         scratch.git(&["reset", "--quiet", "--hard", &base]);
         let code = fs::read_to_string(scratch.0.path(lean)).unwrap();

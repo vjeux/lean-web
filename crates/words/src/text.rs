@@ -46,6 +46,11 @@ pub fn text_of(path: &str, bytes: Vec<u8>, names: Option<&Names>) -> Result<Opti
         }
         "md" | "markdown" => Ok(decoded(bytes).map(|text| of_page(&of_markdown(&text)))),
         "rst" => Ok(decoded(bytes).map(|text| of_restructured(&text))),
+        // What an RFC has at the end and at the beginning of each page is no word of its text.
+        "txt" => Ok(decoded(bytes).map(|text| match text.contains('\u{c}') {
+            true => rfc_text::pages::lines(&text).join("\n"),
+            false => text,
+        })),
         "adoc" | "asciidoc" => Ok(decoded(bytes).map(|text| of_asciidoc(&text))),
         _ => Ok(decoded(bytes)),
     }

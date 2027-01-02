@@ -19,6 +19,9 @@
     "either an accessor descriptor or a data descriptor",
     "the element such that",
 ]
+"lean/Ecma/Machine/JsonValue.lean" = [
+    "if the parent of _candidate_ is not an instance of |UnaryExpression|",
+]
 "lean/Ecma/Machine/Prim/Text.lean" = [
     "Every digit after the 20th may be replaced by a 0 digit",
 ]
@@ -41,10 +44,13 @@
     "Set fields of `a` with the values listed in Table 6 …",
     "`a` contains a valid UTF-8 encoding of a Unicode code point",
     "`a` contains exactly one character",
+    "`a` has an own property with key `b`",
     "`a` is some Unicode code point matched by the |`b`| lexical grammar production",
+    "`a` is the Environment Record for a |Catch| clause",
     "either an accessor descriptor or a data descriptor",
     "the List of code points of `a`",
     "the greatest integral Number value that is not greater than `b`",
+    "the index within `a` of the first code unit that is not a radix-`b` digit",
     "the smallest integral Number value that is not less than `b`",
 ]
 "lean/Ecma/Terms.lean" = [
@@ -91,6 +97,9 @@
 "lean/EcmaParse/Engine/Grammar.lean" = [
     "permitted in a syntactic grammar context",
 ]
+"lean/EcmaParse/Grammar/Meaning.lean" = [
+    "All terminal symbol code points [are] to appear in a source text exactly as written",
+]
 "lean/Host/Test/Program.lean" = [
     "**`IsHTMLDDA`** … an object that: has an [[IsHTMLDDA]] internal slot, and when called with no arguments or with the first argument `",
     "If the host requires use of an exotic object to serve as _realm_'s global object",
@@ -102,6 +111,7 @@
     "A `*` indicates that the interface … is exposed in all realms",
     "If the host requires use of an exotic object to serve as _realm_'s global object",
     "`Window`'s global object is a new `Window` object",
+    "the script's settings object's global object",
 ]
 "lean/Run/Operations.lean" = [
     "The path of a basic shape",
@@ -148,6 +158,7 @@
 ]
 "spec-data/html/2026-07/form-states.notation" = [
     "something is editable if it is a node; it is not an editing host; it does not have a `contenteditable` attribute set to the false state; its parent is an editing host or editable; and …",
+    "the value of the element's `value` content attribute, if it has one, or else … the value of the element's `text` IDL attribute",
 ]
 "spec-data/html/2026-07/forms.notation" = [
     "If a boolean attribute is present",
@@ -158,6 +169,7 @@
     "the token is a DOCTYPE token",
     "the token is a comment token",
     "the token is a processing instruction token",
+    "the token is an end tag",
     "when an element is popped off the stack of open elements of an HTML parser or XML parser",
 ]
 "spec-data/infra/2026-07/strings.notation" = [
@@ -186,40 +198,17 @@
 "spec-data/webidl/2026-09/types.notation" = [
     "the value that is used by default when author code or specification text does not provide a value for that member",
 ]
-"subprojects/compression/lean/Compression/Brotli/Code.lean" = [
-    "If the lengths have been read for the entire code length alphabet and there was only one non-zero code length, then the prefix code has one symbol whose code has zero length. In this case, that symbol results in no bits being emitted by the compressor and no bits consumed by the decompressor. That single symbol is immediately returned when this code is decoded. An example of where this occurs is if the entire code to be represented has symbols of length 8. For example, a literal code that represents all literal values with equal probability. In this case the single symbol is 16, which repeats the previous length",
-]
 "subprojects/compression/lean/Compression/Brotli/Compress.lean" = [
     "This section describes some of the issues that compressor implementers may need to consider",
 ]
-"subprojects/compression/lean/Compression/Brotli/Header.lean" = [
-    "A compressed meta-block may be marked in the header as the last meta-block, which terminates the compressed stream. A meta-block may, instead, simply store the uncompressed data directly as bytes on byte boundaries with no coding or matching strings. In this case, the meta-block header information only contains the number of uncompressed bytes and the indication that the meta-block is uncompressed. An uncompressed meta-block cannot be the last meta-block. A meta-block may also be empty, which generates no uncompressed data at all. An empty meta-block may contain metadata information as bytes starting on byte boundaries, which are not part of either the sliding window or the uncompressed data. Thus, these metadata bytes cannot be used to create matching strings in subsequent meta-blocks and are not used as context bytes for literals",
-    "Part of that context is three current block types, one for each category. A block type is in the range of 0..255. For each category there is a count of how many elements of that category remain to be decoded using the current block type",
-]
-"subprojects/compression/lean/Compression/Brotli/Stream.lean" = [
-    "The compressed data consists of a series of commands. Each command consists of two parts: a sequence of literal bytes (of strings that have not been detected as duplicated within the sliding window) and a pointer to a duplicated string, which is represented as a pair <length, backward distance>. There can be zero literal bytes in the command. The minimum length of the string to be duplicated is two, but the last command in the meta-block is permitted to have only literals and no pointer to a string to duplicate. Each command in the compressed data is represented using three categories of prefix codes: 1) One set of prefix codes are for the literal sequence lengths (also referred to as literal insertion lengths) and backward copy lengths. That is, a single code word represents two lengths: one of the literal sequence and one of the backward copy. 2) One set of prefix codes are for literals. 3) One set of prefix codes are for distances.",
-    "The decoding algorithm that produces the uncompressed data is as follows: read window size do read ISLAST bit if ISLAST read ISLASTEMPTY bit if ISLASTEMPTY break from loop read MNIBBLES if MNIBBLES is zero verify reserved bit is zero read MSKIPLEN skip any bits up to the next byte boundary skip MSKIPLEN bytes continue to the next meta-block else read MLEN if not ISLAST read ISUNCOMPRESSED bit if ISUNCOMPRESSED skip any bits up to the next byte boundary copy MLEN bytes of compressed data as literals continue to the next meta-block loop for each three block categories (i = L, I, D) read NBLTYPESi if NBLTYPESi >= 2 read prefix code for block types, HTREE_BTYPE_i read prefix code for block counts, HTREE_BLEN_i read block count, BLEN_i set block type, BTYPE_i to 0 initialize second-to-last and last block types to 0 and 1 else set block type, BTYPE_i to 0 set block count, BLEN_i to 16777216 read NPOSTFIX and NDIRECT read array of literal context modes, CMODE[] read NTREESL if NTREESL >= 2 read literal context map, CMAPL[] else fill CMAPL[] with zeros read NTREESD if NTREESD >= 2 read distance context map, CMAPD[] else fill CMAPD[] with zeros read array of literal prefix codes, HTREEL[] read array of insert-and-copy length prefix codes, HTREEI[] read array of distance prefix codes, HTREED[] do if BLEN_I is zero read block type using HTREE_BTYPE_I and set BTYPE_I save previous block type read block count using HTREE_BLEN_I and set BLEN_I decrement BLEN_I read insert-and-copy length symbol using HTREEI[BTYPE_I] compute insert length, ILEN, and copy length, CLEN loop for ILEN if BLEN_L is zero read block type using HTREE_BTYPE_L and set BTYPE_L save previous block type read block count using HTREE_BLEN_L and set BLEN_L decrement BLEN_L look up context mode CMODE[BTYPE_L] compute context ID, CIDL from last two uncompressed bytes read literal using HTREEL[CMAPL[64*BTYPE_L + CIDL]] write literal to uncompressed stream if number of uncompressed bytes produced in the loop for this meta-block is MLEN, then break from loop (in this case the copy length is ignored and can have any value) if distance code is implicit zero from insert-and-copy code set backward distance to the last distance else if BLEN_D is zero read block type using HTREE_BTYPE_D and set BTYPE_D save previous block type read block count using HTREE_BLEN_D and set BLEN_D decrement BLEN_D compute context ID, CIDD from CLEN read distance code using HTREED[CMAPD[4*BTYPE_D + CIDD]] compute distance by distance short code substitution if distance code is not zero, and distance is not a static dictionary reference, push distance to the ring buffer of last distances if distance is less than the max allowed distance plus one move backwards distance bytes in the uncompressed data, and copy CLEN bytes from this position to the uncompressed stream else look up the static dictionary word, transform the word as directed, and copy the result to the uncompressed stream while number of uncompressed bytes for this meta-block < MLEN while not ISLAST",
-]
-"subprojects/compression/lean/Compression/Deflate/Inflate.lean" = [
-    "Note that a duplicated string reference may refer to a string in a previous block; i.e., the backward distance may cross one or more block boundaries. However a distance cannot refer past the beginning of the output stream. (An application using a preset dictionary might discard part of the output stream; a distance can refer to that part of the output stream anyway) Note also that the referenced string may overlap the current position; for example, if the last 2 bytes decoded have values X and Y, a string reference with <length = 5, distance = 2> adds X,Y,X,Y,X to the output stream",
-]
-"subprojects/compression/lean/Compression/Deflate/Messages.lean" = [
-    "An endpoint fragments a compressed message by splitting the result of running this algorithm. Even when only part of the payload is available, a fragment can be built by compressing the available data and choosing the block type appropriately so that the end of the resulting compressed data is aligned at a byte boundary. Note that for non-final fragments, the removal of 0x00 0x00 0xff 0xff MUST NOT be done",
-]
-"subprojects/compression/lean/Compression/Deflate/Search.lean" = [
-    'While it is the intent of this document to define the "deflate" compressed data format without reference to any particular compression algorithm, the format is related to the compressed formats produced by LZ77 (Lempel-Ziv 1977, see reference [2] below); since many variations of LZ77 are patented, it is strongly recommended that the implementor of a compressor follow the general algorithm presented here, which is known not to be patented per se. The material in this section is not part of the definition of the specification per se, and a compressor need not follow it in order to be compliant',
+"subprojects/compression/lean/Compression/Brotli/SharedStream.lean" = [
+    "NTRANSFORMS times the data for each transform listed below: 1 byte: Index of prefix in prefix/suffix data; must be less than NUM_PREFIX_SUFFIX. 1 byte: Operation index; must be an index in the table of operations listed in Section 3.1.1. 1 byte: Index of suffix in prefix/suffix data; must be less than NUM_PREFIX_SUFFIX",
 ]
 "subprojects/compression/lean/Compression/Encoders/Brotli/Costs.lean" = [
     "The cost of the entropy coded symbols",
 ]
 "subprojects/compression/lean/Compression/Encoders/Brotli/Zopfli.lean" = [
     "For each iterated short distance, look at the matches only for the first two candidates",
-]
-"subprojects/compression/lean/Compression/Reader.lean" = [
-    "Byte: 8 bits stored or transmitted as a unit (same as an octet). For this specification, a byte is exactly 8 bits, even on machines which store a character on a number of bits different from eight",
-]
-"subprojects/compression/lean/Compression/TextsTest.lean" = [
-    "In this example, note that DBlockSwitch(1, 3) immediately precedes the next required distance, D1. It does not follow the last distance of the previous block, D0",
 ]
 "subprojects/compression/lean/Compression/Zstd/Fse.lean" = [
     "If the number of symbols decoded is larger than the expected, the header should be considered corrupt",
@@ -229,21 +218,6 @@
 ]
 "subprojects/crypto/lean/Crypto/Curve/Ed448.lean" = [
     "Check the group equation [4][S]B = [4]R + [4][k]A'. It's sufficient, but not required, to instead check [S]B = R + [k]A'",
-]
-"subprojects/crypto/lean/Crypto/Jose/Keys.lean" = [
-    'If other members are present, the contents of those members MUST be semantically consistent with the related fields in the first certificate. For instance, if the "use" member is present, then it MUST correspond to the usage that is specified in the certificate, when it includes this information. Similarly, if the "alg" member is present, it MUST correspond to the algorithm specified in the certificate',
-]
-"subprojects/crypto/lean/Crypto/Jose/Signatures.lean" = [
-    "Validation of the signature or MAC fails when the algorithm used requires a key […] and the key used cannot be determined",
-]
-"subprojects/crypto/lean/Crypto/Pkix/ListProfile.lean" = [
-    "the thisUpdate and nextUpdate times specified in the corresponding fields of the delta CRL",
-]
-"subprojects/crypto/lean/Crypto/Pkix/Names.lean" = [
-    "A distinguished name DN1 is within the subtree defined by the distinguished name DN2 if DN1 contains at least as many RDNs as DN2, and DN1 and DN2 are a match when trailing RDNs in DN1 are ignored",
-]
-"subprojects/crypto/lean/Crypto/Tsp/Accept.lean" = [
-    "[t]he requester SHALL verify that the TimeStampToken contains the correct certificate identifier of the TSA",
 ]
 "subprojects/fonts/lean/Fonts/Cff/Charstring.lean" = [
     "Fast splittable pseudorandom number generators",
@@ -260,26 +234,17 @@
 "subprojects/images/lean/Images/Png/Browser/Firefox.lean" = [
     "bad adaptive filter value",
 ]
-"subprojects/net/lean/Net/Http/Alternatives.lean" = [
-    'the "h2c" protocol […] there is no mechanism (at the time of the publication of this specification) in that protocol to establish the relationship between the origin and the alternative',
-]
 "subprojects/net/lean/Net/Quic/Acks.lean" = [
     "ECN counts are only incremented when QUIC packets from the received IP packet are processed. As such, packets detected as duplicates are not processed and do not increase ECN counts",
 ]
 "subprojects/net/lean/Net/Quic/Connection.lean" = [
     "Endpoints MUST NOT coalesce QUIC packets with different connection IDs into a single UDP datagram",
 ]
-"subprojects/net/lean/Net/Tls/Answer12.lean" = [
-    "[i]f a server receives an encrypt-then-MAC request extension from a client and then selects a stream or Authenticated Encryption with Associated Data (AEAD) ciphersuite, it MUST NOT send an encrypt-then-MAC response extension back to the client",
-]
 "subprojects/net/lean/Net/Tls/Channel.lean" = [
     "0-RTT Application and EndOfEarlyData",
 ]
 "subprojects/net/lean/Net/Tls/Greeting.lean" = [
     "[I]f the server cannot produce a certificate chain that is signed only via the indicated supported algorithms, then it SHOULD continue the handshake by sending a certificate chain of its choice that may include algorithms that are not known to be supported by the client. This fallback chain MUST NOT use the deprecated SHA-1 hash, unless the client specifically advertises that it is willing to accept SHA-1",
-]
-"subprojects/net/lean/Net/Tls/Hello12.lean" = [
-    "if an implementation […] does not support any of the above key exchange methods, all of its supported key exchange methods can be whitelisted",
 ]
 "subprojects/net/lean/Net/Tls/Server.lean" = [
     "a server which is requesting certificate-based client authentication",
@@ -291,8 +256,8 @@
 "subprojects/net/lean/Net/Tls/ServerConnection12.lean" = [
     "the recipient should respond with a no_renegotiation alert",
 ]
-"subprojects/net/lean/Net/Tls/Window.lean" = [
-    "A minimum window size of 32 MUST be supported, but a window size of 64 is preferred and SHOULD be employed as the default",
+"subprojects/net/lean/Net/Tls/Session12.lean" = [
+    "RSA public key; the certificate MUST allow the key to be used for encryption (the keyEncipherment bit MUST be set if the key usage extension is present)",
 ]
 "subprojects/rust/lean/Rust/Edition.lean" = [
     "The Rust editions are 2015, 2018, 2021 and 2024",
@@ -320,6 +285,7 @@
 ]
 "subprojects/rust/lean/Rust/Written/Builtin.lean" = [
     "Concatenates literals into a static string slice. … Integer and floating point literals are stringified in order to be concatenated.",
+    "Returns a string that represents the current module path … leading back up to the crate root. The first component of the path returned is the name of the crate currently being compiled.",
     "The maximum depth for recursive compile-time operations like macro expansion",
 ]
 "subprojects/rust/lean/Rust/Written/Expressions.lean" = [
@@ -331,6 +297,9 @@
 ]
 "subprojects/rust/lean/Rust/Written/Forms.lean" = [
     "An external block function shall not specify a `GenericParameterList` containing constant parameters or type parameters.",
+]
+"subprojects/rust/lean/Rust/Written/Scope.lean" = [
+    "A block expression … is … an anonymous namespace scope for items and variable declarations.",
 ]
 "subprojects/rust/lean/Rust/Written/Types.lean" = [
     "a lifetime, a trait, or a use bound",

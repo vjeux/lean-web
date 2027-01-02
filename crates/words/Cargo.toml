@@ -12,6 +12,7 @@ anyhow.workspace = true
 flate2.workspace = true
 pdf-text.workspace = true
 processors.workspace = true
+rfc-text.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 

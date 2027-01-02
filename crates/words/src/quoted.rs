@@ -2,7 +2,8 @@
 //! text, and in the sources of programs, word for word: what somebody made up, or changed without `…` and `[…]`, is in none.
 //!
 //! What a page writes in another way than a comment can is not compared: numbers, which it can count by itself, names of one letter, and what is in code, in brackets or between marks of a notation, which can stand for something
-//! of the text. What is left between these, and between the ends of sentences, for a list has each in a line of its own, is looked for in runs of four words. A text has a quotation when it has all of its runs.
+//! of the text. What is left between these, and between the ends of sentences, for a list has each in a line of its own, is looked for in runs of four words. A text that has all of these is looked at: it has the quotation when the
+//! pieces stand in one of its files one behind the other, and near each other.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -132,6 +133,30 @@ pub struct Source {
     pub files: Vec<PathBuf>,
 }
 
+/// Whether the pieces of a quotation stand in the words of a file, one behind the other, and each near the one before: what stands between two can be another one in the text, or longer, where the quotation leaves something out.
+fn has_in_order(text: &[u64], all: &[Vec<u64>]) -> bool {
+    let Some((first, rest)) = all.split_first() else { return true };
+    let starts = (0..text.len().saturating_sub(first.len() - 1)).filter(|at| text[*at..].starts_with(first));
+    starts.into_iter().any(|start| {
+        let mut from = start + first.len();
+        rest.iter().all(|piece| {
+            let until = text.len().min(from + NEAR + piece.len());
+            let found =
+                (from..until.saturating_sub(piece.len() - 1)).find(|at| text[*at..].starts_with(piece));
+            from = found.map_or(from, |at| at + piece.len());
+            found.is_some()
+        })
+    })
+}
+
+/// So many words can stand between two pieces of a quotation in the text: a section, and not a book.
+const NEAR: usize = 1500;
+
+/// The numbers of the words of a file.
+fn numbers_of(text: &str) -> Vec<u64> {
+    words(text).iter().map(|word| number(word)).collect()
+}
+
 /// The runs of a text, each once and in their order, as they are kept in a directory, or read from its files and kept there.
 fn runs_of_a_text(
     kept: &Path,
@@ -159,6 +184,58 @@ fn runs_of_a_text(
     Ok(all)
 }
 
+/// So many texts are searched beside each other, before the next ones are asked only for what these didn't have.
+const AT_ONCE: usize = 128;
+
+impl Source {
+    fn size(&self) -> u64 {
+        self.files.iter().filter_map(|path| std::fs::metadata(path).ok()).map(|data| data.len()).sum()
+    }
+}
+
+/// Which of these quotations stand in one file of a text. What was found is kept beside its runs, by the quotations that were asked.
+fn in_one_file(
+    kept: &Path,
+    source: &Source,
+    wanted: &[usize],
+    all: &[Vec<Vec<u64>>],
+    read: &(impl Fn(&Path) -> Result<Option<String>> + Sync),
+) -> Result<Vec<usize>> {
+    let of = |i: &usize| -> u64 {
+        let words = all[*i].iter().flat_map(|piece| piece.iter().copied().chain([u64::MAX]));
+        words.fold(0u64, |all, word| (all.rotate_left(5) ^ word).wrapping_mul(0x517C_C1B7_2722_0A95))
+    };
+    let file = kept.join(format!("{}.found", source.key));
+    // `<number> 1` for a quotation that it has, and `<number> 0` for one whose runs it has and not the words in a row.
+    let known = std::fs::read_to_string(&file).unwrap_or_default();
+    let mut known: BTreeMap<u64, bool> = known
+        .lines()
+        .filter_map(|line| line.split_once(' '))
+        .filter_map(|(number, is)| Some((number.parse().ok()?, is == "1")))
+        .collect();
+    let open: Vec<usize> = wanted.iter().copied().filter(|i| !known.contains_key(&of(i))).collect();
+    if !open.is_empty() {
+        let mut found = vec![false; open.len()];
+        for path in &source.files {
+            if found.iter().all(|found| *found) {
+                break;
+            }
+            let size = std::fs::metadata(path).map_or(0, |data| data.len());
+            let Some(text) = (size <= MOST).then(|| read(path)).transpose()?.flatten() else { continue };
+            let text = numbers_of(&text);
+            for (i, found) in open.iter().zip(&mut found).filter(|(_, found)| !**found) {
+                *found = has_in_order(&text, &all[*i]);
+            }
+        }
+        known.extend(open.iter().zip(found).map(|(i, found)| (of(i), found)));
+        let says: String = known.iter().map(|(number, is)| format!("{number} {}\n", u8::from(*is))).collect();
+        let part = file.with_extension(format!("part-{}", std::process::id()));
+        std::fs::write(&part, says).with_context(|| format!("writing {}", part.display()))?;
+        std::fs::rename(&part, &file).with_context(|| format!("writing {}", file.display()))?;
+    }
+    Ok(wanted.iter().copied().filter(|i| known[&of(i)]).collect())
+}
+
 /// A quotation that no text has.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct NoText {
@@ -184,13 +261,33 @@ pub fn nowhere(
         .filter(|(_, runs): &(_, Vec<u64>)| !runs.is_empty())
         .collect();
     let sources: Vec<&Source> = sources.values().collect();
-    let found = processors::in_parallel(&sources, |source| -> Result<Vec<bool>> {
+    // A large source has most runs of four words somewhere, so that they only say where to look: `as if it was wrapped in a |BlockStatement|` was "in" the sources of a compiler.
+    let found = processors::in_parallel(&sources, |source| -> Result<Vec<usize>> {
         let own = runs_of_a_text(kept, source, &read)?;
-        Ok(asked.iter().map(|(_, runs)| runs.iter().all(|run| own.binary_search(run).is_ok())).collect())
+        let has_all = |runs: &[u64]| runs.iter().all(|run| own.binary_search(run).is_ok());
+        Ok(asked.iter().enumerate().filter(|(_, (_, runs))| has_all(runs)).map(|(i, _)| i).collect())
     });
+    let mut left: BTreeMap<&str, Vec<usize>> = BTreeMap::new();
+    for (source, own) in sources.iter().zip(found) {
+        left.insert(&source.key, own?);
+    }
+    let all: Vec<Vec<Vec<u64>>> = processors::in_parallel(&asked, |(own, _)| {
+        pieces(&own.text).iter().map(|piece| piece.iter().map(|word| number(word)).collect()).collect()
+    });
+    // The smallest ones first: a text is quoted more often than a program, and is read sooner.
     let mut is_there = vec![false; asked.len()];
-    for own in found {
-        is_there.iter_mut().zip(own?).for_each(|(all, own)| *all |= own);
+    let mut by_size: Vec<(&Source, u64)> =
+        processors::in_parallel(&sources, |source| (*source, source.size()));
+    by_size.sort_by_key(|(source, size)| (*size, &source.key));
+    for of_them in by_size.chunks(AT_ONCE) {
+        let found = processors::in_parallel(of_them, |(source, _)| -> Result<Vec<usize>> {
+            let wanted: Vec<usize> =
+                left[source.key.as_str()].iter().copied().filter(|i| !is_there[*i]).collect();
+            in_one_file(kept, source, &wanted, &all, &read)
+        });
+        for own in found {
+            own?.into_iter().for_each(|i| is_there[i] = true);
+        }
     }
     let left: Vec<(Quotation, Vec<u64>)> =
         asked.into_iter().zip(is_there).filter(|(_, is_there)| !is_there).map(|(own, _)| own).collect();
@@ -256,11 +353,17 @@ mod tests {
             ("The keeper's lamp MUST be lit before any ship leaves the harbour", "before any ship leaves"),
             // Each half is of another text.
             ("be lit before any ship … lights a second lamp in this harbour", ""),
+            // All of its runs are in one, and in another order.
+            ("lamps has one keeper … be lit before any ship comes in", ""),
+            ("lit before any ship comes in … be lit before any ship", ""),
         ] {
             assert_eq!(without(wrong).as_deref(), Some(first), "{wrong}");
         }
         // What is kept is taken again, also when the files are gone.
-        std::fs::remove_file(place.join("a.txt")).unwrap();
+        assert_eq!(without("lit before any ship comes in"), None);
+        for name in ["a.txt", "b.txt"] {
+            std::fs::remove_file(place.join(name)).unwrap();
+        }
         assert_eq!(without("lit before any ship comes in"), None);
         std::fs::remove_dir_all(&place).unwrap();
     }
