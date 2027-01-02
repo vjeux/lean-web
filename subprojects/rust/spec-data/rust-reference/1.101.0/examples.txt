@@ -2917,7 +2917,7 @@ macro.proc.proc_macro.namespace/1
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x } macro_rules! m { () => {} }","crate type":"proc-macro"}
     text {"verdict":"ok"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x } use core::line as m;","crate type":"proc-macro"}
-    text {"error":"names.scopes.items.duplicate"}
+    text {"error":["names.scopes.items.duplicate","items.use.restrictions.duplicate-name"]}
   {"edition":"2024","check":"use m::same as other; other! { struct S; } fn f(x: S) {}","with":["m"]}
     text {"verdict":"ok"}
   {"edition":"2024","check":"m::missing!();","with":["m"]}
@@ -3036,7 +3036,7 @@ macro.proc.result/2
 macro.proc.result/3
   {"edition":"2024","check":"fn f() { m::panics!() }","with":["m"]}
     text {"error":["macro.proc.result","macro.proc.error","macros.fls_mi92etjtpamu"]}
-  {"edition":"2024","check":"fn f() { m::none!() }","with":["m"]}
+  {"edition":"2024","check":"fn f() { m::none!(); }","with":["m"]}
     text {"verdict":"ok"}
 
 macro.proc.error/2
@@ -3146,43 +3146,43 @@ macro.proc.derive.output/3
     text {"error":"names.scopes.intro"}
 
 macro.proc.derive.attributes.intro/1
-  {"edition":"2024","check":"#[derive(m::Adds)] struct S { #[help] a: u8 }","with":["m"]}
+  {"edition":"2024","check":"#[derive(m::Helps)] struct S { #[help] a: u8 }","with":["m"]}
     text {"verdict":"ok"}
-  {"edition":"2024","check":"#[derive(m::Adds)] #[help(a = 1, b)] struct S;","with":["m"]}
+  {"edition":"2024","check":"#[derive(m::Helps)] #[help(a = 1, b)] struct S;","with":["m"]}
     text {"verdict":"ok"}
   {"edition":"2024","check":"#[derive(m::Nothing)] struct S { #[help] a: u8 }","with":["m"]}
     text {"error":["attributes.kind","macro.proc.derive.attributes.intro"]}
-  {"edition":"2024","check":"#[derive(m::Adds)] struct S; #[help] struct R;","with":["m"]}
+  {"edition":"2024","check":"#[derive(m::Helps)] struct S; #[help] struct R;","with":["m"]}
     text {"error":["attributes.kind","macro.proc.derive.attributes.intro"]}
 
 macro.proc.derive.attributes.intro/2
-  {"edition":"2024","check":"#[derive(m::Counts, m::Adds)] struct S { #[help] a: u8 } fn f(x: D3) {}","with":["m"]}
+  {"edition":"2024","check":"#[derive(m::Counts, m::Helps)] struct S { #[help] a: u8 } fn f(x: D3) {}","with":["m"]}
     text {"verdict":"ok"}
-  {"edition":"2024","check":"#[derive(m::Counts)] #[derive(m::Adds)] #[help] struct S; fn f(x: D3) {}","with":["m"]}
+  {"edition":"2024","check":"#[derive(m::Counts)] #[derive(m::Helps)] #[help] struct S; fn f(x: D3) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
 
 macro.proc.derive.attributes.intro/3
-  {"edition":"2024","check":"#[derive(m::Adds)] #[derive(m::Counts)] #[help] struct S; fn f(x: D5) {}","with":["m"]}
+  {"edition":"2024","check":"#[derive(m::Helps)] #[derive(m::Counts)] #[help] struct S; fn f(x: D5) {}","with":["m"]}
     text {"verdict":"ok"}
-  {"edition":"2024","check":"#[derive(m::Adds)] #[derive(m::Counts)] #[help] struct S; fn f(x: D3) {}","with":["m"]}
+  {"edition":"2024","check":"#[derive(m::Helps)] #[derive(m::Counts)] #[help] struct S; fn f(x: D3) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
 
 macro.proc.derive.attributes.decl/1
-  {"edition":"2024","check":"#[derive(m::Adds)] enum E { #[help] A }","with":["m"]}
+  {"edition":"2024","check":"#[derive(m::Helps)] enum E { #[help] A }","with":["m"]}
     text {"verdict":"ok"}
-  {"edition":"2024","check":"#[derive(m::Adds)] enum E { #[helps] A }","with":["m"]}
+  {"edition":"2024","check":"#[derive(m::Helps)] enum E { #[helps] A }","with":["m"]}
     text {"error":"attributes.kind"}
 
 macro.proc.derive.attributes.scope/1
-  {"edition":"2024","check":"#[derive(m::Adds)] #[help] enum E { #[help] A { #[help] a: u8 } }","with":["m"]}
+  {"edition":"2024","check":"#[derive(m::Helps)] #[help] enum E { #[help] A { #[help] a: u8 } }","with":["m"]}
     text {"verdict":"ok"}
-  {"edition":"2024","check":"mod a { #[derive(m::Adds)] struct S; } #[help] struct R;","with":["m"]}
+  {"edition":"2024","check":"mod a { #[derive(m::Helps)] struct S; } #[help] struct R;","with":["m"]}
     text {"error":["attributes.kind","macro.proc.derive.attributes.scope"]}
 
 names.scopes.derive.scope/1
-  {"edition":"2024","check":"#[derive(m::Adds)] union U { #[help] a: u8 }","with":["m"]}
+  {"edition":"2024","check":"#[derive(m::Helps)] union U { #[help] a: u8 }","with":["m"]}
     text {"verdict":"ok"}
-  {"edition":"2024","check":"#[derive(m::Adds)] union U { a: u8 } #[help] fn f() {}","with":["m"]}
+  {"edition":"2024","check":"#[derive(m::Helps)] union U { a: u8 } #[help] fn f() {}","with":["m"]}
     text {"error":["attributes.kind","names.scopes.derive.scope"]}
 
 macro.proc.attribute.intro/1
@@ -3422,39 +3422,39 @@ attributes.activity.intro/4
 # Helper attributes, names that are reserved, and the type of a crate, with the crate of `tests/macros/m.rs`, written from the sentences before their Lean.
 
 macro.proc.derive.attributes.scope/2
-  {"edition":"2024","check":"#[help] #[derive(m::Adds)] struct S;","with":["m"]}
+  {"edition":"2024","check":"#[help] #[derive(m::Helps)] struct S;","with":["m"]}
     text {"verdict":"ok"}
   {"edition":"2024","check":"#[help] #[derive(m::Nothing)] struct S;","with":["m"]}
     text {"error":["attributes.kind","macro.proc.derive.attributes.scope"]}
 
 macro.proc.derive.attributes.scope/3
-  {"edition":"2024","check":"use m::keep as help; #[help] #[derive(m::Adds)] struct S;","with":["m"]}
+  {"edition":"2024","check":"use m::keep as help; #[help] #[derive(m::Helps)] struct S;","with":["m"]}
     text {"error":"macro.proc.derive.attributes.scope"}
-  {"edition":"2024","check":"use m::keep as help; #[derive(m::Adds)] #[help] struct S;","with":["m"]}
+  {"edition":"2024","check":"use m::keep as help; #[derive(m::Helps)] #[help] struct S;","with":["m"]}
     text {"verdict":"ok"}
 
 names.scopes.derive.shadow/1
-  {"edition":"2024","check":"use m::drop as help; #[derive(m::Adds)] #[help] struct S; fn f(x: S) {}","with":["m"]}
+  {"edition":"2024","check":"use m::drop as help; #[derive(m::Helps)] #[help] struct S; fn f(x: S) {}","with":["m"]}
     text {"verdict":"ok"}
   {"edition":"2024","check":"use m::drop as help; #[derive(m::Nothing)] #[help] struct S; fn f(x: S) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
 
 names.scopes.derive.scope/2
-  {"edition":"2024","check":"use m::drop as help; #[derive(m::Adds)] struct S { #[help] a: u8 } #[help] fn g() {} fn f(x: S) {}","with":["m"]}
+  {"edition":"2024","check":"use m::drop as help; #[derive(m::Helps)] struct S { #[help] a: u8 } #[help] fn g() {} fn f(x: S) {}","with":["m"]}
     text {"verdict":"ok"}
-  {"edition":"2024","check":"use m::drop as help; #[derive(m::Adds)] struct S { #[help] a: u8 } #[help] fn g() {} fn f(x: S) { g() }","with":["m"]}
+  {"edition":"2024","check":"use m::drop as help; #[derive(m::Helps)] struct S { #[help] a: u8 } #[help] fn g() {} fn f(x: S) { g() }","with":["m"]}
     text {"error":"names.scopes.intro"}
 
 names.resolution.expansion.macros.ambiguity.built-in-attr/1
-  {"edition":"2024","check":"#[derive(m::Adds)] #[non_exhaustive] struct S;","with":["m"]}
+  {"edition":"2024","check":"#[derive(m::Helps)] #[non_exhaustive] struct S;","with":["m"]}
     text {"error":"names.resolution.expansion.macros.ambiguity.built-in-attr"}
   {"edition":"2024","check":"#[derive(m::Nothing)] #[non_exhaustive] struct S;","with":["m"]}
     text {"verdict":"ok"}
 
 names.resolution.expansion.macros.ambiguity.built-in-attr/4
-  {"edition":"2024","check":"use inline as help; #[derive(m::Adds)] #[help] struct S;","with":["m"]}
+  {"edition":"2024","check":"use inline as help; #[derive(m::Helps)] #[help] struct S;","with":["m"]}
     text {"error":"names.resolution.expansion.macros.ambiguity.built-in-attr"}
-  {"edition":"2024","check":"use inline as other; #[derive(m::Adds)] #[help] struct S;","with":["m"]}
+  {"edition":"2024","check":"use inline as other; #[derive(m::Helps)] #[help] struct S;","with":["m"]}
     text {"verdict":"ok"}
 
 names.resolution.expansion.macros.reserved-names/1
@@ -3496,7 +3496,7 @@ items.impl.inherent.associated-items/1
   {"edition":"2024","check":"struct S; impl S { fn g() -> u8 { 1 } } fn f() -> u8 { S::g() }"}
     text {"verdict":"ok"}
   {"edition":"2024","check":"struct S; struct R; impl S { fn g() -> u8 { 1 } } fn f() -> u8 { R::g() }"}
-    text {"error":"items.impl.inherent.associated-items"}
+    text {"error":["items.impl.inherent.associated-items","names.scopes.associated-items.scope"]}
 
 items.impl.inherent.associated-item-path/1
   {"edition":"2024","check":"struct S; impl S { const C: u8 = 1; fn g() -> u8 { 2 } } fn f() -> u8 { S::C + S::g() }"}

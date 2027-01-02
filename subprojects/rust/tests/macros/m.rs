@@ -119,3 +119,9 @@ pub fn sizes(own: TokenStream, item: TokenStream) -> TokenStream {
     all.extend(named(format!("I{}", item.into_iter().count())));
     all
 }
+
+/// Derives nothing, and has the same helper attributes as `Adds`.
+#[proc_macro_derive(Helps, attributes(help, non_exhaustive))]
+pub fn helps(_: TokenStream) -> TokenStream {
+    TokenStream::new()
+}
