@@ -29,7 +29,8 @@ def Fragment.inEdition (edition : Edition) : Fragment → Fragment
   | .expr => if edition.isFrom .e2024 then .expr else .expr2021
   | other => other
 
-/-- The repetition operators (macro.decl.repetition.operators). -/
+/-- The repetition operators (macro.decl.repetition.operators). "`*` - Zero or more repetitions." "`+` - One or more repetitions." "`?` - Zero or one repetition." (macros.fls_hf4gj5pfl437/1,
+macros.fls_tm0w0680wf4x/1, macros.fls_10lsg5212ffb/1) -/
 inductive Often where
   /-- "`*` — indicates any number of repetitions." -/
   | any
@@ -48,7 +49,8 @@ def Often.ofText : String → Option Often
 /-- A part of a matcher. The brackets inside of one are tokens like others. -/
 inductive Matcher where
   | word (own : Word)
-  /-- "`$` name `:` fragment-specifier matches a Rust syntax fragment of the kind specified and binds it to the metavariable `$`name." (macro.decl.meta.intro) -/
+  /-- "`$` name `:` fragment-specifier matches a Rust syntax fragment of the kind specified and binds it to the metavariable `$`name." (macro.decl.meta.intro) "Declarative macros employ metavariables to match a
+  token of a particular kind and bind its value to a name for use during macro transcription." (macros.fls_g93r3teei8wo/1) -/
   | bind (name : Ident) (as : Fragment)
   /-- "Repetitions are indicated by placing the tokens to be repeated inside `$(`…`)`, followed by a repetition operator, optionally with a separator token between."
   (macro.decl.repetition.intro) -/
@@ -73,7 +75,8 @@ inductive Transcriber where
   | often (parts : List Transcriber) (separator : Option Word) (how : Often)
   deriving Inhabited
 
-/-- "Each rule has two parts: a matcher, describing the syntax that it matches, and a transcriber, describing the syntax that will replace a successfully matched invocation." (macro.decl.intro) -/
+/-- "Each rule has two parts: a matcher, describing the syntax that it matches, and a transcriber, describing the syntax that will replace a successfully matched invocation." (macro.decl.intro) "A metavariable is visible
+in the macro transcriber of the macro rule of the macro matcher it is declared in." (macros.fls_2HguXbL7DjKH/1) -/
 structure Rule where
   matcher : List Matcher
   transcriber : List Transcriber

@@ -120,6 +120,10 @@ attributes.kind/1 head
   Attributes can be classified into the following kinds:
 attributes.kind/2 Rust.Names.builtins
   * Built-in attributes
+attributes.kind/3 Rust.Macro.Flavor
+  * Proc macro attributes
+attributes.kind/4 Rust.Names.Attribute
+  * Derive macro helper attributes
 attributes.kind/5 Rust.Names.leadsToTool, Rust.Names.wrongTool
   * Tool attributes
 attributes.allowed-position/1 head
@@ -190,6 +194,8 @@ attributes.activity.intro/2 reader
   During attribute processing, active attributes remove themselves from the
 attributes.activity.intro/3 Rust.Names.active
   The `cfg` and `cfg_attr` attributes are active.
+attributes.activity.intro/4 Rust.Names.expandAttribute
+  Attribute macros are active.
 attributes.activity.intro/5 Rust.Names.active
   All other attributes are inert.
 attributes.tool.intro/1 Rust.Names.tools, Rust.Names.leadsToTool
@@ -534,6 +540,8 @@ attributes.codegen.target_feature.remark-rt/3 reader
   The CPU may be chosen with the `-C target-cpu` flag.
 attributes.codegen.target_feature.remark-rt/4 reader
   Individual features may be enabled or disabled for an entire crate with
+attributes.codegen.track_caller.allowed-positions/1 Rust.Written.wrongByAttributes
+  The `track_caller` attribute may be applied to any function with `"Rust"`
 attributes.codegen.track_caller.behavior/3 reader
   #[track_caller] fn f() { println!("{}", std::panic::Location::caller());
 attributes.codegen.track_caller.behavior/4 reader
@@ -1430,6 +1438,8 @@ cfg.debug_assertions/2 reader
   This can be used to enable extra debugging code in development but not in
 cfg.debug_assertions/3 reader
   For example, it controls the behavior of the standard library's
+cfg.proc_macro/1 Rust.Names.loadCrate
+  Set when the crate being compiled is being compiled with the `proc_macro`
 cfg.panic.def/1 Rust.linux
   Key-value option set depending on the panic strategy.
 cfg.panic.def/2 reader
@@ -1526,6 +1536,8 @@ cfg.cfg_select.fallthrough/1 Rust.Names.select
   It is a compile error if none of the predicates evaluate to true.
 cfg.cfg_select.well-formed/1 Rust.Names.select; issue rust-arms-of-cfg-select
   Each right-hand side must be a syntactically valid expansion for the
+const-eval.const-expr.error/1 Rust.Values.eval
+  Behaviors such as out of bounds array indexing or overflow are compiler
 const-eval.const-expr.const-fn/1 Rust.Types.call
   * Calls of const functions and const methods.
 const-eval.const-context.init/1 head
@@ -1792,6 +1804,8 @@ expr.block.unsafe.syntax/1 Rust.Grammar.Reference.Name.UnsafeBlockExpression, Ru
   UnsafeBlockExpression -> `unsafe` BlockExpression
 expr.block.unsafe.intro/1 reader
   See `unsafe` blocks for more information on when to use `unsafe`.
+expr.block.unsafe.intro/2 Rust.Written.Block
+  A block of code can be prefixed with the `unsafe` keyword to permit
 expr.block.unsafe.intro/3 reader
   Examples:
 expr.block.unsafe.intro/4 reader
@@ -1842,6 +1856,8 @@ expr.closure.param-attributes/1 Rust.Written.closureIn, Rust.Written.checkedOnes
   Attributes on closure parameters follow the same rules and restrictions
 expr.field.syntax/1 Rust.Grammar.Reference.Name.FieldExpression, Rust.Syntax.read
   FieldExpression -> Expression `.` IDENTIFIER
+expr.field.intro/1 Rust.Types.fieldIn
+  A field expression is a place expression that evaluates to the location
 expr.field.form/1 Rust.Grammar.Reference.Name.FieldExpression
   The syntax for a field expression is an expression, called the container
 expr.field.not-method-call/1 Rust.Grammar.Reference.Name.MethodCallExpression
@@ -2570,6 +2586,8 @@ expr.assign.destructure.repeat-ident/1 Rust.Written.assigneeIn
   Identifiers are not forbidden from being used multiple times in a single
 expr.assign.destructure.discard-value/1 Rust.Written.assigneeIn
   Underscore expressions and empty range expressions may be used to ignore
+expr.assign.destructure.default-binding/1 Rust.Written.PatIs
+  Note that default binding modes do not apply for the desugared
 expr.compound-assign.syntax/1 Rust.Grammar.Reference.Name.CompoundAssignmentExpression, Rust.Syntax.read
   CompoundAssignmentExpression -> Expression `+=` Expression | Expression
 expr.compound-assign.intro/1 reader
@@ -3856,6 +3874,8 @@ items.fn.param-attributes.intro/1 Rust.Names.wrongAttributes, Rust.Written.check
   Outer attributes are allowed on function parameters and the permitted
 items.fn.param-attributes.intro/2 reader
   fn len( #[cfg(windows)] slice: &[u16], #[cfg(not(windows))] slice: &[u8],
+items.fn.param-attributes.parsed-attributes/1 Rust.Names.expandAttribute
+  Inert helper attributes used by procedural macro attributes applied to
 items.fn.param-attributes.parsed-attributes/2 reader
   For example, the following code defines an inert `some_inert_attribute`
 items.fn.param-attributes.parsed-attributes/3 reader
@@ -3896,6 +3916,8 @@ items.generics.invalid-lifetimes/1 Rust.Syntax.wrongInParams
   `'_` and `'static` are not valid lifetime parameter names.
 items.generics.const.intro/1 reader
   Const generic parameters allow items to be generic over constant values.
+items.generics.const.allowed-types/1 Rust.Written.constParamTypes
+  The only allowed types of const parameters are `u8`, `u16`, `u32`, `u64`,
 items.generics.const.use/1 Rust.Written.head?, Rust.Written.resolve?
   Const parameters can be used anywhere a const item can be used, with the
 items.generics.const.use/2 head
@@ -4000,10 +4022,16 @@ items.impl.inherent.intro/1 Rust.Grammar.Reference.Name.InherentImpl
   An inherent implementation is defined as the sequence of the `impl`
 items.impl.inherent.implementing-type/1 reader
   The nominal type is called the implementing type and the associable items
+items.impl.inherent.associated-items/1 Rust.Types.associatedOf
+  Inherent implementations associate the contained items to the
 items.impl.inherent.allowed-items/1 Rust.Written.wrongForm
   Inherent implementations can contain associated functions (including
 items.impl.inherent.type-alias/1 Rust.Written.wrongForm
   They cannot contain associated type aliases.
+items.impl.inherent.associated-item-path/1 Rust.Types.associatedOf
+  The path to an associated item is any path to the implementing type,
+items.impl.inherent.coherence/2 Rust.Values.typesIn
+  An implementing type must be defined within the same crate as the
 items.impl.inherent.coherence/3 reader
   pub mod color { pub struct Color(pub u8, pub u8, pub u8); impl Color {
 items.impl.trait.intro/1 Rust.Grammar.Reference.Name.TraitImpl
@@ -4652,6 +4680,20 @@ lex.keywords.weak.dyn.edition2018/1 Rust.Syntax.behindDyn, Rust.Syntax.ruleOf
   Edition 2018: In the 2015 edition, `dyn` is a keyword when used in a type
 lex.keywords.weak.dyn.edition2018/2 Rust.Lexer.keywordsFrom, Rust.Lexer.keywords
   Beginning in the 2018 edition, `dyn` has been promoted to a strict
+link.type/1 reader
+  In one session of compilation, the compiler can generate multiple
+link.type/2 Rust.Names.Source, Rust.Names.loadCrate
+  If one or more command line flags are specified, all `crate_type`
+link.proc-macro/1 Rust.Names.loadCrate
+  * `--crate-type=proc-macro`, `#![crate_type = "proc-macro"]` - The output
+link.proc-macro/2 Rust.Names.collectFunction, Rust.Values.wrongExports
+  Crates compiled with this crate type must only export procedural macros.
+link.proc-macro/3 Rust.Names.loadCrate
+  The compiler will automatically set the `proc_macro` configuration
+link.proc-macro/4 reader
+  The crates are always compiled with the same target that the compiler
+link.proc-macro/5 reader
+  For example, if you are executing the compiler from Linux with an
 macro.ambiguity.intro/1 reader
   This page documents the formal specification of the follow rules for
 macro.ambiguity.intro/2 reader
@@ -5558,6 +5600,8 @@ names.implicit.extern-prelude/1 Rust.Names.loadCrate
   * External crates linked by the compiler
 names.implicit.tool-attributes/1 Rust.Names.tools
   * Tool attributes
+names.implicit.derive-helpers/1 Rust.Names.Attribute
+  * Derive helper attributes are valid within an item without being
 names.implicit.lifetime-static/1 Rust.Written.lifeOf
   * The `'static` lifetime
 names.implicit.root/1 Rust.Names.World.followPath
@@ -5698,6 +5742,8 @@ names.resolution.expansion.macros.visitation-order/1 head
   The available scope kinds are visited in the following order.
 names.resolution.expansion.macros.visitation-order/2 head
   Each of these scope kinds represent one or more scopes.
+names.resolution.expansion.macros.visitation-order/3 Rust.Names.collectWith
+  * Derive helpers
 names.resolution.expansion.macros.visitation-order/4 Rust.Names.seek
   * Textual scope macros
 names.resolution.expansion.macros.visitation-order/5 Rust.Names.seek
@@ -5708,6 +5754,8 @@ names.resolution.expansion.macros.visitation-order/7 Rust.Names.World.followHead
   * Standard library prelude
 names.resolution.expansion.macros.visitation-order/14 Rust.Names.Crate.used?
   Edition 2018: Starting in edition 2018 the `#[macro_use]` prelude is not
+names.resolution.expansion.macros.reserved-names/1 Rust.Names.reservedAttributes, Rust.Names.World.wrongInImport
+  The names `cfg` and `cfg_attr` are reserved in the macro attribute
 names.resolution.expansion.macros.ambiguity.more-expanded-vs-outer/1 Rust.Names.World.ambiguity?
   Names may not be resolved through ambiguous candidates inside of macro
 names.resolution.expansion.macros.ambiguity.more-expanded-vs-outer/2 Rust.Names.World.ambiguity?
@@ -5730,6 +5778,10 @@ names.resolution.expansion.macros.ambiguity.more-expanded-vs-outer/10 reader
   This also applies to imports so long as the innermost candidate for the
 names.resolution.expansion.macros.ambiguity.more-expanded-vs-outer/11 reader
   macro_rules! define_ambig { () => { mod ambig { pub struct Name; } } }
+names.resolution.expansion.macros.ambiguity.built-in-attr/1 Rust.Names.isShadowed
+  User-defined attributes or derive macros may not shadow built-in
+names.resolution.expansion.macros.ambiguity.built-in-attr/4 Rust.Names.isAmbiguousHelper
+  Note: This applies regardless of the name the built-in attribute is a
 names.resolution.primary/1 reader
   Note: This is a placeholder for future expansion about primary name
 names.resolution.type-relative/1 reader
@@ -5800,8 +5852,14 @@ names.namespaces.kinds/27 Rust.Names.defineMacro
   * `macro_rules` declarations
 names.namespaces.kinds/28 Rust.Names.World.ofLanguage?
   * Built-in attributes
+names.namespaces.kinds/30 Rust.Macro.Flavor
+  * Function-like procedural macros
 names.namespaces.kinds/31 Rust.Names.World.isDerive
   * Derive macros
+names.namespaces.kinds/32 Rust.Names.Attribute
+  * Derive macro helpers
+names.namespaces.kinds/33 Rust.Macro.Flavor
+  * Attribute macros
 names.namespaces.kinds/34 head
   * Lifetime Namespace
 names.namespaces.kinds/35 Rust.Written.lifetime?
@@ -6050,6 +6108,8 @@ names.scopes.items.nested-modules/1 Rust.Names.World.followHead
   Item names from outer modules are not in scope within a nested module.
 names.scopes.items.nested-modules/2 Rust.Names.World.followPath
   A path may be used to refer to an item in another module.
+names.scopes.associated-items.scope/1 Rust.Types.associatedOf
+  Associated items are not scoped and can only be referred to by using a
 names.scopes.associated-items.duplicate/1 Rust.Names.World.validated, Rust.Names.World.define
   Similar to items within a module or block, it is an error to introduce an
 names.scopes.pattern-bindings.intro/1 head
@@ -6168,6 +6228,12 @@ names.scopes.macro_rules/1 reader
   The scope of `macro_rules` macros is described in the Macros By Example
 names.scopes.macro_rules/2 reader
   The behavior depends on the use of the `macro_use` and `macro_export`
+names.scopes.derive.scope/1 Rust.Names.helpersOf
+  Derive macro helper attributes are in scope in the item where their
+names.scopes.derive.scope/2 Rust.Names.collectWith
+  The scope extends from just after the `derive` attribute to the end of
+names.scopes.derive.shadow/1 Rust.Names.collectWith
+  Helper attributes shadow other attributes of the same name in scope.
 names.scopes.self.intro/1 reader
   Although `Self` is a keyword with special meaning, it interacts with name
 names.scopes.self.def-scope/1 Rust.Written.envOf
@@ -6712,10 +6778,110 @@ patterns.precedence/5 reader
   | B(..)` will result in an error that `x` is not bound in all patterns.
 patterns.precedence/6 reader
   `&A(x) | B(x)` will result in a type mismatch between `x` in the
+macro.proc.intro/1 Rust.Names.MacroBody
+  Procedural macros allow creating syntax extensions as execution of a
+macro.proc.intro/2 Rust.Macro.Flavor
+  Procedural macros come in one of three flavors:
+macro.proc.intro/3 Rust.Macro.Flavor
+  * Function-like macros - `custom!(...)`
+macro.proc.intro/4 Rust.Macro.Flavor
+  * Derive macros - `#[derive(CustomDerive)]`
+macro.proc.intro/5 Rust.Macro.Flavor
+  * Attribute macros - `#[CustomAttribute]`
+macro.proc.intro/7 reader
+  You can sort of think of procedural macros as functions from an AST to
+macro.proc.def/1 Rust.Names.wrongBuiltin, Rust.Names.Crate
+  Procedural macros must be defined in the root of a crate with the crate
+macro.proc.def/2 Rust.Names.runProcedural
+  The macros may not be used from the crate where they are defined, and can
+macro.proc.def/3 reader
+  Note: When using Cargo, Procedural macro crates are defined with the
+macro.proc.def/4 reader
+  [lib] proc-macro = true
+macro.proc.result/1 Rust.Macro.Ran, Rust.Names.runProcedural
+  As functions, they must either return syntax, panic, or loop endlessly.
+macro.proc.result/2 Rust.Names.expandOne
+  Returned syntax either replaces or adds the syntax depending on the kind
+macro.proc.result/3 Rust.Names.runProcedural
+  Panics are caught by the compiler and are turned into a compiler error.
+macro.proc.result/4 Rust.Macro.Ran
+  Endless loops are not caught by the compiler which hangs the compiler.
+macro.proc.result/5 Rust.Names.World
+  Procedural macros run during compilation, and thus have the same
+macro.proc.error/1 Rust.Names.expandOne
+  Procedural macros have two ways of reporting errors.
+macro.proc.error/2 Rust.Names.runProcedural
+  The first is to panic.
+macro.proc.error/3 Rust.Names.expandOne
+  The second is to emit a `compile_error` macro invocation.
+macro.proc.proc_macro-crate.intro/1 reader
+  Procedural macro crates almost always will link to the compiler-provided
+macro.proc.proc_macro-crate.intro/2 reader
+  The `proc_macro` crate provides types required for writing procedural
+macro.proc.proc_macro-crate.token-stream/1 reader
+  This crate primarily contains a `TokenStream` type.
+macro.proc.proc_macro-crate.token-stream/2 reader
+  Procedural macros operate over token streams instead of AST nodes, which
+macro.proc.proc_macro-crate.token-stream/3 Rust.Values.Value
+  A token stream is roughly equivalent to `Vec<TokenTree>` where a
+macro.proc.proc_macro-crate.span/1 Rust.Macro.TokenTree
+  All tokens have an associated `Span`.
+macro.proc.hygiene/1 Rust.Names.runProcedural
+  Procedural macros are unhygienic.
+macro.proc.hygiene/2 Rust.Names.runProcedural
+  This means they behave as if the output token stream was simply written
+macro.proc.hygiene/3 Rust.Names.runProcedural
+  This means that it's affected by external items and also affects external
+macro.proc.hygiene/4 reader
+  Macro authors need to be careful to ensure their macros work in as many
+macro.proc.hygiene/5 reader
+  This often includes using absolute paths to items in libraries (for
+macro.proc.proc_macro.intro/1 reader
+  The `proc_macro` attribute defines a function-like procedural macro.
+macro.proc.proc_macro.intro/2 reader
+  Example: This macro definition ignores its input and emits a function
+macro.proc.proc_macro.intro/3 reader
+  # #![crate_type = "proc-macro"] extern crate proc_macro; use
+macro.proc.proc_macro.intro/4 reader
+  We can use it in a binary crate to print "42" to standard output.
+macro.proc.proc_macro.intro/5 reader
+  extern crate proc_macro_examples; use proc_macro_examples::make_answer;
 macro.proc.proc_macro.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds
   The `proc_macro` attribute uses the MetaWord syntax.
+macro.proc.proc_macro.allowed-positions/1 Rust.Values.tokenStream?, Rust.Values.ruleOfFlavor
+  The `proc_macro` attribute may only be applied to a `pub` function of
+macro.proc.proc_macro.allowed-positions/2 Rust.Values.ruleOfFlavor
+  It must have the "Rust" ABI.
+macro.proc.proc_macro.allowed-positions/3 Rust.Values.ruleOfFlavor; issue rust-procedural-macros
+  No other function qualifiers are allowed.
+macro.proc.proc_macro.allowed-positions/4 Rust.Names.wrongBuiltin, Rust.Values.ruleOfFlavor
+  It must be located in the root of the crate.
 macro.proc.proc_macro.duplicates/1 Rust.Names.builtins, Rust.Names.wrongAttributes
   The `proc_macro` attribute may only be specified once on a function.
+macro.proc.proc_macro.namespace/1 Rust.Names.collectFunction
+  The `proc_macro` attribute publicly defines the macro in the macro
+macro.proc.proc_macro.behavior/1 Rust.Names.expandOne
+  A function-like macro invocation of a function-like procedural macro will
+macro.proc.proc_macro.invocation/1 Rust.Written.expand
+  Function-like procedural macros may be invoked in any macro invocation
+macro.proc.proc_macro.invocation/2 Rust.Written.expand
+  - Statements
+macro.proc.proc_macro.invocation/6 Rust.Names.Place'.production
+  - Item positions, including items in `extern` blocks
+macro.proc.derive.intro/1 reader
+  Applying the `proc_macro_derive` attribute to a function defines a derive
+macro.proc.derive.intro/2 reader
+  These macros are given the token stream of a struct, enum, or union
+macro.proc.derive.intro/3 reader
+  They can also declare and use derive macro helper attributes.
+macro.proc.derive.intro/4 reader
+  Example: This derive macro ignores its input and appends tokens that
+macro.proc.derive.intro/5 reader
+  # #![crate_type = "proc-macro"] extern crate proc_macro; use
+macro.proc.derive.intro/6 reader
+  To use it, we might write:
+macro.proc.derive.intro/7 reader
+  extern crate proc_macro_examples; use proc_macro_examples::AnswerFn;
 macro.proc.derive.syntax/1 head
   The syntax for the `proc_macro_derive` attribute is:
 macro.proc.derive.syntax/2 Rust.Grammar.Reference.Name.ProcMacroDeriveAttribute, Rust.Names.Form.holds
@@ -6724,12 +6890,140 @@ macro.proc.derive.syntax/3 Rust.Grammar.Reference.Name.DeriveMacroName, Rust.Nam
   DeriveMacroName -> IDENTIFIER
 macro.proc.derive.syntax/4 Rust.Grammar.Reference.Name.DeriveMacroAttributes, Rust.Names.Form.holds
   DeriveMacroAttributes -> `attributes` `(` ( IDENTIFIER (`,` IDENTIFIER)*
+macro.proc.derive.syntax/5 Rust.Names.proceduralOf?
+  The name of the derive macro is given by DeriveMacroName.
+macro.proc.derive.syntax/6 reader
+  The optional `attributes` argument is described in
+macro.proc.derive.allowed-positions/1 Rust.Values.ruleOfFlavor
+  The `proc_macro_derive` attribute may only be applied to a `pub` function
+macro.proc.derive.allowed-positions/2 Rust.Values.ruleOfFlavor
+  The function may be `const` and may use `extern` to explicitly specify
 macro.proc.derive.duplicates/1 Rust.Names.builtins, Rust.Names.wrongAttributes
   The `proc_macro_derive` attribute may be used only once on a function.
+macro.proc.derive.namespace/1 Rust.Names.collectFunction
+  The `proc_macro_derive` attribute publicly defines the derive macro in
+macro.proc.derive.output/1 Rust.Names.Found'.derive
+  The input `TokenStream` is the token stream of the item to which the
+macro.proc.derive.output/2 Rust.Names.readDerived, Rust.Names.expandOne; issue rust-procedural-macros
+  The output `TokenStream` must be a (possibly empty) set of items.
+macro.proc.derive.output/3 Rust.Names.expandOne
+  These items are appended following the input item within the same module
+macro.proc.derive.attributes.intro/1 Rust.Names.helpersOf
+  Derive macros can declare derive macro helper attributes to be used
+macro.proc.derive.attributes.intro/2 Rust.Names.Attribute
+  These attributes are inert.
+macro.proc.derive.attributes.intro/3 Rust.Names.Attribute
+  While their purpose is to be used by the macro that declared them, they
+macro.proc.derive.attributes.decl/1 Rust.Names.helpersOf, Rust.Names.proceduralOf?, Rust.Names.MacroBody
+  A helper attribute for a derive macro is declared by adding its
+macro.proc.derive.attributes.decl/2 reader
+  Example: This declares a helper attribute and then ignores it.
+macro.proc.derive.attributes.decl/3 reader
+  # #![crate_type="proc-macro"] # extern crate proc_macro; # use
+macro.proc.derive.attributes.decl/4 reader
+  To use it, we might write:
+macro.proc.derive.attributes.decl/5 reader
+  #[derive(WithHelperAttr)] struct Struct { #[helper] field: (), }
+macro.proc.derive.attributes.scope/1 Rust.Names.collectWith
+  When a derive macro invocation is applied to an item, the helper
+macro.proc.derive.attributes.scope/2 Rust.Names.goOnWithHelper
+  Note: rustc currently allows derive helpers to be used before the macro
+macro.proc.derive.attributes.scope/3 Rust.Names.expandAll
+  Such derive helpers used out of order may not shadow other attribute
+macro.proc.derive.attributes.scope/4 reader
+  This behavior is deprecated and slated for removal.
+macro.proc.derive.attributes.scope/5 reader
+  #[helper] // Deprecated, hard error in the future.
+macro.proc.derive.attributes.scope/6 reader
+  For more details, see Rust issue #79202.
+macro.proc.attribute.intro/1 reader
+  The `proc_macro_attribute` attribute defines an attribute macro which can
+macro.proc.attribute.intro/2 reader
+  Example: This attribute macro takes the input stream and emits it as-is,
+macro.proc.attribute.intro/3 reader
+  # #![crate_type = "proc-macro"] # extern crate proc_macro; # use
+macro.proc.attribute.intro/4 reader
+  Example: This shows, in the output of the compiler, the stringified
+macro.proc.attribute.intro/5 reader
+  // my-macro/src/lib.rs # extern crate proc_macro; # use
+macro.proc.attribute.intro/6 reader
+  // src/lib.rs extern crate my_macro; use my_macro::show_streams; //
 macro.proc.attribute.syntax/1 Rust.Names.builtins, Rust.Names.Form.holds
   The `proc_macro_attribute` attribute uses the MetaWord syntax.
+macro.proc.attribute.allowed-positions/1 Rust.Values.ruleOfFlavor
+  The `proc_macro_attribute` attribute may only be applied to a `pub`
+macro.proc.attribute.allowed-positions/2 Rust.Values.ruleOfFlavor
+  It must have the "Rust" ABI.
+macro.proc.attribute.allowed-positions/3 Rust.Values.ruleOfFlavor; issue rust-procedural-macros
+  No other function qualifiers are allowed.
+macro.proc.attribute.allowed-positions/4 Rust.Names.wrongBuiltin, Rust.Values.ruleOfFlavor
+  It must be located in the root of the crate.
 macro.proc.attribute.duplicates/1 Rust.Names.builtins, Rust.Names.wrongAttributes
   The `proc_macro_attribute` attribute may only be specified once on a
+macro.proc.attribute.namespace/1 Rust.Names.collectFunction
+  The `proc_macro_attribute` attribute defines the attribute in the macro
+macro.proc.attribute.use-positions/1 Rust.Names.misplacedMacro?, Rust.Names.expandAttribute
+  Attribute macros can only be used on:
+macro.proc.attribute.use-positions/2 Rust.Names.expandAttribute
+  - Items
+macro.proc.attribute.use-positions/3 Rust.Names.expandAttribute
+  - Items in `extern` blocks
+macro.proc.attribute.use-positions/4 Rust.Names.expandAttribute
+  - Inherent and trait implementations
+macro.proc.attribute.use-positions/5 Rust.Names.expandAttribute
+  - Trait definitions
+macro.proc.attribute.inner/1 Rust.Names.misplacedMacro?, Rust.Names.expandAttribute
+  Attribute macros cannot be used as an inner attribute.
+macro.proc.attribute.outline-mod/1 Rust.Names.expandAttribute
+  For any outline modules present in the macro's input, only the tokens of
+macro.proc.attribute.behavior/1 Rust.Names.Attribute.inputOfMacro
+  The first `TokenStream` parameter is the delimited token tree following
+macro.proc.attribute.behavior/2 Rust.Names.Attribute.inputOfMacro
+  If the applied attribute contains only the attribute name or the
+macro.proc.attribute.behavior/3 Rust.Names.expandAttribute
+  The second `TokenStream` is the rest of the item, including other
+macro.proc.attribute.behavior/4 Rust.Names.expandAttribute
+  The item to which the attribute is applied is replaced by the zero or
+macro.proc.token.intro/1 Rust.Macro.TokenTree
+  Declarative `macro_rules` macros and procedural macros use similar, but
+macro.proc.token.macro_rules/1 head
+  Token trees in `macro_rules` (corresponding to `tt` matchers) are defined
+macro.proc.token.tree/1 Rust.Macro.TokenTree
+  Token trees in procedural macros are defined as
+macro.proc.token.tree/2 Rust.Macro.Delimiter
+  - Delimited groups (`(...)`, `{...}`, etc)
+macro.proc.token.tree/3 Rust.Macro.TokenTree
+  - All punctuation characters used in operators supported by the language
+macro.proc.token.tree/4 Rust.Macro.TokenTree
+  - Literals (`"string"`, `1`, etc)
+macro.proc.token.tree/5 Rust.Macro.TokenTree
+  - Negation (e.g. `-1`) is supported as a part of integer and floating
+macro.proc.token.tree/6 Rust.Macro.TokenTree
+  - Identifiers, including keywords (`ident`, `r#ident`, `fn`)
+macro.proc.token.conversion.intro/1 Rust.Macro.treesOf
+  Mismatches between these two definitions are accounted for when token
+macro.proc.token.conversion.to-proc_macro/1 Rust.Macro.treesOf
+  When passed to a proc-macro
+macro.proc.token.conversion.to-proc_macro/2 Rust.Macro.broken
+  - All multi-character operators are broken into single characters.
+macro.proc.token.conversion.to-proc_macro/3 Rust.Macro.treesOfToken
+  - Lifetimes are broken into a `'` character and an identifier.
+macro.proc.token.conversion.to-proc_macro/4 Rust.Macro.treesOfToken
+  - The keyword metavariable `$crate` is passed as a single identifier.
+macro.proc.token.conversion.to-proc_macro/5 Rust.Macro.treesOfFragment
+  - All other metavariable substitutions are represented as their
+macro.proc.token.conversion.to-proc_macro/6 Rust.Macro.Delimiter, Rust.Macro.treesOfFragment; issue rust-procedural-macros
+  - Such token streams may be wrapped into delimited groups (`Group`) with
+macro.proc.token.conversion.to-proc_macro/7 Rust.Macro.treesOfFragment
+  - `tt` and `ident` substitutions are never wrapped into such groups and
+macro.proc.token.conversion.from-proc_macro/2 Rust.Macro.glued
+  - Punctuation characters are glued into multi-character operators when
+macro.proc.token.conversion.from-proc_macro/3 Rust.Macro.wordsOfTrees
+  - Single quotes `'` joined with identifiers are glued into lifetimes.
+macro.proc.token.conversion.from-proc_macro/4 Rust.Macro.wordsOfTrees
+  - Negative literals are converted into two tokens (the `-` and the
+macro.proc.token.doc-comment/1 Rust.Macro.treesOf
+  Note that neither declarative nor procedural macros support doc comment
 runtime.intro/1 head
   This section documents features that define some aspects of the Rust
 runtime.global_allocator.intro/2 reader
@@ -6796,6 +7090,8 @@ shebang.syntax-description/8 Rust.Grammar.Reference.Name.SHEBANG
   Likewise, text following `#!` that resembles an unterminated block
 shebang.position/1 Rust.Lexer.charactersOf
   The shebang may appear immediately at the start of the file or after the
+lang-types.auto-traits.negative/3 Rust.Written.wrongImplementation
+  There is currently no stable way to specify additional negative
 statement.syntax/1 Rust.Grammar.Reference.Name.Statement, Rust.Syntax.read; issue rust-attributes-before-what-was-matched
   Statement -> `;` | Item | LetStatement | ExpressionStatement |
 statement.intro/1 Rust.Written.Block
@@ -7510,6 +7806,8 @@ layout.primitive.platform-specific-alignment/2 Rust.Values.primitiveLayout?
   In most cases, their alignment is equal to their size, but it may be
 layout.primitive.platform-specific-alignment/3 reader
   In particular, `i128` and `u128` are often aligned to 4 or 8 bytes even
+layout.pointer.thin/1 Rust.Values.layout?
+  Pointers to sized types have the same size and alignment as `usize`.
 layout.array/1 Rust.Values.layout?
   An array of `[T; N]` has a size of `size_of::<T>() * N` and the same
 layout.tuple.unit/1 Rust.Values.primitiveLayout?
@@ -7740,6 +8038,8 @@ type.fn-item.name/1 reader
   There is no syntax that directly refers to a function item type, but the
 type.fn-item.name/3 reader
   fn foo<T>() { } let x = &mut foo::<i32>; *x = foo::<u32>; //~ ERROR
+type.fn-item.coercion/1 Rust.Types.join
+  However, there is a coercion from function items to function pointers
 type.fn-item.coercion/2 reader
   # let want_i32 = false; # fn foo<T>() { } // `foo_ptr_1` has function
 type.fn-pointer.syntax/1 Rust.Grammar.Reference.Name.BareFunctionType, Rust.Syntax.read
@@ -7822,6 +8122,8 @@ type.impl-trait.return.constraint-body/13 reader
   Similarly, the concrete types of iterators could become very complex,
 type.impl-trait.return.constraint-body/14 reader
   Returning `impl Iterator` means that a function only exposes the
+type.impl-trait.generic-capture.precise.use/1 Rust.Written.wrongUse?
+  The set of generic parameters captured by a return-position `impl Trait`
 type.impl-trait.generic-capture.precise.use/3 reader
   E.g.:
 type.impl-trait.generic-capture.precise.use/4 reader

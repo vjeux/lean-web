@@ -366,6 +366,7 @@ def typeIn (env : Env) (tree : Node) : L Ty := do
       if (pattern.head?).any (·.hasText "!") then return .restricted type (.mk (env.at tree) .notNull)
       return .restricted type (← go.pattern env (← readAs env grammar .Pattern pattern))
     | .builtin "include" _ _ => wrong "core::include" (env.at tree)
+    | .builtin "compile_error" _ _ => wrong "core::compile_error" (env.at tree)
     | .builtin name _ _ => missing s!"macro.invocation.intro: {name}!" (env.at tree)
   | .node _ [one] => go.type env one
   | .node .ParenthesizedType _ => go.type env (innerOf tree)

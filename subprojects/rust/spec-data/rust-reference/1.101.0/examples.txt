@@ -69,14 +69,19 @@ macro.invocation.pattern/1
     rustc {"error":"error"}
   {"edition":"2024","check":"fn f(x: &str) { match x { stringify!(a) => {} _ => {} } }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: u32) { match x { line!() | column!() => {} _ => {} } }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: bool) { match x { cfg!(unix) => {} _ => {} } }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: u8) { match x { cfg!(unix) => {} _ => {} } }"}
     text {"error":"expr.match.scrutinee-constraint"}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f(x: bool) { match x { assert!(true) => {} _ => {} } }"}
     text {"error":"macro.invocation.pattern"}
+    rustc {"error":"error"}
 
 # The second one had macro.decl.transcription.intro, which doesn't say it.
 macro.invocation.type/1
@@ -3431,7 +3436,7 @@ macro.proc.attribute.behavior/3
     rustc {"error":"E0425"}
   {"edition":"2024","check":"#[m::sizes] #[cfg(unix)] struct S; fn f(x: I3) {}","with":["m"]}
     text {"verdict":"ok"}
-    rustc {"error":"E0425"}
+    rustc {"verdict":"ok"}
 
 macro.proc.attribute.behavior/4
   {"edition":"2024","check":"#[m::drop] struct S; struct S;","with":["m"]}
@@ -3550,13 +3555,13 @@ macro.proc.token.conversion.to-proc_macro/4
 macro.proc.token.conversion.to-proc_macro/5
   {"edition":"2024","check":"macro_rules! n { ($x:ty) => { m::same!(fn f(x: $x) -> bool { x }); }; } n!(bool);","with":["m"]}
     text {"verdict":"ok"}
-    rustc {"error":"E0425"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"macro_rules! n { ($x:item) => { m::same!($x); }; } n!(struct S;); fn f(x: S) {}","with":["m"]}
     text {"verdict":"ok"}
-    rustc {"error":"E0425"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"macro_rules! n { ($x:item) => { m::same!($x); }; } n!(struct R;); fn f(x: S) {}","with":["m"]}
     text {"error":"names.scopes.intro"}
-    rustc {"verdict":"ok"}
+    rustc {"error":"E0425"}
 
 macro.proc.token.conversion.to-proc_macro/7
   {"edition":"2024","check":"macro_rules! n { ($x:tt) => { m::kinds!($x); }; } n!((a b)); fn f(x: Kg) {}","with":["m"]}
@@ -3632,7 +3637,7 @@ names.namespaces.sub-namespaces.intro/3
 attributes.activity.intro/4
   {"edition":"2024","check":"#[m::sizes] #[m::keep] struct S; fn f(x: I5) {}","with":["m"]}
     text {"verdict":"ok"}
-    rustc {"error":"E0425"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[m::keep] #[m::sizes] struct S; fn f(x: I3) {}","with":["m"]}
     text {"verdict":"ok"}
     rustc {"verdict":"ok"}
@@ -3803,18 +3808,25 @@ items.associated.const.eval/1
 macro.proc.token.conversion.to-proc_macro/6
   {"edition":"2024","check":"macro_rules! n { ($x:expr) => { const C: usize = m::same!($x * 3); }; } n!(1 + 2); const D: () = [()][C - 9];","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"macro_rules! n { ($x:expr) => { const C: usize = m::same!($x * 3); }; } n!(1 + 2); const D: () = [()][C - 7];","with":["m"]}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"macro_rules! n { ($x:expr) => { m::kinds!($x); }; } n!(1 + 2); fn f(x: Ko) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 # Modules in files that stand in a block. The text has no path for one, and `rustc` was seen to refuse it (`docs/open-points.md`).
 items.mod.outlined.intro/2
   {"edition":"2024","check":"mod a; fn f(x: a::S) {}","files":{"a.rs":"pub struct S;"}}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() { mod a; }","files":{"a.rs":"struct S;"}}
     text {"error":"items.mod.outlined.intro"}
+    rustc {"error":"error"}
   {"edition":"2024","check":"fn f() { #[path = \"a.rs\"] mod a; }","files":{"a.rs":"struct S;"}}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() { mod b { mod a; } }","files":{"b/a.rs":"struct S;"}}
     text {"error":"items.mod.outlined.intro"}
+    rustc {"error":"error"}

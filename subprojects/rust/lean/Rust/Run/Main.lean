@@ -13,6 +13,7 @@ import Rust.Values.Procedural
   program beside it.
 * Without arguments it answers the suites of `subprojects/rust/crates/rust-tests`, a line of JSON for a line of JSON: `{"library": "<directory>", "edition": "2024", "check": "<program>"}` gives
   `{"verdict": "ok"}` or the rule that the program breaks first, and without a program it says what the library is made of. `"files": {"a.rs": "…"}` has what lies beside the program.
+  `"with": {"m": "…"}` are crates of procedural macros that the program is given, and `"crate type": "proc-macro"` makes one of it.
 -/
 
 open Rust Rust.Lexer Rust.Grammar Rust.Grammar.Reference Rust.Syntax Rust.Names

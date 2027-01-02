@@ -1721,6 +1721,7 @@ Where the Reference, the FLS and the RFCs all say nothing, the pinned `rustc` wa
 | Where | What no text says | The program | What `rustc` 1.101.0 does, and so this library |
 |---|---|---|---|
 | macro.decl.transcription.intro | When the reading of a fragment has failed, so that no later rule is tried, and when it has only ended | `macro_rules! m { ($x:expr) => {}; (a +) => {} } m!(a +);` | Refuses it, for `a +` breaks off; `m!(a ? b)` ends in front of `b`, and the next rule is tried ([rust-fragments-that-break-off](spec-issues/rust-fragments-that-break-off.md)) |
+| items.mod.outlined.intro | Where the file of a module is that stands in a block | `fn f() { mod a; }`, beside `a.rs` | Refuses it: "cannot declare a file module inside a block unless it has a path attribute" |
 | macro.decl.syntax | What a documentation comment means in a matcher, and which kind of string it is for a macro | `macro_rules! m { (a /** a */ b) => {}; } m!(a b);` | Takes it: there is nothing. In an invocation it’s a raw string ([rust-comments-in-macros](spec-issues/rust-comments-in-macros.md)) |
 | macro.decl.meta.intro | Whether a matcher can bind one name twice | `macro_rules! m { ($a:ident $a:ident) => {}; }` | Refuses it: “duplicate matcher binding” |
 | macro.decl.meta.specifier | Whether an invocation with its semicolon is “a Statement without the trailing semicolon” | `macro_rules! m { ($i:stmt) => {}; } m!(a!(););` | Refuses it: the semicolon is no part of the fragment, though that of an item is |

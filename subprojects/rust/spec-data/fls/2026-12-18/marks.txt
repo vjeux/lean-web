@@ -158,10 +158,24 @@ attributes.fls_skexvtpbjknn/1 head
   When applied to a crate import, attribute `macro_use` imports from the
 attributes.fls_qxjy0f758x5s.examples/1 reader
   #[macro_use(first_macro, second_macro)] extern crate macros; #[macro_use]
+attributes.fls_u48dtmh97g/1 Rust.Names.wrongBuiltin
+  Attribute `proc_macro` shall apply to public functions in the crate root
+attributes.fls_t4ez0zg1m569/1 Rust.Names.proceduralOf?
+  Attribute `proc_macro` turns the related function into a function-like
 attributes.fls_qkmkev85o5jf.examples/1 reader
   #[proc_macro] pub fn make_answer_to_life(_items: TokenStream) ->
+attributes.fls_huznzmkuhdky/1 Rust.Names.wrongBuiltin
+  Attribute `proc_macro_attribute` shall apply to public functions in the
+attributes.fls_gc3ly8fsodf1/1 Rust.Names.proceduralOf?
+  Attribute `proc_macro_attribute` turns the related function into an
 attributes.fls_ejhlylrcajo.examples/1 reader
   #[proc_macro_attribute] pub fn output_and_return_item (attr: TokenStream,
+attributes.fls_l82yswg0k3px/1 Rust.Names.wrongBuiltin
+  Attribute `proc_macro_derive` shall apply to public functions in the
+attributes.fls_ir9i4i2x5gyx/1 Rust.Names.proceduralOf?
+  Attribute `proc_macro_derive` turns the related function into a derive
+attributes.fls_NydVxyb43TH6/1 Rust.Names.proceduralOf?
+  The `HelperAttributeList` declares the derive helper attributes of the
 attributes.fls_q6qecp6e413.examples/1 reader
   #[proc_macro_derive(Answer, attributes(marker))] pub fn
 attributes.fls_1zbaajz5prpn.examples/1 reader
@@ -2492,6 +2506,10 @@ entities-and-resolution.fls_utfpnwlo0v99/1 head
   Path expression resolution implementation candidate lookup for a path
 entities-and-resolution.fls_o1g0forw6xw/1 head
   Path expression resolution inherent implementation candidate lookup for a
+entities-and-resolution.fls_bcqe13q696zg/1 Rust.Types.associatedOf
+  #) For each inherent implementation in the set of inherent
+entities-and-resolution.fls_3sceutaqpqha/1 Rust.Types.associatedOf
+  #) Try to locate a visible constant or a visible function in the inherent
 entities-and-resolution.fls_qeym3vbi36iv/1 head
   Path expression resolution trait implementation candidate lookup for a
 exceptions-and-errors.fls_vsk4vhnuiyyz/2 head
@@ -5450,10 +5468,14 @@ implementations.fls_ivxpoxggy7s6/1 reader
   An implementation is an item that supplements an implementing type by
 implementations.fls_yopmjbnw8tbl/1 reader
   An implementing type is the type that the associated items of an
+implementations.fls_eIHc8Y9fBtr0/1 Rust.Types.typeOf
+  Within an implementation, the type `Self` acts as a type alias for the
 implementations.fls_Mcpdzzcw43M7/1 reader
   An implementation body is a construct that encapsulates the associated
 implementations.fls_v0n0bna40dqr/1 reader
   An inherent implementation is an implementation that adds direct
+implementations.fls_797etpdk5dyb/1 Rust.Values.typesIn
+  Inherent implementations of the same implementing type shall be defined
 implementations.fls_ry3an0mwb63g/1 reader
   A trait implementation is an implementation that adds functionality
 implementations.fls_8pwr7ibvhmhu/1 reader
@@ -6136,8 +6158,16 @@ licenses.fls_q6rhvbuhxa21/2 out it is a condition of the license, and the docume
   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
 macros.fls_j1jc83erljo0/1 reader
   A macro is a custom definition that extends Rust by defining callable
+macros.fls_j1jc83erljo0/2 reader
+  The effects of a macro are realized through macro invocations or
 macros.fls_j1jc83erljo0/3 head
   Macros come in two distinct forms:
+macros.fls_23eapx3ckymf/1 reader
+  * Declarative macros define rules for recognizing syntactic patterns and
+macros.fls_a5uemz2hnbi8/1 reader
+  * Procedural macros define augmented functions that operate on and return
+macros.fls_rnty1c8l5495/1 reader
+  Tokens are a subset of lexical elements consumed by macros.
 macros.fls_w44hav7mw3ao/1 reader
   A declarative macro is a macro that associates a name with a set of
 macros.fls_dw1nq4r9ghhd/1 reader
@@ -6148,56 +6178,182 @@ macros.fls_cdaf8viwmdfe/1 reader
   A macro match is the most basic form of a satisfied macro matcher.
 macros.fls_ljavs0w61z3j/1 reader
   A macro transcriber is a construct that describes the replacement syntax
+macros.fls_3jspk8obv7sd/1 Rust.Names.invocationOf
+  A declarative macro is invoked using a macro invocation.
 macros.fls_xa7lp0zg1ol2.examples/1 reader
   macro_rules! answer_to_life { () => { 42 }; }
+macros.fls_g93r3teei8wo/1 Rust.Macro.Matcher
+  Declarative macros employ metavariables to match a token of a particular
 macros.fls_4zdait30exvn/1 reader
   A metavariable is a macro match that describes a variable.
+macros.fls_2HguXbL7DjKH/1 Rust.Macro.Rule
+  A metavariable is visible in the macro transcriber of the macro rule of
 macros.fls_8zypylq60zba/1 reader
   A fragment specifier is a construct that indicates the type of a
 macros.fls_8o9mcV2KrKac/1 head
   Fragment specifier kinds impose the following fragment specifier
+macros.fls_PxR9vNHsaFnI/1 Rust.Macro.mayFollow
+  * `expr` and `expr_2021` shall only be followed by `=>`, `,`, or `;`.
+macros.fls_ePyoTeJJ11N0/1 Rust.Macro.mayFollow; issue rust-slips
+  * `pat` shall only be followed by `=>`, `,`, `=`, `|`, `if`, or `in`.
+macros.fls_0j7VOV4ewfeY/1 Rust.Macro.mayFollow
+  * `path` shall only be followed by `=>`, `,`, `=`, `|`, `;`, `:`, `>`,
+macros.fls_80cOMpIMU2gx/1 Rust.Macro.mayFollow
+  * `pat_param` shall only be followed by `=>`, `,`, `=`, `|`, `if`, or
+macros.fls_DFMRwsWI8e5z/1 Rust.Macro.mayFollow
+  * `stmt` shall only be followed by `=>`, `,`, or `;`.
+macros.fls_BoIGgrFdyhwH/1 Rust.Macro.mayFollow
+  * `ty` shall only be followed by `=>`, `,`, `=`, `|`, `;`, `:`, `>`,
+macros.fls_NBbygZwUxjFp/1 Rust.Macro.mayFollow; issue rust-slips
+  * `vis` shall only be followed by `,`, an identifier except for `priv`,
+macros.fls_lZ8F1zUJju33/1 Rust.Macro.mayFollow
+  * Any other kind may be followed by any token.
 macros.fls_ephlmLsGTMgw/1 reader
   A metavariable indication is a construct that indicates a metavariable.
 macros.fls_8nzypdu9j3ge.examples/1 reader
   macro_rules! square { ($e:expr) => { $e * $e }; }
+macros.fls_8byjmlgum2f3/1 Rust.Macro.settle
+  A macro repetition in matching allows for a syntactic pattern to be
+macros.fls_ltdp3zs60dzr/1 Rust.Macro.transcribe
+  A macro repetition in transcription allows for a syntactic pattern to be
 macros.fls_V1WRuzZUWUGj/1 reader
   A macro repetition is either a macro repetition in matching or a macro
 macros.fls_u86j0zm2jshf/1 reader
   A repetition operator is a construct that indicates the number of times a
 macros.fls_h5f8x4jdnvbu/1 head
   The effects of a repetition operator are as follows:
+macros.fls_hf4gj5pfl437/1 Rust.Macro.Often
+  * `*` - Zero or more repetitions.
+macros.fls_tm0w0680wf4x/1 Rust.Macro.Often
+  * `+` - One or more repetitions.
+macros.fls_10lsg5212ffb/1 Rust.Macro.Often
+  * `?` - Zero or one repetition.
 macros.fls_UnfvR9NB1Nze/1 head
   A macro repetition has the following additional restrictions:
+macros.fls_Sm4qVsHKYLY2/1 Rust.Macro.wrongIn
+  * If the macro repetition has a separator, the separator shall be allowed
+macros.fls_Rdvs8Dz6OUU7/1 Rust.Macro.wrongIn
+  * If the repetition operator is `*` or `+`, then the possible beginnings
+macros.fls_UIlj6Csow81w/1 Rust.Macro.wrongInAll
+  * If the repetition operator is `?` or `*`, then the succeeding
+macros.fls_yp2XxDv4DzEi/1 Rust.Macro.wrongInAll
+  * The possible beginnings of the `MacroRepetitionMatchContent` must be
+macros.fls_n5TkJKWiDhCD/1 Rust.Macro.wrongInAll
+  * The succeeding `MacroMatch` must be allowed by the possible endings of
 macros.fls_k01lsksqtq1r.examples/1 reader
   macro_rules! generate_pairs { ( $( $first:ident )* ; $( &second:ident )*
 macros.fls_ejbddhggstd2/1 reader
   A procedural macro is a macro that encapsulates syntactic transformations
+macros.fls_ejbddhggstd2/2 Rust.Macro.Flavor
+  Procedural macros consume one or more streams of tokens and produce a
+macros.fls_pcce9gmjpxba/1 Rust.Names.wrongBuiltin
+  Procedural macros shall be defined in a crate subject to attribute
 macros.fls_vtzuplb1p3s/1 reader
   A macro implementation function is the function that encapsulates the
+macros.fls_mewfehvgm16r/1 Rust.Names.collectFunction
+  A macro implementation function enters the name of the procedural macro
 macros.fls_utd3zqczix/1 reader
   A function-like macro is a procedural macro that consumes a stream of
 macros.fls_ojr30lf6jfx0/1 head
   The macro implementation function of a function-like macro shall be
+macros.fls_ljkjmegynhiy/1 Rust.Names.proceduralOf?
+  * It shall be subject to attribute `proc_macro`,
+macros.fls_8a8qhzjw5hax/1 Rust.Values.wrongProcedural
+  * It shall be subject to visibility modifier `pub`,
+macros.fls_ofzql79i9if/1 Rust.Values.wrongProcedural; issue rust-procedural-macros
+  * It shall lack function qualifiers,
+macros.fls_j1wsyzip2qb3/1 Rust.Values.wrongProcedural; issue rust-procedural-macros
+  * It shall lack generic parameters,
+macros.fls_etyo9bmzxby6/1 Rust.Values.wrongProcedural
+  * It shall have a single function parameter whose type specification
+macros.fls_mkl9b38m0sf1/1 Rust.Values.wrongProcedural
+  * It shall have a return type whose type specification indicates type
+macros.fls_lfmb22bfnrye/1 Rust.Names.invocationOf
+  A function-like macro is invoked using a macro invocation.
+macros.fls_fbgal48cgj44/1 Rust.Names.expandOne
+  The sole parameter of the macro implementation function captures the
 macros.fls_2d6bqnpy6tvs.examples/1 reader
   #[proc_macro] pub fn make_answer_to_life(_items: TokenStream) ->
 macros.fls_e5x92q2rq8a0/1 reader
   A derive macro is a procedural macro that consumes a stream of tokens and
+macros.fls_e5x92q2rq8a0/2 reader
+  Derive macros are used to construct new syntax for abstract data types.
 macros.fls_ldw75sy5uj7p/1 head
   The macro implementation function of a derive macro shall be subject to
+macros.fls_7gcnui9beky/1 Rust.Names.proceduralOf?
+  * It shall be subject to attribute `proc_macro_derive`,
+macros.fls_ef30ropg7dhx/1 Rust.Values.wrongProcedural
+  * It shall be subject to visibility modifier `pub`,
+macros.fls_mo00vqm9xfqc/1 Rust.Values.wrongProcedural
+  * It shall lack function qualifiers,
+macros.fls_gr9wugeqyb3b/1 Rust.Values.wrongProcedural; issue rust-procedural-macros
+  * It shall lack generic parameters,
+macros.fls_npnze2cg8ae/1 Rust.Values.wrongProcedural
+  * It shall have a single function parameter whose type specification
+macros.fls_w2h4lk6bmht/1 Rust.Values.wrongProcedural
+  * It shall have a return type whose type specification indicates type
+macros.fls_x96a0xzcyrko/1 Rust.Names.Found'.derive
+  A derive macro is invoked using attribute `derive`.
+macros.fls_caa16usjxryg/1 Rust.Names.Found'.derive
+  The sole parameter of the macro implementation function captures the
+macros.fls_TFDKS0Nl3Rwh/1 Rust.Names.Found'.derive
+  The token stream captured by the function parameter of the macro
+macros.fls_H5ipqqlH3pJh/1 Rust.Names.helpersOf
+  A derive macro adds all its declared derive helper attributes into the
 macros.fls_mobky5ck1mi/1 reader
   A derive helper attribute is an inert attribute that acts as a hint to
 macros.fls_o8s3r7m90q59.examples/1 reader
   #[proc_macro_derive(Answer)] pub fn derive_answer_to_life(_items:
 macros.fls_l3epi1dqpi8o/1 reader
   An attribute macro is a procedural macro that consumes two streams of
+macros.fls_l3epi1dqpi8o/2 reader
+  Attribute macros are used to replace items with other items.
 macros.fls_3sublbi9bz7k/1 head
   The macro implementation function of an attribute macro shall be subject
+macros.fls_eb8jxl70wmeh/1 Rust.Names.proceduralOf?
+  * It shall be subject to attribute `proc_macro_attribute`,
+macros.fls_7ugtmobgb2t9/1 Rust.Values.wrongProcedural
+  * It shall be subject to visibility modifier `pub`,
+macros.fls_y700oif45wum/1 Rust.Values.wrongProcedural; issue rust-procedural-macros
+  * It shall lack function qualifiers,
+macros.fls_hhsf1a9p6o55/1 Rust.Values.wrongProcedural; issue rust-procedural-macros
+  * It shall lack generic parameters,
+macros.fls_4g932k8ueyqp/1 Rust.Values.wrongProcedural
+  * It shall have two function parameters whose type specifications
+macros.fls_f5qy1pnlbpng/1 Rust.Values.wrongProcedural
+  * It shall have a return type whose type specification indicates type
+macros.fls_rzn48xylk4yj/1 Rust.Names.expandAttribute
+  An attribute macro is invoked using an attribute of the form
+macros.fls_78400zh02sdq/1 reader
+  * `#[SimplePath]`, or
+macros.fls_eyesmvuwpjn1/1 reader
+  * `#[SimplePath DelimitedTokenTree]`
+macros.fls_fku5beu3mr4c/1 Rust.Names.Attribute.inputOfMacro
+  The first function parameter of the macro implementation function
+macros.fls_fku5beu3mr4c/2 Rust.Names.Attribute.inputOfMacro
+  If no `DelimitedTokenTree` is provided, then the token stream is
+macros.fls_knjsslplv5ri/1 Rust.Names.expandAttribute
+  The second function parameter of the macro implementation function
+macros.fls_yJma4E9orknX/1 Rust.Names.expandAttribute
+  The token stream captured by the second function parameter of the macro
 macros.fls_4vjbkm4ceymk.examples/1 reader
   #[proc_macro_attribute] pub fn output_and_return_item (attr: TokenStream,
 macros.fls_snpxxcqhtjfv/1 reader
   A macro invocation is a call of a declarative macro or function-like
 macros.fls_6v06zvi1ctub/1 reader
   A terminated macro invocation is a macro invocation that may be used as a
+macros.fls_338rmbazl67o/1 reader
+  See fls_xa7lp0zg1ol2 for the declaration of `answer_to_life`.
+macros.fls_lrr7gg8tian/1 reader
+  See fls_8nzypdu9j3ge for the declaration of `square`.
+macros.fls_8qxwwf4trnl/1 reader
+  See fls_k01lsksqtq1r for the declaration of `generate_pairs`.
+macros.fls_8z1sgtvchhhw/1 reader
+  See fls_2d6bqnpy6tvs for the declaration of `make_answer_to_life`.
+macros.fls_d9w3dn2yn7mo/1 reader
+  See fls_o8s3r7m90q59 for the declaration of `Answer`.
+macros.fls_1tftbd91yfpd/1 reader
+  See fls_4vjbkm4ceymk for the declaration of `output_and_return_item`.
 macros.fls_vnvt40pa48n8.examples/1 reader
   answer_to_life!();
 macros.fls_vnvt40pa48n8.examples/2 reader
@@ -6216,36 +6372,180 @@ macros.fls_nz5stwcc41gk/1 head
   Macro expansion of declarative macros proceeds as follows:
 macros.fls_40xq8Ri1OMZZ/1 Rust.Syntax.undocumented; issue rust-comments-in-macros
   #) The `TokenTree` of the macro invocation has all outer block docs and
+macros.fls_76prdp6k1fga/1 Rust.Macro.Definition.expand
+  #) The `TokenTree` of the macro invocation is matched against the macro
+macros.fls_76prdp6k1fga/2 Rust.Macro.Definition.expand
+  It is a static error if no macro matcher is satisfied.
+macros.fls_76u274l4kew8/1 Rust.Macro.Definition.expand
+  #) The macro transcriber of the satisfied macro rule produces its result,
+macros.fls_76u274l4kew8/2 Rust.Macro.Definition.expand
+  It is a static error if the macro transcriber fails to produce its
+macros.fls_lakpily1zwfl/1 Rust.Names.expandOne
+  #) The macro invocation is replaced with the result of the macro
+macros.fls_lakpily1zwfl/2 Rust.Written.readAs
+  It is a static error if the result cannot be parsed according to the
 macros.fls_lakpily1zwfl/3 head
   The expected expansion syntax is as follows:
+macros.fls_y20pmwo3v3uu/1 Rust.Names.readAt
+  #) If the macro invocation appears as part of an associated item, an item
+macros.fls_nsh2vwx8oiw/1 Rust.Written.readAs
+  #) If the macro invocation appears as part of an
+macros.fls_tu6kmwm4v9nj/1 Rust.Written.readAs
+  #) If the macro invocation appears as part of a pattern-without-range,
+macros.fls_3zn4dz19nyvq/1 Rust.Written.readAs
+  #) If the macro invocation appears as part of a statement, the output is
+macros.fls_t89sw6az99z7/1 Rust.Written.readAs
+  #) If the macro invocation appears as part of a type specification
 macros.fls_417hvhvj2554/1 head
   Macro expansion of function-like macros proceeds as follows:
+macros.fls_nNrs4EC3ff5T/1 Rust.Macro.treesOf
+  #) The `TokenTree` of the macro invocation has all outer block docs and
+macros.fls_srtqkdceaz5t/1 Rust.Names.runProcedural
+  #) The `TokenTree` of the macro invocation is transformed into a
+macros.fls_mi92etjtpamu/1 Rust.Names.runProcedural
+  #) The macro implementation function is called with the
+macros.fls_mi92etjtpamu/2 Rust.Names.runProcedural
+  It is a static error if the macro implementation function call fails.
+macros.fls_n8beqlt54rhy/1 Rust.Names.expandOne
+  #) The macro invocation is replaced with the returned
+macros.fls_n8beqlt54rhy/2 Rust.Written.readAs
+  It is a static error if the result can not be parsed according to the
 macros.fls_n8beqlt54rhy/3 head
   The expected expansion syntax is as follows:
+macros.fls_vd3dzvr6re19/1 Rust.Names.readAt
+  #) If the macro invocation appears as part of an associated item, an item
+macros.fls_l8j2jiuuao4f/1 Rust.Written.readAs
+  #) If the macro invocation appears as part of an
+macros.fls_stseor6tln22/1 Rust.Written.readAs
+  #) If the macro invocation appears as part of a statement, the output is
+macros.fls_u11o90szy68s/1 Rust.Written.readAs
+  #) If the macro invocation appears as part of a type specification
 macros.fls_qi5kyvj1e8th/1 head
   Macro expansion of derive macros proceeds as follows:
+macros.fls_vqIZaEl4EKu5/1 Rust.Macro.treesOf
+  #) The item subject to the derive macro has all outer block docs and
+macros.fls_grtiwf7q8jah/1 Rust.Names.Found'.derive
+  #) The item subject to the derive macro is transformed into a
+macros.fls_tbe2qq7whq10/1 Rust.Names.runProcedural
+  #) The macro implementation function is called with the
+macros.fls_tbe2qq7whq10/2 Rust.Names.runProcedural
+  It is a static error if the macro implementation function call fails.
+macros.fls_my93neopj9x0/1 Rust.Names.expandOne
+  #) The returned `proc_macro::TokenStream` of the macro implementation
+macros.fls_my93neopj9x0/2 Rust.Names.readDerived; issue rust-procedural-macros
+  It is a static error if the output `proc_macro::TokenStream` does not
 macros.fls_zat7kwi5vc5c/1 head
   Macro expansion of attribute macros proceeds as follows:
+macros.fls_tjn92evtlflq/1 Rust.Names.Attribute.inputOfMacro
+  #) The `DelimitedTokenTree` of the invoking attribute macro is
+macros.fls_tjn92evtlflq/3 Rust.Names.Attribute.inputOfMacro
+  This `proc_macro::TokenStream` constitutes the first function parameter
+macros.fls_AJmPrhHfZo6J/1 Rust.Macro.treesOf
+  #) The item subject to the attribute macro has all outer block docs and
+macros.fls_mpgh22bi8caz/1 Rust.Names.expandAttribute
+  #) The item subject to the attribute macro is transformed into a
+macros.fls_mpgh22bi8caz/2 Rust.Names.expandAttribute
+  This `proc_macro::TokenStream` constitutes the second function parameter
+macros.fls_ul7nhfyvyzh/1 Rust.Names.runProcedural
+  #) The macro implementation function is called with the two
+macros.fls_ul7nhfyvyzh/2 Rust.Names.runProcedural
+  It is a static error if the macro implementation function call fails.
+macros.fls_z6xfhf71w10a/1 Rust.Names.expandAttribute
+  #) The item subject to the attribute macro is replaced with the returned
+macros.fls_z6xfhf71w10a/2 Rust.Names.readAt
+  It is a static error if the output `proc_macro::TokenStream` does not
 macros.fls_ZmQZ8HQWv77L/1 reader
   Macro matching is the process of performing rule matching and token
 macros.fls_77ucvwu6idms/1 reader
   Rule matching is the process of consuming a `TokenTree` in an attempt to
 macros.fls_6h1jqhxzku5v/1 head
   Rule matching proceeds as follows:
+macros.fls_r6i1ykrhb49j/1 Rust.Macro.Definition.expand
+  #) The macro matchers of all macro rules that belong to a resolved macro
+macros.fls_r6i1ykrhb49j/2 Rust.Macro.Definition.expand
+  In the event of a static error, no further attempts at selecting a
+macros.fls_3qzes4lr8yuv/1 Rust.Macro.step
+  #) The macro match of a candidate macro matcher is tried against the
+macros.fls_3qzes4lr8yuv/2 Rust.Macro.step
+  Matching does not employ lookahead.
+macros.fls_3qzes4lr8yuv/3 Rust.Macro.Fragment.take, Rust.Macro.step
+  It is a static error if matching a candidate macro matcher is ambiguous.
+macros.fls_3qzes4lr8yuv/4 Rust.Macro.step
+  Matching does not employ backtracking.
 macros.fls_3qzes4lr8yuv/5 Rust.Macro.Fragment.take; issue rust-fragments-that-break-off
   It is a static error if matching a candidate macro matcher fails while
+macros.fls_r878ysvsy4jb/1 Rust.Macro.Definition.expand
+  #) It is a static error if no macro matcher is selected.
 macros.fls_k6a24sbon5v9/1 reader
   Token matching is the process of consuming a `TokenTree` in an attempt to
 macros.fls_6uuxv91xgmfz/1 head
   Token matching proceeds as follows:
+macros.fls_g1rml9tavh8v/1 Rust.Macro.matchWords
+  The outer `Delimiters` of a macro matcher match any outer `Delimiters` in
 macros.fls_h7x3tc208zpk/1 head
   A metavariable in a macro matcher is matched against a sequence of tokens
+macros.fls_p9eqa17d3dx/1 Rust.Macro.Fragment.production
+  * Fragment specifier block requires a block expression.
+macros.fls_k00bck2k8tde/1 Rust.Macro.Fragment.canBegin; issue rust-slips
+  * Fragment specifier expr and expr_2021 requires an expression that is
+macros.fls_pf0qrz5nadl2/1 Rust.Macro.Fragment.canBegin
+  * Fragment specifier ident requires a pure identifier.
+macros.fls_9fioah171ojx/1 Rust.Macro.Fragment.production
+  * Fragment specifier item requires an item.
+macros.fls_j2o0f52zyvyb/1 Rust.Macro.Fragment.canBegin
+  * Fragment specifier lifetime requires character sequence 0x27 0x5F
+macros.fls_w5dzv3z4zd5a/1 Rust.Macro.Fragment.production
+  * Fragment specifier literal requires optional character 0x2D
+macros.fls_wtol98rrqka5/1 Rust.Macro.Fragment.production
+  * Fragment specifier meta requires an attribute content.
+macros.fls_iorqt9q4ie9j/1 Rust.Macro.Fragment.production
+  * Fragment specifier pat requires a pattern.
+macros.fls_2zjed913qpvi/1 Rust.Macro.Fragment.production
+  * Fragment specifier pat_param requires a pattern-without-alternation.
+macros.fls_3zdts0fsa36u/1 Rust.Macro.Fragment.production
+  * Fragment specifier path requires a type path.
+macros.fls_mb3yr1j7npv5/1 Rust.Macro.Fragment.take
+  * Fragment specifier stmt requires a statement without trailing character
+macros.fls_xbuixjt9pum6/1 Rust.Macro.Fragment.take
+  * Fragment specifier tt requires a `TokenTree`.
+macros.fls_6annifhk6cd8/1 Rust.Macro.Fragment.production
+  * Fragment specifier ty requires a type specification.
+macros.fls_2zu22efr6ncy/1 Rust.Macro.Fragment.production
+  * Fragment specifier vis requires a possibly empty visibility modifier.
+macros.fls_dqroklsaayzb/1 Rust.Macro.step
+  Once a metavariable is matched, the matching sequence of tokens is bound
+macros.fls_ghqjk6xj85ng/1 Rust.Macro.settle
+  Repetition in a macro matcher is matched based on how many times the
+macros.fls_lzwl4en5wcw0/1 Rust.Macro.wrongIn
+  * If the repeated pattern includes a separator, then the separator must
+macros.fls_cz44evkjzv29/1 Rust.Macro.wrongIn
+  * If the repeated pattern can appear multiple times, then the repeated
+macros.fls_o2exsai4m0gy/1 Rust.Macro.wrongInAll
+  * If the repeated pattern can appear zero times, then the preceding
+macros.fls_1ch299zp8h7/1 Rust.Macro.wrongInAll
+  * The repeated pattern must be able to follow the preceding pattern.
+macros.fls_55ptfjlvoo8o/1 Rust.Macro.wrongInAll
+  * The succeeding pattern must be able to follow the repeated pattern.
+macros.fls_finzfb5ljkf8/1 reader
+  A repetition index is a monotonically increasing number that is
 macros.fls_s1ccs6jocsgr/1 head
   Once a metavariable is matched, the matching sequence of tokens is
+macros.fls_wpi2i6hoj3li/1 Rust.Macro.gathered
+  #) The matching sequence of tokens is stored in an ordered collection at
+macros.fls_uuey421a8n96/1 Rust.Macro.gathered
+  #) The current repetition index is incremented by one.
+macros.fls_b5u47tuu136r/1 Rust.Macro.gathered
+  Each matched metavariable in a macro repetition in matching is bound
+macros.fls_rb1tu4e7dpma/1 Rust.Macro.step
+  Any other token in a macro matcher is matched literally against the
+macros.fls_c76sdvos5xeo/1 Rust.Macro.step
+  It is a static error if the `TokenTree` of the macro invocation contains
 macros.fls_y21i8062mft0/1 reader
   Macro transcription is the process of producing the expansion of a
 macros.fls_n2dx4ug5nd5w/1 head
   Macro transcription proceeds as follows:
+macros.fls_iw7322ycvhkc/1 Rust.Macro.transcribe
+  Every metavariable indication found in the `DelimitedTokenTree` of the
 macros.fls_jgitbqmyixem/1 Rust.Macro.transcribersOf
   Unresolved metavariable indications are kept as tokens in the output
 macros.fls_g3dtpw4rtgdr/1 head
@@ -6838,6 +7138,8 @@ types-and-traits.fls_qlovdtcj1v1b/1 Rust.Types.expectedOf
   * The expected type of the expression of a static initializer is the type
 types-and-traits.fls_Z5gKFjZW5rRA/1 head
   * The expected type of the expression of a discriminant initializer is
+types-and-traits.fls_RJIeW597XRvS/1 Rust.Types.expectedOf
+  * The expected type of a function body is the return type of the
 types-and-traits.fls_uvvn4usfsbhr/1 reader
   A type variable is a placeholder used during type inference to stand in
 types-and-traits.fls_gDalJm1XS0mi/1 Rust.Types.VarKind

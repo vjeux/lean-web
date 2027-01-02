@@ -29,3 +29,125 @@ fail (docs/spec-issues/rust-dollars-in-macros.md): "ok" in place of "macro.decl.
 
 fail (spec 073 FR11): "ok" in place of ["expr.move.deinitialization","expr.move.movable-place"]
   rust-reference/items.const.behavior/2/2
+
+fail (docs/spec-issues/rust-procedural-macros.md): "ok" in place of ["macros.fls_ofzql79i9if","macro.proc.proc_macro.allowed-positions"]
+  fls/macros.fls_ofzql79i9if/1/1
+
+fail (spec 073 FR8): "unsupported macro.proc.intro" in place of "names.scopes.intro"
+  fls/macros.fls_AJmPrhHfZo6J/1/2
+  fls/macros.fls_TFDKS0Nl3Rwh/1/2
+  fls/macros.fls_fku5beu3mr4c/2/2
+  fls/macros.fls_grtiwf7q8jah/1/2
+  fls/macros.fls_knjsslplv5ri/1/2
+  fls/macros.fls_mpgh22bi8caz/1/2
+  fls/macros.fls_my93neopj9x0/1/2
+  fls/macros.fls_nNrs4EC3ff5T/1/2
+  fls/macros.fls_srtqkdceaz5t/1/2
+  fls/macros.fls_vqIZaEl4EKu5/1/2
+  fls/macros.fls_yJma4E9orknX/1/2
+  fls/macros.fls_z6xfhf71w10a/1/2
+  rust-reference/attributes.activity.intro/2/2
+  rust-reference/attributes.activity.intro/4/3
+  rust-reference/macro.proc.attribute.behavior/1/3
+  rust-reference/macro.proc.attribute.behavior/2/4
+  rust-reference/macro.proc.attribute.behavior/3/4
+  rust-reference/macro.proc.attribute.outline-mod/1/2
+  rust-reference/macro.proc.derive.attributes.intro/2/2
+  rust-reference/macro.proc.derive.attributes.intro/3/2
+  rust-reference/macro.proc.derive.intro/2/4
+  rust-reference/macro.proc.derive.output/1/2
+  rust-reference/macro.proc.derive.output/3/3
+  rust-reference/macro.proc.derive.output/3/4
+  rust-reference/macro.proc.proc_macro.behavior/1/4
+  rust-reference/macro.proc.result/2/2
+  rust-reference/macro.proc.token.conversion.from-proc_macro/3/3
+  rust-reference/macro.proc.token.conversion.to-proc_macro/2/3
+  rust-reference/macro.proc.token.conversion.to-proc_macro/3/2
+  rust-reference/macro.proc.token.conversion.to-proc_macro/4/2
+  rust-reference/macro.proc.token.conversion.to-proc_macro/7/3
+  rust-reference/macro.proc.token.doc-comment/1/4
+  rust-reference/macro.proc.token.tree/2/3
+  rust-reference/macro.proc.token.tree/3/3
+  rust-reference/macro.proc.token.tree/4/2
+  rust-reference/macro.proc.token.tree/5/3
+  rust-reference/macro.proc.token.tree/6/2
+
+fail (spec 073 FR8): "unsupported macro.proc.intro" in place of "ok"
+  fls/macros.fls_AJmPrhHfZo6J/1/1
+  fls/macros.fls_TFDKS0Nl3Rwh/1/1
+  fls/macros.fls_fku5beu3mr4c/2/1
+  fls/macros.fls_grtiwf7q8jah/1/1
+  fls/macros.fls_knjsslplv5ri/1/1
+  fls/macros.fls_mpgh22bi8caz/1/1
+  fls/macros.fls_my93neopj9x0/1/1
+  fls/macros.fls_nNrs4EC3ff5T/1/1
+  fls/macros.fls_srtqkdceaz5t/1/1
+  fls/macros.fls_vqIZaEl4EKu5/1/1
+  fls/macros.fls_z6xfhf71w10a/1/1
+  rust-reference/attributes.activity.intro/2/1
+  rust-reference/attributes.activity.intro/2/3
+  rust-reference/attributes.activity.intro/4/1
+  rust-reference/attributes.activity.intro/4/2
+  rust-reference/items.fn.param-attributes.parsed-attributes/1/1
+  rust-reference/macro.proc.attribute.behavior/1/1
+  rust-reference/macro.proc.attribute.behavior/1/2
+  rust-reference/macro.proc.attribute.behavior/2/1
+  rust-reference/macro.proc.attribute.behavior/2/2
+  rust-reference/macro.proc.attribute.behavior/2/3
+  rust-reference/macro.proc.attribute.behavior/3/1
+  rust-reference/macro.proc.attribute.behavior/3/2
+  rust-reference/macro.proc.attribute.behavior/3/3
+  rust-reference/macro.proc.attribute.behavior/3/5
+  rust-reference/macro.proc.attribute.outline-mod/1/1
+  rust-reference/macro.proc.derive.attributes.intro/2/1
+  rust-reference/macro.proc.derive.attributes.intro/3/1
+  rust-reference/macro.proc.derive.intro/2/1
+  rust-reference/macro.proc.derive.intro/2/2
+  rust-reference/macro.proc.derive.intro/2/3
+  rust-reference/macro.proc.derive.output/1/1
+  rust-reference/macro.proc.derive.output/3/1
+  rust-reference/macro.proc.derive.output/3/2
+  rust-reference/macro.proc.proc_macro.behavior/1/1
+  rust-reference/macro.proc.proc_macro.behavior/1/2
+  rust-reference/macro.proc.proc_macro.behavior/1/3
+  rust-reference/macro.proc.result/2/1
+  rust-reference/macro.proc.token.conversion.from-proc_macro/2/1
+  rust-reference/macro.proc.token.conversion.from-proc_macro/3/1
+  rust-reference/macro.proc.token.conversion.from-proc_macro/4/1
+  rust-reference/macro.proc.token.conversion.to-proc_macro/2/1
+  rust-reference/macro.proc.token.conversion.to-proc_macro/2/2
+  rust-reference/macro.proc.token.conversion.to-proc_macro/3/1
+  rust-reference/macro.proc.token.conversion.to-proc_macro/4/1
+  rust-reference/macro.proc.token.conversion.to-proc_macro/6/3
+  rust-reference/macro.proc.token.conversion.to-proc_macro/7/1
+  rust-reference/macro.proc.token.conversion.to-proc_macro/7/2
+  rust-reference/macro.proc.token.doc-comment/1/1
+  rust-reference/macro.proc.token.doc-comment/1/2
+  rust-reference/macro.proc.token.tree/2/1
+  rust-reference/macro.proc.token.tree/2/2
+  rust-reference/macro.proc.token.tree/3/1
+  rust-reference/macro.proc.token.tree/3/2
+  rust-reference/macro.proc.token.tree/4/1
+  rust-reference/macro.proc.token.tree/5/1
+  rust-reference/macro.proc.token.tree/5/2
+  rust-reference/macro.proc.token.tree/6/1
+
+fail (spec 073 FR8): "unsupported macro.proc.intro" in place of "types-and-traits.fls_dhksyjrvx9a"
+  rust-reference/macro.proc.token.conversion.from-proc_macro/4/2
+
+fail (spec 073 FR8): "unsupported macro.proc.intro" in place of ["items.associated.syntax","macro.proc.attribute.use-positions"]
+  rust-reference/macro.proc.attribute.use-positions/4/2
+  rust-reference/macro.proc.attribute.use-positions/5/2
+
+fail (spec 073 FR8): "unsupported macro.proc.intro" in place of ["macro.proc.derive.output","items.syntax","macros.fls_my93neopj9x0"]
+  rust-reference/macro.proc.derive.output/2/2
+
+fail (spec 073 FR8): "unsupported macro.proc.intro" in place of ["macro.proc.error","core::compile_error"]
+  rust-reference/macro.proc.error/3/1
+
+fail (spec 073 FR8): "unsupported macro.proc.intro" in place of ["macro.proc.error","macro.proc.result","macros.fls_mi92etjtpamu"]
+  rust-reference/macro.proc.error/2/1
+
+fail (spec 073 FR8): "unsupported macro.proc.intro" in place of ["macro.proc.result","macro.proc.error","macros.fls_mi92etjtpamu"]
+  rust-reference/macro.proc.result/1/2
+  rust-reference/macro.proc.result/3/1

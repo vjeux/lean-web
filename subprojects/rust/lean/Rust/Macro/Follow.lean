@@ -80,7 +80,10 @@ def beginsType (word : Word) : Bool :=
       | .token own _ _ => own.is == .LIFETIME_TOKEN || own.is == .RAW_IDENTIFIER
       | .fragment .. => false)
 
-/-- Whether a token is in FOLLOW of another one. "In particular, in addition to the rule about ambiguous expansions, a nonterminal matched by a metavariable must be followed by a token which has been decided can be
+/-- Whether a token is in FOLLOW of another one. The FLS has the lists of the Reference in other words: "`expr` and `expr_2021` shall only be followed by `=>`, `,`, or `;`" (macros.fls_PxR9vNHsaFnI/1), "`stmt`
+shall only be followed by `=>`, `,`, or `;`" (macros.fls_DFMRwsWI8e5z/1), "`pat_param` shall only be followed by `=>`, `,`, `=`, `|`, `if`, or `in`" (macros.fls_80cOMpIMU2gx/1), "`path` shall only be followed by
+`=>`, `,`, `=`, `|`, `;`, `:`, `>`, `>>`, `[`, `{`, `as`, `where`, or a metavariable with the `block` fragment specifier kind" and `ty` by the same (macros.fls_0j7VOV4ewfeY/1, macros.fls_BoIGgrFdyhwH/1), and "Any other
+kind may be followed by any token" (macros.fls_lZ8F1zUJju33/1). Of `pat` and `vis` it says something else (macros.fls_ePyoTeJJ11N0/1, macros.fls_NBbygZwUxjFp/1; `docs/spec-issues/rust-slips.md`). "In particular, in addition to the rule about ambiguous expansions, a nonterminal matched by a metavariable must be followed by a token which has been decided can be
 safely used after that kind of match." (macro.decl.follow-set.token-restriction) The invariants are about what stands between two brackets, so what closes them may
 stand behind everything. -/
 def mayFollow : (before behind : Matcher) → Bool
@@ -136,7 +139,9 @@ mutual
 /-- The three invariants (macro.ambiguity.invariant.list). `before` is what LAST has of everything in front. The third one is "For an unseparated complex NT in a matcher, `M = ... $(tt ...) OP ...`, if OP = `*`
 or `+`, we must have FOLLOW(`tt ...`) ⊇ FIRST(`tt ...`)" [macro.ambiguity.invariant.list/7, 8, 9], which "is currently unenforced" (macro.ambiguity.invariant.unseparated-complex-nt). So is "If the repetition
 can repeat multiple times (`*` or `+`), then the contents must be able to follow themselves" (macro.decl.follow-set.repetition). `rustc` asks for neither, and nothing is refused for it
-(`docs/spec-issues/rust-repetitions-in-macros.md`). -/
+(`docs/spec-issues/rust-repetitions-in-macros.md`), nor is it for "If the repeated pattern can appear multiple times, then the repeated pattern must be able to follow itself" (macros.fls_cz44evkjzv29/1) and "If the
+repetition operator is `*` or `+`, then the possible beginnings of the `MacroRepetitionMatchContent` shall be allowed by its `MacroRepetitionMatchContent`'s fragment specifier restrictions"
+(macros.fls_Rdvs8Dz6OUU7/1). -/
 def wrongIn : Matcher → Option (String × Matcher)
   | .often parts separator how =>
     if how == .optional && separator.isSome then
@@ -147,7 +152,9 @@ def wrongIn : Matcher → Option (String × Matcher)
       some ("macro.ambiguity.invariant.unseparated-complex-nt", .often parts separator how)
     else
       /- "If the repetition includes a separator, that separator must be able to follow the contents of the repetition." (macro.decl.follow-set.repetition) "For any separated complex NT in a matcher,
-      `M = ... $(tt ...) SEP OP ...`, we must have `SEP` ∈ FOLLOW(`tt ...`)." [macro.ambiguity.invariant.list/4, 5, 6] -/
+      `M = ... $(tt ...) SEP OP ...`, we must have `SEP` ∈ FOLLOW(`tt ...`)." [macro.ambiguity.invariant.list/4, 5, 6] "If the macro repetition has a separator, the separator shall be allowed by the
+      `MacroRepetitionMatchContent`'s fragment specifier restrictions" (macros.fls_Sm4qVsHKYLY2/1), and "If the repeated pattern includes a separator, then the separator must be able to follow the repeated pattern"
+      (macros.fls_lzwl4en5wcw0/1). -/
       match wrongPair? (last parts) (ofSeparator separator) with
       | some wrong => some wrong
       | none => wrongInAll {} parts
@@ -155,7 +162,11 @@ def wrongIn : Matcher → Option (String × Matcher)
 
 /-- "For any two successive token tree sequences in a matcher `M` (i.e. `M = ... tt uu ...`) with `uu ...` nonempty, we must have FOLLOW(`... tt`) ∪ {ε} ⊇ FIRST(`uu ...`)." (macro.ambiguity.invariant.list)
 "The contents of the repetition must be able to follow whatever comes before, and whatever comes after must be able to follow the contents of the repetition. If the repetition can match zero times (`*`
-or `?`), then whatever comes after must be able to follow whatever comes before." (macro.decl.follow-set.repetition) Both are so because FIRST and LAST have them. -/
+or `?`), then whatever comes after must be able to follow whatever comes before." (macro.decl.follow-set.repetition) Both are so because FIRST and LAST have them. In the FLS: "The possible beginnings of the
+`MacroRepetitionMatchContent` must be allowed by the preceding `MacroMatch`'s fragment specifier restrictions" (macros.fls_yp2XxDv4DzEi/1), "The succeeding `MacroMatch` must be allowed by the possible endings of the
+`MacroRepetitionMatchContent`'s fragment specifier restrictions" (macros.fls_n5TkJKWiDhCD/1), "If the repetition operator is `?` or `*`, then the succeeding `MacroMatch` must be allowed by the preceding `MacroMatch`'s
+fragment specifier restrictions" (macros.fls_UIlj6Csow81w/1); and "The repeated pattern must be able to follow the preceding pattern" (macros.fls_1ch299zp8h7/1), "The succeeding pattern must be able to follow the
+repeated pattern" (macros.fls_55ptfjlvoo8o/1), "If the repeated pattern can appear zero times, then the preceding pattern must be able to follow the succeeding pattern" (macros.fls_o2exsai4m0gy/1). -/
 def wrongInAll (before : Tokens) : List Matcher → Option (String × Matcher)
   | [] => none
   | tree :: rest =>

@@ -207,7 +207,8 @@ def builtinOr (attributes : List Attribute) (name : String) (body : MacroBody) :
   | some _ => .builtin name
   | none => body
 
-/-- The path of an invocation, and the words between its brackets. -/
+/-- The path of an invocation, and the words between its brackets: "A declarative macro is invoked using a macro invocation" (macros.fls_3jspk8obv7sd/1), and "A function-like macro is invoked using a macro invocation"
+(macros.fls_lfmb22bfnrye/1). -/
 def invocationOf (own : Node) : Path × List Word :=
   let path := ((part? .SimplePath own).map pathOf).getD { names := [] }
   match part? .DelimTokenTree own with
@@ -319,7 +320,9 @@ def Found'.define (own : Found') (kind : Kind) (spaces : List Space) : M ItemId 
 
 /-- Put the derive macros of an item aside: "for each element in the list of derives, the corresponding derive macro expands to zero or more items" (attributes.derive.behavior). A procedural one gets "the
 token stream of the item to which the `derive` attribute is applied" (macro.proc.derive.output/1), "without the invoking `derive` attribute as well as any preceding `derive` attributes"
-(macros.fls_grtiwf7q8jah/1), and as `cfg` leaves it. -/
+(macros.fls_grtiwf7q8jah/1), and as `cfg` leaves it. "The sole parameter of the macro implementation function captures the token stream produced from the related `EnumDeclaration`, `StructDeclaration`, or
+`UnionDeclaration`" (macros.fls_caa16usjxryg/1), which "excludes the contents of the source file of any outline module declared within the related abstract data type" (macros.fls_TFDKS0Nl3Rwh/1). "A derive macro is invoked
+using attribute `derive`" (macros.fls_x96a0xzcyrko/1). -/
 def Found'.derive (own : Found') (id : ItemId) : M Unit := do
   let grammar ← grammarOfModule own.module
   let crate := (← get).crateAt own.module
@@ -334,7 +337,11 @@ def Found'.derive (own : Found') (id : ItemId) : M Unit := do
       let slot ← newSlot
       modify fun world => { world with pending := world.pending.push { module := own.module, scope := own.scope, slot, path, words, place := .derived id, offset, expansion := world.inside } }
 
-/-- The procedural macro that a function defines, if it does: which kind of macro, its name and its helper attributes. "The name of the derive macro is given by DeriveMacroName"
+/-- The procedural macro that a function defines, if it does: which kind of macro, its name and its helper attributes. "Attribute `proc_macro` turns the related function into a function-like macro", "Attribute
+`proc_macro_attribute` turns the related function into an attribute macro" and "Attribute `proc_macro_derive` turns the related function into a derive macro, where `DeriveName` defines the name of the derive macro
+available to attribute `derive`" (attributes.fls_t4ez0zg1m569/1, attributes.fls_gc3ly8fsodf1/1, attributes.fls_ir9i4i2x5gyx/1), so its function "shall be subject to" that attribute (macros.fls_ljkjmegynhiy/1,
+macros.fls_7gcnui9beky/1, macros.fls_eb8jxl70wmeh/1). "The `HelperAttributeList` declares the derive helper attributes of the derive macro" (attributes.fls_NydVxyb43TH6/1). "The name of the derive macro is given by
+DeriveMacroName"
 (macro.proc.derive.syntax/5), and "a helper attribute for a derive macro is declared by adding its identifier to the `attributes` list" (macro.proc.derive.attributes.decl/1). -/
 def proceduralOf? (grammar : Ready.Grammar) (name : Ident) (attributes : List Attribute) : Option (Macro.Flavor × Ident × List String) :=
   attributes.findSome? fun one =>
@@ -348,7 +355,8 @@ def proceduralOf? (grammar : Ready.Grammar) (name : Ident) (attributes : List At
 
 /-- Make the macro that a function defines: "The `proc_macro` attribute publicly defines the macro in the macro namespace in the root of the crate with the same name as the function"
 (macro.proc.proc_macro.namespace/1), "The `proc_macro_derive` attribute publicly defines the derive macro in the macro namespace in the root of the crate" (macro.proc.derive.namespace/1), and "The
-`proc_macro_attribute` attribute defines the attribute in the macro namespace in the root of the crate with the same name as the function" (macro.proc.attribute.namespace/1). Nobody else sees the
+`proc_macro_attribute` attribute defines the attribute in the macro namespace in the root of the crate with the same name as the function" (macro.proc.attribute.namespace/1). "A macro implementation function enters the
+name of the procedural macro into the macro namespace." (macros.fls_mewfehvgm16r/1) Nobody else sees the
 function, for such a crate "must only export procedural macros" (link.proc-macro/2). -/
 def collectFunction (own : Found') : M Unit := do
   let world ← get
@@ -369,6 +377,13 @@ def Found'.inner? (own : Found') (tree : Node) : M (Option (List Attribute)) := 
   let grammar ← grammarOfModule own.module
   ofChecked (active grammar (← get).crates[← crateOf own.module]!.options (attributesOf tree))
 
+/-- Whether a module stands in a block, be it in others that stand in it too. -/
+def World.isInBlock (world : World) : (most : Nat) → ModId → Bool
+  | 0, _ => false
+  | most + 1, module =>
+    let own := world.modules[module]!
+    own.isBlock || (own.isInline && own.parent.any (world.isInBlock most))
+
 /-- "A module item is a module, surrounded in braces, named, and prefixed with the keyword `mod`." "A module without a body is loaded from an external file." (items.mod.def,
 items.mod.outlined.intro) The textual scope of macros "can enter child modules and even span across multiple files" (macro.decl.scope.textual.intro). -/
 def collectModule (go : Collect) (own : Found') : M ScopeId := do
@@ -379,6 +394,9 @@ def collectModule (go : Collect) (own : Found') : M ScopeId := do
   let name := own.name.name
   /- "Module names loaded from the filesystem without a `path` attribute" (ident.ascii-limitations, lexical-elements.fls_mt1u4m3simhc) -/
   if !isInline && !isAscii name && !hasAttribute "path" own.attributes then refuse "ident.ascii-limitations" own.offset
+  /- "When the module does not have a `path` attribute, the path to the file mirrors the logical module path" (items.mod.outlined.intro/2), and a block has no place in such a path: `rustc` refuses it
+  (`docs/open-points.md`). -/
+  if !isInline && !hasAttribute "path" own.attributes && world.isInBlock world.modules.size own.module then refuse "items.mod.outlined.intro" own.offset
   let (body, directory, fileDirectory) ← if isInline then
       /- The directory of an inline module is that of its name, or of its `path` (items.mod.outlined.path.search-nested). -/
       let directory := match own.attributes.findSome? fun one => if one.is "path" then one.text? else none with
@@ -583,7 +601,9 @@ def collectWith (go : Collect) (module : ModId) (place : Place') (scope : ScopeI
   let crate := (← get).crates[← crateOf module]!
   let target := targetOf (← get) place (formOf tree)
   /- "The helper attributes introduced by that derive macro become in scope 1) for attributes that are applied to that item and are applied lexically after the derive macro invocation"
-  (macro.proc.derive.attributes.scope/1). Each attribute is looked at with those of the derives in front of it. -/
+  (macro.proc.derive.attributes.scope/1): "The scope extends from just after the `derive` attribute to the end of the item" (names.scopes.derive.scope/2), and these come first, for "Helper attributes shadow other attributes
+  of the same name in scope" (names.scopes.derive.shadow/1) and "Derive helpers" are the first scope of all (names.resolution.expansion.macros.visitation-order/3). Each attribute is looked at with those of the derives in
+  front of it. -/
   let inScope (world : World) (grammar : Ready.Grammar) (all : List Attribute) : List Attribute × List String :=
     all.foldl (fun (done, helpers) one =>
       let isHelper := one.isHelper || match one.path, one.isGlobal with

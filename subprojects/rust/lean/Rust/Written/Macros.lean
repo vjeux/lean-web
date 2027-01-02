@@ -56,7 +56,8 @@ def expand (env : Env) (path : Names.Path) (words : List Word) (offset : Nat) (n
       match rules.expand grammar words mark (if crate.isLibrary then fun _ => none else wrongAsRead? (world.editionOf · env.module) false) with
       | .ok out => return .words out grammar env
       | .error (rule, _) => wrong rule outer
-    /- "Function-like procedural macros may be invoked in any macro invocation position" (macro.proc.proc_macro.invocation/1). -/
+    /- "Function-like procedural macros may be invoked in any macro invocation position" (macro.proc.proc_macro.invocation/1): these are "Statements", "Expressions", "Patterns" and "Type expressions"
+    (macro.proc.proc_macro.invocation/2, 3, 4 and 5). -/
     | .procedural _ function _ => return .words (← (runProcedural id grammar function path [words] outer : M (List Word))) grammar env
     | .builtin "cfg_select" =>
       let grammar ← (grammarAt ((path.names.getLast?.map (·.mark)).getD 0) env.module : M Ready.Grammar)
@@ -72,7 +73,11 @@ def expand (env : Env) (path : Names.Path) (words : List Word) (offset : Nat) (n
         return .words (← (wordsFor id expansion (panicOf name edition) [("all", words)] : M (List Word))) grammar env
       return .builtin name id env
 
-/-- Read what a macro has written as one production. What stands behind it is an error, and so is nothing at all. -/
+/-- Read what a macro has written as one production. What stands behind it is an error, and so is nothing at all: "It is a static error if the result cannot be parsed according to the expected expansion syntax of the
+context where the macro invocation resides" (macros.fls_lakpily1zwfl/2; of function-like macros macros.fls_n8beqlt54rhy/2). That is, whichever macro wrote it, "If the macro invocation appears as part of an
+expression-without-block, the output is required to constitute an expression" (macros.fls_nsh2vwx8oiw/1, macros.fls_l8j2jiuuao4f/1), "part of a pattern-without-range, the output is required to constitute a pattern"
+(macros.fls_tu6kmwm4v9nj/1), "part of a statement, the output is required to constitute zero or more statements" (macros.fls_3zn4dz19nyvq/1, macros.fls_stseor6tln22/1) and "part of a type specification without bounds, the
+output is required to constitute a type" (macros.fls_t89sw6az99z7/1, macros.fls_u11o90szy68s/1). -/
 def readAs (env : Env) (grammar : Ready.Grammar) (n : Name) (words : List Word) : L Node := do
   match read grammar n words.toArray with
   | .ok tree =>

@@ -76,16 +76,26 @@ def newMarks (source : MacroId) (expansion : Nat) (before : List Nat) : M (Nat �
 /-- The marks in all rules of a macro. Nearly all have the one of a file. -/
 def marksOfRules (rules : List Macro.Rule) : List Nat := rules.foldl (fun seen rule => marksIn rule.transcriber seen) []
 
-/-- The production of what stands where a macro is invoked. -/
+/-- The production of what stands where a macro is invoked: "Item positions, including items in `extern` blocks", "Inherent and trait implementations" and "Trait definitions" (macro.proc.proc_macro.invocation/6, 7 and 8). -/
 def Place'.production : Place' → Name
   | .items | .derived _ | .attributed .. => .Item
   | .associated _ => .AssociatedItem
   | .foreign _ => .ExternalItem
 
-/-- Words as the one production that stands for a place where a macro is invoked: "Items including associated items" (macro.invocation.item), "External blocks" (macro.invocation.extern). -/
-def readAt (grammar : Ready.Grammar) (place : Place') (words : List Word) (offset : Nat) : M (List Node) := do
+/-- What a derive macro has written as items. "The output `TokenStream` must be a (possibly empty) set of items" (macro.proc.derive.output/2; macros.fls_my93neopj9x0/2), and `rustc` drops what stands from the first token on with which no item
+begins (`docs/spec-issues/rust-procedural-macros.md`). -/
+def readDerived (grammar : Ready.Grammar) (words : Array Word) : Except Nat (List Node) :=
+  let depth := (words.size + 1) * 400
+  let (all, memo) := run grammar words (parse grammar words depth) .free 1000 (.many (.name .Item true)) { trees := [], to := 0 } { known := Array.replicate (words.size + 1) [] }
+  let place := all.foldl (fun most own => max most own.to) 0
+  if memo.furthest / 64 ≤ place / 64 then readMany grammar .Item (words.extract 0 (place / 64)) else .error (memo.furthest / 64)
+
+/-- Words as the one production that stands for a place where a macro is invoked: "Items including associated items" (macro.invocation.item), "External blocks" (macro.invocation.extern). "If the macro invocation appears as
+part of an associated item, an item within an external block, or another macro invocation, the output is required to constitute zero or more items" (macros.fls_y20pmwo3v3uu/1, macros.fls_vd3dzvr6re19/1), and "It is a static
+error if the output `proc_macro::TokenStream` does not constitute zero or more items" of an attribute macro as well (macros.fls_z6xfhf71w10a/2). -/
+def readAt (grammar : Ready.Grammar) (place : Place') (words : List Word) (offset : Nat) (isDerived : Bool := false) : M (List Node) := do
   let n := place.production
-  match readMany grammar n words.toArray with
+  match if isDerived then readDerived grammar words.toArray else readMany grammar n words.toArray with
   | .ok trees => return trees
   | .error i =>
     modify fun world => { world with broken := (words, i) }
@@ -146,8 +156,10 @@ def select (grammar : Ready.Grammar) (options : List Option') (offset : Nat) (is
 
 /-- Call the function of a procedural macro: "As functions, they must either return syntax, panic, or loop endlessly." (macro.proc.result/1) "Panics are caught by the compiler and are turned into a compiler
 error." (macro.proc.result/3) "The first is to panic." (macro.proc.error/2) What comes back stands where it's invoked, and "Procedural macros are unhygienic" (macro.proc.hygiene/1): "they behave as if the
-output token stream was simply written inline to the code it's next to" (macro.proc.hygiene/2). So the words that the macro writes itself have the mark that the name of the macro has there, and the others
-keep theirs. -/
+output token stream was simply written inline to the code it's next to" (macro.proc.hygiene/2), and it's "affected by external items and also affects external imports" (macro.proc.hygiene/3). So the words that the macro
+writes itself have the mark that the name of the macro has there, and the others keep theirs. By the FLS, "The `TokenTree` of the macro invocation is transformed into a corresponding `proc_macro::TokenStream`"
+(macros.fls_srtqkdceaz5t/1), "The macro implementation function is called with the `proc_macro::TokenStream` as its sole argument", or "with the two `proc_macro::TokenStreams` as the two arguments", and "It is a static error
+if the macro implementation function call fails" (macros.fls_mi92etjtpamu/1, 2, macros.fls_tbe2qq7whq10/1, 2, macros.fls_ul7nhfyvyzh/1, 2). -/
 def runProcedural (id : MacroId) (grammar : Ready.Grammar) (function : ItemId) (path : Path) (arguments : List (List Word)) (offset : Nat) : M (List Word) := do
   let world ← get
   /- "The macros may not be used from the crate where they are defined, and can only be used when imported in another crate." (macro.proc.def/2) -/
@@ -159,7 +171,7 @@ def runProcedural (id : MacroId) (grammar : Ready.Grammar) (function : ItemId) (
   | .isOpen => ofChecked (.unsupported "macro.proc.intro" ⟨0, offset⟩)
 
 /-- Expand an invocation whose macro was found, and collect what comes out: "a macro invocation expands a macro at compile time and replaces the invocation with the result of the macro"
-(macro.invocation.intro). -/
+(macro.invocation.intro), and "The macro invocation is replaced with the result of the macro transcriber" (macros.fls_lakpily1zwfl/1). -/
 def expandOne (own : Pending) (id : MacroId) : M Unit := do
   let expansion ← newExpansion own.expansion
   let world ← get
@@ -192,8 +204,11 @@ def expandOne (own : Pending) (id : MacroId) : M Unit := do
       | .ok out => pure out
       | .error (rule, _) => refuse rule own.offset
     /- "A function-like macro invocation of a function-like procedural macro will pass what is inside the delimiters of the macro invocation as the input `TokenStream` argument and replace the entire macro
-    invocation with the output `TokenStream` of the function." (macro.proc.proc_macro.behavior/1) "The output `TokenStream` must be a (possibly empty) set of items. These items are appended following the
-    input item within the same module or block." (macro.proc.derive.output/2, macro.proc.derive.output/3) -/
+    invocation with the output `TokenStream` of the function." (macro.proc.proc_macro.behavior/1) "The sole parameter of the macro implementation function captures the token stream produced from the `DelimitedTokenTree` of
+    the macro invocation, excluding outer `Delimiters`" (macros.fls_fbgal48cgj44/1), and "The macro invocation is replaced with the returned `proc_macro::TokenStream`" (macros.fls_n8beqlt54rhy/1). "The output `TokenStream`
+    must be a (possibly empty) set of items. These items are appended following the input item within the same module or block" (macro.proc.derive.output/2, macro.proc.derive.output/3): "Returned syntax either replaces or
+    adds the syntax depending on the kind of procedural macro" (macro.proc.result/2). In the FLS it "is appended to the enclosing block expression or module where the related `EnumDeclaration`, `StructDeclaration`, or
+    `UnionDeclaration` resides" (macros.fls_my93neopj9x0/1). -/
     | .procedural _ function _, _ => runProcedural id grammar function own.path [own.words] own.offset
     | .builtin name, .derived item =>
       let mark ← newMarks id expansion [0]
@@ -207,8 +222,11 @@ def expandOne (own : Pending) (id : MacroId) : M Unit := do
       else if name == "global_asm" then
         discard (newItem { kind := .globalAsm, name := { name := "", offset := own.offset }, parent := own.module, tree := .node .Item (own.words.map .leaf), vis := .everyone, scope := own.scope })
         pure []
+      /- "Causes compilation to fail with the given error message when encountered." (core::compile_error) It's one of the "two ways of reporting errors" that procedural macros have (macro.proc.error/1,
+      macro.proc.error/3). -/
+      else if name == "compile_error" then refuse "core::compile_error" own.offset
       else ofChecked (.unsupported s!"macro.invocation.intro: {name}" ⟨0, own.offset⟩)
-  let trees ← readAt grammar own.place words own.offset
+  let trees ← readAt grammar own.place words own.offset (isDerived := own.place matches .derived _ && definition.body matches .procedural ..)
   if !here.isLibrary then
     let world ← get
     if let some (rule, _) := wrongAsReadIn? (world.editionOf · own.module) isInTrait trees then refuse rule own.offset
@@ -217,10 +235,14 @@ def expandOne (own : Pending) (id : MacroId) : M Unit := do
     | other => other
   collected place trees
 
-/-- "Attribute macros can only be used on" (macro.proc.attribute.use-positions/1) "Items", "Items in `extern` blocks", "Inherent and trait implementations" and "Trait definitions", and here stands nothing else.
-"The item to which the attribute is applied is replaced by the zero or more items in the returned `TokenStream`." (macro.proc.attribute.behavior/4) The macro gets "the rest of the item, including other
-attributes on the item" (macro.proc.attribute.behavior/3). "For any outline modules present in the macro's input, only the tokens of the module declaration are passed" (macro.proc.attribute.outline-mod/1),
-and no file is read before. -/
+/-- "Attribute macros can only be used on" (macro.proc.attribute.use-positions/1) "Items" (macro.proc.attribute.use-positions/2), "Items in `extern` blocks" (macro.proc.attribute.use-positions/3), "Inherent and trait
+implementations" (macro.proc.attribute.use-positions/4) and "Trait definitions" (macro.proc.attribute.use-positions/5), and here stands nothing else.
+"The item to which the attribute is applied is replaced by the zero or more items in the returned `TokenStream`." (macro.proc.attribute.behavior/4; macros.fls_z6xfhf71w10a/1) The macro gets "the rest of the item,
+including other attributes on the item" (macro.proc.attribute.behavior/3): "The second function parameter of the macro implementation function captures the token stream produced from the related item, including all outer
+attributes that apply to that item" (macros.fls_knjsslplv5ri/1), "without the invoking attribute" (macros.fls_mpgh22bi8caz/1, 2). "For any outline modules present in the macro's input, only the tokens of the module
+declaration are passed" (macro.proc.attribute.outline-mod/1), and no file is read before: what it captures "excludes the contents of the source file of any outline module that is, or is declared within, the related item"
+(macros.fls_yJma4E9orknX/1). "Attribute macros are active" (attributes.activity.intro/4): the attribute is gone then, and nobody looks at the others before, so "Inert helper attributes used by procedural macro
+attributes applied to items are also allowed" (items.fn.param-attributes.parsed-attributes/1). -/
 def expandAttribute (own : Pending) (id : MacroId) (function : ItemId) (place : Place') (tree : Node) (attributes : List Attribute) (number : Nat) : M Unit := do
   let some invoking := attributes[number]? | return
   /- "Attribute macros cannot be used as an inner attribute." (macro.proc.attribute.inner/1) -/

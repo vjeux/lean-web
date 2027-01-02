@@ -2927,7 +2927,7 @@ What the browsers do otherwise than WebGPU's Candidate Recommendation Draft of N
 
 ## Rust
 
-What `rustc` 1.101.0 does otherwise than the Rust Reference of the same release, on the examples of `subprojects/rust/spec-data/rust-reference/1.101.0/examples.txt`, whose names stand here; the suite `rust/examples` has them, with the text's answer. Rust has one compiler, so here is done what it does, with an entry in [DIFFERENCES.md](../DIFFERENCES.md#rust) for each. Seen on Jan 2 2027.
+What `rustc` 1.101.0 does otherwise than the Rust Reference of the same release and the FLS, on the examples in `subprojects/rust/spec-data/`, whose names stand here; the suite `rust/examples` has them, with the text's answer. Rust has one compiler, so here is done what it does, with an entry in [DIFFERENCES.md](../DIFFERENCES.md#rust) for each. Seen on Jan 2 2027.
 
 | Case | What the text says | What `rustc` does | Not yet here |
 |---|---|---|---|
@@ -2935,3 +2935,5 @@ What `rustc` 1.101.0 does otherwise than the Rust Reference of the same release,
 | – | for `$( $i:ident ),*` the transcriber `{ $( $i )+ }` is illegal (macro.decl.repetition.fragment); `rust-reference/macro.decl.repetition.fragment/5/3` | the definition is taken, and every invocation that has something for `$i` ([rust-repetitions-in-macros](spec-issues/rust-repetitions-in-macros.md)) | |
 | – | what `*` or `+` repeats must be able to follow itself (macro.decl.follow-set.repetition), and a `+` can't follow a `ty`; `rust-reference/macro.decl.follow-set.repetition/4/2` | `macro_rules! m { ($(+ $a:ty)*) => {}; }` is taken. The appendix on ambiguity says that this rule “is currently unenforced” ([rust-repetitions-in-macros](spec-issues/rust-repetitions-in-macros.md)) | |
 | – | on a module `macro_use` has no list (macro.decl.scope.macro_use.syntax); `rust-reference/macro.decl.scope.macro_use.duplicates/1/2` | behind another `macro_use` it may have one ([rust-inputs-of-attributes](spec-issues/rust-inputs-of-attributes.md)) | |
+| – | what a derive macro writes has to be a set of items (macro.proc.derive.output); `rust-reference/macro.proc.derive.output/2/2` | a macro that writes `1` is taken, and nothing comes of it: what stands from the first token on with which no item begins is dropped ([rust-procedural-macros](spec-issues/rust-procedural-macros.md)) | |
+| – | the function of a function-like macro has no qualifiers (macro.proc.proc_macro.allowed-positions, macros.fls_ofzql79i9if); `fls/macros.fls_ofzql79i9if/1/1` | `#[proc_macro] pub const fn` is taken, and so is one with lifetimes as parameters ([rust-procedural-macros](spec-issues/rust-procedural-macros.md)) | |

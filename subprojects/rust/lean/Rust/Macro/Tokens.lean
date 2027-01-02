@@ -116,14 +116,16 @@ def tokensInAll : List Node → List Word
 end
 
 /-- "All other metavariable substitutions are represented as their underlying token streams." (macro.proc.token.conversion.to-proc_macro/5) "Such token streams may be wrapped into delimited groups
-(`Group`) with implicit delimiters (`Delimiter::None`) when it's necessary for preserving parsing priorities." (macro.proc.token.conversion.to-proc_macro/6) It is for an expression, a type and a
-pattern of several tokens. "`tt` and `ident` substitutions are never wrapped into such groups and always represented as their underlying token trees" (macro.proc.token.conversion.to-proc_macro/7):
-these are tokens here, too. -/
+(`Group`) with implicit delimiters (`Delimiter::None`) when it's necessary for preserving parsing priorities" (macro.proc.token.conversion.to-proc_macro/6), and `rustc` does it with each of them
+(`docs/spec-issues/rust-procedural-macros.md`). "`tt` and `ident` substitutions are never wrapped into such groups and always represented as their underlying token trees"
+(macro.proc.token.conversion.to-proc_macro/7): these are tokens here, too, and so are lifetimes. -/
 def treesOfFragment (is : Name) (tree : Node) : List TokenTree :=
-  let inside := treesWith (fun _ _ => []) [] [] (tokensIn tree)
-  if [Name.Expression, .«Type», .Pattern, .PatternNoTopAlt].contains is && 1 < inside.length then [.group .none inside (some (.fragment is tree)) 0 0] else inside
+  [.group .none (treesWith (fun _ _ => []) [] [] (tokensIn tree)) (some (.fragment is tree)) 0 0]
 
-/-- The words that a macro is given as the trees that its function gets. -/
+/-- The words that a macro is given as the trees that its function gets: "When passed to a proc-macro" (macro.proc.token.conversion.to-proc_macro/1). "Mismatches between these two definitions are accounted for when token streams
+are passed to and from procedural macros." (macro.proc.token.conversion.intro/1) Comments are attributes before, whichever kind of macro it is:
+"neither declarative nor procedural macros support doc comment tokens (e.g. `/// Doc`), so they are always converted to token streams representing their equivalent `#[doc = r"str"]` attributes" (macro.proc.token.doc-comment/1;
+macros.fls_nNrs4EC3ff5T/1, macros.fls_vqIZaEl4EKu5/1, macros.fls_AJmPrhHfZo6J/1, `Rust.Syntax.undocumented`). -/
 def treesOf (words : List Word) : List TokenTree := treesWith treesOfFragment [] [] words
 
 /-! ## "When emitted from a proc macro" (macro.proc.token.conversion.from-proc_macro/1) -/
@@ -194,17 +196,18 @@ theorem operators_come_back : operators.all comesBack = true := by decide +kerne
 
 /-! ## Running one -/
 
-/-- "Procedural macros come in one of three flavors" (macro.proc.intro/2). -/
+/-- "Procedural macros come in one of three flavors" (macro.proc.intro/2). "Procedural macros consume one or more streams of tokens and produce a stream of tokens." (macros.fls_ejbddhggstd2/2) -/
 inductive Flavor where
-  /-- "Function-like macros - `custom!(...)`" (macro.proc.intro/3) -/
+  /-- "Function-like macros - `custom!(...)`" (macro.proc.intro/3), among the macros "Function-like procedural macros" (names.namespaces.kinds/30) -/
   | function
   /-- "Derive macros - `#[derive(CustomDerive)]`" (macro.proc.intro/4) -/
   | derive
-  /-- "Attribute macros - `#[CustomAttribute]`" (macro.proc.intro/5) -/
+  /-- "Attribute macros - `#[CustomAttribute]`" (macro.proc.intro/5), which are "Proc macro attributes" and "Attribute macros" (attributes.kind/3, names.namespaces.kinds/33) -/
   | attribute
   deriving DecidableEq, Repr, Inhabited
 
-/-- What became of a call: "As functions, they must either return syntax, panic, or loop endlessly." (macro.proc.result/1) One that isn't written yet says nothing. -/
+/-- What became of a call: "As functions, they must either return syntax, panic, or loop endlessly." (macro.proc.result/1) "Endless loops are not caught by the compiler which hangs the compiler" (macro.proc.result/4):
+one says nothing here, and so does what isn't written yet. -/
 inductive Ran where
   | returned (trees : List TokenTree)
   | panicked

@@ -32,16 +32,15 @@ def ruleOfFlavor : Macro.Flavor → String
 parameters", "It shall have a single function parameter whose type specification indicates type `proc_macro::TokenStream`", "It shall have a return type whose type specification indicates type
 `proc_macro::TokenStream`" (macros.fls_8a8qhzjw5hax/1, macros.fls_ofzql79i9if/1, macros.fls_j1wsyzip2qb3/1, macros.fls_etyo9bmzxby6/1, macros.fls_mkl9b38m0sf1/1; of derive macros macros.fls_ef30ropg7dhx/1,
 macros.fls_mo00vqm9xfqc/1, macros.fls_gr9wugeqyb3b/1, macros.fls_npnze2cg8ae/1, macros.fls_w2h4lk6bmht/1; of attribute macros macros.fls_7ugtmobgb2t9/1, macros.fls_y700oif45wum/1, macros.fls_hhsf1a9p6o55/1,
-"It shall have two function parameters whose type specifications indicate type `proc_macro::TokenStream`", macros.fls_4g932k8ueyqp/1, macros.fls_f5qy1pnlbpng/1). A `const` function is one of a derive macro
-only by the Reference, which holds. -/
+"It shall have two function parameters whose type specifications indicate type `proc_macro::TokenStream`", macros.fls_4g932k8ueyqp/1, macros.fls_f5qy1pnlbpng/1). -/
 def wrongProcedural (flavor : Macro.Flavor) (function : ItemId) : I Unit := do
   let world := (← get).world
   let item := world.items[function]!
   let wrong {α : Type} : I α := refuse (ruleOfFlavor flavor) item.name.offset
   let some stream := tokenStream? world | wrong
   let some (.function generics own) ← declaredOf function | return
-  if !(item.vis matches .everyone) || own.abi != "Rust" || own.isUnsafe || own.isAsync || own.isVariadic || !generics.params.isEmpty then wrong
-  if own.isConst && flavor != .derive then wrong
+  /- `rustc` takes `const` for each kind, and lifetimes, which leave the type what it has to be (`docs/spec-issues/rust-procedural-macros.md`). -/
+  if !(item.vis matches .everyone) || own.abi != "Rust" || own.isUnsafe || own.isAsync || own.isVariadic || generics.params.any (!·.is matches .life) then wrong
   let count := if flavor == .attribute then 2 else 1
   if own.params.length != count then wrong
   for type in own.result :: own.params do

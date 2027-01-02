@@ -20,6 +20,10 @@
 | Reference, names.scopes.self.def-scope | the link of "enum" leads to `../items/enumerations.mdr` | `../items/enumerations.md` |
 | Reference, macro.ambiguity.sets.def.follow.type-first | `>` and `>>` among the tokens that can begin a type | `<` and `<<`, by which a qualified path begins |
 | Reference, macro.ambiguity.sets.def.follow.pat | `\|` may follow `pat` | only before the 2021 edition, as macro.decl.follow-set.edition2021 says |
+| FLS, fls_ePyoTeJJ11N0 | `|` may follow `pat` | only before the 2021 edition, as macro.decl.follow-set.edition2021 says |
+| FLS, fls_NBbygZwUxjFp | a metavariable of the kind `block` may follow `vis` | one of the kind `path`, as macro.decl.follow-set.token-vis says, and `rustc` refuses `block` |
+| FLS, fls_k00bck2k8tde | `expr` takes no underscore expression and no const block expression | from the 2024 edition on it takes both, as macro.decl.meta.edition2024 says |
+| FLS, fls_xvemyqj5gc6g | a function-like macro may give "zero or more patterns" in the place of one | one, as for declarative macros: `rustc` refuses none |
 
 **What the transcription does.** `subprojects/rust/crates/rust-texts` has each of these with its place (`SLIPS` of `fls.rs` and `reference.rs`), and stops at any other name that leads nowhere.
 

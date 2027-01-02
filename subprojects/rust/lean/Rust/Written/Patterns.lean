@@ -222,7 +222,12 @@ def patternIn (env : Env) (tree : Node) : L Pat := do
     match ← expand env path words place .Pattern with
     | .words all grammar env => go.pattern env (← readAs env grammar .Pattern all)
     | .builtin "include" _ _ => wrong "core::include" place
-    | .builtin name _ _ => missing s!"macro.invocation.intro: {name}!" place
+    | .builtin "compile_error" _ _ => wrong "core::compile_error" place
+    /- Of the macros that the compiler has inside, those that give a literal can be one here: what they give is read as in the place of an expression. -/
+    | .builtin .. =>
+      match ← go.expr env (.node .Expression [.node .MacroInvocation (partsOf tree)]) with
+      | .mk _ (.literal value type) => return .mk place (.literal false value type)
+      | _ => wrong "macro.invocation.pattern" place
   | .node .BuiltinSyntax parts =>
     let grammar ← (grammarOfModule env.module : M Ready.Grammar)
     let words := ((part? .DelimTokenTree tree).map insideBrackets).getD []

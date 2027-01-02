@@ -70,13 +70,15 @@ fn is_one_of(own: &Value, right: &Value) -> bool {
 /// The compiler, asked for the answers.
 pub struct Rustc {
     scratch: PathBuf,
+    /// Where the crates with procedural macros are that a program can be given.
+    macros: PathBuf,
 }
 
 impl Rustc {
-    pub fn new() -> Result<Rustc> {
+    pub fn new(macros: &Path) -> Result<Rustc> {
         let scratch = env::temp_dir().join(format!("rust-examples-{}", process::id()));
         fs::create_dir_all(&scratch)?;
-        Ok(Rustc { scratch })
+        Ok(Rustc { scratch, macros: macros.to_path_buf() })
     }
 }
 
@@ -114,8 +116,8 @@ impl Asks for Rustc {
             crate_type: request.get("crate type").and_then(Value::as_str).unwrap_or("lib").to_string(),
             with: names(request, "with"),
         };
-        let macros = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/macros");
-        let said = rustc::asked(&program, Path::new(&self.scratch), &macros)?;
+
+        let said = rustc::asked(&program, Path::new(&self.scratch), &self.macros)?;
         Ok(Some(if said == "ok" { json!({ "verdict": "ok" }) } else { json!({ "error": said }) }))
     }
 }

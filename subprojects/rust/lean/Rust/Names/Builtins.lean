@@ -484,7 +484,8 @@ def wrongBuiltin (target : Target) (form : Builtin) (own : Attribute) : List Wro
     /- "When used on modules, the `macro_use` attribute uses the MetaWord syntax." (macro.decl.scope.macro_use.syntax) -/
     else if form.name == "macro_use" && target == .module && hasList then problem "macro.decl.scope.macro_use.syntax"
     /- "Procedural macros must be defined in the root of a crate with the crate type of `proc-macro`." (macro.proc.def/1) "It must be located in the root of the crate." (macro.proc.proc_macro.allowed-positions/4,
-    macro.proc.attribute.allowed-positions/4) "Procedural macros shall be defined in a crate subject to attribute `crate_type` where the type is `proc-macro`." (macros.fls_pcce9gmjpxba/1) -/
+    macro.proc.attribute.allowed-positions/4) "Procedural macros shall be defined in a crate subject to attribute `crate_type` where the type is `proc-macro`." (macros.fls_pcce9gmjpxba/1) Each of the three
+    attributes "shall apply to public functions in the crate root module of a proc-macro crate" (attributes.fls_u48dtmh97g/1, attributes.fls_huznzmkuhdky/1, attributes.fls_l82yswg0k3px/1). -/
     else if form.name.startsWith "proc_macro" && target == .function && !(crate.isProcMacro && module == crate.root) then problem "macro.proc.def"
     else []
   let ofInput := if form.forms.any (Form.holds grammar own) then (wrongValue? grammar own form.name).toList.map (·, own.offset) else problem form.syntaxRule
@@ -553,7 +554,9 @@ where
 end
 
 /-- The attributes that the derive macros of an item have: "derive macro helper attributes are in scope in the item where their corresponding `derive` attribute is specified" (names.scopes.derive.scope/1).
-Of the built-in ones only `Default` has one, and a procedural one has those that it declares (macro.proc.derive.attributes.decl/1). `around` are the attributes of the item. -/
+Of the built-in ones only `Default` has one, and a procedural one has those that it declares (macro.proc.derive.attributes.decl/1): "Derive macros can declare derive macro helper attributes to be used within the scope of
+the item to which the derive macro is applied" (macro.proc.derive.attributes.intro/1), and "A derive macro adds all its declared derive helper attributes into the derive helper attribute scope of the abstract data type the
+attribute is attached to" (macros.fls_H5ipqqlH3pJh/1). `around` are the attributes of the item. -/
 def helpersOf (world : World) (grammar : Ready.Grammar) (module : ModId) (scope : ScopeId) (around : List Attribute) : List String :=
   let of (path : Path) : List String :=
     let found := match path.names, path.isGlobal with

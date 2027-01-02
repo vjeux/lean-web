@@ -4,11 +4,12 @@
 //! ```text
 //! rust-texts gen [--check]
 //! rust-texts counts
+//! rust-texts propose [<directory of the Lean> …]
 //! rust-texts coverage --input rust-reference=<directory> --input fls=<directory>
 //! ```
 //!
 //! Every command reads the pinned texts whole, page by page, and prints each page back: what isn't the same again, byte by byte, or has a form that
-//! nobody knows, stops it. `gen` writes what the texts give formally as Lean: both grammars and what they leave open. `counts` says how much
+//! nobody knows, stops it. `propose` says which definition of the Lean says which part of them that has no mark yet. `gen` writes what the texts give formally as Lean: both grammars and what they leave open. `counts` says how much
 //! there is of each form. All else is what every reader of texts is asked (`units::run`): `coverage`, `sentences`, `list`, `marks`, `sign`, `show`.
 //!
 //! Exit status: 0 all is well, 1 something was found, 2 could not run.
@@ -23,6 +24,7 @@ mod notation;
 mod open;
 mod pairs;
 mod phrases;
+mod propose;
 mod reference;
 mod rst;
 mod syntax;
@@ -90,6 +92,21 @@ fn run(arguments: &[String]) -> Result<bool> {
                     all.len()
                 );
             }
+        }
+        ["propose", ref directories @ ..] => {
+            let versions = Versions::load(Path::new("."))?;
+            let set = versions.set(DEFAULT_SET)?;
+            let (mut texts, mut files) = (Vec::new(), Vec::new());
+            for name in [reference::NAME, fls::NAME] {
+                texts.push(read(name, &set.directory(name)?)?);
+                files.push(Path::new(DATA).join(name).join(set.version(name)?).join("marks.txt"));
+            }
+            let parts = propose::Parts::of(&texts.iter().collect::<Vec<_>>());
+            let marked = propose::marked(&files.iter().map(|file| file.as_path()).collect::<Vec<_>>())?;
+            let lean = Path::new(OUT).with_file_name("");
+            let (proposed, others) =
+                propose::propose(&parts, &propose::modules(&lean, directories)?, &marked);
+            print!("{proposed}# the other parts of these rules\n{others}");
         }
         ["counts"] => {
             let versions = Versions::load(Path::new("."))?;

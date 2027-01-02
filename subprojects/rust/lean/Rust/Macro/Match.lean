@@ -35,7 +35,9 @@ structure Thread where
 
 def bindAll (names : List String) : Bindings := names.map fun name => (name, .many [])
 
-/-- What the names of a repetition have with one repetition more: "metavariables are matched to every repetition of their corresponding fragment" (macro.decl.repetition.fragment). -/
+/-- What the names of a repetition have with one repetition more: "metavariables are matched to every repetition of their corresponding fragment" (macro.decl.repetition.fragment). "Each matched metavariable in a
+macro repetition in matching is bound separately, where the matches are stored in an ordered collection" (macros.fls_b5u47tuu136r/1): "The matching sequence of tokens is stored in an ordered collection at the
+current repetition index", and "The current repetition index is incremented by one" (macros.fls_wpi2i6hoj3li/1, macros.fls_uuey421a8n96/1), which here is how many there are. -/
 def gathered (all : Bindings) (one : Bindings) : Bindings :=
   all.map fun (name, before) => (name, match before with
     | .many others => .many (((one.lookup name).getD (.many [])) :: others)
@@ -46,7 +48,8 @@ def turned (all : Bindings) : Bindings := all.map fun (name, own) => (name, matc
   | .many others => .many others.reverse
   | own => own)
 
-/-- All places from which the next token is looked at, and the ends that were reached. `place` is how many words were read, so that a repetition that has read nothing isn't begun again. -/
+/-- All places from which the next token is looked at, and the ends that were reached. "A macro repetition in matching allows for a syntactic pattern to be matched zero or multiple times during macro matching"
+(macros.fls_8byjmlgum2f3/1), and "Repetition in a macro matcher is matched based on how many times the pattern appears consecutively optionally separated by a separator" (macros.fls_ghqjk6xj85ng/1). `place` is how many words were read, so that a repetition that has read nothing isn't begun again. -/
 def settle (place : Nat) : (most : Nat) → List Thread → List Thread
   | 0, all => all
   | _, [] => []
@@ -89,7 +92,11 @@ def sameWord (one other : Word) : Bool :=
 section
 variable (grammar : Ready.Grammar) (words : Array Word)
 
-/-- The production that a fragment is one of, and under which name it's kept as a whole (macro.decl.meta.specifier). -/
+/-- The production that a fragment is one of, and under which name it's kept as a whole (macro.decl.meta.specifier). The FLS has the same as a list: "Fragment specifier block requires a block expression"
+(macros.fls_p9eqa17d3dx/1), "Fragment specifier item requires an item" (macros.fls_9fioah171ojx/1), "Fragment specifier literal requires optional character 0x2D (hyphen-minus), followed by a literal expression"
+(macros.fls_w5dzv3z4zd5a/1), "Fragment specifier meta requires an attribute content" (macros.fls_wtol98rrqka5/1), "Fragment specifier pat requires a pattern" (macros.fls_iorqt9q4ie9j/1), "Fragment specifier
+pat_param requires a pattern-without-alternation" (macros.fls_2zjed913qpvi/1), "Fragment specifier path requires a type path" (macros.fls_3zdts0fsa36u/1), "Fragment specifier ty requires a type specification"
+(macros.fls_6annifhk6cd8/1) and "Fragment specifier vis requires a possibly empty visibility modifier" (macros.fls_2zu22efr6ncy/1). -/
 def Fragment.production : Fragment → Name × Name
   /- "`block`: a BlockExpressionNoInnerAttributes" (macro.decl.meta.specifier/2) -/
   | .block => (.BlockExpressionNoInnerAttributes, .BlockExpression)
@@ -143,7 +150,8 @@ def expressionWords : List String :=
 def typeWords : List String := ["crate", "self", "super", "Self", "dyn", "extern", "fn", "for", "impl", "unsafe", "typeof"]
 
 /-- Whether a specifier is tried where a word comes next. "No lookahead is performed" (macro.decl.transcription.lookahead), and no text says what a fragment can begin with for a macro. This is what
-`rustc` does with each token in each edition (`docs/spec-issues/rust-where-a-fragment-begins.md`). -/
+`rustc` does with each token in each edition (`docs/spec-issues/rust-where-a-fragment-begins.md`). "Fragment specifier expr and expr_2021 requires an expression that is not an underscore expression or const block expression"
+(macros.fls_k00bck2k8tde/1): `expr` takes both from the 2024 edition on, as the Reference says (`docs/spec-issues/rust-slips.md`). -/
 def Fragment.canBegin (fragment : Fragment) : Word → Bool
   | .fragment is tree => fragment.isTriedOn is tree
   | .token own cls mark =>
@@ -156,9 +164,10 @@ def Fragment.canBegin (fragment : Fragment) : Word → Bool
     let isOneOf (signs : List String) : Bool := signs.any word.hasText
     let typeSigns := ["(", "[", "::", "*", "!", "&", "&&", "<<", "<", "?"]
     match fragment with
-    /- "`ident`: an IDENTIFIER_OR_KEYWORD except `_`, RAW_IDENTIFIER, or `$crate`" (macro.decl.meta.specifier) -/
+    /- "`ident`: an IDENTIFIER_OR_KEYWORD except `_`, RAW_IDENTIFIER, or `$crate`" (macro.decl.meta.specifier) "Fragment specifier ident requires a pure identifier." (macros.fls_pf0qrz5nadl2/1) -/
     | .ident => isWord
-    /- "`lifetime`: a LIFETIME_TOKEN" (macro.decl.meta.specifier) -/
+    /- "`lifetime`: a LIFETIME_TOKEN" (macro.decl.meta.specifier) "Fragment specifier lifetime requires character sequence 0x27 0x5F (apostrophe, low line), or character 0x27 (apostrophe) followed by an
+    identifier." (macros.fls_j2o0f52zyvyb/1) -/
     | .lifetime => own.is == .LIFETIME_TOKEN
     | .tt | .item | .stmt => !isClosing word
     | .vis => isWord || isBlank || own.is == .LIFETIME_TOKEN || isOneOf ("," :: typeSigns)
@@ -201,7 +210,8 @@ def Fragment.take (fragment : Fragment) (place : Nat) (memo : Memo) : Option (Li
   let behind (count : Nat) : Spot := (place + count) * 64
   let memo := { memo with furthest := behind 0 }
   let has (i : Nat) (text : String) : Bool := (words[place + i]?).any (·.hasText text)
-  /- "A Statement without the trailing semicolon (except for item statements that require semicolons)" (macro.decl.meta.specifier) -/
+  /- "A Statement without the trailing semicolon (except for item statements that require semicolons)" (macro.decl.meta.specifier) "Fragment specifier stmt requires a statement without trailing character 0x3B
+  (semicolon), excluding items that require character 0x3B (semicolon)." (macros.fls_mb3yr1j7npv5/1) -/
   let statement (memo : Memo) : Option (List Word × Spot) × Memo :=
     /- No item begins with `default` there, which is a name (`unstableRule`). -/
     let first := behindAttributes words.size place
@@ -224,7 +234,7 @@ def Fragment.take (fragment : Fragment) (place : Nat) (memo : Memo) : Option (Li
     match fragment, word with
     /- "The `ident`, `lifetime`, and `tt` fragment types are an exception, and can be matched by literal tokens" (macro.decl.transcription.fragment): their tokens stay what they are. -/
     | .ident, _ | .lifetime, _ => (if fragment.canBegin grammar word then some ([word], behind 1) else none, memo)
-    /- "`tt`: a TokenTree (a single token or tokens in matching delimiters `()`, `[]`, or `{}`)" (macro.decl.meta.specifier) -/
+    /- "`tt`: a TokenTree (a single token or tokens in matching delimiters `()`, `[]`, or `{}`)" (macro.decl.meta.specifier) "Fragment specifier tt requires a `TokenTree`." (macros.fls_xbuixjt9pum6/1) -/
     | .tt, _ =>
       if isOpening word then
         let length := treeLength 0 (words.toList.drop place)
@@ -271,7 +281,10 @@ section
 variable (grammar : Ready.Grammar) (wrong? : Node → Option (String × Nat))
 
 /-- Go on with all places of the matcher, a token at a time. "When matching, no lookahead is performed; if the compiler cannot unambiguously determine how to parse the macro invocation one token at a time, then
-it is an error." (macro.decl.transcription.lookahead) `wrong?` says of what a metavariable takes whether it's wrong as soon as it's read: then no other rule is tried. -/
+it is an error." (macro.decl.transcription.lookahead) "The macro match of a candidate macro matcher is tried against the `TokenTree` of the macro invocation by matching individual tokens, in left-to-right order.
+Matching does not employ lookahead. It is a static error if matching a candidate macro matcher is ambiguous. Matching does not employ backtracking." (macros.fls_3qzes4lr8yuv/1, 2, 3, 4) "Any other token in a macro
+matcher is matched literally" (macros.fls_rb1tu4e7dpma/1), "Once a metavariable is matched, the matching sequence of tokens is bound to that metavariable" (macros.fls_dqroklsaayzb/1), and "It is a static error if
+the `TokenTree` of the macro invocation contains leftover tokens after macro matching" (macros.fls_c76sdvos5xeo/1): then no place is at the end. `wrong?` says of what a metavariable takes whether it's wrong as soon as it's read: then no other rule is tried. -/
 def step : (most : Nat) → (words : Array Word) → (place : Nat) → List Thread → Memo → Except Failed Bindings × Memo
   | 0, _, place, _, memo => (.error (.no place), memo)
   | most + 1, words, place, threads, memo =>
@@ -315,7 +328,8 @@ def step : (most : Nat) → (words : Array Word) → (place : Nat) → List Thre
         | none => (.error (.wrong "macro.decl.meta.specifier" place), memo)
       | _, _ => (.error (.wrong "macro.decl.transcription.lookahead" place), memo)
 
-/-- Match the words between the brackets of an invocation with a matcher. -/
+/-- Match the words between the brackets of an invocation with a matcher. "The outer `Delimiters` of a macro matcher match any outer `Delimiters` in the macro invocation" (macros.fls_g1rml9tavh8v/1): neither has
+its brackets here. -/
 def matchWords (words : Array Word) (matcher : List Matcher) (memo : Memo) : Except Failed Bindings × Memo :=
   step grammar wrong? (2 * words.size + 64) words 0 [⟨matcher.map .part, [[]]⟩] memo
 end

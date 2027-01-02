@@ -108,7 +108,6 @@ fail: "ok" in place of "names.scopes.associated-items.duplicate"
 
 fail: "ok" in place of "names.scopes.associated-items.scope"
   bodies/prim-module-missing
-  bodies/value-variant-missing
 
 fail: "ok" in place of "panic.panic_handler.allowed-positions"
   attributes/handler-core-params

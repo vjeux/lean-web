@@ -390,7 +390,7 @@ lints-crate | 2024 | ok | ok | #![allow(unused)] #![deny(warnings)] #![forbid(un
 lints-forbid-allow | 2024 | lint | ok | #![forbid(unsafe_code)] #[allow(unsafe_code)] fn f() {}
 lints-forbid-deny | 2024 | ok | ok | #![forbid(unsafe_code)] #[deny(unsafe_code)] fn f() {}
 lints-deny-unsafe | 2024 | lint | ok | #![deny(unsafe_code)] fn f() { unsafe {} }
-proc-macro-plain | 2024 | error | ?macro.proc.proc_macro.allowed-positions | #[proc_macro] pub fn f() {}
+proc-macro-plain | 2024 | error | macro.proc.def | #[proc_macro] pub fn f() {}
 crate-attr-in-module | 2024 | ok | ok | mod m { #![no_std] }
 crate-type-outer | 2024 | ok | ok | #[crate_type = "lib"] fn f() {}
 limit-twice | 2024 | ok | ok | #![recursion_limit = "10"] #![recursion_limit = "20"]

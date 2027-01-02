@@ -202,7 +202,7 @@ def valueAt (place : Nat) (ref : Ref) (own : List Segment) : I TExpr := do
     | _ => opened "expr.path.intro" place
   | _ => opened "expr.path.intro" place
 
-/-- What an associated item of a type is, by its name: "An inherent implementation … associates the contained items to the implementing type" and the path to one "is any path to the implementing type, followed by
+/-- What an associated item of a type is, by its name: "Inherent implementations associate the contained items to the implementing type", and the path to one "is any path to the implementing type, followed by
 the associated item's identifier as the final path component" (items.impl.inherent.associated-items/1, items.impl.inherent.associated-item-path/1). "For each inherent implementation in the set of inherent
 implementations of the trait or type where the implementing type unifies with the trait or type", "Try to locate a visible constant or a visible function in the inherent implementation whose name matches"
 (entities-and-resolution.fls_bcqe13q696zg/1, entities-and-resolution.fls_3sceutaqpqha/1). "Associated items are not scoped and can only be referred to by using a path leading from the type or trait they are
@@ -211,6 +211,9 @@ associated with" (names.scopes.associated-items.scope/1), and a name that none o
 def associatedOf (place : Nat) (type : Typ) (name : Ident) (own : List Segment) : I TExpr := do
   if !(type.isScalar || type matches .data ..) then return ← opened "names.resolution.type-relative" place
   let world := (← get).world
+  /- "Variant constructors are similar to struct definitions, and can be referenced by a path from the enumeration name" (items.enum.constructor-names/1), by `Self` too. Values of enums aren't written yet. -/
+  if let .data id _ := type then
+    if (world.items[id]!).children.any fun child => (world.items[child]!).kind == .variant && (world.items[child]!).name.name == name.name then return ← opened "items.enum.constructor-names" place
   let mut mayBeElsewhere := false
   let mut hidden := false
   for (item, id) in world.items.zipIdx do

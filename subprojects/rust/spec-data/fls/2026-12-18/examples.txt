@@ -813,7 +813,7 @@ macros.fls_mkl9b38m0sf1/1
 macros.fls_gr9wugeqyb3b/1
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_derive(D)] pub fn m<const N: u8>(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"error":["macros.fls_gr9wugeqyb3b","macro.proc.derive.allowed-positions"]}
-    rustc {"verdict":"ok"}
+    rustc {"error":"E0284"}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_derive(D)] pub fn m<T>(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"error":["macros.fls_gr9wugeqyb3b","macro.proc.derive.allowed-positions"]}
     rustc {"error":"E0282"}
@@ -867,10 +867,10 @@ macros.fls_f5qy1pnlbpng/1
 macros.fls_TFDKS0Nl3Rwh/1
   {"edition":"2024","check":"#[derive(m::Counts)] struct S([u8; { #[path = \"a.rs\"] mod a; 1 }]); fn f(x: D4) {}","with":["m"],"files":{"a.rs":"struct R;"}}
     text {"verdict":"ok"}
-    rustc {"error":"error"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[derive(m::Counts)] struct S([u8; { #[path = \"a.rs\"] mod a; 1 }]); fn f(x: D9) {}","with":["m"],"files":{"a.rs":"struct R;"}}
     text {"error":"names.scopes.intro"}
-    rustc {"error":"error"}
+    rustc {"error":"E0425"}
 
 macros.fls_nNrs4EC3ff5T/1
   {"edition":"2024","check":"m::count! { /** a */ } fn f(x: N2) {}","with":["m"]}

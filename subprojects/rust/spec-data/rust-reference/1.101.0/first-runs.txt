@@ -508,3 +508,10 @@ b07b223c375c9725: 4 of 7 passed
   macro.proc.token.conversion.to-proc_macro/6/3 fail: "unsupported macro.proc.intro" in place of "ok"
   items.mod.outlined.intro/2/2 fail: "ok" in place of "items.mod.outlined.intro"
   items.mod.outlined.intro/2/4 fail: "ok" in place of "items.mod.outlined.intro"
+
+fa59987b34324248: 0 of 5 passed
+  macro.invocation.pattern/1/3 fail: "unsupported macro.invocation.intro: stringify!" in place of "ok"
+  macro.invocation.pattern/1/4 fail: "unsupported macro.invocation.intro: line!" in place of "ok"
+  macro.invocation.pattern/1/5 fail: "unsupported macro.invocation.intro: cfg!" in place of "ok"
+  macro.invocation.pattern/1/6 fail: "unsupported macro.invocation.intro: cfg!" in place of ["type.bool.expr.intro","types-and-traits.fls_dhksyjrvx9a","patterns.literal.intro"]
+  macro.invocation.pattern/1/7 fail: "unsupported macro.invocation.intro: assert!" in place of "macro.invocation.pattern"

@@ -2,7 +2,7 @@
 //! The suites of Rust (spec 073 FR22).
 //!
 //! `rust-tests <suite> …` runs a suite, as `cargo xtask conformance rust/<suite>` calls it: `programs` has the programs of `tests/programs/`, `examples`
-//! those that stand for the sentences of the Reference, and `source` has the library itself. `rust-tests rustc [<folder>]` asks the
+//! those that stand for the sentences of the Reference, and `source` has the library itself. `rust-tests add <text> <file>` puts programs in a shorter form behind those (`short`). `rust-tests rustc [<folder>]` asks the
 //! compiler that `rust-toolchain.toml` pins about the same programs, and says where a line has something else for it.
 
 mod examples;
@@ -33,7 +33,7 @@ fn main() -> ExitCode {
     if arguments.next_if(|first| first == "rustc").is_none() {
         return conformance::examples::main(
             &[&examples::Examples, &programs::Programs, &source::Source],
-            &|_| Ok(Box::new(examples::Rustc::new()?)),
+            &|_| Ok(Box::new(examples::Rustc::new(Path::new("subprojects/rust/tests/macros"))?)),
         );
     }
     let folder = arguments.next().unwrap_or_else(|| "subprojects/rust/tests/programs".to_string());
