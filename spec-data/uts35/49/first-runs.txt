@@ -669,3 +669,12 @@ f57065a8b5dc2a3b: 1 of 3 passed
   Setting_Options/table-1/45 fail: {"relations":["<1","<1"]}, and the text has {"relations":["=","<1"]}
   Setting_Options/table-1/46 fail: {"relations":["<1","<1"]}, and the text has {"relations":["=","<1"]}
   Setting_Options/table-1/47 fail: {"relations":["<1","<1"]}, and the text has {"relations":["=","<1"]}
+
+f404bc7348bafdf7: 1 of 7 passed
+  Setting_Options/table-1/54
+  Setting_Options/table-1/48 fail: {"relations":["<1","<1"]}, and the text has {"relations":["=","<1"]}
+  Setting_Options/table-1/49 fail: {"relations":["<1","<1"]}, and the text has {"relations":["=","<1"]}
+  Setting_Options/table-1/50 fail: {"relations":["<1","<1"]}, and the text has {"relations":["=","<1"]}
+  Setting_Options/table-1/51 fail: {"refused":"a string is missing, with 14 characters left"}, and the text has {"relations":["=","<1"]}
+  Setting_Options/table-1/52 fail: {"refused":"a string is missing, with 14 characters left"}, and the text has {"relations":["=","<1"]}
+  Setting_Options/table-1/53 fail: {"relations":["="]}, and the text has {"relations":["<4"]}
