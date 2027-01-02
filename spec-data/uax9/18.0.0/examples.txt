@@ -1,0 +1,785 @@
+# Examples for UAX #9 by its sentences (spec 006 FR17). `bidi levels` gives the level of each paragraph and of each character, with `null` for what rule X9 removes, all of a paragraph on one line; `bidi runs` the isolating run
+# sequences, each with the places of its characters, its level, and the types at its start and its end; `bidi display` what somebody sees, from left to right. `types` are characters by their type; with `"capitals": true` the letters
+# A to Z are of the type R, as in the annex's own examples. Each answer was worked out from the rule above which it stands.
+
+3/requirement-1
+  {"ask":"bidi levels","types":"R B L"}
+    text {"paragraphs":[1,0],"levels":[1,1,0]}
+  {"ask":"bidi levels","types":"R L"}
+    text {"paragraphs":[1],"levels":[1,2]}
+  {"ask":"bidi levels","capitals":true,"text":"a\u000D\u000AX"}
+    text {"paragraphs":[0,1],"levels":[0,0,0,1]}
+  {"ask":"bidi levels","capitals":true,"text":"a\u000A\u000AX"}
+    text {"paragraphs":[0,0,1],"levels":[0,0,0,1]}
+3.1.1/prose-2
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE R"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,125]}
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE R"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,125]}
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE R"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,123]}
+3.1.1/prose-5
+  {"ask":"bidi levels","direction":"left","types":"ON"}
+    text {"paragraphs":[0],"levels":[0]}
+  {"ask":"bidi levels","direction":"right","types":"ON"}
+    text {"paragraphs":[1],"levels":[1]}
+  {"ask":"bidi levels","direction":"right","types":"L ON R"}
+    text {"paragraphs":[1],"levels":[2,1,1]}
+  {"ask":"bidi levels","direction":"left","types":"L ON R"}
+    text {"paragraphs":[0],"levels":[0,0,1]}
+3.1.1/prose-7
+  {"ask":"bidi levels","direction":"left","types":"ON"}
+    text {"paragraphs":[0],"levels":[0]}
+  {"ask":"bidi levels","direction":"right","types":"ON"}
+    text {"paragraphs":[1],"levels":[1]}
+3.1.1/prose-10
+  {"ask":"bidi levels","direction":"left","types":"RLO L PDF"}
+    text {"paragraphs":[0],"levels":[null,1,null]}
+  {"ask":"bidi levels","direction":"left","types":"RLE L PDF"}
+    text {"paragraphs":[0],"levels":[null,2,null]}
+3.1.1/table-1
+  {"ask":"bidi levels","direction":"left","types":"LRO R PDF"}
+    text {"paragraphs":[0],"levels":[null,2,null]}
+  {"ask":"bidi levels","direction":"left","types":"RLO R PDF"}
+    text {"paragraphs":[0],"levels":[null,1,null]}
+  {"ask":"bidi levels","direction":"left","types":"RLE R PDF"}
+    text {"paragraphs":[0],"levels":[null,1,null]}
+3.1.1/prose-12
+  {"ask":"bidi runs","direction":"left","types":"L RLE L PDF L"}
+    text {"sequences":[{"places":[0],"level":0,"start":"L","end":"R"},{"places":[2],"level":1,"start":"R","end":"R"},{"places":[4],"level":0,"start":"R","end":"L"}]}
+  {"ask":"bidi runs","direction":"left","types":"L LRE PDF L"}
+    text {"sequences":[{"places":[0,3],"level":0,"start":"L","end":"L"}]}
+3.1.2/prose-3
+  {"ask":"bidi levels","types":"LRI LRI PDI R PDI L"}
+    text {"paragraphs":[0],"levels":[0,2,2,3,0,0]}
+  {"ask":"bidi levels","types":"LRI PDI R PDI L"}
+    text {"paragraphs":[1],"levels":[1,1,1,1,2]}
+3.1.2/prose-7
+  {"ask":"bidi levels","types":"LRI R PDI L"}
+    text {"paragraphs":[0],"levels":[0,3,0,0]}
+  {"ask":"bidi levels","types":"LRI R L"}
+    text {"paragraphs":[0],"levels":[0,3,2]}
+3.1.2/prose-8
+  {"ask":"bidi levels","types":"LRI PDF LRE PDI R"}
+    text {"paragraphs":[1],"levels":[1,null,null,1,1]}
+  {"ask":"bidi levels","types":"LRI PDF LRE R"}
+    text {"paragraphs":[0],"levels":[0,null,null,5]}
+3.1.2/prose-14
+  {"ask":"bidi levels","direction":"left","types":"RLE R LRI PDF L PDI R PDF L"}
+    text {"paragraphs":[0],"levels":[null,1,1,null,2,1,1,null,0]}
+  {"ask":"bidi levels","direction":"left","types":"RLE R PDF L"}
+    text {"paragraphs":[0],"levels":[null,1,null,0]}
+3.1.2/prose-17
+  {"ask":"bidi levels","direction":"left","types":"RLE LRI PDF PDI R PDF L"}
+    text {"paragraphs":[0],"levels":[null,1,null,1,1,null,0]}
+  {"ask":"bidi levels","direction":"left","types":"RLE LRI PDF R PDF L"}
+    text {"paragraphs":[0],"levels":[null,1,null,3,null,2]}
+3.1.2/prose-18
+  {"ask":"bidi levels","direction":"left","types":"RLI RLE R PDI PDF R"}
+    text {"paragraphs":[0],"levels":[0,null,3,0,null,1]}
+  {"ask":"bidi levels","direction":"left","types":"RLE RLI R PDI PDF L"}
+    text {"paragraphs":[0],"levels":[null,1,3,1,null,0]}
+3.1.2/prose-20
+  {"ask":"bidi levels","direction":"left","types":"RLE LRE PDF R PDF L"}
+    text {"paragraphs":[0],"levels":[null,null,null,1,null,0]}
+  {"ask":"bidi levels","direction":"left","types":"RLE LRE PDF PDF L"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,0]}
+3.1.2/requirement-1
+  {"ask":"bidi runs","direction":"left","types":"L RLI L PDI L"}
+    text {"sequences":[{"places":[0,1,3,4],"level":0,"start":"L","end":"L"},{"places":[2],"level":1,"start":"R","end":"R"}]}
+  {"ask":"bidi runs","direction":"left","types":"L RLI L"}
+    text {"sequences":[{"places":[0,1],"level":0,"start":"L","end":"L"},{"places":[2],"level":1,"start":"R","end":"R"}]}
+  {"ask":"bidi runs","direction":"left","types":"L PDI L"}
+    text {"sequences":[{"places":[0,1,2],"level":0,"start":"L","end":"L"}]}
+3.1.2/prose-33
+  {"ask":"bidi runs","direction":"left","types":"L RLE L LRE L"}
+    text {"sequences":[{"places":[0],"level":0,"start":"L","end":"R"},{"places":[2],"level":1,"start":"R","end":"L"},{"places":[4],"level":2,"start":"L","end":"L"}]}
+  {"ask":"bidi runs","direction":"left","types":"L RLI LRI L PDI PDI L"}
+    text {"sequences":[{"places":[0,1,5,6],"level":0,"start":"L","end":"L"},{"places":[2,4],"level":1,"start":"R","end":"R"},{"places":[3],"level":2,"start":"L","end":"L"}]}
+heading-20/prose-6
+  {"ask":"bidi runs","direction":"left","types":"L RLE L PDF RLE L PDF L"}
+    text {"sequences":[{"places":[0],"level":0,"start":"L","end":"R"},{"places":[2,5],"level":1,"start":"R","end":"R"},{"places":[7],"level":0,"start":"R","end":"L"}]}
+  {"ask":"bidi runs","direction":"left","types":"L RLE L PDF L RLE L PDF L"}
+    text {"sequences":[{"places":[0],"level":0,"start":"L","end":"R"},{"places":[2],"level":1,"start":"R","end":"R"},{"places":[4],"level":0,"start":"R","end":"R"},{"places":[6],"level":1,"start":"R","end":"R"},{"places":[8],"level":0,"start":"R","end":"L"}]}
+heading-21/prose-8
+  {"ask":"bidi runs","direction":"left","types":"L RLI L PDI RLI L PDI L"}
+    text {"sequences":[{"places":[0,1,3,4,6,7],"level":0,"start":"L","end":"L"},{"places":[2],"level":1,"start":"R","end":"R"},{"places":[5],"level":1,"start":"R","end":"R"}]}
+  {"ask":"bidi runs","direction":"right","types":"L RLI L PDI RLI L PDI L"}
+    text {"sequences":[{"places":[0,1,3,4,6,7],"level":1,"start":"R","end":"R"},{"places":[2],"level":3,"start":"R","end":"R"},{"places":[5],"level":3,"start":"R","end":"R"}]}
+heading-22/prose-10
+  {"ask":"bidi runs","direction":"left","types":"L RLI L LRI L RLE L PDF L PDI L PDI L"}
+    text {"sequences":[{"places":[0,1,11,12],"level":0,"start":"L","end":"L"},{"places":[2,3,9,10],"level":1,"start":"R","end":"R"},{"places":[4],"level":2,"start":"L","end":"R"},{"places":[6],"level":3,"start":"R","end":"R"},{"places":[8],"level":2,"start":"R","end":"L"}]}
+  {"ask":"bidi runs","direction":"left","types":"L RLI L LRI L RLI L PDI L PDI L PDI L"}
+    text {"sequences":[{"places":[0,1,11,12],"level":0,"start":"L","end":"L"},{"places":[2,3,9,10],"level":1,"start":"R","end":"R"},{"places":[4,5,7,8],"level":2,"start":"L","end":"L"},{"places":[6],"level":3,"start":"R","end":"R"}]}
+3.1.3/prose-2
+  {"ask":"bidi levels","direction":"right","text":"a(b)"}
+    text {"paragraphs":[1],"levels":[2,2,2,2]}
+  {"ask":"bidi levels","direction":"left","text":"\u202Ea(b)"}
+    text {"paragraphs":[0],"levels":[null,1,1,1,1]}
+  {"ask":"bidi levels","direction":"left","capitals":true,"text":"X\u202D(Y\u202C)Z"}
+    text {"paragraphs":[0],"levels":[1,null,2,2,null,1,1]}
+3.1.3/prose-4
+  {"ask":"bidi levels","direction":"right","text":"a\u2329b\u3009"}
+    text {"paragraphs":[1],"levels":[2,2,2,2]}
+  {"ask":"bidi levels","direction":"right","text":"a\u3008b\u232A"}
+    text {"paragraphs":[1],"levels":[2,2,2,2]}
+  {"ask":"bidi levels","direction":"right","text":"a\u2329b)"}
+    text {"paragraphs":[1],"levels":[2,2,2,1]}
+3.1.3/prose-5
+  {"ask":"bidi levels","direction":"right","text":"a(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((b)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))"}
+    text {"paragraphs":[1],"levels":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2]}
+  {"ask":"bidi levels","direction":"right","text":"a((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((b))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))"}
+    text {"paragraphs":[1],"levels":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]}
+3.1.3/prose-9
+  {"ask":"bidi levels","direction":"right","text":"a[b]((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((c))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))"}
+    text {"paragraphs":[1],"levels":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]}
+  {"ask":"bidi levels","direction":"right","text":"a[b](c)"}
+    text {"paragraphs":[1],"levels":[2,2,2,2,2,2,2]}
+3.1.3/prose-10
+  {"ask":"bidi levels","direction":"right","text":"a)b("}
+    text {"paragraphs":[1],"levels":[2,2,2,1]}
+  {"ask":"bidi levels","direction":"right","text":"a[b(c]d)"}
+    text {"paragraphs":[1],"levels":[2,2,2,2,2,2,2,1]}
+  {"ask":"bidi levels","direction":"right","text":"a(b]c)"}
+    text {"paragraphs":[1],"levels":[2,2,2,2,2,2]}
+  {"ask":"bidi levels","direction":"right","text":"a(b(c)"}
+    text {"paragraphs":[1],"levels":[2,2,2,2,2,2]}
+3.1.3/prose-11
+  {"ask":"bidi levels","direction":"right","capitals":true,"text":"XY(Z[&ab]!)c"}
+    text {"paragraphs":[1],"levels":[1,1,1,1,1,1,2,2,1,1,1,2]}
+  {"ask":"bidi levels","direction":"right","capitals":true,"text":"ab(c[XY]&)Z"}
+    text {"paragraphs":[1],"levels":[2,2,1,2,1,1,1,1,1,1,1]}
+3.2/prose-4
+  {"ask":"bidi levels","direction":"right","text":"a\uFFFCb"}
+    text {"paragraphs":[1],"levels":[2,2,2]}
+  {"ask":"bidi levels","direction":"right","capitals":true,"text":"X\uFFFCb"}
+    text {"paragraphs":[1],"levels":[1,1,2]}
+3.3.1/prose-1
+  {"ask":"bidi levels","types":"L B R"}
+    text {"paragraphs":[0,1],"levels":[0,0,1]}
+  {"ask":"bidi levels","types":"L S R"}
+    text {"paragraphs":[0],"levels":[0,0,1]}
+  {"ask":"bidi levels","types":"B B"}
+    text {"paragraphs":[0,0],"levels":[0,0]}
+3.3.1/prose-2
+  {"ask":"bidi levels","types":"ON EN R L"}
+    text {"paragraphs":[1],"levels":[1,2,1,2]}
+  {"ask":"bidi levels","types":"ON EN L R"}
+    text {"paragraphs":[0],"levels":[0,0,0,1]}
+  {"ask":"bidi levels","types":"LRI R PDI L"}
+    text {"paragraphs":[0],"levels":[0,3,0,0]}
+  {"ask":"bidi levels","types":"LRI L PDI R"}
+    text {"paragraphs":[1],"levels":[1,2,1,1]}
+3.3.1/prose-6
+  {"ask":"bidi levels","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE LRI R PDI L"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,125,125,125,126]}
+  {"ask":"bidi levels","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE LRI L PDI R"}
+    text {"paragraphs":[1],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,125,126,125,125]}
+3.3.1/prose-7
+  {"ask":"bidi levels","types":"RLE L PDF"}
+    text {"paragraphs":[0],"levels":[null,2,null]}
+  {"ask":"bidi levels","types":"LRE R PDF"}
+    text {"paragraphs":[1],"levels":[null,3,null]}
+3.3.1/prose-8
+  {"ask":"bidi levels","types":"R"}
+    text {"paragraphs":[1],"levels":[1]}
+  {"ask":"bidi levels","types":"AL"}
+    text {"paragraphs":[1],"levels":[1]}
+  {"ask":"bidi levels","types":"ON"}
+    text {"paragraphs":[0],"levels":[0]}
+  {"ask":"bidi levels","types":"EN"}
+    text {"paragraphs":[0],"levels":[0]}
+  {"ask":"bidi levels","types":"AN"}
+    text {"paragraphs":[0],"levels":[2]}
+3.3.1/requirement-1
+  {"ask":"bidi levels","direction":"left","types":"R"}
+    text {"paragraphs":[0],"levels":[1]}
+  {"ask":"bidi levels","direction":"right","types":"L"}
+    text {"paragraphs":[1],"levels":[2]}
+3.3.2/requirement-1
+  {"ask":"bidi levels","direction":"left","types":"PDF PDF R"}
+    text {"paragraphs":[0],"levels":[null,null,1]}
+  {"ask":"bidi levels","direction":"left","types":"RLE PDF PDF L"}
+    text {"paragraphs":[0],"levels":[null,null,null,0]}
+  {"ask":"bidi levels","direction":"right","types":"PDI PDF L"}
+    text {"paragraphs":[1],"levels":[1,null,2]}
+3.3.2/requirement-2
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLI L PDI L PDF L"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,125,126,126,126,null,124]}
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLI L PDI L PDF L"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,123,126,124,124,null,122]}
+3.3.2/requirement-3
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE L PDF L PDF L"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,126,null,126,null,124]}
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE L PDF L"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,126,null,124]}
+3.3.2/prose-7
+  {"ask":"bidi levels","direction":"left","types":"RLI L PDI L"}
+    text {"paragraphs":[0],"levels":[0,2,0,0]}
+  {"ask":"bidi levels","direction":"left","types":"L PDI R"}
+    text {"paragraphs":[0],"levels":[0,0,1]}
+  {"ask":"bidi levels","direction":"left","types":"RLI RLI L PDI R PDI L"}
+    text {"paragraphs":[0],"levels":[0,1,4,1,1,0,0]}
+3.3.2/prose-16
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE L"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,126]}
+  {"ask":"bidi levels","direction":"left","types":"LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE LRE L"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,124]}
+heading-30/prose-2
+  {"ask":"bidi levels","direction":"left","types":"RLE R"}
+    text {"paragraphs":[0],"levels":[null,1]}
+  {"ask":"bidi levels","direction":"right","types":"RLE R"}
+    text {"paragraphs":[1],"levels":[null,3]}
+  {"ask":"bidi levels","direction":"left","types":"LRE RLE R"}
+    text {"paragraphs":[0],"levels":[null,null,3]}
+heading-30/prose-4
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE R PDF R"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,125,null,125]}
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE R PDF R"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,125,null,123]}
+heading-30/prose-7
+  {"ask":"bidi levels","direction":"left","types":"LRE L"}
+    text {"paragraphs":[0],"levels":[null,2]}
+  {"ask":"bidi levels","direction":"right","types":"LRE L"}
+    text {"paragraphs":[1],"levels":[null,2]}
+  {"ask":"bidi levels","direction":"right","types":"RLE LRE L"}
+    text {"paragraphs":[1],"levels":[null,null,4]}
+heading-30/prose-9
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE LRE L PDF L"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,124,null,124]}
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE LRE L PDF L"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,126,null,126]}
+heading-31/prose-4
+  {"ask":"bidi levels","direction":"left","types":"RLO L"}
+    text {"paragraphs":[0],"levels":[null,1]}
+  {"ask":"bidi levels","direction":"right","types":"RLO EN"}
+    text {"paragraphs":[1],"levels":[null,3]}
+  {"ask":"bidi levels","direction":"right","types":"RLE EN"}
+    text {"paragraphs":[1],"levels":[null,4]}
+heading-31/prose-8
+  {"ask":"bidi levels","direction":"left","types":"LRO R"}
+    text {"paragraphs":[0],"levels":[null,2]}
+  {"ask":"bidi levels","direction":"left","types":"LRO AN"}
+    text {"paragraphs":[0],"levels":[null,2]}
+  {"ask":"bidi levels","direction":"left","types":"LRE AN"}
+    text {"paragraphs":[0],"levels":[null,4]}
+heading-32/prose-2
+  {"ask":"bidi levels","direction":"left","types":"L RLI R PDI L"}
+    text {"paragraphs":[0],"levels":[0,0,1,0,0]}
+  {"ask":"bidi levels","direction":"left","types":"R RLI PDI R"}
+    text {"paragraphs":[0],"levels":[1,1,1,1]}
+  {"ask":"bidi levels","direction":"left","types":"RLE R LRI PDI R"}
+    text {"paragraphs":[0],"levels":[null,1,1,1,1]}
+heading-32/prose-3
+  {"ask":"bidi levels","direction":"left","types":"RLO RLI L PDI PDF"}
+    text {"paragraphs":[0],"levels":[null,1,4,1,null]}
+  {"ask":"bidi levels","direction":"left","types":"LRO RLI L PDI PDF"}
+    text {"paragraphs":[0],"levels":[null,2,4,2,null]}
+  {"ask":"bidi levels","direction":"left","types":"LRO R RLI R PDI R"}
+    text {"paragraphs":[0],"levels":[null,2,2,3,2,2]}
+heading-32/prose-5
+  {"ask":"bidi levels","direction":"left","types":"RLI ON PDI"}
+    text {"paragraphs":[0],"levels":[0,1,0]}
+  {"ask":"bidi levels","direction":"right","types":"RLI ON PDI"}
+    text {"paragraphs":[1],"levels":[1,3,1]}
+heading-32/prose-6
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLI R PDI"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,125,125,125]}
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLI R PDI"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,123,125,123]}
+heading-32/prose-9
+  {"ask":"bidi levels","direction":"left","types":"RLO LRI R PDI PDF"}
+    text {"paragraphs":[0],"levels":[null,1,3,1,null]}
+  {"ask":"bidi levels","direction":"left","types":"LRO LRI R PDI PDF"}
+    text {"paragraphs":[0],"levels":[null,2,5,2,null]}
+heading-32/prose-11
+  {"ask":"bidi levels","direction":"left","types":"LRI R PDI"}
+    text {"paragraphs":[0],"levels":[0,3,0]}
+  {"ask":"bidi levels","direction":"right","types":"LRI L PDI"}
+    text {"paragraphs":[1],"levels":[1,2,1]}
+heading-32/prose-12
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE LRI L PDI"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,125,126,125]}
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE LRI L PDI"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,121,122,121]}
+heading-32/prose-13
+  {"ask":"bidi levels","direction":"left","types":"FSI R PDI"}
+    text {"paragraphs":[0],"levels":[0,1,0]}
+  {"ask":"bidi levels","direction":"left","types":"FSI L PDI"}
+    text {"paragraphs":[0],"levels":[0,2,0]}
+  {"ask":"bidi levels","direction":"left","types":"FSI ON PDI R"}
+    text {"paragraphs":[0],"levels":[0,2,0,1]}
+  {"ask":"bidi levels","direction":"left","types":"FSI RLI R PDI L PDI"}
+    text {"paragraphs":[0],"levels":[0,2,3,2,2,0]}
+  {"ask":"bidi levels","direction":"left","types":"FSI R"}
+    text {"paragraphs":[0],"levels":[0,1]}
+  {"ask":"bidi levels","direction":"right","types":"FSI L PDI"}
+    text {"paragraphs":[1],"levels":[1,2,1]}
+heading-33/prose-2
+  {"ask":"bidi levels","direction":"left","types":"RLE ON PDF ON"}
+    text {"paragraphs":[0],"levels":[null,1,null,0]}
+  {"ask":"bidi levels","direction":"left","types":"LRE ON PDF ON"}
+    text {"paragraphs":[0],"levels":[null,2,null,0]}
+heading-33/prose-3
+  {"ask":"bidi levels","direction":"left","types":"RLO EN PDF"}
+    text {"paragraphs":[0],"levels":[null,1,null]}
+  {"ask":"bidi levels","direction":"left","types":"RLE EN PDF"}
+    text {"paragraphs":[0],"levels":[null,2,null]}
+heading-34/prose-3
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE LRI L PDI PDF L"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,125,126,125,null,124]}
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE L PDI PDF L"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,126,125,null,124]}
+heading-34/prose-4
+  {"ask":"bidi levels","direction":"left","types":"RLE PDI R"}
+    text {"paragraphs":[0],"levels":[null,1,1]}
+  {"ask":"bidi levels","direction":"left","types":"RLI PDI R"}
+    text {"paragraphs":[0],"levels":[0,0,1]}
+heading-34/prose-6
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLI RLE PDI PDF L"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,123,null,123,null,122]}
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLI RLE PDF L"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,123,null,null,126]}
+heading-34/requirement-1
+  {"ask":"bidi levels","direction":"left","types":"RLI LRE L PDI L"}
+    text {"paragraphs":[0],"levels":[0,null,2,0,0]}
+  {"ask":"bidi levels","direction":"left","types":"LRE L PDI L"}
+    text {"paragraphs":[0],"levels":[null,2,2,2]}
+  {"ask":"bidi levels","direction":"left","types":"RLI LRE RLO L PDI L"}
+    text {"paragraphs":[0],"levels":[0,null,null,3,0,0]}
+heading-34/prose-10
+  {"ask":"bidi levels","direction":"left","types":"RLO LRI L PDI L"}
+    text {"paragraphs":[0],"levels":[null,1,2,1,1]}
+  {"ask":"bidi levels","direction":"left","types":"LRO RLI R PDI R"}
+    text {"paragraphs":[0],"levels":[null,2,3,2,2]}
+heading-35/prose-3
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLI PDF L PDI PDF L"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,125,null,126,125,null,124]}
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE PDF L"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,124]}
+heading-35/prose-4
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE PDF L"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,126]}
+  {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE PDF PDF L"}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,124]}
+heading-35/prose-5
+  {"ask":"bidi levels","direction":"left","types":"RLI PDF L PDI"}
+    text {"paragraphs":[0],"levels":[0,null,2,0]}
+  {"ask":"bidi levels","direction":"left","types":"RLI LRE PDF L PDI"}
+    text {"paragraphs":[0],"levels":[0,null,null,2,0]}
+  {"ask":"bidi levels","direction":"left","types":"RLE LRE PDF R"}
+    text {"paragraphs":[0],"levels":[null,null,null,1]}
+heading-35/prose-6
+  {"ask":"bidi levels","direction":"right","types":"PDF L"}
+    text {"paragraphs":[1],"levels":[null,2]}
+  {"ask":"bidi levels","direction":"right","types":"LRE PDF L"}
+    text {"paragraphs":[1],"levels":[null,null,2]}
+heading-36/prose-1
+  {"ask":"bidi levels","direction":"left","types":"RLE L B L"}
+    text {"paragraphs":[0,0],"levels":[null,2,0,0]}
+  {"ask":"bidi levels","direction":"left","types":"RLI L B L"}
+    text {"paragraphs":[0,0],"levels":[0,2,0,0]}
+heading-36/prose-2
+  {"ask":"bidi levels","direction":"right","types":"LRE L B"}
+    text {"paragraphs":[1],"levels":[null,2,1]}
+  {"ask":"bidi levels","direction":"right","types":"LRE L ON"}
+    text {"paragraphs":[1],"levels":[null,2,2]}
+3.3.3/prose-2
+  {"ask":"bidi levels","direction":"right","types":"EN BN CS BN EN"}
+    text {"paragraphs":[1],"levels":[2,null,2,null,2]}
+  {"ask":"bidi levels","direction":"right","types":"EN ON CS ON EN"}
+    text {"paragraphs":[1],"levels":[2,1,1,1,2]}
+  {"ask":"bidi levels","direction":"right","types":"EN LRE PDF CS EN"}
+    text {"paragraphs":[1],"levels":[2,null,null,2,2]}
+3.3.3/requirement-2
+  {"ask":"bidi levels","direction":"left","types":"R LRI PDI R"}
+    text {"paragraphs":[0],"levels":[1,1,1,1]}
+  {"ask":"bidi levels","direction":"left","types":"R LRE PDF R"}
+    text {"paragraphs":[0],"levels":[1,null,null,1]}
+  {"ask":"bidi display","direction":"left","capitals":true,"text":"a\u2067X\u2069b\u200Ec"}
+    text {"lines":["aXbc"]}
+3.3.3/prose-9
+  {"ask":"bidi levels","direction":"left","types":"R RLI L"}
+    text {"paragraphs":[0],"levels":[1,0,2]}
+  {"ask":"bidi levels","direction":"left","types":"R RLI L PDI R"}
+    text {"paragraphs":[0],"levels":[1,1,2,1,1]}
+  {"ask":"bidi runs","direction":"left","types":"R RLI L"}
+    text {"sequences":[{"places":[0,1],"level":0,"start":"L","end":"L"},{"places":[2],"level":1,"start":"R","end":"R"}]}
+3.3.3/prose-10
+  {"ask":"bidi levels","direction":"left","types":"R ON RLE R"}
+    text {"paragraphs":[0],"levels":[1,1,null,1]}
+  {"ask":"bidi levels","direction":"left","types":"R ON LRE R"}
+    text {"paragraphs":[0],"levels":[1,0,null,3]}
+3.3.3/table-1
+  {"ask":"bidi runs","direction":"left","types":"L RLE L LRE L PDF L PDF RLE L PDF L"}
+    text {"sequences":[{"places":[0],"level":0,"start":"L","end":"R"},{"places":[2],"level":1,"start":"R","end":"L"},{"places":[4],"level":2,"start":"L","end":"L"},{"places":[6,9],"level":1,"start":"L","end":"R"},{"places":[11],"level":0,"start":"R","end":"L"}]}
+  {"ask":"bidi runs","direction":"left","types":"L RLE L PDF L"}
+    text {"sequences":[{"places":[0],"level":0,"start":"L","end":"R"},{"places":[2],"level":1,"start":"R","end":"R"},{"places":[4],"level":0,"start":"R","end":"L"}]}
+3.3.3/table-2
+  {"ask":"bidi runs","direction":"left","types":"L RLI L LRI L PDI L PDI RLI L PDI L"}
+    text {"sequences":[{"places":[0,1,7,8,10,11],"level":0,"start":"L","end":"L"},{"places":[2,3,5,6],"level":1,"start":"R","end":"R"},{"places":[4],"level":2,"start":"L","end":"L"},{"places":[9],"level":1,"start":"R","end":"R"}]}
+  {"ask":"bidi runs","direction":"left","types":"L RLI L LRI L PDI L"}
+    text {"sequences":[{"places":[0,1],"level":0,"start":"L","end":"L"},{"places":[2,3,5,6],"level":1,"start":"R","end":"R"},{"places":[4],"level":2,"start":"L","end":"L"}]}
+3.3.3/table-3
+  {"ask":"bidi runs","direction":"left","types":"L RLE L LRI L RLE L PDI L PDF L"}
+    text {"sequences":[{"places":[0],"level":0,"start":"L","end":"R"},{"places":[2,3,7,8],"level":1,"start":"R","end":"R"},{"places":[4],"level":2,"start":"L","end":"R"},{"places":[6],"level":3,"start":"R","end":"R"},{"places":[10],"level":0,"start":"R","end":"L"}]}
+  {"ask":"bidi runs","direction":"left","types":"L RLE L LRI L PDI L PDF L"}
+    text {"sequences":[{"places":[0],"level":0,"start":"L","end":"R"},{"places":[2,3,5,6],"level":1,"start":"R","end":"R"},{"places":[4],"level":2,"start":"L","end":"L"},{"places":[8],"level":0,"start":"R","end":"L"}]}
+3.3.3/prose-11
+  {"ask":"bidi levels","direction":"left","types":"R RLI L PDI ON R"}
+    text {"paragraphs":[0],"levels":[1,1,2,1,1,1]}
+  {"ask":"bidi levels","direction":"left","types":"R RLE L PDF ON L"}
+    text {"paragraphs":[0],"levels":[1,null,2,null,0,0]}
+3.3.4/requirement-2
+  {"ask":"bidi levels","direction":"left","types":"R NSM"}
+    text {"paragraphs":[0],"levels":[1,1]}
+  {"ask":"bidi levels","direction":"left","types":"L NSM"}
+    text {"paragraphs":[0],"levels":[0,0]}
+  {"ask":"bidi levels","direction":"right","types":"NSM L"}
+    text {"paragraphs":[1],"levels":[1,2]}
+  {"ask":"bidi levels","direction":"left","types":"RLI PDI NSM R"}
+    text {"paragraphs":[0],"levels":[0,0,0,1]}
+  {"ask":"bidi levels","direction":"left","types":"R RLI PDI NSM"}
+    text {"paragraphs":[0],"levels":[1,0,0,0]}
+  {"ask":"bidi levels","direction":"left","types":"R NSM NSM"}
+    text {"paragraphs":[0],"levels":[1,1,1]}
+3.3.4/prose-3
+  {"ask":"bidi levels","direction":"left","types":"AL EN ET"}
+    text {"paragraphs":[0],"levels":[1,2,0]}
+  {"ask":"bidi levels","direction":"left","types":"R EN ET"}
+    text {"paragraphs":[0],"levels":[1,2,2]}
+  {"ask":"bidi levels","direction":"left","types":"AL ON EN ET"}
+    text {"paragraphs":[0],"levels":[1,1,2,0]}
+  {"ask":"bidi levels","direction":"left","types":"AL R EN ET"}
+    text {"paragraphs":[0],"levels":[1,1,2,2]}
+3.3.4/prose-4
+  {"ask":"bidi levels","direction":"left","types":"AL ON R"}
+    text {"paragraphs":[0],"levels":[1,1,1]}
+  {"ask":"bidi levels","direction":"left","types":"AL ON L"}
+    text {"paragraphs":[0],"levels":[1,0,0]}
+3.3.4/prose-5
+  {"ask":"bidi levels","direction":"right","types":"EN ES EN"}
+    text {"paragraphs":[1],"levels":[2,2,2]}
+  {"ask":"bidi levels","direction":"right","types":"EN CS EN"}
+    text {"paragraphs":[1],"levels":[2,2,2]}
+  {"ask":"bidi levels","direction":"right","types":"AN CS AN"}
+    text {"paragraphs":[1],"levels":[2,2,2]}
+  {"ask":"bidi levels","direction":"right","types":"AN ES AN"}
+    text {"paragraphs":[1],"levels":[2,1,2]}
+  {"ask":"bidi levels","direction":"right","types":"EN ES ES EN"}
+    text {"paragraphs":[1],"levels":[2,1,1,2]}
+  {"ask":"bidi levels","direction":"right","types":"EN CS AN"}
+    text {"paragraphs":[1],"levels":[2,1,2]}
+3.3.4/prose-6
+  {"ask":"bidi levels","direction":"right","types":"ET ET EN"}
+    text {"paragraphs":[1],"levels":[2,2,2]}
+  {"ask":"bidi levels","direction":"right","types":"EN ET ET"}
+    text {"paragraphs":[1],"levels":[2,2,2]}
+  {"ask":"bidi levels","direction":"right","types":"AN ET EN"}
+    text {"paragraphs":[1],"levels":[2,2,2]}
+  {"ask":"bidi levels","direction":"right","types":"AN ET"}
+    text {"paragraphs":[1],"levels":[2,1]}
+  {"ask":"bidi levels","direction":"right","types":"ET ON EN"}
+    text {"paragraphs":[1],"levels":[1,1,2]}
+3.3.4/prose-7
+  {"ask":"bidi levels","direction":"right","types":"AN ET"}
+    text {"paragraphs":[1],"levels":[2,1]}
+  {"ask":"bidi levels","direction":"right","types":"L ES EN"}
+    text {"paragraphs":[1],"levels":[2,2,2]}
+  {"ask":"bidi levels","direction":"left","types":"R CS R"}
+    text {"paragraphs":[0],"levels":[1,1,1]}
+  {"ask":"bidi levels","direction":"left","types":"R ET AN"}
+    text {"paragraphs":[0],"levels":[1,1,2]}
+3.3.4/prose-8
+  {"ask":"bidi levels","direction":"left","types":"L ON EN"}
+    text {"paragraphs":[0],"levels":[0,0,0]}
+  {"ask":"bidi levels","direction":"left","types":"R ON EN"}
+    text {"paragraphs":[0],"levels":[1,1,2]}
+  {"ask":"bidi levels","direction":"right","types":"L ON EN"}
+    text {"paragraphs":[1],"levels":[2,2,2]}
+  {"ask":"bidi levels","direction":"left","types":"EN"}
+    text {"paragraphs":[0],"levels":[0]}
+3.3.5/requirement-1
+  {"ask":"bidi levels","direction":"right","capitals":true,"text":"a(X)"}
+    text {"paragraphs":[1],"levels":[2,1,1,1]}
+  {"ask":"bidi levels","direction":"left","capitals":true,"text":"X(b)Y"}
+    text {"paragraphs":[0],"levels":[1,0,0,0,1]}
+3.3.5/requirement-2
+  {"ask":"bidi levels","direction":"right","text":"a(b)\u0300"}
+    text {"paragraphs":[1],"levels":[2,2,2,2,2]}
+  {"ask":"bidi levels","direction":"right","text":"a(b)\u0300\u0301"}
+    text {"paragraphs":[1],"levels":[2,2,2,2,2,2]}
+  {"ask":"bidi levels","direction":"right","capitals":true,"text":"X(b)\u0300"}
+    text {"paragraphs":[1],"levels":[1,1,2,1,1]}
+  {"ask":"bidi levels","direction":"right","text":"a(b\u0300)&"}
+    text {"paragraphs":[1],"levels":[2,2,2,2,2,1]}
+3.3.5/prose-2
+  {"ask":"bidi levels","direction":"left","capitals":true,"text":"X(1)Y"}
+    text {"paragraphs":[0],"levels":[1,1,2,1,1]}
+  {"ask":"bidi levels","direction":"left","capitals":true,"text":"a(1)Y"}
+    text {"paragraphs":[0],"levels":[0,0,0,0,1]}
+  {"ask":"bidi levels","direction":"left","capitals":true,"text":"X(\u0661)a"}
+    text {"paragraphs":[0],"levels":[1,1,2,1,0]}
+3.3.5/prose-4
+  {"ask":"bidi levels","direction":"left","text":"\u202E(a\u202C)"}
+    text {"paragraphs":[0],"levels":[null,1,1,null,0]}
+  {"ask":"bidi levels","direction":"left","text":"(a)"}
+    text {"paragraphs":[0],"levels":[0,0,0]}
+3.3.5/table-1
+  {"ask":"bidi levels","direction":"right","capitals":true,"text":"XY(Z[&ab]!)c"}
+    text {"paragraphs":[1],"levels":[1,1,1,1,1,1,2,2,1,1,1,2]}
+  {"ask":"bidi display","direction":"right","capitals":true,"text":"XY(Z[&ab]!)c"}
+    text {"lines":["c(![ab&]Z)YX"]}
+  {"ask":"bidi display","direction":"left","capitals":true,"text":"XY(Z[&ab]!)c"}
+    text {"lines":["YX(Z[&ab]!)c"]}
+3.3.5/table-2
+  {"ask":"bidi levels","direction":"right","capitals":true,"text":"ab (cd XY) ZZ"}
+    text {"paragraphs":[1],"levels":[2,2,1,1,2,2,1,1,1,1,1,1,1]}
+  {"ask":"bidi display","direction":"right","capitals":true,"text":"ab (cd XY) ZZ"}
+    text {"lines":["ZZ (YX cd) ab"]}
+  {"ask":"bidi levels","direction":"right","capitals":true,"text":"ZZ (cd XY) ab"}
+    text {"paragraphs":[1],"levels":[1,1,1,1,2,2,1,1,1,1,1,2,2]}
+  {"ask":"bidi levels","direction":"right","capitals":true,"text":"ab (XY cd) ZZ"}
+    text {"paragraphs":[1],"levels":[2,2,1,1,1,1,1,2,2,1,1,1,1]}
+3.3.5/table-3
+  {"ask":"bidi levels","direction":"right","capitals":true,"text":"XY ab(c)"}
+    text {"paragraphs":[1],"levels":[1,1,1,2,2,2,2,2]}
+  {"ask":"bidi display","direction":"right","capitals":true,"text":"XY ab(c)"}
+    text {"lines":["ab(c) YX"]}
+  {"ask":"bidi levels","direction":"right","capitals":true,"text":"XY (c)ab"}
+    text {"paragraphs":[1],"levels":[1,1,1,1,2,1,2,2]}
+3.3.5/prose-13
+  {"ask":"bidi levels","direction":"right","types":"L ON L"}
+    text {"paragraphs":[1],"levels":[2,2,2]}
+  {"ask":"bidi levels","direction":"left","types":"R ON R"}
+    text {"paragraphs":[0],"levels":[1,1,1]}
+  {"ask":"bidi levels","direction":"left","types":"R ON AN"}
+    text {"paragraphs":[0],"levels":[1,1,2]}
+  {"ask":"bidi levels","direction":"left","types":"R ON EN"}
+    text {"paragraphs":[0],"levels":[1,1,2]}
+  {"ask":"bidi levels","direction":"left","types":"AN ON R"}
+    text {"paragraphs":[0],"levels":[2,1,1]}
+  {"ask":"bidi levels","direction":"left","types":"AN ON AN"}
+    text {"paragraphs":[0],"levels":[2,1,2]}
+  {"ask":"bidi levels","direction":"left","types":"R AN ON EN"}
+    text {"paragraphs":[0],"levels":[1,2,1,2]}
+  {"ask":"bidi levels","direction":"left","types":"R EN ON AN"}
+    text {"paragraphs":[0],"levels":[1,2,1,2]}
+  {"ask":"bidi levels","direction":"left","types":"R EN ON R"}
+    text {"paragraphs":[0],"levels":[1,2,1,1]}
+  {"ask":"bidi levels","direction":"left","types":"L ON R"}
+    text {"paragraphs":[0],"levels":[0,0,1]}
+  {"ask":"bidi levels","direction":"left","types":"R ON ON WS R"}
+    text {"paragraphs":[0],"levels":[1,1,1,1,1]}
+3.3.5/prose-14
+  {"ask":"bidi levels","direction":"left","types":"L ON R"}
+    text {"paragraphs":[0],"levels":[0,0,1]}
+  {"ask":"bidi levels","direction":"right","types":"L ON R"}
+    text {"paragraphs":[1],"levels":[2,1,1]}
+3.3.5/data-5
+  {"ask":"bidi display","direction":"right","capitals":true,"text":"XY ab 50, ZZ."}
+    text {"lines":[".ZZ ,ab 50 YX"]}
+  {"ask":"bidi display","direction":"right","capitals":true,"text":"XY, 1, 2; 3"}
+    text {"lines":["3 ;2 ,1 ,YX"]}
+3.3.6/prose-1
+  {"ask":"bidi levels","direction":"left","types":"L"}
+    text {"paragraphs":[0],"levels":[0]}
+  {"ask":"bidi levels","direction":"left","types":"R"}
+    text {"paragraphs":[0],"levels":[1]}
+  {"ask":"bidi levels","direction":"left","types":"R AN EN"}
+    text {"paragraphs":[0],"levels":[1,2,2]}
+3.3.6/prose-2
+  {"ask":"bidi levels","direction":"right","types":"L"}
+    text {"paragraphs":[1],"levels":[2]}
+  {"ask":"bidi levels","direction":"right","types":"R"}
+    text {"paragraphs":[1],"levels":[1]}
+  {"ask":"bidi levels","direction":"right","types":"AN"}
+    text {"paragraphs":[1],"levels":[2]}
+  {"ask":"bidi levels","direction":"right","types":"EN"}
+    text {"paragraphs":[1],"levels":[2]}
+3.4/prose-8
+  {"ask":"bidi levels","direction":"right","types":"LRO WS"}
+    text {"paragraphs":[1],"levels":[null,1]}
+  {"ask":"bidi levels","direction":"right","types":"LRO ON"}
+    text {"paragraphs":[1],"levels":[null,2]}
+3.4/1
+  {"ask":"bidi levels","direction":"right","types":"LRE L WS"}
+    text {"paragraphs":[1],"levels":[null,2,1]}
+  {"ask":"bidi levels","direction":"right","types":"LRE L WS L"}
+    text {"paragraphs":[1],"levels":[null,2,2,2]}
+  {"ask":"bidi levels","direction":"right","types":"LRE L WS S L"}
+    text {"paragraphs":[1],"levels":[null,2,1,1,2]}
+  {"ask":"bidi levels","direction":"right","types":"LRE L ON S L"}
+    text {"paragraphs":[1],"levels":[null,2,2,1,2]}
+  {"ask":"bidi levels","direction":"right","types":"LRE L WS LRI PDI B"}
+    text {"paragraphs":[1],"levels":[null,2,1,1,1,1]}
+  {"ask":"bidi levels","direction":"right","types":"LRE L WS LRI PDI L"}
+    text {"paragraphs":[1],"levels":[null,2,2,2,2,2]}
+  {"ask":"bidi levels","direction":"right","lines":[3,1],"types":"LRE L WS L"}
+    text {"paragraphs":[1],"levels":[null,2,1,2]}
+  {"ask":"bidi levels","direction":"right","lines":[2,2],"types":"LRE L WS L"}
+    text {"paragraphs":[1],"levels":[null,2,2,2]}
+3.4/prose-11
+  {"ask":"bidi display","direction":"left","capitals":true,"text":"ab XYZ."}
+    text {"lines":["ab ZYX."]}
+  {"ask":"bidi display","direction":"right","capitals":true,"text":"ab XYZ."}
+    text {"lines":[".ZYX ab"]}
+  {"ask":"bidi display","direction":"left","capitals":true,"text":"XY 12."}
+    text {"lines":["12 YX."]}
+  {"ask":"bidi display","direction":"left","lines":[5,4],"capitals":true,"text":"ab XYZZ c"}
+    text {"lines":["ab YX","ZZ c"]}
+3.4/table-2
+  {"ask":"bidi display","direction":"left","capitals":true,"text":"\u2067ab XYZ.\u2069="}
+    text {"lines":[".ZYX ab="]}
+  {"ask":"bidi display","direction":"left","capitals":true,"text":"\u2066ab XYZ.\u2069="}
+    text {"lines":["ab ZYX.="]}
+3.4/table-3
+  {"ask":"bidi display","direction":"left","capitals":true,"text":"a: \u201C\u2067bc XY.\u2069\u201D \u201C\u2067ZZ,\u2069\u201D d."}
+    text {"lines":["a: \u201C.YX bc\u201D \u201C,ZZ\u201D d."]}
+  {"ask":"bidi display","direction":"left","capitals":true,"text":"a: \u201Cbc XY.\u201D \u201CZZ,\u201D d."}
+    text {"lines":["a: \u201Cbc ZZ\u201D \u201C.YX,\u201D d."]}
+3.4/table-4
+  {"ask":"bidi display","direction":"right","capitals":true,"text":"XY \u2066a \u201C\u2067bc ZZ\u2069\u201D\u2069?"}
+    text {"lines":["?a \u201CZZ bc\u201D YX"]}
+  {"ask":"bidi display","direction":"right","capitals":true,"text":"XY a \u201Cbc ZZ\u201D?"}
+    text {"lines":["?\u201DZZ a \u201Cbc YX"]}
+3.4/requirement-1
+  {"ask":"bidi display","direction":"left","marks":"behind","capitals":true,"text":"X\u0301Y"}
+    text {"lines":["YX\u0301"]}
+  {"ask":"bidi display","direction":"left","capitals":true,"text":"X\u0301Y"}
+    text {"lines":["Y\u0301X"]}
+  {"ask":"bidi display","direction":"left","marks":"behind","text":"x\u0301y"}
+    text {"lines":["x\u0301y"]}
+  {"ask":"bidi display","direction":"left","marks":"behind","capitals":true,"text":"X\u0301\u0302Y"}
+    text {"lines":["YX\u0301\u0302"]}
+3.4/prose-18
+  {"ask":"bidi display","direction":"left","capitals":true,"text":"X(Y)Z"}
+    text {"lines":["Z(Y)X"]}
+  {"ask":"bidi display","direction":"left","text":"a(b)c"}
+    text {"lines":["a(b)c"]}
+  {"ask":"bidi display","direction":"left","capitals":true,"text":"X<Y"}
+    text {"lines":["Y>X"]}
+  {"ask":"bidi display","direction":"left","capitals":true,"text":"X&Y"}
+    text {"lines":["Y&X"]}
+3.4/prose-21
+  {"ask":"bidi display","direction":"left","text":"\u2067(\u2069"}
+    text {"lines":[")"]}
+  {"ask":"bidi display","direction":"left","text":"("}
+    text {"lines":["("]}
+  {"ask":"bidi display","direction":"left","text":"\u2067\uFD3E\u2069"}
+    text {"lines":["\uFD3E"]}
+3.5/prose-1
+  {"ask":"bidi forms","direction":"left","text":"\u202D\u062C\u0639\u202C\u202E\u0644\u0645\u202C"}
+    text {"forms":[null,"final","initial",null,null,"initial","final",null]}
+  {"ask":"bidi forms","direction":"left","text":"\u062C\u0639"}
+    text {"forms":["initial","final"]}
+  {"ask":"bidi forms","direction":"left","text":"\u062C\u2067\u0639\u2069"}
+    text {"forms":["isolated",null,"isolated",null]}
+3.5/table-2
+  {"ask":"bidi forms","direction":"left","text":"\u202D\u062C\u0639\u202C\u202E\u0644\u0645\u202C"}
+    text {"forms":[null,"final","initial",null,null,"initial","final",null]}
+  {"ask":"bidi forms","direction":"right","text":"\u202D\u062C\u0639\u202C\u202E\u0644\u0645\u202C"}
+    text {"forms":[null,"final","initial",null,null,"initial","final",null]}
+  {"ask":"bidi forms","direction":"left","text":"\u062C\u0639\u0644\u0645"}
+    text {"forms":["initial","medial","medial","final"]}
+3.3.3/requirement-1
+  {"ask":"bidi forms","direction":"left","text":"\u062C\u200D"}
+    text {"forms":["initial",null]}
+  {"ask":"bidi forms","direction":"left","text":"\u062C\u200C\u0639"}
+    text {"forms":["isolated",null,"isolated"]}
+  {"ask":"bidi forms","direction":"left","text":"\u062C\u200D\u0639"}
+    text {"forms":["initial",null,"final"]}
+  {"ask":"bidi forms","direction":"left","text":"\u0627\u0628"}
+    text {"forms":["isolated","isolated"]}
+  {"ask":"bidi forms","direction":"left","text":"\u0628\u064E\u0628"}
+    text {"forms":["initial",null,"final"]}
+4/requirement-3
+  {"ask":"bidi display","direction":"left","capitals":true,"text":"ab XYZ, 12."}
+    text {"lines":["ab 12 ,ZYX."]}
+  {"ask":"bidi display","direction":"right","capitals":true,"text":"ab XYZ, 12."}
+    text {"lines":[".12 ,ZYX ab"]}
+4.3/prose-2
+  {"ask":"bidi levels","direction":"right","types":"L"}
+    text {"paragraphs":[1],"levels":[2]}
+  {"ask":"bidi levels","direction":"left","types":"L"}
+    text {"paragraphs":[0],"levels":[0]}
+  {"ask":"bidi levels","direction":"right","types":"FSI L PDI"}
+    text {"paragraphs":[1],"levels":[1,2,1]}
+  {"ask":"bidi levels","direction":"right","types":"FSI R PDI"}
+    text {"paragraphs":[1],"levels":[1,3,1]}
+4.3/requirement-2
+  {"ask":"bidi levels","direction":"auto, else right","types":"ON"}
+    text {"paragraphs":[1],"levels":[1]}
+  {"ask":"bidi levels","direction":"auto, else right","types":"L"}
+    text {"paragraphs":[0],"levels":[0]}
+  {"ask":"bidi levels","direction":"auto, else right","types":"R"}
+    text {"paragraphs":[1],"levels":[1]}
+4.3/requirement-4
+  {"ask":"bidi levels","direction":"left","digits":"AN","types":"L EN"}
+    text {"paragraphs":[0],"levels":[0,2]}
+  {"ask":"bidi levels","direction":"left","types":"L EN"}
+    text {"paragraphs":[0],"levels":[0,0]}
+  {"ask":"bidi levels","direction":"right","digits":"EN","types":"AL EN ET"}
+    text {"paragraphs":[1],"levels":[1,2,2]}
+  {"ask":"bidi levels","direction":"right","types":"AL EN ET"}
+    text {"paragraphs":[1],"levels":[1,2,1]}
+4.3/requirement-5
+  {"ask":"bidi levels","direction":"left","spans":[["RLI",1,3]],"types":"L ON L L"}
+    text {"paragraphs":[0],"levels":[0,1,2,0]}
+  {"ask":"bidi levels","direction":"left","spans":[["RLO",1,3]],"types":"L ON L L"}
+    text {"paragraphs":[0],"levels":[0,1,1,0]}
+  {"ask":"bidi levels","direction":"left","spans":[["RLE",0,3],["LRI",1,2]],"types":"R R R L"}
+    text {"paragraphs":[0],"levels":[1,3,1,0]}
+  {"ask":"bidi levels","direction":"left","types":"L ON L L"}
+    text {"paragraphs":[0],"levels":[0,0,0,0]}
+4.3/prose-6
+  {"ask":"bidi display","direction":"left","segments":[3,6],"capitals":true,"text":"XY<ab>/ZZ"}
+    text {"lines":["YX<ab>/ZZ"]}
+  {"ask":"bidi display","direction":"left","segments":[2,4,3],"capitals":true,"text":"XY<ab>/ZZ"}
+    text {"lines":["YX<ab>/ZZ"]}
+  {"ask":"bidi display","direction":"left","segments":[3,2],"capitals":true,"text":"XY,ZZ"}
+    text {"lines":["YX,ZZ"]}
+  {"ask":"bidi display","direction":"left","capitals":true,"text":"XY,ZZ"}
+    text {"lines":["ZZ,YX"]}
+4.3/prose-8
+  {"ask":"bidi levels","direction":"left","before":"R","types":"ON R"}
+    text {"paragraphs":[0],"levels":[1,1]}
+  {"ask":"bidi levels","direction":"left","types":"ON R"}
+    text {"paragraphs":[0],"levels":[0,1]}
+  {"ask":"bidi levels","direction":"left","after":"R","types":"R ON"}
+    text {"paragraphs":[0],"levels":[1,1]}
+  {"ask":"bidi levels","direction":"left","types":"R ON"}
+    text {"paragraphs":[0],"levels":[1,0]}
+  {"ask":"bidi levels","direction":"left","before":"AL","types":"EN ET"}
+    text {"paragraphs":[0],"levels":[2,0]}
+4.3/prose-10
+  {"ask":"bidi display","direction":"left","mirrors":"\uFD3E\uFD3F","text":"\u2067\uFD3E\u2069"}
+    text {"lines":["\uFD3F"]}
+  {"ask":"bidi display","direction":"left","mirrors":"\uFD3E\uFD3F","text":"\uFD3E"}
+    text {"lines":["\uFD3E"]}
+  {"ask":"bidi display","direction":"left","mirrors":"\u05D0\u05D1","text":"\u202D\u05D0\u202C"}
+    text {"lines":["\u05D1"]}
+  {"ask":"bidi display","direction":"left","mirrors":"ab","text":"\u202Da\u202C"}
+    text {"lines":["a"]}
+6.3/data-2
+  {"ask":"bidi display","direction":"left","capitals":true,"text":"a \u201C\u2067X YZ!\u2069\u201D, b."}
+    text {"lines":["a \u201C!ZY X\u201D, b."]}
+  {"ask":"bidi display","direction":"left","capitals":true,"text":"a \u201CX YZ!\u201D, b."}
+    text {"lines":["a \u201CZY X!\u201D, b."]}
+6.3/data-3
+  {"ask":"bidi display","direction":"left","capitals":true,"text":"a \u201CX YZ!\u200F\u201D, b."}
+    text {"lines":["a \u201C!ZY X\u201D, b."]}
+  {"ask":"bidi display","direction":"left","capitals":true,"text":"a \u201CX YZ!\u200E\u201D, b."}
+    text {"lines":["a \u201CZY X!\u201D, b."]}
+6.3/data-4
+  {"ask":"bidi display","direction":"left","capitals":true,"text":"a \u201C\u2067XY ZZ ab\u2069\u201D - $1.95 b."}
+    text {"lines":["a \u201Cab ZZ YX\u201D - $1.95 b."]}
+  {"ask":"bidi display","direction":"left","capitals":true,"text":"a \u201CXY ZZ\u201D - $1.95 b."}
+    text {"lines":["a \u201C$1.95 - \u201CZZ YX b."]}
+7/requirement-1
+  {"ask":"bidi display","direction":"left","capitals":true,"text":"X[Y"}
+    text {"lines":["Y]X"]}
+  {"ask":"bidi display","direction":"left","capitals":true,"text":"X\u2039Y"}
+    text {"lines":["Y\u203AX"]}
+  {"ask":"bidi display","direction":"left","capitals":true,"text":"X/Y"}
+    text {"lines":["Y/X"]}
