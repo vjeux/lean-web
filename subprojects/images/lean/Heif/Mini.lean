@@ -19,6 +19,7 @@ def bodyClasses : List Class := bodies.map fun (_, name, own) => { own with name
 
 def language : Language := .of (MinimizedImageBox :: bodyClasses)
 
+-- From https://github.com/webmproject/CrabbyAvif/blob/c6cd4481e0da25645fdaa5cfa8c76ebfbd7c3b66/src/parser/mp4box.rs#L656-L685
 /-- The types of the coded items and of the property that configures their decoder, by the brand in `minor_version` (O.3.3). AVIF 1.2.0 does not say them; libavif and CrabbyAvif take these (`spec-data/crabbyavif/c6cd448/LICENSE.md`). -/
 def typesOf (brand : Nat) : Option (Nat × Nat) := if brand = code "avif" then some (code "av01", code "av1C") else none
 

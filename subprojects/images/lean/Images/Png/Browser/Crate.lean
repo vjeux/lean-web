@@ -14,7 +14,7 @@ open Images.Gen.Png Compression
 
 /-! ## Profiles -/
 
--- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/decoder/stream.rs#L1701-L1742
+-- From https://github.com/chromium/chromium/blob/320e043c27115e490236803d38a3bac84239eff5/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/decoder/stream.rs#L1701-L1742
 /-- The profile of a chunk `iCCP` (`parse_iccp_raw`), whose names may have 80 bytes. It has to be a right stream, into which nobody looks, and may have 64 MiB. -/
 def crateProfile? (data : ByteArray) : Option ByteArray := do
   let own := Zlib.decode (data.extract (← profileAt? 80 data) data.size) { output := some (2 ^ 26) } .zlib
@@ -24,6 +24,7 @@ def crateProfile? (data : ByteArray) : Option ByteArray := do
 
 /-! ## Chunks -/
 
+-- From https://github.com/chromium/chromium/blob/320e043c27115e490236803d38a3bac84239eff5/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/common.rs#L25-L92
 /-- What the crate does with the chunks in front of some image data: an error, or what it knows then and where it is. The chunks with text are passed over. `next` is the number that the next chunk of the animation has. -/
 structure Crate where
   said : Said
@@ -34,7 +35,7 @@ structure Crate where
   /-- Whether a chunk `iCCP` has been there, right or not. -/
   hasProfile : Bool := false
 
--- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/decoder/stream.rs#L1038-L1699
+-- From https://github.com/chromium/chromium/blob/320e043c27115e490236803d38a3bac84239eff5/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/decoder/stream.rs#L1038-L1699
 /-- One chunk that isn't the header or image data; none for an error. -/
 def Crate.chunk (own : Crate) (c : Found) : Option Crate := do
   let name := nameOf c.type
@@ -84,7 +85,7 @@ def Crate.chunk (own : Crate) (c : Found) : Option Crate := do
 
 /-! ## Image data -/
 
--- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/rust/chromium_crates_io/vendor/fdeflate-v0_3/src/decompress.rs#L879-L1022
+-- From https://github.com/chromium/chromium/blob/320e043c27115e490236803d38a3bac84239eff5/third_party/rust/chromium_crates_io/vendor/fdeflate-v0_3/src/decompress.rs#L879-L1022
 /-- How much of its output `fdeflate` has given when it finds an error: whole calls only, each of which has room for 8,192 bytes and ends with the bytes that `BufReader` has, 32,768 from the start of the file on, or with a chunk. `ends` are the
 ends of the chunks in the compressed data, and `start` is the place of these in the file. -/
 def givenBefore (data : ByteArray) (used size start : Nat) (ends : List Nat) : Nat :=
@@ -93,8 +94,8 @@ def givenBefore (data : ByteArray) (used size start : Nat) (ends : List Nat) : N
   let before := if last = 0 then 0 else (Compression.Zlib.decode (data.extract 0 last) {} .zlib).output.size
   before + (size - before) / 8192 * 8192
 
--- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/decoder/unfiltering_buffer.rs#L109-L322
--- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/decoder/mod.rs#L700-L730
+-- From https://github.com/chromium/chromium/blob/320e043c27115e490236803d38a3bac84239eff5/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/decoder/unfiltering_buffer.rs#L109-L322
+-- From https://github.com/chromium/chromium/blob/320e043c27115e490236803d38a3bac84239eff5/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/decoder/mod.rs#L700-L730
 /-- The filtered lines of an image: their bytes, and of how many of them the lines are given out.
 
 Lines that came before an error are kept, but the crate gives a line only when its bytes are 32 KB behind the last ones, or when the data end: with the file, with their stream, or with all that the image needs. -/
@@ -116,7 +117,7 @@ def endsOf (run : Run) : List Nat := (run.chunks.foldl (init := (([] : List Nat)
 /-- The place of the data of a chunk in the file. -/
 def placeOf (chunks : Array Found) (i : Nat) : Nat := (List.range i).foldl (fun n k => n + 12 + (chunks[k]?.getD default).length) 16
 
--- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/decoder/read_decoder.rs#L113-L134
+-- From https://github.com/chromium/chromium/blob/320e043c27115e490236803d38a3bac84239eff5/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/decoder/read_decoder.rs#L113-L134
 /-- Chunks `fdAT` from one on, which have the numbers from `next` on. Behind them stands the number that comes next. -/
 def dataRun (chunks : Array Found) : (fuel i next : Nat) → (out : Run) → Run × Nat
   | 0, _, next, out => (out, next)
@@ -133,8 +134,8 @@ def dataRun (chunks : Array Found) : (fuel i next : Nat) → (out : Run) → Run
 /-- Whether the chunks of a run are right up to the next one behind them, so that the crate comes to the frame behind (`finish_decoding_image_data`). Nobody looks at the compressed data on this way. -/
 def Run.isPassed (own : Run) : Bool := own.broken.isNone && !own.isCut
 
--- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/decoder/read_decoder.rs#L92-L107
--- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/decoder/mod.rs#L341-L394
+-- From https://github.com/chromium/chromium/blob/320e043c27115e490236803d38a3bac84239eff5/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/decoder/read_decoder.rs#L92-L107
+-- From https://github.com/chromium/chromium/blob/320e043c27115e490236803d38a3bac84239eff5/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/decoder/mod.rs#L341-L394
 /-- The chunks between two frames (`read_until_image_data`), up to the image data of the next one. None for an error, or the end of the file. -/
 def Crate.toNext (chunks : Array Found) : (fuel i : Nat) → (own : Crate) → (hasNew : Bool) → Option (Crate × Nat)
   | 0, _, _, _ => none

@@ -73,6 +73,8 @@ structure Patch where
   places : Array (Int × Int × Array (Nat × Nat × Bool))
 deriving Inhabited
 
+-- From https://github.com/libjxl/jxl-rs/blob/v0.8.0/jxl/src/features/patches.rs#L374-L657
+-- From https://github.com/libjxl/libjxl/blob/v0.13.0/lib/jxl/dec_patch_dictionary.cc#L31-L182
 def readPatches (image : Image) (header : Header) (width height : Nat) : M (Array Patch) := do
   let own ← readCoder 10
   own.start

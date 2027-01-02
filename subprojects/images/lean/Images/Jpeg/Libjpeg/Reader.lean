@@ -367,6 +367,7 @@ def readOther (marker : Nat) : R Unit := do
 
 -- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L968-L1122
 -- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdinput.c#L330-L374
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdapimin.c#L275-L306
 /-- Read markers up to the next scan, whose header is read then, or to the end of the image. It answers whether there is a scan. -/
 def toScan : R Bool := do
   for _ in [0:(← get).data.size + 4] do

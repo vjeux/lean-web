@@ -101,6 +101,7 @@ def asControl (out : Read) (f : Frame) : Images.Gen.Png.fcTL :=
 
 -- From https://github.com/google/skia/blob/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/codec/SkWuffsCodec.cpp#L801-L871
 -- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/skia/skia_image_decoder_base.cc#L248-L509
+-- From https://github.com/google/skia/blob/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/codec/SkCodec.cpp#L381-L476
 /-- The frames of a file, and what an element has of the first one, which is all that came of it. One that fails has no picture, as little as those that need it. -/
 def frames (out : Read) : List (Frame × Option Picture) × Picture :=
   let needs := Images.Png.Browser.requiredFrames { width := out.width, height := out.height, type := .truecolorWithAlpha, bitDepth := 8, interlaced := false } true (out.frames.map fun (f, _) => asControl out f)

@@ -60,6 +60,7 @@ def clearContexts (r : Reader) : Reader :=
 
 -- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdinput.c#L160-L304
 -- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdphuff.c#L81-L191
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jstdhuff.c#L19-L144
 /-- The beginning of a scan: whether it can be one, its quantization tables, which stay for all later scans of a component, and its codes. -/
 def beginScan : R Tables := do
   modify fun r => { r with finished := 0 }
@@ -239,6 +240,7 @@ def undone (kind : Nat) (alone : Bool) (start : UInt16) (above row : ByteArray) 
     ((out.push v.toUInt8).push (v >>> 8).toUInt8, v)).1
 
 -- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jddiffct.c#L162-L337
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdlhuff.c#L206-L275
 /-- A scan of a lossless frame. Each row of units is decoded whole, and then the samples of it are made from the differences. The first row, and the one behind each restart marker, is predicted from the left alone. So is each one
 behind the end of the data, where all differences are 0: it has the same number everywhere, and gets no room. -/
 def scanOfSamples (tables : Tables) : R Unit := do

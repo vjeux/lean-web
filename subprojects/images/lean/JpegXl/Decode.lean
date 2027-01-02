@@ -71,6 +71,8 @@ def globalChannels (image : Image) (header : Header) : Array Channel :=
     { width := ceilDiv (ceilDiv header.width (1 <<< (3 * header.level))) factor, height := ceilDiv (ceilDiv header.height (1 <<< (3 * header.level))) factor
       hshift := shift, vshift := shift }
 
+-- From https://github.com/libjxl/jxl-rs/blob/v0.8.0/jxl/src/frame/modular/mod.rs#L84-L91
+-- From https://github.com/libjxl/libjxl/blob/v0.13.0/lib/jxl/dec_modular.cc#L331-L425
 /-- Reads the part that a group has of the channels which are still to come, with so many halvings, and puts it into them. `depth` is how many bits the samples of the image have. A channel that has nothing in a group keeps its number there (H.2); browsers leave it out. -/
 def Coded.readGroup (own : Coded) (depth : Nat) (global? : Option Contexts) (stream first left top size least most : Nat) : M Coded := do
   let shiftOf (one : Channel) : Nat := (min one.hshift one.vshift).toNat
@@ -218,6 +220,8 @@ def readSections {σ : Type} (known : Known) (image : Image) (header : Header) (
   modify fun s => { s with pos := after }
   return { global, coded, blocks, own?, made }
 
+-- From https://github.com/libjxl/jxl-rs/blob/v0.8.0/jxl/src/frame/modular/mod.rs#L329-L597
+-- From https://github.com/libjxl/libjxl/blob/v0.13.0/lib/jxl/dec_modular.cc#L209-L318
 /-- Decodes a frame up to its filters and what is drawn on it, before colors are changed: the three colors and the extra channels, in the size of the frame. -/
 def readFrame (known : Known) (image : Image) (header : Header) (kept : Kept) : M (Array Plane) := do
   let { global, coded, blocks, made, .. } ← readSections known image header kept

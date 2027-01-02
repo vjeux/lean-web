@@ -9,8 +9,8 @@ Chromium 159.0.8154.112 reads bitmaps with the crate `image` and its own patches
 
 namespace Images.Bmp.Browser.Chromium
 
--- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/rust/chromium_crates_io/vendor/image-v0_25/src/codecs/bmp/decoder.rs#L1057-L1277
--- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/rust/chromium_crates_io/vendor/image-v0_25/src/codecs/bmp/decoder.rs#L1408-L1616
+-- From https://github.com/chromium/chromium/blob/320e043c27115e490236803d38a3bac84239eff5/third_party/rust/chromium_crates_io/vendor/image-v0_25/src/codecs/bmp/decoder.rs#L1057-L1277
+-- From https://github.com/chromium/chromium/blob/320e043c27115e490236803d38a3bac84239eff5/third_party/rust/chromium_crates_io/vendor/image-v0_25/src/codecs/bmp/decoder.rs#L1408-L1616
 /-- What the crate `image` reads of a file. A file that ends in its header or its table is refused, and so is one whose profile isn't in it. The table counts for as many colors as the header says also where the pixels begin in it. -/
 def crate (data : ByteArray) : Except Stop Plan := do
   let refuse {α : Type} : Except Stop α := throw .refused
@@ -53,7 +53,7 @@ def crate (data : ByteArray) : Except Stop Plan := do
     pure (tableAt data behind each count)
   return { width, height, isTopDown := h.height < 0, form, table, start := number data 10 4 }
 
--- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/rust/chromium_crates_io/vendor/image-v0_25/src/codecs/bmp/decoder.rs#L1646-L2119
+-- From https://github.com/chromium/chromium/blob/320e043c27115e490236803d38a3bac84239eff5/third_party/rust/chromium_crates_io/vendor/image-v0_25/src/codecs/bmp/decoder.rs#L1646-L2119
 /-- How it draws: a picture with runs has no alpha, and a pixel that nothing draws is black there, but for the rows that are not complete when the file ends. -/
 def way : Way where
   byte c v := if 8 < c.length then (v >>> (c.length - 8)).toUInt8 else (Sample.mk v c.most).byte

@@ -32,6 +32,7 @@ deriving Repr, DecidableEq, Inhabited
 /-- What holds for an image that has no property for its colors, as if there were an `nclx` one with these numbers (ISO/IEC 23000-22, 7.3.6.4). -/
 def Nclx.unsaid : Nclx := { primaries := 1, transfer := 13, «matrix» := 5, isFull := true }
 
+-- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/avif/avif_image_decoder.cc#L60-L124
 /-- The same for the numbers that say nothing: 2 stands for that, and a reader may take the default then (ISO/IEC 23000-22, 7.3.6.4). Beside a profile the first two are 2, for the profile says them (ISO/IEC 23008-12, 6.5.5.1).
 Each of the three is replaced by itself, as Chromium does it (its `GetColorSpace`, under `spec-data/chromium/159.0.8154.112/LICENSE.md`; file 435): what a file says of the others stays. -/
 def Nclx.known (own : Nclx) : Nclx :=

@@ -28,6 +28,7 @@ deriving Repr, DecidableEq
 
 /-! ## Colors of a lossy image (§2.5) -/
 
+-- From https://github.com/webmproject/libwebp/blob/v1.6.0/src/dsp/yuv.h#L69-L86
 /-- "To convert to RGB, Recommendation 601 [REC601] SHOULD be used. Applications MAY use another conversion method, but visual results may differ among decoders." These are its factors for luma from 16 to 235 and chroma from 16 to 240 with 14
 bits, of which 6 are left at the end, as libwebp has them, which browsers use (`spec-data/libwebp/1.6.0/LICENSE.md`). -/
 def ofYuv (y u v : UInt32) : UInt32 :=
@@ -36,6 +37,8 @@ def ofYuv (y u v : UInt32) : UInt32 :=
   let clip (x : Int32) : UInt8 := if x < 0 then 0 else if (255 : Int32) < x >>> 6 then 255 else (x >>> 6).toUInt32.toUInt8
   argb 255 (clip (y + times v 26149 - 14234)) (clip (y - times u 6419 - times v 13320 + 8708)) (clip (y + times u 33050 - 17685))
 
+-- From https://github.com/webmproject/libwebp/blob/v1.6.0/src/dsp/upsampling.c#L41-L101
+-- From https://github.com/webmproject/libwebp/blob/v1.6.0/src/dec/io_dec.c#L65-L119
 /-- A chroma sample for a pixel: there is one for four of them, and it stands in the middle. So 9 of 16 parts are the nearest sample, 3 each the ones beside and above or below it, and 1 the one between those. At the edges the nearest one
 stands for those that are not there. This is libwebp's way (`spec-data/libwebp/1.6.0/LICENSE.md`); RFC 6386 leaves it open. -/
 def chromaAt (plane : Codecs.Plane) (x y : Nat) : UInt32 :=

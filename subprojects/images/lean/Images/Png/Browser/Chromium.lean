@@ -71,7 +71,7 @@ def wideOf (s : Said) (lines : ByteArray) (start k : Nat) : Raster.Skcms.Pixel :
 -- From https://github.com/google/skia/blob/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/codec/SkPngRustCodec.cpp#L723-L918
 -- From https://github.com/google/skia/blob/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/codec/SkPngRustCodec.cpp#L987-L1197
 -- From https://github.com/google/skia/blob/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/codec/SkPngCodecBase.cpp#L106-L173
--- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/decoder/mod.rs#L605-L625
+-- From https://github.com/chromium/chromium/blob/320e043c27115e490236803d38a3bac84239eff5/third_party/rust/chromium_crates_io/vendor/png-v0_18/src/decoder/mod.rs#L605-L625
 /-- The pixels of some image data with the size in the header, multiplied by alpha where the file can have any. The frames of an animation are not (`isFrame`), since `ImageDecoder` gives them as they are. `isFilled` is for `paint`. -/
 def kept (own : Opened) (h : Header) (run : Run) (start : Nat) (ends : List Nat) (isFrame : Bool := false) (isFilled : Bool := true) : Bool × Array UInt32 :=
   let s := { own.said with header := h }
@@ -122,6 +122,7 @@ def overPipeline (own below : UInt32) : UInt32 :=
 
 -- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/skia/skia_image_decoder_base.cc#L69-L129
 -- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/skia/skia_image_decoder_base.cc#L248-L509
+-- From https://github.com/google/skia/blob/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/codec/SkCodec.cpp#L381-L476
 /-- All frames of a file with `acTL`, and what an element has of the first one, which are the rows that came. One that fails has no picture, as little as those that need it. -/
 def Opened.frames (own : Opened) (crate : Crate) (count : Nat) : List (fcTL × Option Picture) × Picture :=
   let s := own.said

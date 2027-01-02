@@ -79,6 +79,7 @@ structure Data where
   tail : ByteArray
 deriving Inhabited
 
+-- From https://github.com/libjxl/libjxl/blob/v0.13.0/lib/jxl/jpeg/dec_jpeg_data_writer.cc#L733-L898
 /-- Indices of blocks that each say how far they are from the one behind the one before. The text has them from the one before itself, by which the files of `libjxl` that have more than one
 don't come back (docs/spec-issues). -/
 def sums (all : Array Nat) : Array Nat := (all.foldl (init := (#[], 0)) fun (out, next) n => (out.push (next + n), next + n + 1)).1
@@ -498,6 +499,7 @@ def denominator : Float := binary16 0x1004
 /-- How many bits stand behind the point where a part of the luma is taken from another channel. -/
 def places : Nat := 11
 
+-- From https://github.com/libjxl/libjxl/blob/v0.13.0/lib/jxl/dec_group.cc#L156-L181
 /-- How much of a coefficient of the luma is in that of another channel, in whole numbers. Annex A leaves this open, and what comes out has to be what the encoder took away: this is what `libjxl` does (`spec-data/libjxl/0.13.0/LICENSE.md`).
 `own` and `luma` are what the two channels are divided by at this place, and `factor` is what `XFromY` or `BFromY` have. -/
 def share (factor : Int) (own luma : Nat) (n : Int) : Int :=

@@ -181,6 +181,7 @@ def ranges (colors : Nclx) (bits : Nat) : List (Int × Int) :=
   else if corners.isEmpty then let step : Int := (2 ^ (bits - 8) : Nat); [(16 * step, 235 * step), (16 * step, 240 * step), (16 * step, 240 * step)]
   else [least (·.1), least (·.2.1), least (·.2.2)]
 
+-- From https://github.com/webmproject/CrabbyAvif/blob/c6cd4481e0da25645fdaa5cfa8c76ebfbd7c3b66/src/internal_utils/sampletransform.rs#L331-L437
 /-- The image that an expression gives from some images of one size and format: each sample from those of the same channel at the same place, kept within the bits that `pixi` names and within a range for each plane (4.2.3.1). `channels` is how
 many the item says that it has itself. None if that is another number than its inputs have, or if these differ in their sizes or formats. `computesAlpha` is whether the expression runs on the transparency of the inputs, too, where all have one: the text
 says it of the channels of an image, and the transparency is another image (ISO/IEC 23008-12, 6.4.5). -/

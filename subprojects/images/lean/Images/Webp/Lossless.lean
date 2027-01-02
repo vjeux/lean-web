@@ -254,6 +254,8 @@ one that follows T-pixel in the scan-line order. A mode is the lowest four bits 
   else if x = 0 then out[i - width]!
   else predicted (mode >>> 8 &&& 15) out[i - 1]! out[i - width]! out[i - width + 1]! out[i - width - 1]!
 
+-- From https://github.com/webmproject/libwebp/blob/v1.6.0/src/dsp/lossless.c#L610-L627
+-- From https://github.com/webmproject/libwebp/blob/v1.6.0/src/dec/vp8l_dec.c#L327-L371
 /-- Take back a transform of the first rows of an image, whose width before the transform is `width`: "The inverse transforms are applied in the reverse order that they are read from the bitstream, that is, last one first." -/
 def Transform.undo (t : Transform) (width rows : Nat) (image : Array UInt32) : Array UInt32 := match t with
   | .predictor size_bits modes =>

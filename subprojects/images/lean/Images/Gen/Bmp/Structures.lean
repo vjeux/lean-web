@@ -3,7 +3,9 @@ import Raster.Layout
 
 /-!
 What stands at the beginning of a bitmap file: the structures of Microsoft's header `wingdi.h`, whose pages say what each member is, and
-the numbers of the values that they name.
+the numbers of the values that they name. The types of the members and the numbers are those of windows-rs 74,
+https://github.com/microsoft/windows-rs/blob/a57cc321bfdbac6bb98c488ba49f399da8fcb98a/metadata/win32/wingdi.rdl, which was made from that
+header.
 -/
 
 open Raster

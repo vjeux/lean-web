@@ -93,6 +93,7 @@ def Together.add (h : Header) (own : Together) (c : Found) : Together :=
       | some profile => if Libpng.isSrgb profile then { own with profile? := some profile, gamma := some 45455, isSrgb := true } else { own with profile? := some profile }
   | _ => own
 
+-- From https://github.com/pnggroup/libpng/blob/v1.6.40/pngrutil.c#L1119-L1634
 /-- The same for the chunks of a file in front of its image data, of which those behind the palette count for nothing. -/
 def Together.of (own : Begun) : Together :=
   let early := own.front.takeWhile fun c => nameOf c.type ≠ "PLTE" || own.header.type = .greyscale || own.header.type = .greyscaleWithAlpha

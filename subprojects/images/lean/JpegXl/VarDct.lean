@@ -153,6 +153,8 @@ def metadataChannels (width height count : Nat) : Array Channel :=
   let tiles : Channel := { width := ceilDiv width 8, height := ceilDiv height 8, hshift := 3, vshift := 3 }
   #[tiles, tiles, { width := count, height := 2 }, { width, height }]
 
+-- From https://github.com/libjxl/jxl-rs/blob/v0.8.0/jxl/src/frame/modular/mod.rs#L1195-L1341
+-- From https://github.com/libjxl/libjxl/blob/v0.13.0/lib/jxl/dec_modular.cc#L467-L562
 /-- `HF metadata` of a group (G.2.4). -/
 def readMetadata (own : Blocks) (depth : Nat) (header : Header) (global? : Option Contexts) (stream left top width height : Nat) : M Blocks := do
   let count := 1 + (← u (ceilLog2 (width * height)))

@@ -120,6 +120,8 @@ def readBands : M (Array (Array Float)) := do
     let all ← many count f16
     return all.modify 0 (· * 64)
 
+-- From https://github.com/libjxl/jxl-rs/blob/v0.8.0/jxl/src/frame/quant_weights.rs#L58-L71
+-- From https://github.com/libjxl/libjxl/blob/v0.13.0/lib/jxl/quant_weights.cc#L373-L386
 /-- Reads how the matrices of a kind are said (I.2.4). `stream` is the index of the image that says each number, and `depth` how many bits the samples of the whole image have. -/
 def Encoding.read (depth index stream : Nat) (global? : Option Contexts) : M Encoding := do
   let mode ← u 3

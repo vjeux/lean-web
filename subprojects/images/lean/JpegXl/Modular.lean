@@ -463,6 +463,8 @@ def unsqueeze (isHorizontal : Bool) (one two : Channel) : Channel :=
   | 4 => (e, d, f)
   | _ => (f, e, d)
 
+-- From https://github.com/libjxl/jxl-rs/blob/v0.8.0/jxl/src/frame/modular/transforms/palette.rs#L194-L222
+-- From https://github.com/libjxl/libjxl/blob/v0.13.0/lib/jxl/modular/encoding/encoding.cc#L554-L684
 /-- The color of an index that stands in no palette, or in the one that is known without being told (H.6.4). In browsers a fourth channel is 0 wherever the palette has no number for it. -/
 def paletteColor (table : Channel) (depth : Nat) (index : Int) (channel : Nat) (isBrowser : Bool := false) : Int :=
   let top : Int := 2 ^ depth - 1

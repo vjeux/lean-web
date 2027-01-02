@@ -82,6 +82,8 @@ where
     | k + 1 => if numberAt row (base + 8 + k) = 0 then go k else false
 
 -- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jidctint.c#L194-L436
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/simd/x86_64/jidctint-sse2.asm#L102-L872
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/simd/x86_64/jidctint-avx2.asm#L278-L422
 /-- The samples of a block whose coefficients begin at `base` of a row, for samples of 8 bits. Processors do this with registers that have 16 bits for each number in front of the factors (SSE2 and AVX2). For all that an
 encoder writes this loses nothing. Of damaged data a product may lose its highest bits, and what is too large between the two steps and behind them becomes the largest number that fits. A block with numbers in its first
 row alone has a shorter way, in which it loses them there, too. -/

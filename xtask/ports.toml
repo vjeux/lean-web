@@ -3,7 +3,7 @@
 # an entry that says `open` is said and fails nothing.
 
 # Where every module has a link to each file that it follows: one without is refused there.
-linked = ["subprojects/raster/"]
+linked = ["subprojects/images/", "subprojects/raster/"]
 
 [[port]]
 program = "boringssl"
@@ -122,7 +122,7 @@ notice = "subprojects/images/spec-data/firefox/162.0.2/LICENSE.md"
 "subprojects/images/lean/Images/Gif/Browser/Firefox.lean" = ["Decoder.cpp", "SurfaceFilters.h", "nsGIFDecoder2.cpp"]
 "subprojects/images/lean/Images/Jpeg/Browser.lean" = ["nsJPEGDecoder.cpp"]
 "subprojects/images/lean/Images/Jpeg/Exif.lean" = ["nsJPEGDecoder.cpp"]
-"subprojects/images/lean/Images/Png/Browser/Firefox.lean" = ["Decoder.cpp", "EXIF.cpp", "SurfaceFilters.h", "imgFrame.cpp", "nsPNGDecoder.cpp"]
+"subprojects/images/lean/Images/Png/Browser/Firefox.lean" = ["Decoder.cpp", "SurfaceFilters.h", "imgFrame.cpp", "nsPNGDecoder.cpp"]
 
 [[port]]
 program = "firefox-compression"
@@ -234,11 +234,11 @@ version = "3.2.2"
 license = "IJG AND Zlib"
 notice = "subprojects/images/spec-data/libjpeg-turbo/3.2.2/LICENSE.md"
 [port.modules]
-"subprojects/images/lean/Images/Jpeg/Libjpeg/Coders.lean" = ["jdarith.c", "jdhuff.c", "jdlhuff.c", "jdphuff.c", "jstdhuff.c"]
+"subprojects/images/lean/Images/Jpeg/Libjpeg/Coders.lean" = ["jdarith.c", "jdhuff.c", "jdphuff.c"]
 "subprojects/images/lean/Images/Jpeg/Libjpeg/Colors.lean" = ["jdcolext.c", "jdcolor.c", "jdsample.c"]
 "subprojects/images/lean/Images/Jpeg/Libjpeg/Reader.lean" = ["jdapimin.c", "jdinput.c", "jdmarker.c"]
 "subprojects/images/lean/Images/Jpeg/Libjpeg/Samples.lean" = ["jidctint-avx2.asm", "jidctint-sse2.asm", "jidctint.c"]
-"subprojects/images/lean/Images/Jpeg/Libjpeg/Scans.lean" = ["jdcoefct.c", "jddiffct.c", "jdinput.c", "jdlossls.c", "jdmaster.c"]
+"subprojects/images/lean/Images/Jpeg/Libjpeg/Scans.lean" = ["jdcoefct.c", "jddiffct.c", "jdhuff.c", "jdinput.c", "jdlhuff.c", "jdlossls.c", "jdmaster.c", "jdphuff.c", "jstdhuff.c"]
 "subprojects/images/lean/Images/Jpeg/Libjpeg/Shown.lean" = ["jdapistd.c", "jdcoefct.c", "jdsample.c"]
 
 [[port]]
