@@ -1,6 +1,6 @@
 import Protocol.Batch
 import Rust.Names.Load
-import Rust.Written.Crate
+import Rust.Values.Crate
 
 /-!
 # Reading Rust (spec 073 FR22)
@@ -122,11 +122,13 @@ def troublesOf (world : World) (edition : Edition) (program : String) (beside : 
     let ofProblems (world : World) : List Written.Trouble := world.problems.toList.map fun (rule, offset) => .refused rule offset
     if !after.problems.isEmpty then (after, ofProblems after) else
       let firsts := (after.imports.size, after.invocations.size, after.implementations.size)
-      let (after, troubles) := Written.readFrom after world.items.size #[] (2 ^ 40)
+      let (after, troubles, known) := Written.readFrom after world.items.size #[] (2 ^ 40)
       let (after, ofValues) := Written.readValues after world.attributed.size
       /- What blocks import and invoke is looked at again once all of them are read, and so are all attributes. -/
       let after := after.complain (after.validated (after.crates.size - 1) firsts.1 firsts.2.1 firsts.2.2 ++ after.wrongInAttributed world.attributed.size)
-      (after, ofProblems after ++ ofValues ++ troubles.toList.map (·.2))
+      let all := ofProblems after ++ ofValues ++ troubles.toList.map (·.2)
+      /- Types are asked only of a program whose names and forms are right. -/
+      (after, if all.isEmpty then Values.wrongTypes after known world.items.size else all)
 
 /-- What becomes of a program: `ok`, or the first rule that it breaks. -/
 def verdictOf (world : World) (edition : Edition) (program : String) (beside : List (String × String)) : String :=
@@ -160,7 +162,7 @@ def answer (kept : Option (String × World)) (request : Json) : Except String (I
     | .ok world, some (program, edition, beside) => return (.obj [("verdict", .str (verdictOf world edition program beside))], some (library, world))
     | .ok world, none =>
       /- Its signatures and bodies, too. -/
-      let (after, troubles) := Written.readFrom world 0 #[] (2 ^ 40)
+      let (after, troubles, _) := Written.readFrom world 0 #[] (2 ^ 40)
       let wrong := (troubles.toList.map fun (_, trouble) => match trouble with
         | .refused rule offset => show' after rule offset
         | .unsupported rule offset => "not written yet: " ++ show' after rule offset) ++ after.problems.toList.map fun (rule, offset) => show' after rule offset
@@ -181,7 +183,7 @@ def readBodies (library : String) (wanted : List String) : IO UInt32 := do
     while id < world.items.size do
       let crate := (world.crateAt (world.items[id]!).parent).name
       if wanted.isEmpty || wanted.contains crate then
-        let (next, troubles) := Written.readItem world id
+        let (next, troubles, _) := Written.readItem world id
         world := next
         count := count + 1
         for trouble in troubles do

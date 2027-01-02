@@ -7304,6 +7304,58 @@ type.array.constraint/2 reader
   Examples:
 type.array.constraint/3 reader
   // A stack-allocated array let array: [i32; 3] = [1, 2, 3]; // A
+type.bool.intro/1 reader
+  let b: bool = true;
+type.bool.intro/2 Rust.Types.Typ.bool, Rust.Values.Value.bool
+  The boolean type or bool is a primitive data type that can take on one of
+type.bool.literal/1 Rust.Types.typeOfLiteral
+  Values of this type may be created using a literal expression using the
+type.bool.namespace/1 Rust.Types.primitive?
+  This type is a part of the language prelude with the name `bool`.
+type.bool.layout/1 Rust.Values.layout?
+  An object with the boolean type has a size and alignment of 1 each.
+type.bool.repr/1 Rust.Values.patternOfBool
+  The value false has the bit pattern `0x00` and the value true has the bit
+type.bool.repr/2 Rust.Values.decode
+  It is undefined behavior for an object with the boolean type to have any
+type.bool.use/1 head
+  The boolean type is the type of many operands in various expressions:
+type.bool.use-in-condition/1 Rust.Types.plain
+  * The condition operand in if expressions and while expressions
+type.bool.use-in-lazy-operator/1 Rust.Types.plain
+  * The operands in lazy boolean operator expressions
+type.bool.use-in-lazy-operator/2 reader
+  Note: The boolean type acts similarly to but is not an enumerated type.
+type.bool.use-in-lazy-operator/3 Rust.Types.associatedOf
+  In practice, this mostly means that constructors are not associated to
+type.bool.traits/1 Rust.Types.ofPrimitives
+  Like all primitives, the boolean type implements the traits `Clone`,
+type.bool.traits/2 reader
+  Note: See the standard library docs for library operations.
+type.bool.expr.intro/1 Rust.Values.OfBool.binary?
+  When using certain operator expressions with a boolean type for its
+type.bool.expr.not/1 Rust.Values.OfBool.not
+  | `b` | `!b` | |- | - | | `true` | `false` | | `false` | `true` |
+type.bool.expr.or/1 Rust.Values.OfBool.or
+  | `a` | `b` | `a \| b` | |- | - | - | | `true` | `true` | `true` | |
+type.bool.expr.and/1 Rust.Values.OfBool.and
+  | `a` | `b` | `a & b` | |- | - | - | | `true` | `true` | `true` | |
+type.bool.expr.xor/1 Rust.Values.OfBool.xor
+  | `a` | `b` | `a ^ b` | |- | - | - | | `true` | `true` | `false` | |
+type.bool.expr.cmp.eq/1 Rust.Values.OfBool.eq
+  | `a` | `b` | `a == b` | |- | - | - | | `true` | `true` | `true` | |
+type.bool.expr.cmp.greater/1 Rust.Values.OfBool.greater
+  | `a` | `b` | `a > b` | |- | - | - | | `true` | `true` | `false` | |
+type.bool.expr.cmp.not-eq/1 Rust.Values.OfBool.notEq
+  * `a != b` is the same as `!(a == b)`
+type.bool.expr.cmp.greater-eq/1 Rust.Values.OfBool.greaterEq
+  * `a >= b` is the same as `a == b | a > b`
+type.bool.expr.cmp.less/1 Rust.Values.OfBool.less
+  * `a < b` is the same as `!(a >= b)`
+type.bool.expr.cmp.less-eq/1 Rust.Values.OfBool.lessEq
+  * `a <= b` is the same as `a == b | a < b`
+type.bool.validity/1 Rust.Values.encode
+  The single byte of a `bool` is guaranteed to be initialized (in other
 type.enum.declaration/1 Rust.Names.collectEnum
   An `enum` item declares both the type and a number of variants, each of
 type.enum.name/1 Rust.Written.pathType

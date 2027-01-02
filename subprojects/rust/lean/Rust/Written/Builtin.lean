@@ -185,14 +185,15 @@ def syntaxIn (env : Env) (tree : Node) : L Expr := do
   | "unwrap_binder", of :: rest => return .mk place (.unwrapBinder (← value of) (← (rest.head?).mapM type))
   | _, _ => missing s!"macro.invocation.intro: k#{name}" place
 
-/-- "Asserts that a boolean expression is `true` at runtime. This will invoke the `panic!` macro if the provided expression cannot be evaluated to `true` at runtime." (core::assert) -/
+/-- "Asserts that a boolean expression is `true` at runtime. This will invoke the `panic!` macro if the provided expression cannot be evaluated to `true` at runtime." (core::assert) With `rustc` the condition can have
+any type of which `!` gives a `bool`. -/
 def assertion (env : Env) (id : MacroId) (words : List Word) (edition : Edition) (place : Nat) : L Expr := do
   let grammar ← (grammarOfModule env.module : M Ready.Grammar)
   let (condition', message) ← firstArgument env grammar words place
   let condition := words.take (words.length - message.length)
   let condition := if (condition.getLast?).any (·.hasText ",") then condition.dropLast else condition
   let literal := grammar.classes.word { is := .STRING_LITERAL, body := quoted ("assertion failed: " ++ stringOf condition), offset := place }
-  let text := if message.isEmpty then "match $condition { true => { }, _ => $crate::panicking::panic($text) }" else "match $condition { true => { }, _ => " ++ panicOf "panic" edition ++ " }"
+  let text := if message.isEmpty then "if !$condition { $crate::panicking::panic($text) }" else "if !$condition { " ++ panicOf "panic" edition ++ " }"
   let words ← (wordsFor id env.expansion text [("condition", [.fragment .Expression condition']), ("text", [literal]), ("all", message)] : M (List Word))
   go.expr env (← readAs env (← (grammarOf .e2024 true : M Ready.Grammar)) .Expression words)
 

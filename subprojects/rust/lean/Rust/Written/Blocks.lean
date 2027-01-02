@@ -97,7 +97,9 @@ def gather (isWritten : Bool) : (most : Nat) → Env → List Node → L (List E
         else pure ([.tree own env (isA .ExpressionStatement own && hasSign ";" own)], env.scope)
     let (others, behind) ← gather isWritten most { env with scope } rest
     let own := match rest.head? with
-      | some (.node .Statement [.leaf (.token next _ _)]) => if next.text == ";" && tree.leaves.length == 1 then withSemicolon own else own
+      /- So it does behind an invocation with braces, whose value is thrown away then (`docs/spec-issues/rust-macros-as-statements.md`). -/
+      | some (.node .Statement [.leaf (.token next _ _)]) =>
+        if next.text == ";" && (tree.leaves.length == 1 || own.getLast? matches some (.waiting ..)) then withSemicolon own else own
       | _ => own
     return (own ++ others, behind)
 

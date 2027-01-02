@@ -63,8 +63,26 @@ pub mod iter {
     }
 }
 pub mod mem {
-    pub fn size_of<T>() -> usize {
+    pub const fn size_of<T>() -> usize {
         loop {}
+    }
+    pub const fn align_of<T>() -> usize {
+        loop {}
+    }
+    pub use super::intrinsics::transmute;
+}
+pub mod intrinsics {
+    #[rustc_intrinsic]
+    pub const unsafe fn transmute<Src, Dst>(src: Src) -> Dst;
+}
+pub mod num {
+    impl f64 {
+        pub const fn from_bits(v: u64) -> Self {
+            loop {}
+        }
+    }
+    impl u8 {
+        pub const MAX: Self = 0xff;
     }
 }
 pub mod marker {

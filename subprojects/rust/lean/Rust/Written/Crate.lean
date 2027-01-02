@@ -37,7 +37,7 @@ def formsOf (id : ItemId) (own : Declared) : M (List (String × Nat)) := do
   return wrongForm world item (aroundOf world item) edition ++ wrongByAttributes item (aroundOf world item) ++ ofImpl ++ (generics.map (wrongGenerics world item (namesAround env))).getD []
 
 /-- Read the signature and the body of an item. What they have in them (the items of blocks, and the expressions that types need) comes behind all others. -/
-def readItem (world : World) (id : ItemId) : World × List Trouble :=
+def readItem (world : World) (id : ItemId) : World × List Trouble × Option (Declared × Option Body) :=
   let (signature, world) := readDeclared id world
   let isLibrary := (world.crateAt (world.items[id]!).parent).isLibrary
   let (forms, world) := match signature with
@@ -48,7 +48,10 @@ def readItem (world : World) (id : ItemId) : World × List Trouble :=
         | other => (troubleOf other).toList, world)
     | _ => ([], world)
   let (body, world) := readBody id world
-  (world, forms ++ (troubleOf signature).toList ++ (troubleOf body).toList)
+  let read := match signature, body with
+    | .ok own, .ok body => some (own, body)
+    | _, _ => none
+  (world, forms ++ (troubleOf signature).toList ++ (troubleOf body).toList, read)
 
 /-- What a macro in the value of an attribute gives: a literal without a suffix, by its characters if it's a string (attributes.meta.literal-expr). "If the attribute appears within another macro, it will
 be expanded after that outer macro" (attributes.meta.order), so all others are expanded by now. -/
@@ -72,13 +75,20 @@ def readValues (world : World) (first : Nat) : World × List Trouble :=
     /- What is wrong with it is said once. -/
     | other => ({ world with attributed := world.attributed.set! i { own with these := [] } }, troubles ++ (troubleOf other).toList)) (world, [])
 
+/-- What the items say and their bodies, by their numbers. -/
+abbrev Read' := Std.HashMap ItemId (Declared × Option Body)
+
 /-- Read all items from one on, with what comes to them by that. -/
-def readFrom (world : World) (id : ItemId) (troubles : Array (ItemId × Trouble)) : (most : Nat) → World × Array (ItemId × Trouble)
-  | 0 => (world, troubles)
+def readFrom (world : World) (id : ItemId) (troubles : Array (ItemId × Trouble)) (most : Nat) (read : Read' := {}) : World × Array (ItemId × Trouble) × Read' :=
+  match most with
+  | 0 => (world, troubles, read)
   | most + 1 =>
-    if world.items.size ≤ id then (world, troubles)
+    if world.items.size ≤ id then (world, troubles, read)
     else
-      let (world, own) := readItem world id
-      readFrom world (id + 1) (own.foldl (fun all one => all.push (id, one)) troubles) most
+      let (world, own, found) := readItem world id
+      let read := match found with
+        | some found => read.insert id found
+        | none => read
+      readFrom world (id + 1) (own.foldl (fun all one => all.push (id, one)) troubles) most read
 
 end Rust.Written
