@@ -1240,3 +1240,210 @@ macro.decl.follow-set.repetition/6
   {"edition":"2024","check":"macro_rules! m { ($a:expr $(, b)? c) => {}; }"}
     text {"error":"macro.decl.follow-set.token-expr-stmt"}
     rustc {"error":"error"}
+
+# The type `bool`: 79 examples, written from the sentences on Jan 2 2027 before there was any Lean for types and before this program or `rustc` was asked. Where a value is asked for, a condition that holds
+# reads past the end of an array, which is an error in a constant (const-eval.const-expr.error).
+
+type.bool.intro/1
+  {"edition":"2024","check":"fn f() { let b: bool = true; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f() { let b: bool = 1; }"}
+    text {"error":"types-and-traits.fls_7IsrfUoPXSZU"}
+  {"edition":"2024","check":"fn f() { let b: bool = 'a'; }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+type.bool.intro/2
+  {"edition":"2024","check":"fn f(x: bool) -> u8 { match x { true => 1, false => 2 } }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: bool) -> u8 { match x { true => 1 } }"}
+    text {"error":"expressions.fls_e02um1gb89d0"}
+  {"edition":"2024","check":"fn f(x: bool) -> u8 { match x { false => 1 } }"}
+    text {"error":"expressions.fls_e02um1gb89d0"}
+
+type.bool.literal/1
+  {"edition":"2024","check":"fn f() -> bool { true }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"const _: () = if false { [()][1] };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"const _: () = if true { [()][1] };"}
+    text {"error":"const-eval.const-expr.error"}
+  {"edition":"2024","check":"fn f() -> u8 { true }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+type.bool.namespace/1
+  {"edition":"2024","check":"#![no_implicit_prelude] fn f(x: bool) {}"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct bool; fn f() -> bool { bool }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct bool; fn f() -> bool { true }"}
+    text {"error":["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_so2cgqmawlm7"]}
+  {"edition":"2024","check":"fn f(x: Bool) {}"}
+    text {"error":"names.scopes.intro"}
+
+type.bool.layout/1
+  {"edition":"2024","check":"const _: () = if core::mem::size_of::<bool>() != 1 { [()][1] };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"const _: () = if core::mem::align_of::<bool>() != 1 { [()][1] };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"const _: () = if core::mem::size_of::<bool>() == 1 { [()][1] };"}
+    text {"error":"const-eval.const-expr.error"}
+  {"edition":"2024","check":"const _: () = if core::mem::align_of::<bool>() == 1 { [()][1] };"}
+    text {"error":"const-eval.const-expr.error"}
+
+type.bool.repr/1
+  {"edition":"2024","check":"#[repr(C)] union U { b: bool, n: u8 } const _: () = if unsafe { U { b: true }.n } != 1 { [()][1] };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"#[repr(C)] union U { b: bool, n: u8 } const _: () = if unsafe { U { b: false }.n } != 0 { [()][1] };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"#[repr(C)] union U { b: bool, n: u8 } const _: () = if unsafe { U { b: true }.n } == 1 { [()][1] };"}
+    text {"error":"const-eval.const-expr.error"}
+
+type.bool.repr/2
+  {"edition":"2024","check":"#[repr(C)] union U { b: bool, n: u8 } const A: bool = unsafe { U { n: 1 }.b };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"#[repr(C)] union U { b: bool, n: u8 } fn f() -> bool { unsafe { U { n: 2 }.b } }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"#[repr(C)] union U { b: bool, n: u8 } const A: bool = unsafe { U { n: 2 }.b };"}
+    text {"error":["type.bool.repr","undefined.validity.bool"]}
+
+type.bool.use-in-condition/1
+  {"edition":"2024","check":"fn f(x: bool) { if x {} while x {} }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: u8) { if x {} }"}
+    text {"error":"expr.if.condition"}
+  {"edition":"2024","check":"fn f(x: u8) { while x {} }"}
+    text {"error":"expr.loop.while.condition"}
+
+type.bool.use-in-lazy-operator/1
+  {"edition":"2024","check":"fn f(x: bool, y: bool) -> bool { x && y || x }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: bool, y: u8) -> bool { x && y }"}
+    text {"error":["expr.bool-logic.intro","expressions.fls_u0gwo0s2l0tn"]}
+  {"edition":"2024","check":"fn f(x: u8, y: bool) -> bool { x || y }"}
+    text {"error":["expr.bool-logic.intro","expressions.fls_u0gwo0s2l0tn"]}
+
+type.bool.use-in-lazy-operator/3
+  {"edition":"2024","check":"enum E { A } fn f() -> E { E::A }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f() -> bool { bool::true }"}
+    text {"error":"crate.syntax"}
+  {"edition":"2024","check":"fn f() -> bool { bool::r#true }"}
+    text {"error":"names.scopes.associated-items.scope"}
+
+type.bool.traits/1
+  {"edition":"2024","check":"fn g<T: Clone + Copy + Sized + Send + Sync>(_: T) {} fn f(x: bool) { g(x) }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: bool) -> (bool, bool) { (x, x) }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"trait T {} fn g<A: T>(_: A) {} fn f(x: bool) { g(x) }"}
+    text {"error":"bound.satisfaction"}
+
+type.bool.expr.intro/1
+  {"edition":"2024","check":"const _: () = if (!(true & false)) != (!true | !false) { [()][1] };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"const _: () = if (!(true | false)) == (!true & !false) { [()][1] };"}
+    text {"error":"const-eval.const-expr.error"}
+  {"edition":"2024","check":"fn f(x: bool) -> bool { x + x }"}
+    text {"error":"expr.arith-logic.behavior"}
+  {"edition":"2024","check":"fn f(x: bool) -> bool { -x }"}
+    text {"error":"expr.negate.results"}
+
+type.bool.expr.not/1
+  {"edition":"2024","check":"const _: () = if !true { [()][1] };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"const _: () = if !false { [()][1] };"}
+    text {"error":"const-eval.const-expr.error"}
+
+type.bool.expr.or/1
+  {"edition":"2024","check":"const _: () = if true | true { [()][1] };"}
+    text {"error":"const-eval.const-expr.error"}
+  {"edition":"2024","check":"const _: () = if true | false { [()][1] };"}
+    text {"error":"const-eval.const-expr.error"}
+  {"edition":"2024","check":"const _: () = if false | true { [()][1] };"}
+    text {"error":"const-eval.const-expr.error"}
+  {"edition":"2024","check":"const _: () = if false | false { [()][1] };"}
+    text {"verdict":"ok"}
+
+type.bool.expr.and/1
+  {"edition":"2024","check":"const _: () = if true & true { [()][1] };"}
+    text {"error":"const-eval.const-expr.error"}
+  {"edition":"2024","check":"const _: () = if true & false { [()][1] };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"const _: () = if false & true { [()][1] };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"const _: () = if false & false { [()][1] };"}
+    text {"verdict":"ok"}
+
+type.bool.expr.xor/1
+  {"edition":"2024","check":"const _: () = if true ^ true { [()][1] };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"const _: () = if true ^ false { [()][1] };"}
+    text {"error":"const-eval.const-expr.error"}
+  {"edition":"2024","check":"const _: () = if false ^ true { [()][1] };"}
+    text {"error":"const-eval.const-expr.error"}
+  {"edition":"2024","check":"const _: () = if false ^ false { [()][1] };"}
+    text {"verdict":"ok"}
+
+type.bool.expr.cmp.eq/1
+  {"edition":"2024","check":"const _: () = if true == true { [()][1] };"}
+    text {"error":"const-eval.const-expr.error"}
+  {"edition":"2024","check":"const _: () = if true == false { [()][1] };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"const _: () = if false == true { [()][1] };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"const _: () = if false == false { [()][1] };"}
+    text {"error":"const-eval.const-expr.error"}
+
+type.bool.expr.cmp.greater/1
+  {"edition":"2024","check":"const _: () = if true > true { [()][1] };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"const _: () = if true > false { [()][1] };"}
+    text {"error":"const-eval.const-expr.error"}
+  {"edition":"2024","check":"const _: () = if false > true { [()][1] };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"const _: () = if false > false { [()][1] };"}
+    text {"verdict":"ok"}
+
+type.bool.expr.cmp.not-eq/1
+  {"edition":"2024","check":"const fn f(a: bool, b: bool) -> bool { (a != b) == !(a == b) } const _: () = if !f(true, true) | !f(true, false) | !f(false, true) | !f(false, false) { [()][1] };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"const _: () = if true != false { [()][1] };"}
+    text {"error":"const-eval.const-expr.error"}
+  {"edition":"2024","check":"const _: () = if true != true { [()][1] };"}
+    text {"verdict":"ok"}
+
+type.bool.expr.cmp.greater-eq/1
+  {"edition":"2024","check":"const fn f(a: bool, b: bool) -> bool { (a >= b) == ((a == b) | (a > b)) } const _: () = if !f(true, true) | !f(true, false) | !f(false, true) | !f(false, false) { [()][1] };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"const _: () = if true >= true { [()][1] };"}
+    text {"error":"const-eval.const-expr.error"}
+  {"edition":"2024","check":"const _: () = if false >= true { [()][1] };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(a: bool, b: bool) -> bool { a == b | a > b }"}
+    text {"error":["crate.syntax","expr.cmp.paren-chaining"]}
+
+type.bool.expr.cmp.less/1
+  {"edition":"2024","check":"const fn f(a: bool, b: bool) -> bool { (a < b) == !(a >= b) } const _: () = if !f(true, true) | !f(true, false) | !f(false, true) | !f(false, false) { [()][1] };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"const _: () = if false < true { [()][1] };"}
+    text {"error":"const-eval.const-expr.error"}
+  {"edition":"2024","check":"const _: () = if true < true { [()][1] };"}
+    text {"verdict":"ok"}
+
+type.bool.expr.cmp.less-eq/1
+  {"edition":"2024","check":"const fn f(a: bool, b: bool) -> bool { (a <= b) == ((a == b) | (a < b)) } const _: () = if !f(true, true) | !f(true, false) | !f(false, true) | !f(false, false) { [()][1] };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"const _: () = if false <= true { [()][1] };"}
+    text {"error":"const-eval.const-expr.error"}
+  {"edition":"2024","check":"const _: () = if true <= false { [()][1] };"}
+    text {"verdict":"ok"}
+
+type.bool.validity/1
+  {"edition":"2024","check":"const A: u8 = unsafe { core::mem::transmute::<bool, u8>(true) };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"const A: bool = unsafe { core::mem::transmute::<u8, bool>(0) };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"const A: bool = unsafe { core::mem::transmute::<u8, bool>(3) };"}
+    text {"error":["type.bool.repr","undefined.validity.bool"]}
+  {"edition":"2024","check":"#[repr(C)] union U { n: (), b: bool } const A: bool = unsafe { U { n: () }.b };"}
+    text {"error":["type.bool.validity","undefined.validity.bool","undefined.validity.undef"]}
