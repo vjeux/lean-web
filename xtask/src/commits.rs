@@ -27,6 +27,8 @@ pub struct Commit {
     pub expected: usize,
     /// When it was made, in seconds since 1970.
     pub time: u64,
+    /// When somebody has written what it has: whoever takes it to another base makes it anew, and this stays.
+    pub written: u64,
     /// Whether somebody else has written it than who has made this commit of it: a contributor's change, which a lane brings here.
     pub is_from_outside: bool,
     /// Who has written it and who has made the commit, each as `Name <address>`.
@@ -46,15 +48,16 @@ pub fn since(repo: &Repo, base: &str) -> Result<Vec<Commit>> {
     let log = repo::output(repo.command("git").args([
         "log",
         "--reverse",
-        "--format=%h%x00%p%x00%ct%x00%ae%x00%ce%x00%an <%ae>%x00%cn <%ce>%x00%B%x01",
+        "--format=%h%x00%p%x00%ct%x00%at%x00%ae%x00%ce%x00%an <%ae>%x00%cn <%ce>%x00%B%x01",
         &range,
     ]))?;
     let mut commits = Vec::new();
     for entry in log.split('\u{1}').map(str::trim_start).filter(|e| !e.is_empty()) {
-        let mut parts = entry.splitn(8, '\0');
+        let mut parts = entry.splitn(9, '\0');
         let mut next = || parts.next().context("reading the commit log");
         let (hash, parents) = (next()?.to_string(), next()?);
         let time = next()?.parse().context("reading a commit's time")?;
+        let written = next()?.parse().context("reading when a commit was written")?;
         let is_from_outside = next()? != next()?;
         let (author, committer) = (next()?.to_string(), next()?.to_string());
         let message = next()?.trim().to_string();
@@ -76,6 +79,7 @@ pub fn since(repo: &Repo, base: &str) -> Result<Vec<Commit>> {
             added,
             expected,
             time,
+            written,
             is_from_outside,
             author,
             committer,
@@ -231,7 +235,7 @@ pub fn check(commits: &[Commit], specs: &BTreeMap<u16, Spec>) -> Vec<Finding> {
                 find("is a fix that adds no test citing a requirement (spec 002 FR7)".to_string());
             }
         }
-        if commit.time >= examples::ORDER_FROM {
+        if commit.written >= examples::ORDER_FROM {
             let is_by_hand = |path: &String| {
                 path.ends_with(".lean") && layout::inside(path, "lean/").is_some() && !path.contains("/Gen/")
             };
@@ -695,6 +699,7 @@ mod tests {
             added: files.iter().map(line).collect(),
             expected,
             time: 0,
+            written: 0,
             is_from_outside: false,
             author: WHO.to_string(),
             committer: WHO.to_string(),
@@ -741,6 +746,7 @@ mod tests {
             added,
             expected: 0,
             time,
+            written: time,
             is_from_outside,
             author: WHO.to_string(),
             committer: WHO.to_string(),

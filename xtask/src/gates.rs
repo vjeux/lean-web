@@ -65,7 +65,7 @@ fn of_commits(repo: &Repo, base: &str, tree: &Tree) -> Result<(Vec<Commit>, Vec<
     findings.extend(stops::check(repo, base, tree, &commits)?);
     findings.extend(commits::check_read(&commits, &Lanes::of(repo)?.names()));
     findings.extend(commits::check_requirements(&commits, &specs));
-    let of_examples = examples::wrong_first_runs(repo, base, &commits).into_iter();
+    let of_examples = examples::wrong_first_runs(repo, base, &commits)?.into_iter();
     findings.extend(of_examples.map(|(hash, what)| Finding::new(&format!("commit {hash}"), 0, what)));
     Ok((commits, findings))
 }

@@ -3,7 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, Result, bail, ensure};
 use conformance::examples::{self, Examples, FILE, Of, TEXT};
@@ -11,12 +11,12 @@ use conformance::{Log, Status, grouped};
 use versions::{DEFAULT_SET, Versions};
 
 use crate::cli::{Args, Verdict};
-use crate::commits::Commit;
+use crate::commits::{Commit, is_read_by};
 use crate::coverage::{Listed, State, Texts};
 use crate::layout::{self, Crate};
-use crate::programs;
 use crate::repo::{self, Repo};
 use crate::tree::{self, Finding, Tree};
+use crate::{clock, programs};
 
 /// What an engine or a program does otherwise than its text (spec 004 FR26).
 const DISAGREEMENTS: &str = "docs/disagreements.md";
@@ -97,8 +97,11 @@ fn ask(repo: &Repo, tree: &Tree, versions: &Versions, part: &str, files: &[PathB
     Ok(())
 }
 
-/// From Jan 2 2027, 11:00 UTC, examples come in a commit of their own, their first run is written down, and one that is another one later says why.
+/// What somebody has written since Jan 2 2027, 11:00 UTC, by the date of its author: examples come in a commit of their own, their first run is written down, and one that is another one later says why.
 pub const ORDER_FROM: u64 = 1_798_887_600;
+
+/// Since Jan 2 2027, 06:42 UTC, main has a program that writes first runs down. What a commit had before that had been asked for, perhaps often, and nobody can say any more how it went first.
+const RECORDED_FROM: u64 = 1_798_872_120;
 
 /// The file beside the examples of a text that says how each went when the program of its part was asked for it the first time; and where those of a part's own programs are.
 const FIRST: &str = "first-runs.txt";
@@ -112,7 +115,8 @@ const FEW: usize = 10;
 
 /// The head of a file of first runs.
 const HEAD: &str = "# How the program of this part answered each example the first time that it was asked (spec 006 FR17, DEC-27). `cargo xtask conformance` writes this, and nobody else. The number in front of a run is\n\
-                    # one of its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers.\n";
+                    # one of its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers. Of `not recorded` ones nobody has written it down:\n\
+                    # whoever knows how these went writes that behind it, with the commit or the file where it stands.\n";
 
 /// The kind of a file with examples.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -317,10 +321,16 @@ pub fn wrong_order(changes: &[Change], lines: &[String], has_lean: bool) -> Vec<
     wrong
 }
 
-/// A run of the program of a part that somebody asked for examples for the first time: their number as they were then, and their names.
+/// How a paragraph of a file of first runs begins that is about examples which somebody had asked before anything was written down.
+const NOT_RECORDED: &str = "not recorded";
+
+/// What the file says of some examples: their number as they were when the program was asked for them the first time, or that nobody has written down how that went; and their names.
 #[derive(Debug, PartialEq, Eq)]
 struct Run<'a> {
-    number: &'a str,
+    /// The number, or `not recorded`.
+    of: &'a str,
+    /// What stands behind it: how many passed, or what is known of that and where it stands.
+    says: &'a str,
     names: Vec<&'a str>,
 }
 
@@ -329,7 +339,10 @@ fn first_runs(text: &str) -> Vec<Run<'_>> {
     let mut runs: Vec<Run> = Vec::new();
     for line in text.lines().filter(|line| !line.starts_with('#') && !line.is_empty()) {
         match (line.strip_prefix("  "), runs.last_mut()) {
-            (None, _) => runs.push(Run { number: line.split(':').next().unwrap_or(line), names: vec![] }),
+            (None, _) => {
+                let (of, says) = line.split_once(':').unwrap_or((line, ""));
+                runs.push(Run { of, says: says.trim(), names: vec![] });
+            }
             (Some(names), Some(run)) => {
                 let mut words = names.split(' ');
                 let first = words.next();
@@ -352,31 +365,148 @@ fn first_runs(text: &str) -> Vec<Run<'_>> {
 /// How a run can end that does not pass.
 const ENDS: [Status; 4] = [Status::Fail, Status::Crash, Status::Timeout, Status::Skip];
 
-/// What is wrong with the first runs that a commit writes down: some commit before it has to have their examples as they were asked. `before` are the texts of the file with the examples in those, and `known` and `now` the
-/// file of first runs before and behind this one.
-fn wrong_runs(path: &str, known: &str, now: &str, before: &[String]) -> Option<String> {
-    let known: BTreeSet<&str> = first_runs(known).iter().map(|run| run.number).collect();
-    let texts: Vec<Vec<One>> = before.iter().map(|text| of_file(path, text)).collect();
-    let is_there = |run: &Run| {
-        texts.iter().any(|all| {
-            let own: Vec<&One> = all.iter().filter(|one| run.names.contains(&one.name.as_str())).collect();
-            number_of(&own) == run.number
-        })
-    };
-    let runs = first_runs(now);
-    let left: Vec<&str> = runs
-        .iter()
-        .filter(|run| !known.contains(run.number) && !is_there(run))
-        .flat_map(|run| run.names.iter().copied())
-        .collect();
-    (!left.is_empty()).then(|| {
-        format!(
-            "says how examples of `{}` went the first time, and no commit before it has them as they were asked then, {}. They come in a commit of their own (spec 006 FR17, DEC-27)",
-            called(path),
-            some(&left)
-        )
-    })
+/// Which commit of a branch was the first that had an example, and when somebody wrote that one.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Brought {
+    commit: String,
+    written: u64,
 }
+
+/// The first commit since `base` that had each example, by what is asked.
+fn brought(repo: &Repo, base: &str) -> Result<BTreeMap<String, Brought>> {
+    let (range, of_texts, of_rows) = (
+        format!("{base}..HEAD"),
+        format!(":(glob)**/spec-data/*/*/{FILE}"),
+        format!(":(glob)**/{ROWS}*.txt"),
+    );
+    let log = [
+        "log",
+        "--reverse",
+        "--no-renames",
+        "--name-only",
+        "--format=%x00%h %at",
+        &range,
+        "--",
+        &of_texts,
+        &of_rows,
+    ];
+    let log = repo::output(repo.command("git").args(log))?;
+    let mut found = BTreeMap::new();
+    for entry in log.split('\0').filter(|entry| !entry.trim().is_empty()) {
+        let mut lines = entry.lines();
+        let (commit, written) =
+            lines.next().and_then(|head| head.split_once(' ')).context("a commit with its time")?;
+        let written = written.parse().context("when a commit was written")?;
+        for path in lines.filter(|path| kind(path).is_some()) {
+            for one in of_file(path, &at(repo, commit, path)) {
+                found.entry(one.asks).or_insert_with(|| Brought { commit: commit.to_string(), written });
+            }
+        }
+    }
+    Ok(found)
+}
+
+/// Why nobody knows how an example went when the program was asked for it the first time; none where the program has just been asked for the first time.
+fn why_not_recorded(
+    asks: &str,
+    name: &str,
+    brought: &BTreeMap<String, Brought>,
+    last: Option<&Log>,
+) -> Option<String> {
+    match brought.get(asks) {
+        Some(own) if own.written < RECORDED_FROM => {
+            return Some(format!(
+                "{} had them on {}, before first runs were written down",
+                own.commit,
+                clock::minute_of(own.written)
+            ));
+        }
+        _ => {}
+    }
+    let last = last.filter(|last| last.runs.iter().any(|run| run.test == name))?;
+    Some(format!("they were asked before, at {}, and no file said how that went", last.ran.origin))
+}
+
+/// What is wrong with the first runs that a commit writes down, of one file of examples.
+struct Written<'a> {
+    path: &'a str,
+    /// The file of first runs before this commit and behind it.
+    known: &'a str,
+    now: &'a str,
+    /// The examples as this commit has them, and as those before it had them, the newest first, and at last the base.
+    here: Vec<One>,
+    before: Vec<Vec<One>>,
+    /// Whether the coordinator has read it.
+    is_read: bool,
+}
+
+impl Written<'_> {
+    fn wrong(&self, brought: &BTreeMap<String, Brought>) -> Vec<String> {
+        let Written { path, known, now, here, before, is_read } = self;
+        let known = first_runs(known);
+        let of = called(path);
+        let (mut without, mut early, mut late, mut wrong) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+        // On main somebody has asked for them, or nobody had to write it down.
+        let of_the_base: BTreeSet<&str> =
+            before.last().into_iter().flatten().map(|one| one.asks.as_str()).collect();
+        let written = |one: &One| match of_the_base.contains(one.asks.as_str()) {
+            true => 0,
+            false => brought.get(&one.asks).map_or(0, |own| own.written),
+        };
+        let named = |all: &[&One], is_it: &dyn Fn(u64) -> bool| -> Vec<String> {
+            all.iter().filter(|one| is_it(written(one))).map(|one| one.name.clone()).collect()
+        };
+        for run in first_runs(now) {
+            let of_these = |all: &'_ [One]| -> Vec<usize> {
+                (0..all.len()).filter(|i| run.names.contains(&all[*i].name.as_str())).collect()
+            };
+            if run.of == NOT_RECORDED {
+                let is_known =
+                    |name: &str| known.iter().any(|old| old.of == NOT_RECORDED && old.names.contains(&name));
+                let own = of_these(here).into_iter().map(|i| &here[i]);
+                let own: Vec<&One> = own.filter(|one| !is_known(&one.name)).collect();
+                late.extend(named(&own, &|written| written >= ORDER_FROM));
+                if run.says.is_empty() {
+                    wrong.push(format!("{}: `{NOT_RECORDED}` says nothing behind it", first_runs_of(path)));
+                }
+                continue;
+            }
+            if known.iter().any(|old| old.of == run.of) {
+                continue;
+            }
+            let asked =
+                before.iter().map(|all| of_these(all).into_iter().map(|i| &all[i]).collect::<Vec<&One>>());
+            match asked.into_iter().find(|own| number_of(own) == run.of) {
+                None => without.extend(run.names.iter().map(ToString::to_string)),
+                Some(own) => early.extend(named(&own, &|written| written < RECORDED_FROM)),
+            }
+        }
+        let some = |names: &[String]| some(&names.iter().map(String::as_str).collect::<Vec<_>>());
+        if !without.is_empty() {
+            wrong.push(format!(
+                "says how examples of `{of}` went the first time, and no commit before it has them as they were asked then, {}. They come in a commit of their own (spec 006 FR17, DEC-27)",
+                some(&without)
+            ));
+        }
+        if !early.is_empty() {
+            wrong.push(format!(
+                "says how examples of `{of}` went the first time, and a commit had them before anything wrote that down, {}. Their paragraph begins with `{NOT_RECORDED}: <what is known of it, and where that \
+                 stands>` (spec 006 FR17, DEC-27)",
+                some(&early)
+            ));
+        }
+        if !late.is_empty() && !is_read {
+            wrong.push(format!(
+                "says `{NOT_RECORDED}` of examples of `{of}` that came when first runs were written down, {}. The coordinator reads why, `Read-by: coordinator` (spec 006 FR17, DEC-27)",
+                some(&late)
+            ));
+        }
+        wrong
+    }
+}
+
+/// Who may let an example through whose first run nobody has written down.
+const COORDINATOR: &str = "coordinator";
 
 fn at(repo: &Repo, revision: &str, path: &str) -> String {
     repo::output(repo.command("git").args(["show", &format!("{revision}:{path}")])).unwrap_or_default()
@@ -392,27 +522,34 @@ pub fn of_commit(repo: &Repo, hash: &str, changed: &[String]) -> Vec<Change> {
     changes(&files)
 }
 
-/// What is wrong with the first runs of the examples that these commits bring, the oldest first, each with its commit: those that are written down were in a commit before, and in the end each example has one.
-pub fn wrong_first_runs(repo: &Repo, base: &str, commits: &[Commit]) -> Vec<(String, String)> {
+/// What is wrong with the first runs of the examples that these commits bring, the oldest first, each with its commit: those that are written down were in a commit before, which wasn't there before anything wrote first runs down, and in the
+/// end each example has one.
+pub fn wrong_first_runs(repo: &Repo, base: &str, commits: &[Commit]) -> Result<Vec<(String, String)>> {
     let mut wrong = Vec::new();
-    for (i, commit) in commits.iter().enumerate().filter(|(_, commit)| commit.time >= ORDER_FROM) {
-        for own in &commit.changed {
-            let path = match own.strip_suffix(FIRST) {
-                Some(folder) => format!("{folder}{FILE}"),
-                None => own.replace(FIRST_OF_ROWS, ROWS),
-            };
-            if path == *own || kind(&path).is_none() {
-                continue;
-            }
+    // Whose examples each of these files is about.
+    let about = |own: &str| -> Option<String> {
+        let path = match own.strip_suffix(FIRST) {
+            Some(folder) => format!("{folder}{FILE}"),
+            None => own.replace(FIRST_OF_ROWS, ROWS),
+        };
+        (path != own && kind(&path).is_some()).then_some(path)
+    };
+    let writes = commits.iter().flat_map(|commit| &commit.changed).any(|own| about(own).is_some());
+    let brought = if writes { brought(repo, base)? } else { BTreeMap::new() };
+    for (i, commit) in commits.iter().enumerate() {
+        for (own, path) in commit.changed.iter().filter_map(|own| Some((own, about(own)?))) {
             let earlier = commits[..i].iter().rev().map(|one| one.hash.as_str()).chain([base]);
-            let before: Vec<String> = earlier.map(|revision| at(repo, revision, &path)).collect();
+            let before = earlier.map(|revision| of_file(&path, &at(repo, revision, &path))).collect();
             let (known, now) = (at(repo, &format!("{}^", commit.hash), own), at(repo, &commit.hash, own));
-            wrong.extend(wrong_runs(&path, &known, &now, &before).map(|what| (commit.hash.clone(), what)));
+            let is_read = is_read_by(commit, COORDINATOR, own);
+            let here = of_file(&path, &at(repo, &commit.hash, &path));
+            let written = Written { path: &path, known: &known, now: &now, here, before, is_read };
+            wrong.extend(written.wrong(&brought).into_iter().map(|what| (commit.hash.clone(), what)));
         }
     }
-    let Some(last) = commits.last() else { return wrong };
+    let Some(last) = commits.last() else { return Ok(wrong) };
     let mut added: BTreeMap<&str, (BTreeSet<&str>, &str)> = BTreeMap::new();
-    for commit in commits.iter().filter(|commit| commit.time >= ORDER_FROM) {
+    for commit in commits.iter().filter(|commit| commit.written >= ORDER_FROM) {
         for Change { path, added: names, .. } in &commit.examples {
             let (all, by) = added.entry(path).or_default();
             all.extend(names.iter().map(String::as_str));
@@ -437,17 +574,19 @@ pub fn wrong_first_runs(repo: &Repo, base: &str, commits: &[Commit]) -> Vec<(Str
             wrong.push((hash.to_string(), what));
         }
     }
-    wrong
+    Ok(wrong)
 }
 
-/// A file with examples that a suite is about to ask for, with those that the newest main has not.
+/// A file with examples that a suite is about to ask for.
 pub struct ToBeAsked {
     path: String,
-    new: Vec<One>,
+    /// Those that the newest main has not, each with why nobody knows how it went the first time, if nobody does.
+    new: Vec<(One, Option<String>)>,
 }
 
-/// The files with the examples of a suite, as they are here. Nobody may ask the program for what no commit has: whoever has seen the answer writes that down.
-pub fn to_be_asked(repo: &Repo, folder: &str, suite: &str) -> Result<Vec<ToBeAsked>> {
+/// The files with the examples of a suite, as they are here. Nobody may ask the program for what no commit has: whoever has seen the answer writes that down. `log` is where the last run stands, for what has been asked here before, by a
+/// program from before first runs were written down, wasn't asked the first time now.
+pub fn to_be_asked(repo: &Repo, folder: &str, suite: &str, log: &Path) -> Result<Vec<ToBeAsked>> {
     let pattern = match suite.rsplit('/').next() {
         Some("examples") => format!("{folder}spec-data/*/*/{FILE}"),
         Some("programs") => format!("{folder}{ROWS}*.txt"),
@@ -456,6 +595,8 @@ pub fn to_be_asked(repo: &Repo, folder: &str, suite: &str) -> Result<Vec<ToBeAsk
     let git = |args: &[&str]| repo::output(repo.command("git").args(args));
     let listed = git(&["ls-files", "--cached", "--others", "--exclude-standard", "--", &pattern])?;
     let base = repo.merge_base()?;
+    let brought = brought(repo, &base)?;
+    let last = std::fs::read_to_string(log).ok().and_then(|text| Log::read(&text).ok());
     let mut found = Vec::new();
     for path in listed.lines().collect::<BTreeSet<_>>() {
         let Some(kind) = kind(path) else { continue };
@@ -473,7 +614,12 @@ pub fn to_be_asked(repo: &Repo, folder: &str, suite: &str) -> Result<Vec<ToBeAsk
         );
         let new: BTreeSet<String> = of(&base).added.into_iter().collect();
         let is_new = |one: &One| new.contains(&one.name) && !here.added.contains(&one.name);
-        let new = of_file(path, &text).into_iter().filter(is_new).collect();
+        let with_why = |one: One| {
+            let name = format!("{}/{}", called(path), one.name);
+            let why = why_not_recorded(&one.asks, &name, &brought, last.as_ref());
+            (one, why)
+        };
+        let new = of_file(path, &text).into_iter().filter(is_new).map(with_why).collect();
         found.push(ToBeAsked { path: path.to_string(), new });
     }
     Ok(found)
@@ -488,45 +634,66 @@ pub fn write_first_runs(repo: &Repo, files: &[ToBeAsked], log: &Log) -> Result<(
             let file = repo.path(&own);
             std::fs::create_dir_all(file.parent().context("a file is in a directory")?)?;
             std::fs::write(&file, text).with_context(|| format!("writing {own}"))?;
-            println!("{own} says how the new examples went the first time");
+            println!(
+                "{own} says how the new examples went the first time, or that nobody has written that down"
+            );
         }
     }
     Ok(())
 }
 
-/// The same file with the run of those that it doesn't have; none when nobody asked for one of these. Of those that passed it has the names alone, for these are many.
-fn with_first_runs(known: &str, of: &str, new: &[One], log: &Log) -> Option<String> {
+/// Names in lines that are not too long.
+fn lines_of<'a>(names: impl Iterator<Item = &'a str>) -> String {
+    let (mut out, mut line) = (String::new(), String::new());
+    for name in names {
+        if line.len() + name.len() > 180 {
+            let _ = writeln!(out, " {line}");
+            line.clear();
+        }
+        line.push(' ');
+        line.push_str(name);
+    }
+    if !line.is_empty() {
+        let _ = writeln!(out, " {line}");
+    }
+    out
+}
+
+/// The same file with what there is to say of those that it doesn't have; none when nobody asked for one of these. Of those that passed it has the names alone, for these are many.
+fn with_first_runs(known: &str, of: &str, new: &[(One, Option<String>)], log: &Log) -> Option<String> {
     let runs = first_runs(known);
     let has: BTreeSet<&str> = runs.iter().flat_map(|run| run.names.iter().copied()).collect();
     let ends: BTreeMap<&str, (Status, &str)> =
         log.runs.iter().map(|run| (run.test.as_str(), (run.status, run.why.as_str()))).collect();
     let of = |one: &One| ends.get(format!("{of}/{}", one.name).as_str()).copied();
-    let ran: Vec<(&One, (Status, &str))> = new
-        .iter()
-        .filter(|one| !has.contains(one.name.as_str()))
-        .filter_map(|one| Some((one, of(one)?)))
-        .collect();
+    let ran = new.iter().filter(|(one, _)| !has.contains(one.name.as_str()));
+    let mut ran: Vec<(&One, &Option<String>, (Status, &str))> =
+        ran.filter_map(|(one, why)| Some((one, why, of(one)?))).collect();
     if ran.is_empty() {
         return None;
     }
-    let (passed, others): (Vec<_>, Vec<_>) = ran.iter().partition(|(_, (status, _))| *status == Status::Pass);
-    let all: Vec<&One> = ran.iter().map(|(one, _)| *one).collect();
     let mut out = if known.is_empty() { HEAD.to_string() } else { known.to_string() };
+    let mut before: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for (one, why, _) in &ran {
+        if let Some(why) = why {
+            before.entry(why).or_default().push(&one.name);
+        }
+    }
+    for (why, names) in before {
+        let _ = write!(out, "\n{NOT_RECORDED}: {why}\n{}", lines_of(names.into_iter()));
+    }
+    ran.retain(|(_, why, _)| why.is_none());
+    if ran.is_empty() {
+        return Some(out);
+    }
+    let all: Vec<&One> = ran.iter().map(|(one, ..)| *one).collect();
+    let has_passed = |status: Status| status == Status::Pass;
+    let passed: Vec<&str> =
+        ran.iter().filter(|(.., (end, _))| has_passed(*end)).map(|(one, ..)| one.name.as_str()).collect();
     let _ =
         writeln!(out, "\n{}: {} of {} passed", number_of(&all), grouped(passed.len()), grouped(ran.len()));
-    let mut line = String::new();
-    for (one, _) in passed {
-        if line.len() + one.name.len() > 180 {
-            let _ = writeln!(out, " {line}");
-            line.clear();
-        }
-        line.push(' ');
-        line.push_str(&one.name);
-    }
-    if !line.is_empty() {
-        let _ = writeln!(out, " {line}");
-    }
-    for (one, (status, why)) in others {
+    out.push_str(&lines_of(passed.into_iter()));
+    for (one, _, (status, why)) in ran.iter().filter(|(.., (end, _))| !has_passed(*end)) {
         let why = why.split_whitespace().collect::<Vec<_>>().join(" ");
         let _ = writeln!(out, "  {} {}: {why}", one.name, status.name());
     }
@@ -668,7 +835,18 @@ mod tests {
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
             std::fs::write(path, text).unwrap();
         };
-        let asked = || to_be_asked(repo, "subprojects/rust/", "rust/examples");
+        let asked =
+            || to_be_asked(repo, "subprojects/rust/", "rust/examples", &repo.path("target/log.jsonl"));
+        let write_at = |written: u64| {
+            scratch.git(&[
+                "commit",
+                "--quiet",
+                "--amend",
+                "--no-edit",
+                "--date",
+                &format!("{written} +0000"),
+            ]);
+        };
         let first = examples(&[("a", "ok"), ("b", "ok"), ("c", "no")]);
         write(PATH, &first);
         let why = asked().err().map(|why| why.to_string()).unwrap_or_default();
@@ -677,6 +855,7 @@ mod tests {
             "{why}"
         );
         scratch.commit(&[(PATH, Some(&first))], "Bring examples");
+        write_at(ORDER_FROM);
         let ran = [("a", Status::Pass), ("b", Status::Fail), ("c", Status::Pass)];
         let ran: Vec<(String, Status)> =
             ran.iter().map(|(name, end)| (format!("rust-reference/macro.{name}/1/1"), *end)).collect();
@@ -693,11 +872,8 @@ mod tests {
         write_first_runs(repo, &asked().unwrap(), &log(&[("rust-reference/macro.b/1/1", Status::Pass)]))
             .unwrap();
         assert_eq!(std::fs::read_to_string(repo.path(own)).unwrap(), text);
-        let wrong = || {
-            let all = commits::since(repo, "origin/main").unwrap();
-            let all: Vec<Commit> = all.into_iter().map(|one| Commit { time: ORDER_FROM, ..one }).collect();
-            wrong_first_runs(repo, "origin/main", &all)
-        };
+        let wrong =
+            || wrong_first_runs(repo, "origin/main", &commits::since(repo, "origin/main").unwrap()).unwrap();
         // Until it is in a commit, nobody else sees it.
         assert!(
             wrong().len() == 1
@@ -714,6 +890,7 @@ mod tests {
         scratch.git(&["reset", "--quiet", "--hard", "origin/main"]);
         let later = examples(&[("a", "ok"), ("b", "no"), ("c", "no")]);
         scratch.commit(&[(PATH, Some(&later)), (own, Some(&text))], "Bring all at once");
+        write_at(ORDER_FROM);
         assert!(
             wrong().len() == 1
                 && wrong()[0].1.contains("no commit before it has them as they were asked then, 3"),
@@ -724,5 +901,88 @@ mod tests {
         scratch.git(&["reset", "--quiet", "--hard", &tip]);
         scratch.git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
         assert_eq!((wrong(), asked().unwrap()[0].new.len()), (vec![], 0));
+    }
+
+    /// spec 006 FR17, DEC-27, spec 002 FR13: of an example that a commit had before first runs were written down, or that the program of this checkout was asked for before, nobody says how it went first. The first version of this took each
+    /// example that main didn't have for one that nobody had asked, and wrote "312 of 316 passed" for Rust's macros, of which 246 of 308 had passed first, hours before (Jan 2 2027).
+    #[test]
+    fn what_was_asked_before_has_no_first_run() {
+        let scratch = Scratch::new("first-runs-before");
+        let repo = &scratch.0;
+        let (own, log_file) =
+            ("subprojects/rust/spec-data/rust-reference/1/first-runs.txt", "target/log.jsonl");
+        scratch.commit(&[("a.txt", Some("a")), (".gitignore", Some("target/"))], "Begin");
+        scratch.git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
+        let commit = |files: &[(&str, Option<&str>)], message: &str, written: u64| {
+            scratch.commit(files, message);
+            scratch.git(&[
+                "commit",
+                "--quiet",
+                "--amend",
+                "--no-edit",
+                "--date",
+                &format!("{written} +0000"),
+            ]);
+            scratch.git(&["log", "-1", "--format=%h"]).trim().to_string()
+        };
+        let name = |name: &str| format!("rust-reference/macro.{name}/1/1");
+        let (a, b, c) = (name("a"), name("b"), name("c"));
+        let all = log(&[(&a, Status::Pass), (&b, Status::Pass), (&c, Status::Fail)]);
+        let asked = |ran: &Log| {
+            let files =
+                to_be_asked(repo, "subprojects/rust/", "rust/examples", &repo.path(log_file)).unwrap();
+            write_first_runs(repo, &files, ran).unwrap();
+            std::fs::read_to_string(repo.path(own)).unwrap()
+        };
+        let wrong = || {
+            let found = wrong_first_runs(repo, "origin/main", &commits::since(repo, "origin/main").unwrap());
+            found.unwrap().into_iter().map(|(_, what)| what).collect::<Vec<_>>()
+        };
+        // Two came an hour before, and a third one now, which the program has been asked for in this checkout.
+        let early = commit(
+            &[(PATH, Some(&examples(&[("a", "ok"), ("b", "ok")])))],
+            "Bring examples",
+            RECORDED_FROM - 3600,
+        );
+        let three = examples(&[("a", "ok"), ("b", "no"), ("c", "ok")]);
+        commit(&[(PATH, Some(&three))], "Bring another one", ORDER_FROM);
+        let written = asked(&all);
+        let head = format!(
+            "\nnot recorded: {early} had them on 2027-01-02 05:42 UTC, before first runs were written down\n  macro.a/1/1 macro.b/1/1\n"
+        );
+        assert!(written.contains(&head), "{written}");
+        assert!(written.contains(": 0 of 1 passed\n  macro.c/1/1 fail: it says no\n"), "{written}");
+        // Whoever knows how these went says so, and where that stands.
+        let told = written.replace(
+            "05:42 UTC, before first runs were written down",
+            "05:42 UTC: 1 of 2 passed, says its message",
+        );
+        commit(&[(own, Some(&told))], "Write the first run down", ORDER_FROM);
+        assert_eq!(wrong(), [""; 0]);
+        // A number for them is refused, whoever wrote it.
+        let files = of_file(PATH, &three);
+        let false_one = format!(
+            "{HEAD}\n{}: 2 of 2 passed\n  macro.a/1/1 macro.b/1/1\n",
+            number_of(&[&files[0], &files[1]])
+        );
+        commit(&[(own, Some(&false_one))], "Write another one down", ORDER_FROM);
+        let found = wrong();
+        assert!(
+            found[0].contains("a commit had them before anything wrote that down, 2: macro.a/1/1"),
+            "{found:?}"
+        );
+        // What came later and was asked before in this checkout has none either, and that the coordinator reads.
+        scratch.git(&["reset", "--quiet", "--hard", "origin/main"]);
+        commit(&[(PATH, Some(&three))], "Bring examples", ORDER_FROM);
+        let lines = all.runs.iter().map(|run| serde_json::to_string(run).unwrap() + "\n").collect::<String>();
+        let ran = serde_json::to_string(&Ran { origin: "commit abc".into(), ..all.ran.clone() }).unwrap();
+        std::fs::create_dir_all(repo.path("target")).unwrap();
+        std::fs::write(repo.path(log_file), format!("{ran}\n{lines}")).unwrap();
+        let written = asked(&all);
+        assert!(written.contains("\nnot recorded: they were asked before, at commit abc, and no file said how that went\n  macro.a/1/1 macro.b/1/1 macro.c/1/1\n"), "{written}");
+        commit(&[(own, Some(&written))], "Write it down", ORDER_FROM);
+        assert!(wrong().len() == 1 && wrong()[0].contains("The coordinator reads why"), "{:?}", wrong());
+        scratch.git(&["commit", "--quiet", "--amend", "--message", "Write it down\n\nRead-by: coordinator"]);
+        assert_eq!(wrong(), [""; 0]);
     }
 }

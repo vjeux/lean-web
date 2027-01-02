@@ -370,7 +370,7 @@ impl OwnSuite {
     /// Run slices of it, or all of it. What it reads is there, and its executable is built.
     pub fn run(&self, repo: &Repo, set: &str, settings: Settings) -> Result<Summary> {
         let asked = match settings.last {
-            false => of_texts::to_be_asked(repo, &self.folder, &self.name)?,
+            false => of_texts::to_be_asked(repo, &self.folder, &self.name, &settings.log)?,
             true => Vec::new(),
         };
         self.is_built(repo)?;
