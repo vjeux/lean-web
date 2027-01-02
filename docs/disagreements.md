@@ -829,7 +829,7 @@ What `crypto.privateDecrypt` of Node 26.15.1 (OpenSSL 3.5.10) does with `RSA_PKC
 
 | Case | What the text says | What they do | Not yet here |
 |---|---|---|---|
-| – | the high bits of each candidate for the length of that other message are cleared, so that it has the same bit length as the greatest one, *k* − 11 (the draft's §7.2, step 3; `rsa-guidance/7.2/40/2`) | OpenSSL clears them by the bit length of *k* − 10. The two differ for a modulus of 2^*m* + 10 octets, as one of 2,128 or 4,176 bits: there its length is another one for about half of the ciphertexts. `Crypto.Rsa.pkcs1DecryptImplicitly` has the draft's | |
+| – | the high bits of each candidate for the length of that other message are cleared, so that it has the same bit length as the greatest one, *k* − 11 (the draft's §7.2, step 3; `rsa-guidance/7.2/5/6`, `rsa-guidance/7.2/5/7`, `rsa-guidance/7.2/40/2`, `rsa-guidance/7.2/46/1`) | OpenSSL clears them by the bit length of *k* − 10. The two differ for a modulus of 2^*m* + 10 octets, as one of 2,128 or 4,176 bits: there its length is another one for about half of the ciphertexts. `Crypto.Rsa.pkcs1DecryptImplicitly` has the draft's | |
 | – | a ciphertext that has not *k* octets is a decryption error (RFC 8017 §7.2.2, step 1; `rsa-guidance/7.2/5/2`) | one from 1 octet on is taken, as the number that it is. Here `pkcs1DecryptImplicitly` does that with `takesShort` | |
 | – | so is every ciphertext when the modulus has fewer than 11 octets (the same; `rsa-guidance/7.2/5/4`) | with a modulus of 10 octets there is a message, the empty one | |
 
