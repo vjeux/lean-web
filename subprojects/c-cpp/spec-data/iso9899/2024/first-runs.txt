@@ -135,3 +135,14 @@
   7.31.4.1.p1/3/4 fail: line 1 is "undefined: 6.5.7p9" in place of "undefined: 7.31.4.1p1"
   7.1.4.p1/3/1 fail: line 1 is "undefined: 6.3.3.1p1" in place of "undefined: 7.1.4p1"
   7.1.4.p1/3/3 fail: line 1 is "undefined: 6.5.7p9" in place of "undefined: 7.1.4p1"
+
+beb85845c70c4523: 23 of 30 passed
+  5.3.5.3.4.p11/26/1 5.3.5.3.4.p11/26/2 5.3.5.3.4.p11/26/4 7.6.4.p2/20/5 7.6.4.p2/20/6 7.6.4.p2/20/9 7.6.4.p2/20/10 7.27.p15/40/1 7.27.p15/40/2 F.3.p1/10/1 F.3.p1/10/2 F.3.p1/10/3
+  F.3.p1/40/1 F.3.p1/40/2 F.3.p1/67/1 F.3.p1/67/2 F.3.p1/67/3 F.3.p1/98/1 F.3.p1/98/2 F.3.p1/98/3 G.5.3.p2/3/1 G.5.3.p2/3/2 G.5.3.p2/3/3
+  5.3.5.3.4.p11/26/3 fail: line 1 is "refused: 6.4.1p2" in place of "exits 1"
+  7.6.4.p2/20/1 fail: line 1 is "refused: 6.4.1p2" in place of "exits 1"
+  7.6.4.p2/20/2 fail: line 1 is "refused: 6.4.1p2" in place of "exits 0"
+  7.6.4.p2/20/3 fail: line 1 is "refused: 6.4.1p2" in place of "exits 1"
+  7.6.4.p2/20/4 fail: line 1 is "refused: 6.4.1p2" in place of "exits 1"
+  7.6.4.p2/20/7 fail: line 1 is "refused: 6.4.1p2" in place of "exits 1"
+  7.6.4.p2/20/8 fail: line 1 is "refused: 6.4.1p2" in place of "exits 0"
