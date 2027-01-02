@@ -1,0 +1,243 @@
+# Examples of OpenType's sentences by the text (spec 006 FR17, spec 064 FR1). `subprojects/fonts/crates/fonts-check/src/written.rs` says how a font is written down here.
+# The control value program has no glyph, so what moves its points does nothing there, and what comes behind it is run.
+prep#/2
+  {"fit":[1,1],"size":[640,640],"font":{"prep":"SVTCA[0] PUSHB 1 MDAP[1]","glyphs":[{},{"character":"A","contours":[[[0,0],[500,0],[500,500],[0,500]]]}]}}
+    text {"glyphs":[{"points":[[0,0,1],[320,0,1],[320,320,1],[0,320,1]]}]}
+  {"fit":[1,1],"size":[640,640],"font":{"cvt ":[0],"prep":"SVTCA[0] PUSHB 1 MDAP[1] PUSHB 0 70 WCVTP","glyphs":[{},{"character":"A","contours":[[[0,0],[500,0],[500,500],[0,500]]],"program":"SVTCA[0] PUSHB 2 0 MIAP[0]"}]}}
+    text {"glyphs":[{"points":[[0,0,1],[320,0,1],[320,70,1],[0,320,1]]}]}
+# How wide glyphs are on a device: by `hdmx` for the pixels of an em across.
+hdmx#/1
+  {"widths":[1,2],"points":10,"resolution":[72,72],"font":{"head":{"flags":16},"hdmx":{"10":[5,7,8],"12":[1,2,3],"16":[4,9,6]}}}
+    text {"widths":[7,8]}
+  {"widths":[1,2],"points":20,"resolution":[72,72],"font":{"head":{"flags":16},"hdmx":{"10":[5,7,8],"12":[1,2,3],"16":[4,9,6]}}}
+    text {"widths":[10,10]}
+hdmx#/4
+  {"widths":[1,2],"points":12,"resolution":[96,72],"font":{"head":{"flags":16},"hdmx":{"10":[5,7,8],"12":[1,2,3],"16":[4,9,6]}}}
+    text {"ppem":[16,12],"widths":[9,6]}
+  {"widths":[1,2],"points":12,"resolution":[72,96],"font":{"head":{"flags":16},"hdmx":{"10":[5,7,8],"12":[1,2,3],"16":[4,9,6]}}}
+    text {"ppem":[12,16],"widths":[2,3]}
+hdmx#/5 none: what it asks is what the examples of `hdmx#/4` have on both sides
+hdmx#/6 none: what it asks is what the examples of `hdmx#/4` have on both sides
+hdmx#/15 none: what it asks is what the examples of `hdmx#/1` have on both sides
+otff#other-opentype-tables/2
+  {"widths":[1,2],"points":10,"resolution":[72,72],"font":{"axes":[["wght",400,400,900]],"head":{"flags":16},"hdmx":{"10":[5,7,8],"12":[1,2,3],"16":[4,9,6]}}}
+    text {"widths":[5,5]}
+  {"widths":[1,2],"points":16,"resolution":[72,72],"font":{"head":{"flags":16},"hdmx":{"10":[5,7,8],"12":[1,2,3],"16":[4,9,6]}}}
+    text {"widths":[9,6]}
+hvar#related-and-co-requisite-tables/6 none: what it asks is what the examples of `otff#other-opentype-tables/2` have on both sides
+otvaroverview#variation-data-tables-and-miscellaneous-requirements/45 none: what it asks is what the examples of `otff#other-opentype-tables/2` have on both sides
+vvar#related-and-co-requisite-tables/6
+  {"said":"heights","size":12,"font":{"axes":[["wght",400,400,900]],"VDMX":{"version":1,"numRecs":1,"ratRange":[{"bCharSet":1,"xRatio":1,"yStartRatio":1,"yEndRatio":1}],"vdmxGroupOffsets":[{"is":"VDMXGroup","startsz":12,"endsz":12,"entry":[{"yPelHeight":12,"yMax":11,"yMin":-3}]}]}}}
+    text {"heights":null}
+  {"said":"heights","size":12,"font":{"VDMX":{"version":1,"numRecs":1,"ratRange":[{"bCharSet":1,"xRatio":1,"yStartRatio":1,"yEndRatio":1}],"vdmxGroupOffsets":[{"is":"VDMXGroup","startsz":12,"endsz":12,"entry":[{"yPelHeight":12,"yMax":11,"yMin":-3}]}]}}}
+    text {"heights":[11,-3]}
+# From the size that `LTSH` has for a glyph on its width is the scaled one, whatever its program does: this one makes it a pixel wider.
+ltsh#/7
+  {"widths":[1],"points":19,"resolution":[72,72],"font":{"head":{"flags":16},"LTSH":{"yPixels":[1,20]},"glyphs":[{},{"character":"A","width":2000,"contours":[[[0,0],[500,0],[500,500],[0,500]]],"program":"SVTCA[1] PUSHB 5 64 SHPIX"}]}}
+    text {"widths":[39]}
+  {"widths":[1],"points":20,"resolution":[72,72],"font":{"head":{"flags":16},"LTSH":{"yPixels":[1,20]},"glyphs":[{},{"character":"A","width":2000,"contours":[[[0,0],[500,0],[500,500],[0,500]]],"program":"SVTCA[1] PUSHB 5 64 SHPIX"}]}}
+    text {"widths":[40]}
+ltsh#/12
+  {"widths":[1],"points":90,"resolution":[72,72],"font":{"head":{"flags":16},"LTSH":{"yPixels":[1,20]},"glyphs":[{},{"character":"A","width":2000,"contours":[[[0,0],[500,0],[500,500],[0,500]]],"program":"SVTCA[1] PUSHB 5 64 SHPIX"}]}}
+    text {"widths":[180]}
+  {"widths":[1],"points":90,"resolution":[72,72],"font":{"head":{"flags":16},"LTSH":{"yPixels":[1,91]},"glyphs":[{},{"character":"A","width":2000,"contours":[[[0,0],[500,0],[500,500],[0,500]]],"program":"SVTCA[1] PUSHB 5 64 SHPIX"}]}}
+    text {"widths":[181]}
+# A bitmap of the font at a size comes before the outline, with its own metrics.
+otff#tables-related-to-bitmap-glyphs/3
+  {"said":"shown","glyph":1,"size":12,"font":{"EBDT":{"12":{"1":[3,2,0,2,9,"A0 40"]}}}}
+    text {"shown":{"as":"bitmap","size":[3,2]}}
+  {"said":"shown","glyph":1,"size":20,"font":{"EBDT":{"12":{"1":[3,2,0,2,9,"A0 40"]}}}}
+    text {"shown":{"as":"outline"}}
+recom#embedded-bitmaps/5
+  {"widths":[1,2],"points":12,"resolution":[72,72],"font":{"EBDT":{"12":{"1":[3,2,0,2,9,"A0 40"]}}}}
+    text {"widths":[9,6]}
+  {"widths":[1,2],"points":20,"resolution":[72,72],"font":{"EBDT":{"12":{"1":[3,2,0,2,9,"A0 40"]}}}}
+    text {"widths":[10,10]}
+# The side bearing and the advance of an instance of a font with `CFF2`.
+hmtx#/21
+  {"glyphs":[1],"axes":[["wght",400,1]],"font":{"axes":[["wght",400,400,900]],"glyphs":[{},{"character":"A","side":5}],"CFF2":{"glyphs":["",""]},"HVAR":{"advances":[[0],[20]],"sides":[[0],[7]]}}}
+    text {"glyphs":[{"advance":500,"side":5}]}
+  {"glyphs":[1],"axes":[["wght",900,1]],"font":{"axes":[["wght",400,400,900]],"glyphs":[{},{"character":"A","side":5}],"CFF2":{"glyphs":["",""]},"HVAR":{"advances":[[0],[20]],"sides":[[0],[7]]}}}
+    text {"glyphs":[{"advance":520,"side":12}]}
+# The caret, the line below letters, the angle and the columns of an instance.
+mvar#value-tags/3
+  {"metrics":"all","axes":[["wght",400,1]],"font":{"axes":[["wght",400,400,900]],"hhea":{"caretSlopeRise":1000,"caretSlopeRun":100,"caretOffset":-10},"MVAR":{"hcrn":[200],"hcof":[-20]}}}
+    text {"caret":{"rise":1000,"run":100,"offset":-10}}
+  {"metrics":"all","axes":[["wght",900,1]],"font":{"axes":[["wght",400,400,900]],"hhea":{"caretSlopeRise":1000,"caretSlopeRun":100,"caretOffset":-10},"MVAR":{"hcrn":[200],"hcof":[-20]}}}
+    text {"caret":{"rise":1000,"run":300,"offset":-30}}
+  {"metrics":"all","axes":[["wght",650,1]],"font":{"axes":[["wght",400,400,900]],"hhea":{"caretSlopeRise":1000,"caretSlopeRun":100,"caretOffset":-10},"MVAR":{"hcrn":[200],"hcof":[-20]}}}
+    text {"caret":{"rise":1000,"run":200,"offset":-20}}
+hhea/table/10
+  {"metrics":"all","font":{}}
+    text {"caret":{"rise":1,"run":0,"offset":0}}
+  {"metrics":"all","font":{"hhea":{"caretSlopeRise":5,"caretSlopeRun":1}}}
+    text {"caret":{"rise":5,"run":1,"offset":0}}
+hhea/table/11 none: what it asks is what the examples of `hhea/table/10` have on both sides
+hhea/table/12
+  {"metrics":"all","font":{"hhea":{"caretSlopeRun":1,"caretOffset":-40}}}
+    text {"caret":{"offset":-40}}
+  {"metrics":"all","font":{"hhea":{"caretSlopeRun":1,"caretOffset":0}}}
+    text {"caret":{"offset":0}}
+post#post-table-and-opentype-font-variations/1
+  {"metrics":"all","axes":[["wght",400,1]],"font":{"axes":[["wght",400,400,900]],"post":{"underlinePosition":-100,"underlineThickness":50},"MVAR":{"undo":[-20],"unds":[30]}}}
+    text {"underline":{"position":-100,"thickness":50}}
+  {"metrics":"all","axes":[["wght",900,1]],"font":{"axes":[["wght",400,400,900]],"post":{"underlinePosition":-100,"underlineThickness":50},"MVAR":{"undo":[-20],"unds":[30]}}}
+    text {"underline":{"position":-120,"thickness":80}}
+post#post-table-and-opentype-font-variations/2 none: what it asks is what the examples of `post#post-table-and-opentype-font-variations/1` have on both sides
+post#post-table-and-opentype-font-variations/6
+  {"metrics":"all","axes":[["slnt",-12,1]],"font":{"axes":[["slnt",-12,0,0]]}}
+    text {"italicAngle":-12}
+  {"metrics":"all","axes":[["slnt",0,1]],"font":{"axes":[["slnt",-12,0,0]]}}
+    text {"italicAngle":0}
+  {"metrics":"all","axes":[["slnt",-5,1]],"font":{"axes":[["slnt",-12,0,0]]}}
+    text {"italicAngle":-5}
+post#post-table-and-opentype-font-variations/5
+  {"metrics":"all","axes":[["wght",900,1]],"font":{"axes":[["wght",400,400,900]],"post":{"italicAngle":-7}}}
+    text {"italicAngle":-7}
+  {"metrics":"all","axes":[["slnt",-20,1]],"font":{"axes":[["slnt",-12,0,0]]}}
+    text {"italicAngle":-12}
+post#post-table-and-opentype-font-variations/7 none: what it asks is what the examples of `post#post-table-and-opentype-font-variations/6` have on both sides
+dvaraxistag_slnt#additional-information/11 none: what it asks is what the examples of `post#post-table-and-opentype-font-variations/6` have on both sides
+vhea#vhea-table-and-opentype-font-variations/1
+  {"metrics":"all","axes":[["wght",400,1]],"font":{"axes":[["wght",400,400,900]],"vhea":{"ascent":500,"descent":-500,"lineGap":100,"numOfLongVerMetrics":3},"MVAR":{"vasc":[20],"vlgp":[-40]}}}
+    text {"columns":{"ascender":500,"descender":-500,"gap":100}}
+  {"metrics":"all","axes":[["wght",900,1]],"font":{"axes":[["wght",400,400,900]],"vhea":{"ascent":500,"descent":-500,"lineGap":100,"numOfLongVerMetrics":3},"MVAR":{"vasc":[20],"vlgp":[-40]}}}
+    text {"columns":{"ascender":520,"descender":-500,"gap":60}}
+vhea#vhea-table-and-opentype-font-variations/2 none: what it asks is what the examples of `vhea#vhea-table-and-opentype-font-variations/1` have on both sides
+vhea/VheaHeader,_version_1.1/10
+  {"metrics":"all","font":{"vhea":{"is":"VheaHeader, version 1.1","vertTypoLineGap":100,"numOfLongVerMetrics":3},"BASE":{"horizontal":{"hani":{"default":"ideo","ideo":-120}}}}}
+    text {"columns":{"spacing":1100}}
+  {"metrics":"all","font":{"vhea":{"is":"VheaHeader, version 1.1","vertTypoLineGap":100,"numOfLongVerMetrics":3},"BASE":{"horizontal":{"hani":{"default":"ideo","ideo":-120}},"vertical":{"hani":{"default":"ideo","ideo":0,"idtp":900}}}}}
+    text {"columns":{"spacing":1000}}
+# What is cut off at a size: by `VDMX` where it has that size, and else by `OS/2`.
+os2#uswinascent/10
+  {"said":"clip","size":12,"font":{"VDMX":{"version":1,"numRecs":1,"ratRange":[{"bCharSet":1,"xRatio":1,"yStartRatio":1,"yEndRatio":1}],"vdmxGroupOffsets":[{"is":"VDMXGroup","startsz":12,"endsz":12,"entry":[{"yPelHeight":12,"yMax":11,"yMin":-3}]}]}}}
+    text {"clip":[11,3]}
+  {"said":"clip","size":13,"font":{"VDMX":{"version":1,"numRecs":1,"ratRange":[{"bCharSet":1,"xRatio":1,"yStartRatio":1,"yEndRatio":1}],"vdmxGroupOffsets":[{"is":"VDMXGroup","startsz":12,"endsz":12,"entry":[{"yPelHeight":12,"yMax":11,"yMin":-3}]}]}}}
+    text {"clip":[10.4,2.6]}
+os2#uswindescent/12 none: what it asks is what the examples of `os2#uswinascent/10` have on both sides
+# Fonts of symbols.
+os2#ulcodepagerange/10
+  {"metrics":"all","font":{"OS/2":{"ulCodePageRange1":2147483648},"glyphs":[{},{"character":[65,61505,61696]}]}}
+    text {"symbols":[61505]}
+  {"metrics":"all","font":{"OS/2":{"ulCodePageRange1":2147483649},"glyphs":[{},{"character":[65,61505,61696]}]}}
+    text {"symbols":[61505]}
+  {"metrics":"all","font":{"OS/2":{"ulCodePageRange1":1},"glyphs":[{},{"character":[65,61505,61696]}]}}
+    text {"symbols":[]}
+os2#ulcodepagerange/9 none: what it asks is what the examples of `os2#ulcodepagerange/10` have on both sides
+os2#ulcodepagerange/11 none: what it asks is what the examples of `os2#ulcodepagerange/10` have on both sides
+cmap#windows-platform-platform-id--3/11
+  {"characters":" !","bytes":true,"font":{"OS/2":{"usFirstCharIndex":61472},"cmap":[[3,0,4,{"61472":1,"61473":2}]]}}
+    text {"glyphs":[1,2]}
+  {"characters":" !","bytes":true,"font":{"OS/2":{"usFirstCharIndex":61473},"cmap":[[3,0,4,{"61472":1,"61473":2}]]}}
+    text {"glyphs":[2,0]}
+# Words that are the first half of a character in format 8.
+cmap#format-8-mixed-16-bit-and-32-bit-coverage/15
+  {"halves":[0,1,2,65],"font":{"cmap":[[3,10,8,{"65":1,"65536":2}]]}}
+    text {"halves":[false,true,false,false]}
+  {"halves":[0,1,2,65],"font":{"cmap":[[3,10,8,{"65":1,"65536":2},[2,16]]]}}
+    text {"halves":[false,true,true,false]}
+cmap#format-8-mixed-16-bit-and-32-bit-coverage/16 none: what it asks is what the examples of `cmap#format-8-mixed-16-bit-and-32-bit-coverage/15` have on both sides
+cmap#format-8-mixed-16-bit-and-32-bit-coverage/17
+  {"halves":[0,1,2,65],"font":{"cmap":[[3,10,8,{"65":1,"65536":2},[0,2]]]}}
+    text {"halves":[true,true,true,false]}
+  {"halves":[0,1,2,65],"font":{"cmap":[[3,10,8,{"65":1,"65536":2},[2]]]}}
+    text {"halves":[false,true,true,false]}
+# The character in the place of one that the font has not.
+os2#usdefaultchar/2
+  {"shape":"AZ","client":"standard","usesDefaultCharacter":true,"font":{"OS/2":{"usDefaultChar":66}}}
+    text {"ids":[1,2]}
+  {"shape":"AA","client":"standard","usesDefaultCharacter":true,"font":{"OS/2":{"usDefaultChar":66}}}
+    text {"ids":[1,1]}
+os2#usdefaultchar/3
+  {"shape":"AZ","client":"standard","usesDefaultCharacter":true,"font":{"OS/2":{"usDefaultChar":0}}}
+    text {"ids":[1,0]}
+  {"shape":"ZA","client":"standard","usesDefaultCharacter":true,"font":{"OS/2":{"usDefaultChar":65}}}
+    text {"ids":[1,1]}
+os2#usdefaultchar/1 none: what it asks is what the examples of `os2#usdefaultchar/2` have on both sides
+# Whether contours can be over each other.
+glyf/Simple_Glyph_flags/21
+  {"glyphs":[2],"font":{"glyphs":[{},{"character":"A","contours":[[[0,0],[500,0],[500,500],[0,500]]]},{"character":"B","flags":64,"contours":[[[0,0],[500,0],[500,500],[0,500]]]}]}}
+    text {"glyphs":[{"overlaps":true}]}
+  {"glyphs":[2],"font":{"glyphs":[{},{"character":"A","contours":[[[0,0],[500,0],[500,500],[0,500]]]},{"character":"B","contours":[[[0,0],[500,0],[500,500],[0,500]]]}]}}
+    text {"glyphs":[{"overlaps":false}]}
+glyf/Component_Glyph_flags/13
+  {"glyphs":[2],"font":{"glyphs":[{},{"character":"A","contours":[[[0,0],[500,0],[500,500],[0,500]]]},{"character":"B","parts":[{"glyph":1,"flags":1026},{"glyph":1,"at":[100,0]}]}]}}
+    text {"glyphs":[{"overlaps":true}]}
+  {"glyphs":[2],"font":{"glyphs":[{},{"character":"A","contours":[[[0,0],[500,0],[500,500],[0,500]]]},{"character":"B","parts":[{"glyph":1},{"glyph":1,"at":[100,0]}]}]}}
+    text {"glyphs":[{"overlaps":false}]}
+# The group of languages of a Private DICT, and how far a counter can change a glyph.
+cff2#privatedict-hinting-operators/147
+  {"said":"counters","glyph":1,"font":{"CFF2":{"glyphs":["",""],"private":"1 LanguageGroup"}}}
+    text {"counters":{"group":1}}
+  {"said":"counters","glyph":1,"font":{"CFF2":{"glyphs":["",""],"private":"0 LanguageGroup"}}}
+    text {"counters":{"group":0}}
+cff2#privatedict-hinting-operators/152
+  {"said":"counters","glyph":1,"font":{"CFF2":{"glyphs":["",""],"private":""}}}
+    text {"counters":{"group":0}}
+  {"said":"counters","glyph":1,"font":{"CFF2":{"glyphs":["",""],"private":"2 LanguageGroup"}}}
+    text {"counters":{"group":0}}
+  {"said":"counters","glyph":1,"font":{"CFF2":{"glyphs":["",""],"private":"1 LanguageGroup"}}}
+    text {"counters":{"group":1}}
+cff2#privatedict-hinting-operators/146 none: what it asks is what the examples of `cff2#privatedict-hinting-operators/152` have on both sides
+cff2#privatedict-hinting-operators/148 none: what it asks is what the examples of `cff2#privatedict-hinting-operators/152` have on both sides
+cff2#privatedict-hinting-operators/151 none: what it asks is what the examples of `cff2#privatedict-hinting-operators/152` have on both sides
+cff2#privatedict-hinting-operators/153 none: what it asks is what the examples of `cff2#privatedict-hinting-operators/152` have on both sides
+cff2#privatedict-hinting-operators/161
+  {"said":"counters","glyph":1,"font":{"CFF2":{"glyphs":["",""],"private":"1 LanguageGroup 0.25 ExpansionFactor"}}}
+    text {"counters":{"expansion":0.25}}
+  {"said":"counters","glyph":1,"font":{"CFF2":{"glyphs":["",""],"private":"1 LanguageGroup"}}}
+    text {"counters":{"expansion":0.06}}
+cff2#privatedict-hinting-operators/159 none: what it asks is what the examples of `cff2#privatedict-hinting-operators/161` have on both sides
+cff2#privatedict-hinting-operators/160 none: what it asks is what the examples of `cff2#privatedict-hinting-operators/161` have on both sides
+cff2#privatedict-hinting-operators/162 none: what it asks is what the examples of `cff2#privatedict-hinting-operators/161` have on both sides
+# Pictures in a form that OpenType has not are none.
+sbix#glyph-data/12
+  {"said":"picture","glyph":1,"size":20,"font":{"sbix":{"20":{"1":[0,0,"mask","00"]}}}}
+    text {"picture":null}
+  {"said":"picture","glyph":1,"size":20,"font":{"sbix":{"20":{"1":[0,0,"pdf ","00"]}}}}
+    text {"picture":null}
+  {"said":"picture","glyph":1,"size":20,"font":{"sbix":{"20":{"1":[0,0,"png ","00"]}}}}
+    text {"picture":{"form":"png ","ppem":20}}
+sbix#glyph-data/13 none: what it asks is what the examples of `sbix#glyph-data/12` have on both sides
+# Pixels for an em by points and dots for an inch, and lengths by these.
+ttch01#display-device-characteristics/6
+  {"widths":[1],"points":18,"resolution":[72,72],"font":{}}
+    text {"ppem":[18,18]}
+  {"widths":[1],"points":18,"resolution":[300,300],"font":{}}
+    text {"ppem":[75,75]}
+ttch01#display-device-characteristics/7
+  {"widths":[1],"points":18,"resolution":[1200,1200],"font":{}}
+    text {"ppem":[300,300]}
+  {"widths":[1],"points":18,"resolution":[300,300],"font":{}}
+    text {"ppem":[75,75]}
+ttch01#display-device-characteristics/13
+  {"widths":[1],"points":12,"resolution":[300,300],"font":{}}
+    text {"ppem":[50,50]}
+  {"widths":[1],"points":12,"resolution":[2400,2400],"font":{}}
+    text {"ppem":[400,400]}
+  {"widths":[1],"points":12,"resolution":[96,96],"font":{}}
+    text {"ppem":[16,16]}
+  {"widths":[1],"points":12,"resolution":[72,72],"font":{}}
+    text {"ppem":[12,12]}
+ttch01#display-device-characteristics/11 none: what it asks is what the examples of `ttch01#display-device-characteristics/13` have on both sides
+ttch01#display-device-characteristics/12 none: what it asks is what the examples of `ttch01#display-device-characteristics/13` have on both sides
+ttch01#display-device-characteristics/14 none: what it asks is what the examples of `ttch01#display-device-characteristics/13` have on both sides
+ttch01#display-device-characteristics/15 none: what it asks is what the examples of `ttch01#display-device-characteristics/13` have on both sides
+ttch01#display-device-characteristics/16 none: what it asks is what the examples of `ttch01#display-device-characteristics/13` have on both sides
+ttch01#display-device-characteristics/17 none: what it asks is what the examples of `ttch01#display-device-characteristics/13` have on both sides
+ttch01#display-device-characteristics/18 none: what it asks is what the examples of `ttch01#display-device-characteristics/13` have on both sides
+eblc#table-structure/20 none: what it asks is what the examples of `ttch01#display-device-characteristics/13` have on both sides
+ttch01#converting-funits-to-pixels/8
+  {"widths":[1],"points":18,"resolution":[72,72],"font":{"head":{"unitsPerEm":2048},"glyphs":[{},{"character":"A","width":550}]}}
+    text {"scaled":[4.83]}
+  {"widths":[1],"points":36,"resolution":[72,72],"font":{"head":{"unitsPerEm":2048},"glyphs":[{},{"character":"A","width":550}]}}
+    text {"scaled":[9.67]}
+ttch01#converting-funits-to-pixels/6 none: what it asks is what the examples of `ttch01#converting-funits-to-pixels/8` have on both sides
+ttch01#converting-funits-to-pixels/7 none: what it asks is what the examples of `ttch01#converting-funits-to-pixels/8` have on both sides
+ttch01#converting-funits-to-pixels/9 none: what it asks is what the examples of `ttch01#converting-funits-to-pixels/8` have on both sides
+ttch01#display-device-characteristics/22
+  {"widths":[1],"points":12,"resolution":[72,72],"font":{"head":{"unitsPerEm":2048},"glyphs":[{},{"character":"A","width":1024}]}}
+    text {"scaled":[6]}
+  {"widths":[1],"points":13,"resolution":[72,72],"font":{"head":{"unitsPerEm":2048},"glyphs":[{},{"character":"A","width":1024}]}}
+    text {"scaled":[6.5]}

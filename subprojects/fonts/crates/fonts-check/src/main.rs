@@ -35,6 +35,7 @@ mod structures;
 mod tables;
 mod texts;
 mod woff;
+mod written;
 
 use std::process::ExitCode;
 
@@ -45,6 +46,7 @@ fn main() -> ExitCode {
         Some(("show" | "sign", _)) => coverage::print(&arguments),
         Some(("units", names)) => coverage::show(names),
         Some(("mark", [file])) => coverage::mark(file),
+        Some(("written", rest)) => return written::main(rest),
         Some(("shape", rest)) => shaping::show(rest),
         Some(("compare", rest)) => return compare(rest),
         _ => return suites(),

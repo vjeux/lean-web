@@ -13,3 +13,4 @@
 # run says the same.
 
 run 1.9.1
+run opentype

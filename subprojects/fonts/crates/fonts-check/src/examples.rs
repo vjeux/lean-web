@@ -7,6 +7,8 @@
 //! the row names, in the record and with the index that it names; and an offset has to lead to the structure with the
 //! title that the row has. Nothing else may be read, and every title has to be a structure that is read there.
 //!
+//! The examples that somebody wrote for the sentences of the pages (`written`) are cases of the same suite, `opentype/<sentence>/<number>`.
+//!
 //! What a page has wrong is in `CORRECTIONS`, each with why. When the page has another row there, the suite cannot run.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -16,6 +18,7 @@ use conformance::{Case, Cause, Inputs, Suite, Verdict};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use crate::written;
 use fonts_pages::structures;
 use fonts_pages::{Page, pages, version, with_bytes, words};
 
@@ -299,10 +302,14 @@ impl Suite for Examples {
             }
         }
         ensure!(left.is_empty(), "corrections of examples that are not there: {left:?}");
+        cases.extend(written::cases(&inputs.own().join("../spec-data"), &version)?);
         Ok(cases)
     }
 
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {
+        if case.id.starts_with("opentype/") {
+            return written::judge(case, answer);
+        }
         let example = Example::deserialize(&case.expected).expect("this suite has written it");
         let answer = Answer::deserialize(answer).map_err(|why| why.to_string());
         match answer.and_then(|answer| compare(&example, &answer)) {
