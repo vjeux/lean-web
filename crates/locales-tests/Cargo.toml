@@ -32,7 +32,7 @@ landing = ["localeIdentifiers", "decimal", "datetime/dates/en", "datetime/patter
 runner = "lean-web-locales"
 subsystem = "Intl"
 inputs = ["cldr"]
-examples = ["rfc4647", "rfc6067", "rfc6497", "rfc9636", "uts35"]
+examples = ["rfc4647", "rfc6067", "rfc6497", "rfc9636", "uts35", "zic"]
 seconds = 60
 megabytes = 1000
 

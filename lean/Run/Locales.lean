@@ -27,6 +27,8 @@ JSON for each line of JSON. A request has the `"file"` with the data (`cldr data
 * `filter`, with a `"range"` between `<` and `>` and `"tags"`: `{"tags"}`, those that it matches by extended filtering (RFC 4647 §3.3.2);
 * `compiled`, with a `"file"` of a time zone in hexadecimal digits behind an `x` (RFC 9636) and with instants `"at"`: `{"found"}`, for each the offset in seconds, whether it is daylight saving time, and the name, or null where the file says nothing;
   with `"leap"` in the place of `"at"`, the same instants as the file counts them; and `{"refused"}` for what is no such file;
+* `source`, with the `"lines"` of a source of the time zone database, a `"zone"` and instants `"at"`: the same of this zone by these lines, and `{"refused"}` for lines that are wrong and a zone that is not there; `machine`, with the `"files"` that a
+  machine has, each by its path as for `compiled`, maybe a `"tz"`, and instants `"at"`: the same of its clock;
 * `well-formed`, with a `"tag"`: `{"isWellFormed"}`, whether it is a Unicode locale identifier; `parts`, with a `"tag"`: `{"extensions"}`, what each of them means, a key and an attribute once: `-u-` has `"attributes"` and `"fields"`, `-t-` has
   `"fields"` and, where there is one, a `"source"`, and any other has `"subtags"`;
 * `compare`, with `"strings"` as lists of code points, and with a collator: that of a `"locale"`, whose tag can have keys for a type and for settings, or that of `"rules"` on top of the root. `"settings"` such as `strength 2`, if there are any, hold after those of the rules.
@@ -149,6 +151,10 @@ def octetsOf? : List Char → Option (List Nat)
   | a :: b :: rest => do return (16 * (← Rules.hexDigit? a.toNat) + (← Rules.hexDigit? b.toNat)) :: (← octetsOf? rest)
   | _ => none
 
+/-- Whole numbers of a request, such as instants in seconds. -/
+def timesAt (of : String) (request : Json) : Except String (List Int) := do
+  (← request.get of Json.arr?).mapM fun n => n.int?.elim (.error s!"`{of}` has something else than whole numbers") .ok
+
 /-- An extension by its parts. -/
 def partsOf (extension : Intl.Locale.Extension) : Json :=
   let pairs (fields : List (String × String)) : Json := .arr (fields.map fun (key, value) => .arr [.str key, .str value])
@@ -204,14 +210,31 @@ def answer (I : Intl.Implementation) (request : Json) : Except String Json := do
       return .obj [("tags", texts ((← textsAt "tags" request).filter fun tag => Intl.Matching.matchesExtended wanted (subtagsOf tag)))]
   | "well-formed" => return .obj [("isWellFormed", .bool (Intl.Locale.isA I.grammars.core n%"unicode_locale_id" (← request.get "tag" Json.str?)))]
   | "compiled" =>
-    let times (of : String) : Except String (List Int) := do
-      (← request.get of Json.arr?).mapM fun n => n.int?.elim (.error s!"`{of}` has something else than whole numbers") .ok
     let some octets := octetsOf? ((← request.get "file" Json.str?).toList.drop 1) | .error "the file is not written in hexadecimal digits behind an `x`"
     match Intl.Zones.Compiled.File.read octets with
     | none => return .obj [("refused", .str "no file of a time zone")]
     | some file =>
-      if (request.field? "leap").isSome then return .obj [("found", .arr ((← times "leap").map fun t => (file.block.leapTime t).elim .null .num))]
-      else return .obj [("found", .arr ((← times "at").map fun t => (file.at? t).elim .null fun own => .arr [.num own.offset, .num (if own.isDaylight then 1 else 0), .str own.shownName]))]
+      if (request.field? "leap").isSome then return .obj [("found", .arr ((← timesAt "leap" request).map fun t => (file.block.leapTime t).elim .null .num))]
+      else return .obj [("found", .arr ((← timesAt "at" request).map fun t => (file.at? t).elim .null fun own => .arr [.num own.offset, .num (if own.isDaylight then 1 else 0), .str own.shownName]))]
+  | "source" =>
+    let source : Intl.Zones.Source := { version := "", main := ["\n".intercalate (← textsAt "lines" request)], backzone := "", zoneTab := "" }
+    let times ← timesAt "at" request
+    let zone ← request.get "zone" Json.str?
+    let d := Intl.Zones.Database.of source { countryOf := fun _ => none }
+    let lines := source.lines
+    if !lines.isSound then
+      let why := match lines.refused.reverse, lines.isOpen with
+        | line :: _, _ => s!"no line is like this: {line}"
+        | [], true => "the last zone has an end and no line behind it"
+        | [], false => "a name is there twice or leads to nothing, rules are missing, or two changes come together"
+      return .obj [("refused", .str why)]
+    else if (d.find zone).isNone then return .obj [("refused", .str s!"no zone {zone}")]
+    else return .obj [("found", .arr (times.map fun t => (d.at? zone t).elim .null fun own => .arr [.num own.offset, .num (if own.isDaylight then 1 else 0), .str own.name]))]
+  | "machine" =>
+    let some files := request.field? "files" | .error "no `files`"
+    let file (path : String) : Option (List Nat) := ((files.field? path).bind (·.str?)).bind fun text => octetsOf? (text.toList.drop 1)
+    let tz := (request.field? "tz").bind (·.str?)
+    return .obj [("found", .arr ((← timesAt "at" request).map fun t => let own := Intl.Zones.Compiled.onMachine file tz t; .arr [.num own.offset, .num (if own.isDaylight then 1 else 0), .str own.name]))]
   | "parts" =>
     let tag ← request.get "tag" Json.str?
     let some id := Intl.Locale.Id.read I.grammars.core tag | .error s!"`{tag}` is no locale"
