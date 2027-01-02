@@ -1,0 +1,1266 @@
+[* { fill: lime } over an attribute]
+= 0,255,0,255*2
+[* { fill: lime } without one]
+= 0,255,0,255*2
+[:where(rect) { fill: lime } over an attribute]
+= 0,255,0,255*2
+[:where(rect) { fill: lime } without one]
+= 0,255,0,255*2
+[rect { fill: lime } over an attribute]
+= 0,255,0,255*2
+[rect { fill: lime } without one]
+= 0,255,0,255*2
+[.b { fill: lime } over an attribute]
+= 0,255,0,255*2
+[.b { fill: lime } without one]
+= 0,255,0,255*2
+[#a { fill: lime } over an attribute]
+= 0,255,0,255*2
+[#a { fill: lime } without one]
+= 0,255,0,255*2
+[circle { fill: lime } over an attribute]
+= 255,0,0,255*2
+[circle { fill: lime } without one]
+= 0,0,255,255*2
+[@layer x { rect { fill: lime } } over an attribute]
+= 0,255,0,255*2
+[@layer x { rect { fill: lime } } without one]
+= 0,255,0,255*2
+[@layer x { #a { fill: lime !important } } over an attribute]
+= 0,255,0,255*2
+[@layer x { #a { fill: lime !important } } without one]
+= 0,255,0,255*2
+[@layer x, y; @layer y { rect { fill: lime } } @layer x { #a { fill: blue } } over an attribute]
+= 0,255,0,255*2
+[@layer x, y; @layer y { rect { fill: lime } } @layer x { #a { fill: blue } } without one]
+= 0,255,0,255*2
+[rect { fill: revert } over an attribute]
+= 0,0,255,255*2
+[rect { fill: revert } without one]
+= 0,0,255,255*2
+[rect { fill: revert-layer } over an attribute]
+= 255,0,0,255*2
+[rect { fill: revert-layer } without one]
+= 0,0,255,255*2
+[@layer x { rect { fill: revert-layer } } over an attribute]
+= 255,0,0,255*2
+[@layer x { rect { fill: revert-layer } } without one]
+= 0,0,255,255*2
+[rect { fill: initial } over an attribute]
+= 0,0,0,255*2
+[rect { fill: initial } without one]
+= 0,0,0,255*2
+[rect { fill: unset } over an attribute]
+= 0,0,255,255*2
+[rect { fill: unset } without one]
+= 0,0,255,255*2
+[rect { fill: inherit } over an attribute]
+= 0,0,255,255*2
+[rect { fill: inherit } without one]
+= 0,0,255,255*2
+[rect { fill: lime } rect { fill: nonsense } over an attribute]
+= 0,255,0,255*2
+[rect { fill: lime } rect { fill: nonsense } without one]
+= 0,255,0,255*2
+[rect { fill: nonsense } over an attribute]
+= 255,0,0,255*2
+[rect { fill: nonsense } without one]
+= 0,0,255,255*2
+[rect { FILL: LIME } over an attribute]
+= 0,255,0,255*2
+[rect { FILL: LIME } without one]
+= 0,255,0,255*2
+[rect { all: initial; width: 8px; height: 4px } over an attribute]
+= 0,0,0,255*2
+[rect { all: initial; width: 8px; height: 4px } without one]
+= 0,0,0,255*2
+[the style attribute over a rule]
+= 0,255,0,255*2
+[an important rule over the style attribute]
+= 0,255,0,255*2
+[an important style attribute over an important rule]
+= 0,255,0,255*2
+[a rule of an ancestor under an attribute]
+= 0,255,0,255*2
+[the attribute of an ancestor under a rule of it]
+= 0,255,0,255*2
+[a style sheet behind what it is for]
+= 0,255,0,255*2
+[two style sheets]
+= 0,255,0,255*2
+[a style sheet in defs]
+= 0,255,0,255*2
+[a style sheet in a group that isn't shown]
+= 0,255,0,255*2
+[a style sheet as CDATA]
+= 0,255,0,255*2
+[a style sheet in two texts]
+= 0,255,0,255*2
+[fill="red !important"]
+= 0,255,0,255*2
+[fill="red!important"]
+= 0,255,0,255*2
+[fill="red;"]
+= 0,255,0,255*2
+[fill="red; stroke: blue"]
+= 0,255,0,255*2
+[fill="RED"]
+= 255,0,0,255*2
+[fill=" red "]
+= 255,0,0,255*2
+[fill="/**/red"]
+= 255,0,0,255*2
+[fill="red/**/"]
+= 255,0,0,255*2
+[fill="r\65 d"]
+= 255,0,0,255*2
+[fill="\72 ed"]
+= 255,0,0,255*2
+[fill=""]
+= 0,255,0,255*2
+[fill="initial"]
+= 0,0,0,255*2
+[fill="inherit"]
+= 0,255,0,255*2
+[fill="unset"]
+= 0,255,0,255*2
+[fill="revert"]
+= 0,255,0,255*2
+[fill="revert-layer"]
+= 0,255,0,255*2
+[fill="INHERIT"]
+= 0,255,0,255*2
+[fill="rgb(255 0 0)"]
+= 255,0,0,255*2
+[fill="rgb(255, 0, 0)"]
+= 255,0,0,255*2
+[fill="#f00"]
+= 255,0,0,255*2
+[fill="#F00F"]
+= 255,0,0,255*2
+[fill="currentColor"]
+= 0,0,255,255*2
+[fill="currentcolor"]
+= 0,0,255,255*2
+[fill="none"]
+= -*2
+[fill="transparent"]
+= -*2
+[fill="url(#x) red"]
+= 255,0,0,255*2
+[fill="url(#x)"]
+= -*2
+[fill="url(#x) none"]
+= -*2
+[fill="context-fill"]
+= -*2  (chromium)
+= 0,0,0,255*2  (firefox)
+= 0,255,0,255*2  (webkit)
+[fill="var(--c)"]
+= 255,0,0,255*2
+[fill="var(--d, red)"]
+= 255,0,0,255*2
+[fill="var(--d)"]
+= 0,255,0,255*2
+[fill="red blue"]
+= 0,255,0,255*2
+[fill="color-mix(in srgb, red, blue)"]
+= 128,0,128,255*2
+[fill="light-dark(red, blue)"]
+= 255,0,0,255*2
+[fill="canvastext"]
+= 0,0,0,255*2
+[fill="-1"]
+= 0,255,0,255*2
+[lengths for stroke-width in an attribute]
+= 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px
+[lengths for stroke-width in an style]
+= 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px | 1px
+[lengths for font-size in an attribute]
+= 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px
+[lengths for font-size in an style]
+= 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px | 2px
+[lengths for letter-spacing in an attribute]
+= normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal
+[lengths for letter-spacing in an style]
+= normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal | normal
+[lengths for word-spacing in an attribute]
+= 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px
+[lengths for word-spacing in an style]
+= 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px
+[lengths for stroke-dashoffset in an attribute]
+= 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px
+[lengths for stroke-dashoffset in an style]
+= 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px
+[lengths for baseline-shift in an attribute]
+= 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px  (chromium, firefox)
+= baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline  (webkit)
+[lengths for baseline-shift in an style]
+= 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px | 0px  (chromium, firefox)
+= baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline | baseline  (webkit)
+[lengths for width in an attribute]
+= 3px | 3px | 3px | 0px | 0px | 0.5px | 10px | 10px | 3px | 3px | 0px | 0px | 6px | 3px | 2px | 0px | 3px | 3px | 3px | 3px | 0px | 0px  (chromium)
+= 3px | 3px | 3px | auto | auto | 0.5px | 10px | 10px | 3px | 3px | auto | auto | 6px | 3px | 25% | 0px | 3px | auto | auto | calc(25% + 1px) | auto | auto  (firefox)
+= 3px | 3px | 3px | 0px | 0px | 0.5px | 10px | 10px | 3px | 3px | 0px | 0px | 6px | 3px | 2px | 0px | 3px | 0px | 0px | 3px | 0px | 0px  (webkit)
+[lengths for width in an style]
+= 3px | 3px | 3px | 0px | 0px | 0.5px | 10px | 10px | 3px | 3px | 0px | 0px | 6px | 3px | 2px | 0px | 3px | 0px | 0px | 3px | 0px | 0px  (chromium, webkit)
+= auto | 3px | auto | auto | auto | auto | auto | 10px | auto | auto | auto | auto | 6px | 3px | 25% | 0px | 3px | auto | auto | calc(25% + 1px) | auto | auto  (firefox)
+[lengths for x in an attribute]
+= 3px | 3px | 3px | -3px | 0px | 0.5px | 10px | 10px | 3px | 3px | 0px | 0px | 6px | 3px | 25% | 0px | 3px | calc(3px) | calc(3px) | calc(25% + 1px) | 0px | 0px  (chromium)
+= 3px | 3px | 3px | -3px | 0px | 0.5px | 10px | 10px | 3px | 3px | 0px | 0px | 6px | 3px | 25% | 0px | 3px | 0px | 0px | calc(25% + 1px) | 0px | 0px  (firefox, webkit)
+[lengths for x in an style]
+= 3px | 3px | 3px | -3px | 0px | 0.5px | 10px | 10px | 3px | 3px | 0px | 0px | 6px | 3px | 25% | 0px | 3px | calc(3px) | calc(3px) | calc(25% + 1px) | 0px | 0px  (chromium)
+= 0px | 3px | 0px | 0px | 0px | 0px | 0px | 10px | 0px | 0px | 0px | 0px | 6px | 3px | 25% | 0px | 3px | 0px | 0px | calc(25% + 1px) | 0px | 0px  (firefox, webkit)
+[lengths for rx in an attribute]
+= 3px | 3px | 3px | -3px | 0px | 0.5px | 10px | 10px | 3px | 3px | 0px | 0px | 6px | 3px | 25% | 0px | 3px | calc(3px) | calc(3px) | calc(25% + 1px) | 0px | 0px  (chromium)
+= 3px | 3px | 3px | auto | auto | 0.5px | 10px | 10px | 3px | 3px | auto | auto | 6px | 3px | 25% | 0px | 3px | auto | auto | calc(25% + 1px) | auto | auto  (firefox, webkit)
+[lengths for rx in an style]
+= 3px | 3px | 3px | auto | auto | 0.5px | 10px | 10px | 3px | 3px | auto | auto | 6px | 3px | 25% | 0px | 3px | calc(3px) | calc(3px) | calc(25% + 1px) | auto | auto  (chromium)
+= auto | 3px | auto | auto | auto | auto | auto | 10px | auto | auto | auto | auto | 6px | 3px | 25% | 0px | 3px | auto | auto | calc(25% + 1px) | auto | auto  (firefox, webkit)
+[lengths for r in an attribute]
+= 3px | 3px | 3px | -3px | 0px | 0.5px | 10px | 10px | 3px | 3px | 0px | 0px | 6px | 3px | 25% | 0px | 3px | calc(3px) | calc(3px) | calc(25% + 1px) | 0px | 0px  (chromium)
+= 3px | 3px | 3px | 0px | 0px | 0.5px | 10px | 10px | 3px | 3px | 0px | 0px | 6px | 3px | 25% | 0px | 3px | 0px | 0px | calc(25% + 1px) | 0px | 0px  (firefox, webkit)
+[lengths for r in an style]
+= 3px | 3px | 3px | 0px | 0px | 0.5px | 10px | 10px | 3px | 3px | 0px | 0px | 6px | 3px | 25% | 0px | 3px | calc(3px) | calc(3px) | calc(25% + 1px) | 0px | 0px  (chromium)
+= 0px | 3px | 0px | 0px | 0px | 0px | 0px | 10px | 0px | 0px | 0px | 0px | 6px | 3px | 25% | 0px | 3px | 0px | 0px | calc(25% + 1px) | 0px | 0px  (firefox, webkit)
+[values for stroke-dasharray in an attribute]
+= 1px, 2px | 1px, 2px | 1px, 2px, 3px | none | none | none | 0px | 1px, 25% | 2px, 2px | none
+[values for stroke-dasharray in an style]
+= 1px, 2px | 1px, 2px | 1px, 2px, 3px | none | none | none | 0px | 1px, 25% | 2px, 2px | none
+[values for stroke-miterlimit in an attribute]
+= 3 | 1 | 0.5 | 0 | 4 | 4
+[values for stroke-miterlimit in an style]
+= 3 | 1 | 0.5 | 0 | 4 | 4
+[values for opacity in an attribute]
+= 0.5 | 0.5 | 1 | 0 | 0.5 | 0.5 | 1
+[values for opacity in an style]
+= 0.5 | 0.5 | 1 | 0 | 0.5 | 0.5 | 1
+[values for fill-opacity in an attribute]
+= 0.5 | 0.5 | 1 | 0
+[values for fill-opacity in an style]
+= 0.5 | 0.5 | 1 | 0
+[values for transform-origin in an attribute]
+= 1px 2px | 1px 2px | 1px 2px | 0px*2 | 2px 1px
+[values for transform-origin in an style]
+= 0px*2 | 1px 2px | 0px*2 | 0px*2 | 0px*2
+[values for stop-opacity in an attribute]
+= 0.5 | 0.5
+[values for stop-opacity in an style]
+= 0.5 | 0.5
+[alignment-baseline by its attribute, by a style and without]
+= middle | middle | auto  (chromium)
+= baseline | middle | baseline  (firefox)
+= middle | middle | baseline  (webkit)
+[clip-path by its attribute, by a style and without]
+= inset(1px) | inset(1px) | none
+[clip-rule by its attribute, by a style and without]
+= evenodd | evenodd | nonzero
+[color by its attribute, by a style and without]
+= rgb(255, 0, 0) | rgb(255, 0, 0) | rgb(0, 0, 0)
+[color-interpolation by its attribute, by a style and without]
+= linearrgb | linearrgb | srgb
+[color-interpolation-filters by its attribute, by a style and without]
+= srgb | srgb | linearrgb
+[cursor by its attribute, by a style and without]
+= help | help | auto
+[direction by its attribute, by a style and without]
+= rtl | rtl | ltr
+[display by its attribute, by a style and without]
+= none | none | inline
+[dominant-baseline by its attribute, by a style and without]
+= hanging | hanging | auto
+[fill-opacity by its attribute, by a style and without]
+= 0.5 | 0.5 | 1
+[fill-rule by its attribute, by a style and without]
+= evenodd | evenodd | nonzero
+[filter by its attribute, by a style and without]
+= blur(1px) | blur(1px) | none
+[flood-color by its attribute, by a style and without]
+= rgb(255, 0, 0) | rgb(255, 0, 0) | rgb(0, 0, 0)
+[flood-opacity by its attribute, by a style and without]
+= 0.5 | 0.5 | 1
+[font-family by its attribute, by a style and without]
+= a | a | "Times New Roman"  (chromium)
+= a | a | serif  (firefox)
+= a | a | -webkit-standard  (webkit)
+[font-size by its attribute, by a style and without]
+= 3px | 3px | 16px
+[font-style by its attribute, by a style and without]
+= italic | italic | normal
+[font-variant by its attribute, by a style and without]
+= small-caps | small-caps | normal
+[font-weight by its attribute, by a style and without]
+= 700 | 700 | 400
+[image-rendering by its attribute, by a style and without]
+= pixelated | pixelated | auto
+[letter-spacing by its attribute, by a style and without]
+= 3px | 3px | normal
+[lighting-color by its attribute, by a style and without]
+= rgb(255, 0, 0) | rgb(255, 0, 0) | rgb(255, 255, 255)
+[marker-end by its attribute, by a style and without]
+= none | none | none
+[marker-mid by its attribute, by a style and without]
+= none | none | none
+[marker-start by its attribute, by a style and without]
+= none | none | none
+[mask-type by its attribute, by a style and without]
+= alpha | alpha | luminance
+[opacity by its attribute, by a style and without]
+= 0.5 | 0.5 | 1
+[overflow by its attribute, by a style and without]
+= hidden | hidden | visible
+[paint-order by its attribute, by a style and without]
+= stroke | stroke | normal
+[pointer-events by its attribute, by a style and without]
+= none | none | auto
+[shape-rendering by its attribute, by a style and without]
+= crispedges | crispedges | auto
+[stop-color by its attribute, by a style and without]
+= rgb(255, 0, 0) | rgb(255, 0, 0) | rgb(0, 0, 0)
+[stop-opacity by its attribute, by a style and without]
+= 0.5 | 0.5 | 1
+[stroke by its attribute, by a style and without]
+= rgb(255, 0, 0) | rgb(255, 0, 0) | none
+[stroke-dasharray by its attribute, by a style and without]
+= 1px, 2px | 1px, 2px | none
+[stroke-dashoffset by its attribute, by a style and without]
+= 3px | 3px | 0px
+[stroke-linecap by its attribute, by a style and without]
+= round | round | butt
+[stroke-linejoin by its attribute, by a style and without]
+= bevel | bevel | miter
+[stroke-miterlimit by its attribute, by a style and without]
+= 3 | 3 | 4
+[stroke-opacity by its attribute, by a style and without]
+= 0.5 | 0.5 | 1
+[stroke-width by its attribute, by a style and without]
+= 3px | 3px | 1px
+[text-anchor by its attribute, by a style and without]
+= end | end | start
+[text-decoration by its attribute, by a style and without]
+= underline | underline | none
+[text-overflow by its attribute, by a style and without]
+= ellipsis | ellipsis | clip  (chromium, webkit)
+= clip | ellipsis | clip  (firefox)
+[text-rendering by its attribute, by a style and without]
+= geometricprecision | geometricprecision | auto
+[transform-origin by its attribute, by a style and without]
+= 1px 2px | 1px 2px | 0px*2
+[unicode-bidi by its attribute, by a style and without]
+= embed | embed | normal
+[vector-effect by its attribute, by a style and without]
+= non-scaling-stroke | non-scaling-stroke | none
+[visibility by its attribute, by a style and without]
+= hidden | hidden | visible
+[white-space by its attribute, by a style and without]
+= normal | pre | normal  (chromium, webkit)
+= pre | pre | normal  (firefox)
+[word-spacing by its attribute, by a style and without]
+= 3px | 3px | 0px
+[writing-mode by its attribute, by a style and without]
+= vertical-rl | vertical-rl | horizontal-tb
+[the geometry properties of a rect by its attributes]
+= 3px | 3px | 3px | 3px | 0px | 0px | 0px | 3px | 3px | none
+[the geometry properties of a circle by its attributes]
+= 0px | 0px | auto | auto | 3px | 3px | 3px | auto | auto | none
+[the geometry properties of a ellipse by its attributes]
+= 0px | 0px | auto | auto | 3px | 3px | 0px | 3px | 3px | none
+[the geometry properties of a line by its attributes]
+= 0px | 0px | auto | auto | 0px | 0px | 0px | auto | auto | none
+[the geometry properties of a path by its attributes]
+= 0px | 0px | auto | auto | 0px | 0px | 0px | auto | auto | path( M 0*2 H 3 )
+[the geometry properties of a svg by its attributes]
+= 3px | 3px | auto | auto | 0px | 0px | 0px | auto | auto | none  (chromium, webkit)
+= 0px | 0px | auto | auto | 0px | 0px | 0px | auto | auto | none  (firefox)
+[the geometry properties of a symbol by its attributes]
+= 3px | 3px | 3px | 3px | 0px | 0px | 0px | auto | auto | none  (chromium)
+= 0px | 0px | auto | auto | 0px | 0px | 0px | auto | auto | none  (firefox)
+= 3px | 3px | auto | auto | 0px | 0px | 0px | auto | auto | none  (webkit)
+[the geometry properties of a use by its attributes]
+= 3px | 3px | auto | auto | 0px | 0px | 0px | auto | auto | none
+[the geometry properties of a image by its attributes]
+= 3px | 3px | 3px | 3px | 0px | 0px | 0px | auto | auto | none
+[the geometry properties of a foreignObject by its attributes]
+= 3px | 3px | 3px | 3px | 0px | 0px | 0px | auto | auto | none
+[the geometry properties of a g by its attributes]
+= 0px | 0px | auto | auto | 0px | 0px | 0px | auto | auto | none
+[the geometry properties of a text by its attributes]
+= 0px | 0px | auto | auto | 0px | 0px | 0px | auto | auto | none
+[the geometry properties of a tspan by its attributes]
+= 0px | 0px | auto | auto | 0px | 0px | 0px | auto | auto | none
+[the geometry properties of a mask by its attributes]
+= 3px | 3px | 3px | 3px | 0px | 0px | 0px | auto | auto | none  (chromium)
+= 0px | 0px | auto | auto | 0px | 0px | 0px | auto | auto | none  (firefox, webkit)
+[the geometry properties of a pattern by its attributes]
+= 0px | 0px | auto | auto | 0px | 0px | 0px | auto | auto | none
+[the geometry properties of a filter by its attributes]
+= 0px | 0px | auto | auto | 0px | 0px | 0px | auto | auto | none
+[the geometry properties of a marker by its attributes]
+= 0px | 0px | auto | auto | 0px | 0px | 0px | auto | auto | none
+[the geometry properties of a linearGradient by its attributes]
+= 0px | 0px | auto | auto | 0px | 0px | 0px | auto | auto | none
+[the geometry properties of a a by its attributes]
+= 0px | 0px | auto | auto | 0px | 0px | 0px | auto | auto | none
+[the geometry properties of a switch by its attributes]
+= 0px | 0px | auto | auto | 0px | 0px | 0px | auto | auto | none
+[the attribute fill of an element of HTML]
+= rgb(0, 0, 0) 1
+[the attribute fill of a animate]
+= rgb(0, 255, 0) rgb(255, 0, 0)  (chromium)
+= rgb(0, 255, 0) none  (firefox, webkit)
+[the attribute fill of a set]
+= rgb(0, 255, 0) rgb(255, 0, 0)  (chromium)
+= rgb(0, 255, 0) none  (firefox, webkit)
+[the attribute fill of a animateTransform]
+= rgb(0, 255, 0) rgb(255, 0, 0)  (chromium)
+= rgb(0, 255, 0) none  (firefox, webkit)
+[the attribute fill of a animateMotion]
+= rgb(0, 255, 0) rgb(255, 0, 0)  (chromium)
+= rgb(0, 255, 0) none  (firefox, webkit)
+[the attribute fill of a mpath]
+= rgb(255, 0, 0) rgb(255, 0, 0)
+[the attribute fill of a title]
+= rgb(255, 0, 0) rgb(255, 0, 0)
+[the attribute fill of a stop]
+= rgb(255, 0, 0) rgb(255, 0, 0)
+[the attribute fill of a feFlood]
+= rgb(255, 0, 0) rgb(255, 0, 0)
+[the attribute fill of a view]
+= rgb(255, 0, 0) rgb(255, 0, 0)
+[transform by transform of a g]
+= matrix(1, 0,*2 1, 3, 0)  (chromium, firefox)
+= none  (webkit)
+[transform by patternTransform of a pattern]
+= matrix(1, 0,*2 1, 3, 0)  (chromium, firefox)
+= none  (webkit)
+[transform by gradientTransform of a linearGradient]
+= matrix(1, 0,*2 1, 3, 0)  (chromium, firefox)
+= none  (webkit)
+[transform by transform of a pattern]
+= none
+[transform by transform of a linearGradient]
+= none
+[transform by patternTransform of a g]
+= none
+[what the user agent's style sheet says of a svg]
+= hidden | 0px*2 | collapse | inline  (chromium, webkit)
+= hidden | 0px*2 | preserve-spaces | inline  (firefox)
+[what the user agent's style sheet says of a image]
+= hidden | 0px*2 | collapse | inline  (chromium, webkit)
+= hidden | 0px*2 | preserve-spaces | inline  (firefox)
+[what the user agent's style sheet says of a marker]
+= hidden | 0px*2 | collapse | inline  (chromium, webkit)
+= hidden | 0px*2 | preserve-spaces | inline  (firefox)
+[what the user agent's style sheet says of a pattern]
+= hidden | 0px*2 | collapse | inline  (chromium, webkit)
+= hidden | 0px*2 | preserve-spaces | inline  (firefox)
+[what the user agent's style sheet says of a symbol]
+= hidden | 0px*2 | collapse | inline  (chromium, webkit)
+= hidden | 0px*2 | preserve-spaces | inline  (firefox)
+[what the user agent's style sheet says of a use]
+= visible | 0px*2 | collapse | inline  (chromium, webkit)
+= visible | 0px*2 | preserve-spaces | inline  (firefox)
+[what the user agent's style sheet says of a g]
+= visible | 0px*2 | collapse | inline  (chromium, webkit)
+= visible | 0px*2 | preserve-spaces | inline  (firefox)
+[what the user agent's style sheet says of a foreignObject]
+= hidden | 0px*2 | collapse | block  (chromium, webkit)
+= hidden | 0px*2 | preserve-spaces | inline  (firefox)
+[what the user agent's style sheet says of a rect]
+= visible | 0px*2 | collapse | inline  (chromium, webkit)
+= visible | 0px*2 | preserve-spaces | inline  (firefox)
+[what the user agent's style sheet says of a text]
+= visible | 0px*2 | preserve | block  (chromium, webkit)
+= visible | 0px*2 | preserve-spaces | inline  (firefox)
+[what the user agent's style sheet says of a a]
+= visible | 0px*2 | collapse | inline  (chromium, webkit)
+= visible | 0px*2 | preserve-spaces | inline  (firefox)
+[what the user agent's style sheet says of a switch]
+= visible | 0px*2 | collapse | inline  (chromium, webkit)
+= visible | 0px*2 | preserve-spaces | inline  (firefox)
+[what the user agent's style sheet says of a mask]
+= visible | 0px*2 | collapse | inline  (chromium, webkit)
+= visible | 0px*2 | preserve-spaces | inline  (firefox)
+[what the user agent's style sheet says of a clipPath]
+= visible | 0px*2 | collapse | inline  (chromium, webkit)
+= visible | 0px*2 | preserve-spaces | inline  (firefox)
+[what the user agent's style sheet says of a filter]
+= visible | 0px*2 | collapse | inline  (chromium, webkit)
+= visible | 0px*2 | preserve-spaces | inline  (firefox)
+[the origin of an svg in a foreignObject]
+= 2px 1px
+[overflow: visible over it]
+= visible
+[the clip of a symbol that a rule takes away]
+= 0,255,0,255*2
+[the clip of a symbol]
+= 0,255,0,255 -
+[the cursor of a link with an href]
+= pointer*2
+[the cursor of a link with an xlink:href]
+= pointer*2
+[the cursor of a link without one]
+= auto*2
+[the cursor of a link and a rule]
+= help*2
+[display of a defs]
+= inline | inline
+[a rect in a defs that has display: inline]
+= -*2
+[display of a symbol]
+= inline | inline
+[a rect in a symbol that has display: inline]
+= -*2
+[display of a marker]
+= inline | inline
+[a rect in a marker that has display: inline]
+= -*2
+[display of a clipPath]
+= inline | inline
+[a rect in a clipPath that has display: inline]
+= -*2
+[display of a mask]
+= inline | inline
+[a rect in a mask that has display: inline]
+= -*2
+[display of a pattern]
+= inline | inline
+[a rect in a pattern that has display: inline]
+= -*2
+[display of a linearGradient]
+= inline | inline
+[a rect in a linearGradient that has display: inline]
+= -*2
+[display of a radialGradient]
+= inline | inline
+[a rect in a radialGradient that has display: inline]
+= -*2
+[display of a filter]
+= inline | inline
+[a rect in a filter that has display: inline]
+= -*2
+[display of a title]
+= inline | inline
+[a rect in a title that has display: inline]
+= -*2
+[display of a desc]
+= inline | inline
+[a rect in a desc that has display: inline]
+= -*2
+[display of a metadata]
+= inline | inline
+[a rect in a metadata that has display: inline]
+= -*2
+[display of a style]
+= inline | inline  (chromium, webkit)
+= none | inline  (firefox)
+[display of a script]
+= inline | inline  (chromium, webkit)
+= none | inline  (firefox)
+[the instance of a symbol with display: none]
+= -*2
+[a style element with type="text/css"]
+= 0,255,0,255*2
+[a style element with type=""]
+= 0,255,0,255*2
+[a style element with type="TEXT/CSS"]
+= 0,255,0,255*2
+[a style element with type="text/plain"]
+= 255,0,0,255*2
+[a style element with type="text/css; charset=utf-8"]
+= 255,0,0,255*2
+[a style element with media="screen"]
+= 0,255,0,255*2
+[a style element with media="print"]
+= 255,0,0,255*2
+[a style element with media=""]
+= 0,255,0,255*2
+[a style element with media="all"]
+= 0,255,0,255*2
+[a style element with media="not all"]
+= 255,0,0,255*2
+[a style element with media="(min-width: 1px)"]
+= 0,255,0,255*2
+[a style element with media="(min-width: 99999px)"]
+= 255,0,0,255*2
+[a style element with media="screen, print"]
+= 0,255,0,255*2
+[a style element with media="nonsense"]
+= 255,0,0,255*2
+[a style element with title="a"]
+= 0,255,0,255*2
+[a style element with class="a"]
+= 0,255,0,255*2
+[the rules @media screen { rect { fill: lime } }]
+= 0,255,0,255*2
+[the rules @media print { rect { fill: lime } }]
+= 255,0,0,255*2
+[the rules @media (min-width: 1px) { rect { fill: lime } }]
+= 0,255,0,255*2
+[the rules @charset "utf-8"; rect { fill: lime }]
+= 0,255,0,255*2
+[the rules @import url("data:text/css,rect { fill: lime }");]
+= 0,255,0,255*2
+[the rules @supports (fill: lime) { rect { fill: lime } }]
+= 0,255,0,255*2
+[the rules @supports (fill: 3px) { rect { fill: lime } }]
+= 255,0,0,255*2
+[the rules @namespace url(http://www.w3.org/2000/svg); rect { fill: lime }]
+= 0,255,0,255*2
+[the rules @namespace url(http://www.w3.org/1999/xhtml); rect { fill: lime }]
+= 255,0,0,255*2
+[the rules @namespace s url(http://www.w3.org/2000/svg); s|rect { fill: lime }]
+= 0,255,0,255*2
+[the rules @unknown { rect { fill: lime } }]
+= 255,0,0,255*2
+[the rules @font-face { font-family: a } rect { fill: lime }]
+= 0,255,0,255*2
+[the rules svg { rect { fill: lime } }]
+= 0,255,0,255*2
+[the rules svg { &amp; > rect { fill: lime } }]
+= 0,255,0,255*2
+[the rules rect { fill: lime; @media print { fill: red } }]
+= 0,255,0,255*2
+[the rules @scope (svg) { rect { fill: lime } }]
+= 0,255,0,255*2
+[the selector svg > rect]
+= 0,255,0,255*2
+[the selector svg rect]
+= 0,255,0,255*2
+[the selector :root > rect]
+= 0,255,0,255*2
+[the selector g > rect]
+= 255,0,0,255*2
+[the selector g rect]
+= 255,0,0,255*2
+[the selector .c]
+= 0,255,0,255*2
+[the selector .b.c]
+= 0,255,0,255*2
+[the selector .d]
+= 255,0,0,255*2
+[the selector rect.b]
+= 0,255,0,255*2
+[the selector (class~=c)]
+= 0,255,0,255*2
+[the selector (class=b)]
+= 255,0,0,255*2
+[the selector (width='8')]
+= 0,255,0,255*2
+[the selector (fill=red)]
+= 0,255,0,255*2
+[the selector (FILL=red)]
+= 255,0,0,255*2
+[the selector RECT]
+= 255,0,0,255*2
+[the selector rect:first-child]
+= 255,0,0,255*2
+[the selector rect:last-child]
+= 0,255,0,255*2
+[the selector rect:nth-child(2)]
+= 0,255,0,255*2
+[the selector rect:first-of-type]
+= 0,255,0,255*2
+[the selector rect:only-of-type]
+= 0,255,0,255*2
+[the selector style + rect]
+= 0,255,0,255*2
+[the selector style ~ rect]
+= 0,255,0,255*2
+[the selector rect:not(.d)]
+= 0,255,0,255*2
+[the selector :is(rect, circle)]
+= 0,255,0,255*2
+[the selector :lang(de)]
+= 0,255,0,255*2
+[the selector :lang(en)]
+= 255,0,0,255*2
+[the selector :link]
+= 255,0,0,255*2
+[the selector rect:hover]
+= 255,0,0,255*2
+[the selector svg:root > rect]
+= 0,255,0,255*2
+[the selector svg:has(rect) > rect]
+= 0,255,0,255*2
+[the selector rect::before]
+= 255,0,0,255*2
+[the selector *|rect]
+= 0,255,0,255*2
+[the selector |rect]
+= 255,0,0,255*2
+[style="fill: red; fill: lime"]
+= 0,255,0,255*2
+[style="fill: lime; fill: nonsense"]
+= 0,255,0,255*2
+[style="fill: lime;;"]
+= 0,255,0,255*2
+[style="/* a */ fill: lime"]
+= 0,255,0,255*2
+[style="FILL: lime"]
+= 0,255,0,255*2
+[style="fill: lime !important; fill: red"]
+= 0,255,0,255*2
+[style="fill: red } fill: lime"]
+= 0,0,0,255*2
+[style="{ fill: lime }"]
+= 0,0,0,255*2
+[style="fill lime"]
+= 0,0,0,255*2
+[style="nonsense: 1; fill: lime"]
+= 0,255,0,255*2
+[style=";fill: lime"]
+= 0,255,0,255*2
+[style="fill: lime; @media all { fill: red }"]
+= 0,255,0,255*2
+[style="--c: lime; fill: var(--c)"]
+= 0,255,0,255*2
+[style="fill: var(--c, lime)"]
+= 0,255,0,255*2
+[style="fill: var(--c); fill: lime"]
+= 0,255,0,255*2
+[style="fill: lime; fill: var(--c)"]
+= 0,0,0,255*2
+[style="fill: url(#x) lime"]
+= 0,255,0,255*2
+[a custom property of an ancestor]
+= 0,255,0,255*2
+[a custom property in a length]
+= 0,255,0,255 -
+[in a use: #a { fill: lime }]
+= 0,255,0,255*2
+[in a use: .b { fill: lime }]
+= 0,255,0,255*2
+[in a use: rect { fill: lime }]
+= 0,255,0,255*2
+[in a use: use { fill: lime }]
+= 0,255,0,255*2
+[in a use: .u { fill: lime }]
+= 0,255,0,255*2
+[in a use: use rect { fill: lime }]
+= 0,0,0,255*2
+[in a use: use > rect { fill: lime }]
+= 0,0,0,255*2
+[in a use: .u .b { fill: lime }]
+= 0,0,0,255*2
+[in a use: .p rect { fill: lime }]
+= 0,0,0,255*2  (chromium, firefox)
+= 0,255,0,255*2  (webkit)
+[in a use: .p > rect { fill: lime }]
+= 0,0,0,255*2  (chromium, firefox)
+= 0,255,0,255*2  (webkit)
+[in a use: defs rect { fill: lime }]
+= 0,0,0,255*2  (chromium, firefox)
+= 0,255,0,255*2  (webkit)
+[in a use: g { fill: lime }]
+= 0,0,0,255*2
+[in a use: rect:first-child { fill: lime }]
+= 0,255,0,255*2  (chromium, firefox)
+= 0,0,0,255*2  (webkit)
+[in a use: rect:nth-child(2) { fill: lime }]
+= 0,0,0,255*2  (chromium, firefox)
+= 0,255,0,255*2  (webkit)
+[in a use: circle + rect { fill: lime }]
+= 0,0,0,255*2  (chromium, firefox)
+= 0,255,0,255*2  (webkit)
+[in a use: svg rect { fill: lime }]
+= 0,0,0,255*2  (chromium, firefox)
+= 0,255,0,255*2  (webkit)
+[in a use: :root { fill: lime }]
+= 0,255,0,255*2
+[in a use: @media screen { rect { fill: lime } }]
+= 0,255,0,255*2
+[in a use: use { --c: lime } rect { fill: var(--c, red) }]
+= 0,255,0,255*2
+[in a use: use { color: lime } rect { fill: currentcolor }]
+= 0,255,0,255*2
+[in a use: what a group gives to what it has]
+= 0,255,0,255*2
+[in a use: an attribute of its own]
+= 0,255,0,255*2
+[in a use: a rule within what is used]
+= 0,255,0,255*2
+[in a use of a use]
+= 0,255,0,255*2
+[em by a rule]
+= 0*2 4 2
+[em of its own by a rule]
+= 0*2 6 3
+[percentages by a rule]
+= 2 1 4 2
+[auto by a rule]
+= 0*3 2  (chromium)
+= 0*4  (firefox, webkit)
+[a number without a unit by a rule]
+= 0*2 4 2
+[the radius of a circle by a rule]
+= -3.162*2 6.325*2
+[a path by a rule]
+= 0*2 3 2
+[no path by a rule]
+= 0*4
+[a line by properties by a rule]
+= 0*2 1 0
+[the place of a use by a rule]
+= 3 1*3  (chromium, firefox)
+= 0*2 1*2  (webkit)
+[the size of a used svg by a rule]
+= 0*2 8 4
+[a rect with x: calc(50% + 1px)]
+= 5 0 4 2 12.00
+[a rect with y: calc(50% + 1px)]
+= 0 3 4 2 12.00
+[a rect with width: calc(50% + 1px)]
+= 0*2 5 2 14.00
+[a rect with height: calc(50% + 1px)]
+= 0*2 4 3 14.00
+[a rect with rx: calc(50% + 1px)]
+= 0*2 4 2 8.94  (chromium)
+= 0*2 4 2 9.69  (firefox, webkit)
+[a rect with ry: calc(50% + 1px)]
+= 0*2 4 2 8.94  (chromium)
+= 0*2 4 2 9.69  (firefox, webkit)
+[a circle with cx: calc(50% + 1px)]
+= 4 -1 2*2
+[a circle with cy: calc(50% + 1px)]
+= -1 2*3
+[a circle with r: calc(50% + 1px)]
+= -4.162*2 8.325*2
+[an ellipse with cx: calc(50% + 1px)]
+= 4 -1 2*2
+[an ellipse with cy: calc(50% + 1px)]
+= -1 2*3
+[an ellipse with rx: calc(50% + 1px)]
+= -5 -1 10 2
+[an ellipse with ry: calc(50% + 1px)]
+= -1 -3 2 6
+[a rect with the attribute x="calc(50% + 1px)"]
+= 5 0 4 2
+[a rect with the attribute width="calc(50% + 1px)"]
+= 0*2 5 2
+[a line with the attribute x1="calc(50% + 1px)"]
+= 4 0 1 0  (chromium)
+= 0*2 4 0  (firefox, webkit)
+[a line with the attribute y2="calc(50% + 1px)"]
+= 0*2 4 3  (chromium)
+= 0*2 4 0  (firefox, webkit)
+[a stroke as wide as calc(50% + 1px)]
+= 255,0,0,255*32
+[dashes of calc(50% + 1px)]
+= -*8 255,0,0,255*4 -*4 255,0,0,255*4 -*12
+[dashes with an offset of calc(50% + 1px)]
+= -*8 255,0,0,255*2 -*2 255,0,0,255*2 -*2 255,0,0,255*2 -*2 255,0,0,255*2 -*10
+[clip-path: inset(0 0 0 calc(50% + 1px))]
+= -*5 0,0,0,255*3 -*5 0,0,0,255*3 -*5 0,0,0,255*3 -*5 0,0,0,255*3
+[clip-path: circle(calc(50% + 1px))]
+= 0,0,0,255*32
+[clip-path: circle(1px at calc(50% + 1px) 50%)]
+= -*12 0,0,0,255*2 -*6 0,0,0,255*2 -*10
+[clip-path: polygon(0 0, calc(50% + 1px) 0, calc(50% + 1px) 4px, 0 4px)]
+= 0,0,0,255*5 -*3 0,0,0,255*5 -*3 0,0,0,255*5 -*3 0,0,0,255*5 -*3
+[a svg in an svg with x="calc(50% + 1px)"]
+= 5 0  (chromium)
+= 0*2  (firefox, webkit)
+[a use with x: calc(50% + 1px)]
+= 5 0 1*2  (chromium, firefox)
+= 0*2 1*2  (webkit)
+[a foreignObject with width: calc(50% + 1px)]
+= 0*2 5 2
+[an image with width: calc(50% + 1px)]
+= 0*2 5 2
+[a rect with x: min(50%, 1px)]
+= 1 0 4 2 12.00
+[a rect with y: min(50%, 1px)]
+= 0 1 4 2 12.00
+[a rect with width: min(50%, 1px)]
+= 0*2 1 2 6.00
+[a rect with height: min(50%, 1px)]
+= 0*2 4 1 10.00
+[a rect with rx: min(50%, 1px)]
+= 0*2 4 2 9.66  (chromium)
+= 0*2 4 2 10.28  (firefox, webkit)
+[a rect with ry: min(50%, 1px)]
+= 0*2 4 2 9.66  (chromium)
+= 0*2 4 2 10.28  (firefox, webkit)
+[a circle with cx: min(50%, 1px)]
+= 0 -1 2*2
+[a circle with cy: min(50%, 1px)]
+= -1 0 2*2
+[a circle with r: min(50%, 1px)]
+= -1*2 2*2
+[an ellipse with cx: min(50%, 1px)]
+= 0 -1 2*2
+[an ellipse with cy: min(50%, 1px)]
+= -1 0 2*2
+[an ellipse with rx: min(50%, 1px)]
+= -1*2 2*2
+[an ellipse with ry: min(50%, 1px)]
+= -1*2 2*2
+[a rect with the attribute x="min(50%, 1px)"]
+= 1 0 4 2
+[a rect with the attribute width="min(50%, 1px)"]
+= 0*2 1 2
+[a line with the attribute x1="min(50%, 1px)"]
+= 1 0 3 0  (chromium)
+= 0*2 4 0  (firefox, webkit)
+[a line with the attribute y2="min(50%, 1px)"]
+= 0*2 4 1  (chromium)
+= 0*2 4 0  (firefox, webkit)
+[a stroke as wide as min(50%, 1px)]
+= -*8 255,0,0,255*8 -*16
+[dashes of min(50%, 1px)]
+= -*8 255,0,0,255 - 255,0,0,255 - 255,0,0,255 - 255,0,0,255 - 255,0,0,255 - 255,0,0,255 - 255,0,0,255 - 255,0,0,255 -*9
+[dashes with an offset of min(50%, 1px)]
+= -*8 255,0,0,255 -*2 255,0,0,255*2 -*2 255,0,0,255*2 -*2 255,0,0,255*2 -*2 255,0,0,255 -*8
+[clip-path: inset(0 0 0 min(50%, 1px))]
+= - 0,0,0,255*7 - 0,0,0,255*7 - 0,0,0,255*7 - 0,0,0,255*7
+[clip-path: circle(min(50%, 1px))]
+= -*11 0,0,0,255*2 -*6 0,0,0,255*2 -*11
+[clip-path: circle(1px at min(50%, 1px) 50%)]
+= -*8 0,0,0,255*2 -*6 0,0,0,255*2 -*14
+[clip-path: polygon(0 0, min(50%, 1px) 0, min(50%, 1px) 4px, 0 4px)]
+= 0,0,0,255 -*7 0,0,0,255 -*7 0,0,0,255 -*7 0,0,0,255 -*7
+[a svg in an svg with x="min(50%, 1px)"]
+= 1 0  (chromium)
+= 0*2  (firefox, webkit)
+[a use with x: min(50%, 1px)]
+= 1 0 1*2  (chromium, firefox)
+= 0*2 1*2  (webkit)
+[a foreignObject with width: min(50%, 1px)]
+= 0*2 1 2
+[an image with width: min(50%, 1px)]
+= 0*2 1 2
+[a rect with x: calc(50%)]
+= 4 0 4 2 12.00
+[a rect with y: calc(50%)]
+= 0 2 4 2 12.00
+[a rect with width: calc(50%)]
+= 0*2 4 2 12.00
+[a rect with height: calc(50%)]
+= 0*2 4 2 12.00
+[a rect with rx: calc(50%)]
+= 0*2 4 2 8.94  (chromium)
+= 0*2 4 2 9.69  (firefox, webkit)
+[a rect with ry: calc(50%)]
+= 0*2 4 2 8.94  (chromium)
+= 0*2 4 2 9.69  (firefox, webkit)
+[a circle with cx: calc(50%)]
+= 3 -1 2*2
+[a circle with cy: calc(50%)]
+= -1 1 2*2
+[a circle with r: calc(50%)]
+= -3.162*2 6.325*2
+[an ellipse with cx: calc(50%)]
+= 3 -1 2*2
+[an ellipse with cy: calc(50%)]
+= -1 1 2*2
+[an ellipse with rx: calc(50%)]
+= -4 -1 8 2
+[an ellipse with ry: calc(50%)]
+= -1 -2 2 4
+[a rect with the attribute x="calc(50%)"]
+= 4 0 4 2
+[a rect with the attribute width="calc(50%)"]
+= 0*2 4 2
+[a line with the attribute x1="calc(50%)"]
+= 4 0*3  (chromium)
+= 0*2 4 0  (firefox, webkit)
+[a line with the attribute y2="calc(50%)"]
+= 0*2 4 2  (chromium)
+= 0*2 4 0  (firefox, webkit)
+[a stroke as wide as calc(50%)]
+= 255,0,0,255*24 -*8
+[dashes of calc(50%)]
+= -*8 255,0,0,255*3 -*3 255,0,0,255*5 -*3 255,0,0,255*2 -*8
+[dashes with an offset of calc(50%)]
+= -*9 255,0,0,255*2 -*2 255,0,0,255*2 -*2 255,0,0,255*2 -*2 255,0,0,255*2 -*9
+[clip-path: inset(0 0 0 calc(50%))]
+= -*4 0,0,0,255*4 -*4 0,0,0,255*4 -*4 0,0,0,255*4 -*4 0,0,0,255*4
+[clip-path: circle(calc(50%))]
+= - 0,0,0,255*6 -*2 0,0,0,255*6 -*2 0,0,0,255*6 -*2 0,0,0,255*6 -
+[clip-path: circle(1px at calc(50%) 50%)]
+= -*11 0,0,0,255*2 -*6 0,0,0,255*2 -*11
+[clip-path: polygon(0 0, calc(50%) 0, calc(50%) 4px, 0 4px)]
+= 0,0,0,255*4 -*4 0,0,0,255*4 -*4 0,0,0,255*4 -*4 0,0,0,255*4 -*4
+[a svg in an svg with x="calc(50%)"]
+= 4 0  (chromium)
+= 0*2  (firefox, webkit)
+[a use with x: calc(50%)]
+= 4 0 1*2  (chromium, firefox)
+= 0*2 1*2  (webkit)
+[a foreignObject with width: calc(50%)]
+= 0*2 4 2
+[an image with width: calc(50%)]
+= 0*2 4 2
+[a rect with x: calc(1px + 1px)]
+= 2 0 4 2 12.00
+[a rect with y: calc(1px + 1px)]
+= 0 2 4 2 12.00
+[a rect with width: calc(1px + 1px)]
+= 0*2 2*2 8.00
+[a rect with height: calc(1px + 1px)]
+= 0*2 4 2 12.00
+[a rect with rx: calc(1px + 1px)]
+= 0*2 4 2 8.94  (chromium)
+= 0*2 4 2 9.69  (firefox, webkit)
+[a rect with ry: calc(1px + 1px)]
+= 0*2 4 2 8.94  (chromium)
+= 0*2 4 2 9.69  (firefox, webkit)
+[a circle with cx: calc(1px + 1px)]
+= 1 -1 2*2
+[a circle with cy: calc(1px + 1px)]
+= -1 1 2*2
+[a circle with r: calc(1px + 1px)]
+= -2*2 4*2
+[an ellipse with cx: calc(1px + 1px)]
+= 1 -1 2*2
+[an ellipse with cy: calc(1px + 1px)]
+= -1 1 2*2
+[an ellipse with rx: calc(1px + 1px)]
+= -2 -1 4 2
+[an ellipse with ry: calc(1px + 1px)]
+= -1 -2 2 4
+[a rect with the attribute x="calc(1px + 1px)"]
+= 2 0 4 2
+[a rect with the attribute width="calc(1px + 1px)"]
+= 0*2 2*2
+[a line with the attribute x1="calc(1px + 1px)"]
+= 2 0 2 0  (chromium)
+= 0*2 4 0  (firefox, webkit)
+[a line with the attribute y2="calc(1px + 1px)"]
+= 0*2 4 2  (chromium)
+= 0*2 4 0  (firefox, webkit)
+[a stroke as wide as calc(1px + 1px)]
+= -*8 255,0,0,255*16 -*8
+[dashes of calc(1px + 1px)]
+= -*8 255,0,0,255*2 -*2 255,0,0,255*2 -*2 255,0,0,255*2 -*2 255,0,0,255*2 -*10
+[dashes with an offset of calc(1px + 1px)]
+= -*10 255,0,0,255*2 -*2 255,0,0,255*2 -*2 255,0,0,255*2 -*2 255,0,0,255*2 -*8
+[clip-path: inset(0 0 0 calc(1px + 1px))]
+= -*2 0,0,0,255*6 -*2 0,0,0,255*6 -*2 0,0,0,255*6 -*2 0,0,0,255*6
+[clip-path: circle(calc(1px + 1px))]
+= -*3 0,0,0,255*3 -*4 0,0,0,255*4 -*4 0,0,0,255*4 -*5 0,0,0,255*2 -*3
+[clip-path: circle(1px at calc(1px + 1px) 50%)]
+= -*9 0,0,0,255*2 -*6 0,0,0,255*2 -*13
+[clip-path: polygon(0 0, calc(1px + 1px) 0, calc(1px + 1px) 4px, 0 4px)]
+= 0,0,0,255*2 -*6 0,0,0,255*2 -*6 0,0,0,255*2 -*6 0,0,0,255*2 -*6
+[a svg in an svg with x="calc(1px + 1px)"]
+= 2 0  (chromium)
+= 0*2  (firefox, webkit)
+[a use with x: calc(1px + 1px)]
+= 2 0 1*2  (chromium, firefox)
+= 0*2 1*2  (webkit)
+[a foreignObject with width: calc(1px + 1px)]
+= 0*2 2*2
+[an image with width: calc(1px + 1px)]
+= 0*2 2*2
+[a rect with x: max(50%, 1px)]
+= 4 0 4 2 12.00
+[a rect with y: max(50%, 1px)]
+= 0 2 4 2 12.00
+[a rect with width: max(50%, 1px)]
+= 0*2 4 2 12.00
+[a rect with height: max(50%, 1px)]
+= 0*2 4 2 12.00
+[a rect with rx: max(50%, 1px)]
+= 0*2 4 2 8.94  (chromium)
+= 0*2 4 2 9.69  (firefox, webkit)
+[a rect with ry: max(50%, 1px)]
+= 0*2 4 2 8.94  (chromium)
+= 0*2 4 2 9.69  (firefox, webkit)
+[a circle with cx: max(50%, 1px)]
+= 3 -1 2*2
+[a circle with cy: max(50%, 1px)]
+= -1 1 2*2
+[a circle with r: max(50%, 1px)]
+= -3.162*2 6.325*2
+[an ellipse with cx: max(50%, 1px)]
+= 3 -1 2*2
+[an ellipse with cy: max(50%, 1px)]
+= -1 1 2*2
+[an ellipse with rx: max(50%, 1px)]
+= -4 -1 8 2
+[an ellipse with ry: max(50%, 1px)]
+= -1 -2 2 4
+[a rect with the attribute x="max(50%, 1px)"]
+= 4 0 4 2
+[a rect with the attribute width="max(50%, 1px)"]
+= 0*2 4 2
+[a line with the attribute x1="max(50%, 1px)"]
+= 4 0*3  (chromium)
+= 0*2 4 0  (firefox, webkit)
+[a line with the attribute y2="max(50%, 1px)"]
+= 0*2 4 2  (chromium)
+= 0*2 4 0  (firefox, webkit)
+[a stroke as wide as max(50%, 1px)]
+= 255,0,0,255*24 -*8
+[dashes of max(50%, 1px)]
+= -*8 255,0,0,255*3 -*3 255,0,0,255*5 -*3 255,0,0,255*2 -*8
+[dashes with an offset of max(50%, 1px)]
+= -*9 255,0,0,255*2 -*2 255,0,0,255*2 -*2 255,0,0,255*2 -*2 255,0,0,255*2 -*9
+[clip-path: inset(0 0 0 max(50%, 1px))]
+= -*4 0,0,0,255*4 -*4 0,0,0,255*4 -*4 0,0,0,255*4 -*4 0,0,0,255*4
+[clip-path: circle(max(50%, 1px))]
+= - 0,0,0,255*6 -*2 0,0,0,255*6 -*2 0,0,0,255*6 -*2 0,0,0,255*6 -
+[clip-path: circle(1px at max(50%, 1px) 50%)]
+= -*11 0,0,0,255*2 -*6 0,0,0,255*2 -*11
+[clip-path: polygon(0 0, max(50%, 1px) 0, max(50%, 1px) 4px, 0 4px)]
+= 0,0,0,255*4 -*4 0,0,0,255*4 -*4 0,0,0,255*4 -*4 0,0,0,255*4 -*4
+[a svg in an svg with x="max(50%, 1px)"]
+= 4 0  (chromium)
+= 0*2  (firefox, webkit)
+[a use with x: max(50%, 1px)]
+= 4 0 1*2  (chromium, firefox)
+= 0*2 1*2  (webkit)
+[a foreignObject with width: max(50%, 1px)]
+= 0*2 4 2
+[an image with width: max(50%, 1px)]
+= 0*2 4 2
+[a rect with x: calc(1em + 1px)]
+= 3 0 4 2 12.00
+[a rect with y: calc(1em + 1px)]
+= 0 3 4 2 12.00
+[a rect with width: calc(1em + 1px)]
+= 0*2 3 2 10.00
+[a rect with height: calc(1em + 1px)]
+= 0*2 4 3 14.00
+[a rect with rx: calc(1em + 1px)]
+= 0*2 4 2 8.94  (chromium)
+= 0*2 4 2 9.69  (firefox, webkit)
+[a rect with ry: calc(1em + 1px)]
+= 0*2 4 2 8.94  (chromium)
+= 0*2 4 2 9.69  (firefox, webkit)
+[a circle with cx: calc(1em + 1px)]
+= 2 -1 2*2
+[a circle with cy: calc(1em + 1px)]
+= -1 2*3
+[a circle with r: calc(1em + 1px)]
+= -3*2 6*2
+[an ellipse with cx: calc(1em + 1px)]
+= 2 -1 2*2
+[an ellipse with cy: calc(1em + 1px)]
+= -1 2*3
+[an ellipse with rx: calc(1em + 1px)]
+= -3 -1 6 2
+[an ellipse with ry: calc(1em + 1px)]
+= -1 -3 2 6
+[a rect with the attribute x="calc(1em + 1px)"]
+= 3 0 4 2
+[a rect with the attribute width="calc(1em + 1px)"]
+= 0*2 3 2
+[a line with the attribute x1="calc(1em + 1px)"]
+= 3 0 1 0  (chromium)
+= 0*2 4 0  (firefox, webkit)
+[a line with the attribute y2="calc(1em + 1px)"]
+= 0*2 4 3  (chromium)
+= 0*2 4 0  (firefox, webkit)
+[a stroke as wide as calc(1em + 1px)]
+= 255,0,0,255*24 -*8
+[dashes of calc(1em + 1px)]
+= -*8 255,0,0,255*3 -*3 255,0,0,255*5 -*3 255,0,0,255*2 -*8
+[dashes with an offset of calc(1em + 1px)]
+= -*9 255,0,0,255*2 -*2 255,0,0,255*2 -*2 255,0,0,255*2 -*2 255,0,0,255*2 -*9
+[clip-path: inset(0 0 0 calc(1em + 1px))]
+= -*3 0,0,0,255*5 -*3 0,0,0,255*5 -*3 0,0,0,255*5 -*3 0,0,0,255*5
+[clip-path: circle(calc(1em + 1px))]
+= - 0,0,0,255*6 -*2 0,0,0,255*6 -*2 0,0,0,255*6 -*3 0,0,0,255*5 -
+[clip-path: circle(1px at calc(1em + 1px) 50%)]
+= -*10 0,0,0,255*2 -*6 0,0,0,255*2 -*12
+[clip-path: polygon(0 0, calc(1em + 1px) 0, calc(1em + 1px) 4px, 0 4px)]
+= 0,0,0,255*3 -*5 0,0,0,255*3 -*5 0,0,0,255*3 -*5 0,0,0,255*3 -*5
+[a svg in an svg with x="calc(1em + 1px)"]
+= 3 0  (chromium)
+= 0*2  (firefox, webkit)
+[a use with x: calc(1em + 1px)]
+= 3 0 1*2  (chromium, firefox)
+= 0*2 1*2  (webkit)
+[a foreignObject with width: calc(1em + 1px)]
+= 0*2 3 2
+[an image with width: calc(1em + 1px)]
+= 0*2 3 2
+[a rect with x: clamp(1px, 25%, 3px)]
+= 2 0 4 2 12.00
+[a rect with y: clamp(1px, 25%, 3px)]
+= 0 1 4 2 12.00
+[a rect with width: clamp(1px, 25%, 3px)]
+= 0*2 2*2 8.00
+[a rect with height: clamp(1px, 25%, 3px)]
+= 0*2 4 1 10.00
+[a rect with rx: clamp(1px, 25%, 3px)]
+= 0*2 4 2 8.94  (chromium)
+= 0*2 4 2 9.69  (firefox, webkit)
+[a rect with ry: clamp(1px, 25%, 3px)]
+= 0*2 4 2 9.66  (chromium)
+= 0*2 4 2 10.28  (firefox, webkit)
+[a circle with cx: clamp(1px, 25%, 3px)]
+= 1 -1 2*2
+[a circle with cy: clamp(1px, 25%, 3px)]
+= -1 0 2*2
+[a circle with r: clamp(1px, 25%, 3px)]
+= -1.581*2 3.162*2
+[an ellipse with cx: clamp(1px, 25%, 3px)]
+= 1 -1 2*2
+[an ellipse with cy: clamp(1px, 25%, 3px)]
+= -1 0 2*2
+[an ellipse with rx: clamp(1px, 25%, 3px)]
+= -2 -1 4 2
+[an ellipse with ry: clamp(1px, 25%, 3px)]
+= -1*2 2*2
+[a rect with the attribute x="clamp(1px, 25%, 3px)"]
+= 2 0 4 2
+[a rect with the attribute width="clamp(1px, 25%, 3px)"]
+= 0*2 2*2
+[a line with the attribute x1="clamp(1px, 25%, 3px)"]
+= 2 0 2 0  (chromium)
+= 0*2 4 0  (firefox, webkit)
+[a line with the attribute y2="clamp(1px, 25%, 3px)"]
+= 0*2 4 1  (chromium)
+= 0*2 4 0  (firefox, webkit)
+[a stroke as wide as clamp(1px, 25%, 3px)]
+= -*8 255,0,0,255*16 -*8
+[dashes of clamp(1px, 25%, 3px)]
+= -*8 255,0,0,255*2 - 255,0,0,255*2 - 255,0,0,255*4 - 255,0,0,255*2 - 255,0,0,255*2 -*8
+[dashes with an offset of clamp(1px, 25%, 3px)]
+= -*8 255,0,0,255 -*2 255,0,0,255*2 -*2 255,0,0,255*2 -*2 255,0,0,255*2 -*2 255,0,0,255 -*8
+[clip-path: inset(0 0 0 clamp(1px, 25%, 3px))]
+= -*2 0,0,0,255*6 -*2 0,0,0,255*6 -*2 0,0,0,255*6 -*2 0,0,0,255*6
+[clip-path: circle(clamp(1px, 25%, 3px))]
+= -*3 0,0,0,255*2 -*6 0,0,0,255*3 -*5 0,0,0,255*3 -*10
+[clip-path: circle(1px at clamp(1px, 25%, 3px) 50%)]
+= -*9 0,0,0,255*2 -*6 0,0,0,255*2 -*13
+[clip-path: polygon(0 0, clamp(1px, 25%, 3px) 0, clamp(1px, 25%, 3px) 4px, 0 4px)]
+= 0,0,0,255*2 -*6 0,0,0,255*2 -*6 0,0,0,255*2 -*6 0,0,0,255*2 -*6
+[a svg in an svg with x="clamp(1px, 25%, 3px)"]
+= 2 0  (chromium)
+= 0*2  (firefox, webkit)
+[a use with x: clamp(1px, 25%, 3px)]
+= 2 0 1*2  (chromium, firefox)
+= 0*2 1*2  (webkit)
+[a foreignObject with width: clamp(1px, 25%, 3px)]
+= 0*2 2*2
+[an image with width: clamp(1px, 25%, 3px)]
+= 0*2 2*2
+[opacity: calc(0.25)]
+= 0,0,0,64
+[fill-opacity: calc(0.25)]
+= 0,0,0,64
+[opacity: calc(25%)]
+= 0,0,0,64
+[fill-opacity: calc(25%)]
+= 0,0,0,64
+[opacity: calc(25% + 0.25)]
+= 0,0,0,255
+[fill-opacity: calc(25% + 0.25)]
+= 0,0,0,255
+[opacity: min(0.5, 25%)]
+= 0,0,0,255
+[fill-opacity: min(0.5, 25%)]
+= 0,0,0,255
+[a stop with offset="calc(0.25)"]
+= -*8
+[a stop with offset="calc(25%)"]
+= -*8
+[a stop with offset="0.5"]
+= 0,0,0,255*4 -*4
+[a stop with offset="50%"]
+= 0,0,0,255*4 -*4
