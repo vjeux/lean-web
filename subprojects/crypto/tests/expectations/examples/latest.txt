@@ -29,7 +29,9 @@ run rfc5035
 run rfc5116
 run rfc5297
 run rfc5649
+run rfc5652
 run rfc5758
+run rfc6960
 run rfc7253
 run rfc7693
 run rfc7914
