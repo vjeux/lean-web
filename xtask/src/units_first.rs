@@ -10,6 +10,7 @@ use anyhow::Result;
 use conformance::grouped;
 
 use crate::callers::Unused;
+use crate::citations::{self, Item};
 use crate::cli::{Args, Verdict};
 use crate::commits::{self, Commit};
 use crate::coverage::{self, Listed, Listing, State, Texts};
@@ -532,6 +533,23 @@ fn is_only_of_scope(commit: &Commit) -> bool {
     !commit.changed.is_empty() && commit.changed.iter().all(is_one)
 }
 
+/// The page of what the texts leave open.
+const OPEN_POINTS: &str = "docs/open-points.md";
+
+/// Whether a commit says how something is to be done, before somebody does it (spec 002 FR14): it changes nothing but specs, and what a text leaves open of what it decides, and names the decision in `Requirements:`, as `spec 021 DEC-16`. (On Jan 2 2027 such a commit failed a landing
+/// with four others, for it writes no unit, and it is not to.)
+fn is_a_decision(commit: &Commit) -> bool {
+    let is_a_spec = |path: &String| layout::part(path).1.starts_with("specs/");
+    let is_open = |path: &String| path == OPEN_POINTS;
+    let named = commits::labelled(&commit.message, "Requirements:");
+    let names_one = named
+        .iter()
+        .any(|line| citations::citations(line).iter().any(|own| matches!(own.item, Some(Item::Decision(_)))));
+    names_one
+        && commit.changed.iter().any(is_a_spec)
+        && commit.changed.iter().all(|path| is_a_spec(path) || is_open(path))
+}
+
 /// What some steps lack to be measured, before a hand-off and after it, and what else the lane measures: suites of texts that others write, and the mutations of what it has written besides.
 struct Measuring<'a> {
     name: &'a str,
@@ -673,7 +691,8 @@ impl Judge<'_> {
             }
             // What only says which sections do not count writes no unit, and is no less needed: how much is left is not known without it. A second agent reads it.
             // A theorem that a requirement of the specs asks for by its name is asked for before the next unit rests on it (FR14).
-            if ways.is_empty() && !is_only_of_scope(commit) && commit.proved.is_empty() {
+            let is_by_itself = is_only_of_scope(commit) || is_a_decision(commit) || !commit.proved.is_empty();
+            if ways.is_empty() && !is_by_itself {
                 without.push(commit);
             }
         }
@@ -738,7 +757,7 @@ impl Judge<'_> {
             }
             // What brings a suite further is often several commits: its runner, its expectations, what it found.
             // And a theorem that a requirement asks for by its name measures nothing and is no less part of it (FR14).
-            let is_by_itself = is_only_of_scope(commit) || !commit.proved.is_empty();
+            let is_by_itself = is_only_of_scope(commit) || is_a_decision(commit) || !commit.proved.is_empty();
             if ways.is_empty() && !is_said && further.is_empty() && !is_by_itself {
                 judged.findings.push(found(
                     commit,
@@ -1117,6 +1136,35 @@ mod tests {
             let judge = Judge { name, lane, lanes: &lanes, before, now, subsystems: &subsystems };
             let judged = judge.judge(&[&commit("1", "Say it", &[scope])], &|_, _| Ok(None)).unwrap();
             assert_eq!(judged.findings.len(), findings, "{:?}", judged.findings);
+        }
+    }
+
+    /// spec 006 FR14, spec 002 FR14: how something is done is decided before it is done, and such a commit lands by itself, in the middle of a text as at its end: it changes specs, and what the decision leaves open, and names the decision. One that changes anything else, or names
+    /// a requirement only, is work like any other.
+    #[test]
+    fn a_decision_lands_before_the_work() {
+        let lanes = Lanes::read(ORDER).unwrap();
+        let subsystems = BTreeMap::from([("av1", vec!["Codecs"])]);
+        let of = |units: &[&str], line: &str, changed: &[&str]| {
+            let all = listing(units);
+            let gate = measures::gate_of(&[], &measures::suite(100, 2));
+            let all = Listing { measured: gate.all(&all.units), ..all };
+            let lane = lanes.lane("media").unwrap();
+            let (name, before, now) = ("media", &all, &all);
+            let judge = Judge { name, lane, lanes: &lanes, before, now, subsystems: &subsystems };
+            let own = commit("1", &format!("Say how\n\nRequirements: {line}"), changed);
+            judge.judge(&[&own], &|_, _| Ok(None)).unwrap().findings.len()
+        };
+        let (spec, open) = ("specs/021-node/spec.md", OPEN_POINTS);
+        let decision = "spec 021 FR16: unsupported, spec 021 DEC-16";
+        for units in [&BEFORE[..], &["av1:1 done", "vp8:1 done", "opus:1 done"]] {
+            for changed in [&[spec][..], &[spec, open], &["subprojects/codecs/specs/068-video/spec.md"]] {
+                assert_eq!(of(units, decision, changed), 0, "{changed:?}");
+                assert_eq!(of(units, "spec 021 FR16: unsupported", changed), 1, "{changed:?}");
+            }
+            for changed in [&[spec, "lean/NodeHost/Process.lean"][..], &[open], &[]] {
+                assert_eq!(of(units, decision, changed), 1, "{changed:?}");
+            }
         }
     }
 
