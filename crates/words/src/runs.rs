@@ -78,7 +78,7 @@ pub fn runs(words: &[Word]) -> Vec<u64> {
 }
 
 /// FNV-1a.
-fn number(word: &str) -> u64 {
+pub fn number(word: &str) -> u64 {
     word.bytes()
         .fold(0xCBF2_9CE4_8422_2325, |all, byte| (all ^ u64::from(byte)).wrapping_mul(0x0000_0100_0000_01B3))
 }

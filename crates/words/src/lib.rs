@@ -4,6 +4,7 @@
 //! every file of ours. What a text has from another one whose words may be there counts as that one's.
 
 mod compare;
+pub mod quoted;
 mod runs;
 mod text;
 

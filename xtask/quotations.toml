@@ -1,0 +1,416 @@
+# What stands in quotation marks in a comment or in the head of a notation and in no pinned text, word for word (spec 003 FR14, spec 006 DEC-26): `cargo xtask words` found these on Jan 2 2027, when it began to look.
+# Each waits for its lane: the quotation is repaired, or loses its marks where nobody is quoted. Then its line goes, and nobody writes one in.
+
+"lean/Check/Examples/JugsTest.lean" = [
+    "the big jug holds exactly `target` liters",
+]
+"lean/Ecma/Calendar.lean" = [
+    "the midnight at the end of",
+]
+"lean/Ecma/Lower/Alg.lean" = [
+    "For each _x_ of the elements that are left, do",
+    "For each _x_ of the elements that are left, do: if `t`, then `yes`",
+    "|A| is present and the VarDeclaredNames of |A| contains _x_",
+]
+"lean/Ecma/Machine/Addresses/WeakSearch.lean" = [
+    "its key is not ~empty~ and SameValue of its key and the local `k` is *true*",
+]
+"lean/Ecma/Machine/Eval.lean" = [
+    "either an accessor descriptor or a data descriptor",
+    "the element such that",
+]
+"lean/Ecma/Machine/Prim/Text.lean" = [
+    "Every digit after the 20th may be replaced by a 0 digit",
+]
+"lean/Ecma/Machine/Shortcut.lean" = [
+    "the String value whose code units are the UTF-16 encoding of the code points",
+]
+"lean/Ecma/Machine/Syntax.lean" = [
+    "as if it was wrapped in a |BlockStatement|",
+]
+"lean/Ecma/Mutation.lean" = [
+    "the sequence of code points associated with _assignmentOpText_ in the following table",
+]
+"lean/Ecma/MutationTest.lean" = [
+    "If _x_ is |ObjectLiteral|, it must cover an |AssignmentPattern|. It is a Syntax Error if IsBad(this node) is *true*.",
+    "It is a Syntax Error if IsBad(this node) is *true*.",
+]
+"lean/Ecma/Notation/Prim.lean" = [
+    "For each field name of `c`, set the attribute of that name of the property named `a` of object `b` to the value of `c`'s field",
+    "Initialize the attribute of `a` whose identifier is `b` to `c`",
+    "Set fields of `a` with the values listed in Table 6 …",
+    "`a` contains a valid UTF-8 encoding of a Unicode code point",
+    "`a` contains exactly one character",
+    "`a` is some Unicode code point matched by the |`b`| lexical grammar production",
+    "either an accessor descriptor or a data descriptor",
+    "the List of code points of `a`",
+    "the greatest integral Number value that is not greater than `b`",
+    "the smallest integral Number value that is not less than `b`",
+]
+"lean/Ecma/Terms.lean" = [
+    "An ordinary object is an object that satisfies all of the following criteria: For the internal methods listed in Table 4, the object uses those defined in §10.1. If the object has a [[Call]] internal method, it uses either the one defined in §10.2.1 or the one defined in §10.3.1. If the object has a [[Construct]] internal method, it uses either the one defined in §10.2.2 or the one defined in §10.3.2.",
+]
+"lean/EcmaEngine/Calendars/Astronomy.lean" = [
+    "Practical Astronomy with your Calculator",
+]
+"lean/EcmaEngine/Ends.lean" = [
+    "the Parse Node being evaluated",
+]
+"lean/EcmaEngine/Firm.lean" = [
+    "corresponding internal slot named [[Extensible]]",
+]
+"lean/EcmaEngine/ListCorrect.lean" = [
+    "The _list-concatenation_ of zero or more Lists",
+    "a new List value whose elements are the elements of each of the arguments, in order",
+]
+"lean/EcmaEngine/OnceTest.lean" = [
+    "|A| is present and the VarDeclaredNames of |A| contains _x_",
+]
+"lean/EcmaEngine/Ordinary.lean" = [
+    "Every ordinary object has … a corresponding internal slot named [[Extensible]]",
+]
+"lean/EcmaEngine/QuantityTest.lean" = [
+    "Let _f_ be a new Abstract Closure that returns whether a Number is 0",
+    "Let _xs_ be « 1, 2, 3, 2 », do something with it, and return its elements as digits in base 1000.",
+]
+"lean/EcmaEngine/SearchTest.lean" = [
+    "the element such that",
+]
+"lean/EcmaEngine/UsesTest.lean" = [
+    "for communication with the host",
+]
+"lean/EcmaEngine/V8/Dates.lean" = [
+    "Word longer than keyword is only allowed for month names.",
+]
+"lean/EcmaEngine/V8/Power.lean" = [
+    "to match the optimizing compilers' behavior",
+]
+"lean/EcmaEngine/Validate.lean" = [
+    "_Desc_.[[f]] if it has the field, else _current_.[[f]]",
+]
+"lean/EcmaParse/Engine/Grammar.lean" = [
+    "permitted in a syntactic grammar context",
+]
+"lean/Host/Test/Program.lean" = [
+    "**`IsHTMLDDA`** … an object that: has an [[IsHTMLDDA]] internal slot, and when called with no arguments or with the first argument `",
+    "If the host requires use of an exotic object to serve as _realm_'s global object",
+]
+"lean/Intl/AvailableTest.lean" = [
+    "Unicode's locale data as every engine reads them",
+]
+"lean/Intl/BehaviourTest.lean" = [
+    "Unicode's locale data as every engine reads them",
+    "Unicode's locale data as every engine reads them",
+]
+"lean/Intl/RequestsTest.lean" = [
+    "Unicode's locale data as every engine reads them",
+    "Unicode's locale data as every engine reads them",
+]
+"lean/NodeHost/Openssl/SecureHeap.lean" = [
+    "the requested size, or NULL",
+]
+"lean/Run/Interfaces.lean" = [
+    "A `*` indicates that the interface … is exposed in all realms",
+    "If the host requires use of an exotic object to serve as _realm_'s global object",
+    "`Window`'s global object is a new `Window` object",
+]
+"lean/Run/Operations.lean" = [
+    "The path of a basic shape",
+]
+"lean/Run/Page.lean" = [
+    "User agents must decode",
+]
+"lean/Web/Gpu/Module.lean" = [
+    "pipeline-creation program errors … from the rules of the specification",
+]
+"lean/Web/Gpu/Texel.lean" = [
+    "texel block formats … are defined by the Khronos Data Format Specification",
+]
+"lean/Web/Idl/Bindings.lean" = [
+    "each own property key _P_ of _O_ that is a String, in ascending chronological order of property creation",
+]
+"lean/Web/Idl/Records.lean" = [
+    "determine the extended attributes associated with",
+]
+"lean/Web/Ops.lean" = [
+    "Let queue be the task queue to which source is associated on eventLoop. Append task to queue.",
+]
+"lean/Web/OpsTest.lean" = [
+    "each `MessagePort` object has a task source called the port message queue",
+]
+"lean/Web/Values.lean" = [
+    "replace any surrogates in input with U+FFFD",
+]
+"spec-data/css-values-4/20240312/calculations.notation" = [
+    'consecutive runs of value items separated by "*" or "/"',
+]
+"spec-data/html/2026-07/attributes.notation" = [
+    "The attribute's missing value default is the No Popover state, and its invalid value default is the Manual state.",
+]
+"spec-data/html/2026-07/elements.notation" = [
+    "an autonomous custom element … whose custom element definition has form-associated set to true",
+]
+"spec-data/html/2026-07/enumerated-attributes.notation" = [
+    "an attribute's value, a set of keyword/state mappings, and three possible special states",
+    "an attribute's value, a set of keyword/state mappings, and three possible special states",
+    "an attribute's value, a set of keyword/state mappings, and three possible special states",
+    "an attribute's value, a set of keyword/state mappings, and three possible special states",
+    "an attribute's value, a set of keyword/state mappings, and three possible special states",
+]
+"spec-data/html/2026-07/form-states.notation" = [
+    "something is editable if it is a node; it is not an editing host; it does not have a `contenteditable` attribute set to the false state; its parent is an editing host or editable; and …",
+]
+"spec-data/html/2026-07/forms.notation" = [
+    "If a boolean attribute is present",
+]
+"spec-data/html/2026-07/parsing.notation" = [
+    "If at any point during these steps the user agent either runs out of bytes",
+    "If at any point during these steps the user agent either runs out of bytes or decides that scanning further bytes would not be efficient, then abort the prescan a byte stream to determine its encoding algorithm and return the result get an XML encoding applied to the same bytes that the prescan a byte stream to determine its encoding algorithm was applied to.",
+    "the token is a DOCTYPE token",
+    "the token is a comment token",
+    "the token is a processing instruction token",
+    "when an element is popped off the stack of open elements of an HTML parser or XML parser",
+]
+"spec-data/infra/2026-07/strings.notation" = [
+    "remove a single leading …",
+]
+"spec-data/pointerevents/20261217/events.notation" = [
+    "When the user agent calculates `tiltX` / `tiltY` from `azimuthAngle` / `altitudeAngle` it SHOULD round the final integer values using Math.round rules",
+    "using Math.round rules",
+]
+"spec-data/selectors-4/20260122/classes.notation" = [
+    "If the element supports keyboard input (such as an input element)",
+]
+"spec-data/selectors-4/20260122/matching.notation" = [
+    "An optional set of scoping root elements",
+    "Optionally, a set of pseudo-elements allowed to show up in the match list. If not specified, this defaults to the empty list (no pseudo-elements are allowed).",
+]
+"spec-data/svg2/20261006/paths.notation" = [
+    "a list of points. Each point is represented by two number values",
+]
+"spec-data/wasm-js-api/20261211/ecmascript-modules.notation" = [
+    "always returns ToJSValue(global_read(_store_, _globaladdr_)) for the current surrounding agent's associated store _store_.",
+]
+"spec-data/wasm-js-api/20261211/promise-integration.notation" = [
+    "The Execution Context Status map is used to map execution contexts to stack status values.",
+]
+"spec-data/webidl/2026-09/types.notation" = [
+    "the value that is used by default when author code or specification text does not provide a value for that member",
+]
+"subprojects/compression/lean/Compression/Brotli/Code.lean" = [
+    "If the lengths have been read for the entire code length alphabet and there was only one non-zero code length, then the prefix code has one symbol whose code has zero length. In this case, that symbol results in no bits being emitted by the compressor and no bits consumed by the decompressor. That single symbol is immediately returned when this code is decoded. An example of where this occurs is if the entire code to be represented has symbols of length 8. For example, a literal code that represents all literal values with equal probability. In this case the single symbol is 16, which repeats the previous length",
+]
+"subprojects/compression/lean/Compression/Brotli/Compress.lean" = [
+    "This section describes some of the issues that compressor implementers may need to consider",
+]
+"subprojects/compression/lean/Compression/Brotli/Header.lean" = [
+    "A compressed meta-block may be marked in the header as the last meta-block, which terminates the compressed stream. A meta-block may, instead, simply store the uncompressed data directly as bytes on byte boundaries with no coding or matching strings. In this case, the meta-block header information only contains the number of uncompressed bytes and the indication that the meta-block is uncompressed. An uncompressed meta-block cannot be the last meta-block. A meta-block may also be empty, which generates no uncompressed data at all. An empty meta-block may contain metadata information as bytes starting on byte boundaries, which are not part of either the sliding window or the uncompressed data. Thus, these metadata bytes cannot be used to create matching strings in subsequent meta-blocks and are not used as context bytes for literals",
+    "Part of that context is three current block types, one for each category. A block type is in the range of 0..255. For each category there is a count of how many elements of that category remain to be decoded using the current block type",
+]
+"subprojects/compression/lean/Compression/Brotli/Stream.lean" = [
+    "The compressed data consists of a series of commands. Each command consists of two parts: a sequence of literal bytes (of strings that have not been detected as duplicated within the sliding window) and a pointer to a duplicated string, which is represented as a pair <length, backward distance>. There can be zero literal bytes in the command. The minimum length of the string to be duplicated is two, but the last command in the meta-block is permitted to have only literals and no pointer to a string to duplicate. Each command in the compressed data is represented using three categories of prefix codes: 1) One set of prefix codes are for the literal sequence lengths (also referred to as literal insertion lengths) and backward copy lengths. That is, a single code word represents two lengths: one of the literal sequence and one of the backward copy. 2) One set of prefix codes are for literals. 3) One set of prefix codes are for distances.",
+    "The decoding algorithm that produces the uncompressed data is as follows: read window size do read ISLAST bit if ISLAST read ISLASTEMPTY bit if ISLASTEMPTY break from loop read MNIBBLES if MNIBBLES is zero verify reserved bit is zero read MSKIPLEN skip any bits up to the next byte boundary skip MSKIPLEN bytes continue to the next meta-block else read MLEN if not ISLAST read ISUNCOMPRESSED bit if ISUNCOMPRESSED skip any bits up to the next byte boundary copy MLEN bytes of compressed data as literals continue to the next meta-block loop for each three block categories (i = L, I, D) read NBLTYPESi if NBLTYPESi >= 2 read prefix code for block types, HTREE_BTYPE_i read prefix code for block counts, HTREE_BLEN_i read block count, BLEN_i set block type, BTYPE_i to 0 initialize second-to-last and last block types to 0 and 1 else set block type, BTYPE_i to 0 set block count, BLEN_i to 16777216 read NPOSTFIX and NDIRECT read array of literal context modes, CMODE[] read NTREESL if NTREESL >= 2 read literal context map, CMAPL[] else fill CMAPL[] with zeros read NTREESD if NTREESD >= 2 read distance context map, CMAPD[] else fill CMAPD[] with zeros read array of literal prefix codes, HTREEL[] read array of insert-and-copy length prefix codes, HTREEI[] read array of distance prefix codes, HTREED[] do if BLEN_I is zero read block type using HTREE_BTYPE_I and set BTYPE_I save previous block type read block count using HTREE_BLEN_I and set BLEN_I decrement BLEN_I read insert-and-copy length symbol using HTREEI[BTYPE_I] compute insert length, ILEN, and copy length, CLEN loop for ILEN if BLEN_L is zero read block type using HTREE_BTYPE_L and set BTYPE_L save previous block type read block count using HTREE_BLEN_L and set BLEN_L decrement BLEN_L look up context mode CMODE[BTYPE_L] compute context ID, CIDL from last two uncompressed bytes read literal using HTREEL[CMAPL[64*BTYPE_L + CIDL]] write literal to uncompressed stream if number of uncompressed bytes produced in the loop for this meta-block is MLEN, then break from loop (in this case the copy length is ignored and can have any value) if distance code is implicit zero from insert-and-copy code set backward distance to the last distance else if BLEN_D is zero read block type using HTREE_BTYPE_D and set BTYPE_D save previous block type read block count using HTREE_BLEN_D and set BLEN_D decrement BLEN_D compute context ID, CIDD from CLEN read distance code using HTREED[CMAPD[4*BTYPE_D + CIDD]] compute distance by distance short code substitution if distance code is not zero, and distance is not a static dictionary reference, push distance to the ring buffer of last distances if distance is less than the max allowed distance plus one move backwards distance bytes in the uncompressed data, and copy CLEN bytes from this position to the uncompressed stream else look up the static dictionary word, transform the word as directed, and copy the result to the uncompressed stream while number of uncompressed bytes for this meta-block < MLEN while not ISLAST",
+]
+"subprojects/compression/lean/Compression/Deflate/Inflate.lean" = [
+    "Note that a duplicated string reference may refer to a string in a previous block; i.e., the backward distance may cross one or more block boundaries. However a distance cannot refer past the beginning of the output stream. (An application using a preset dictionary might discard part of the output stream; a distance can refer to that part of the output stream anyway) Note also that the referenced string may overlap the current position; for example, if the last 2 bytes decoded have values X and Y, a string reference with <length = 5, distance = 2> adds X,Y,X,Y,X to the output stream",
+]
+"subprojects/compression/lean/Compression/Deflate/Messages.lean" = [
+    "An endpoint fragments a compressed message by splitting the result of running this algorithm. Even when only part of the payload is available, a fragment can be built by compressing the available data and choosing the block type appropriately so that the end of the resulting compressed data is aligned at a byte boundary. Note that for non-final fragments, the removal of 0x00 0x00 0xff 0xff MUST NOT be done",
+]
+"subprojects/compression/lean/Compression/Deflate/Search.lean" = [
+    'While it is the intent of this document to define the "deflate" compressed data format without reference to any particular compression algorithm, the format is related to the compressed formats produced by LZ77 (Lempel-Ziv 1977, see reference [2] below); since many variations of LZ77 are patented, it is strongly recommended that the implementor of a compressor follow the general algorithm presented here, which is known not to be patented per se. The material in this section is not part of the definition of the specification per se, and a compressor need not follow it in order to be compliant',
+]
+"subprojects/compression/lean/Compression/Encoders/Brotli/Costs.lean" = [
+    "The cost of the entropy coded symbols",
+]
+"subprojects/compression/lean/Compression/Encoders/Brotli/Zopfli.lean" = [
+    "For each iterated short distance, look at the matches only for the first two candidates",
+]
+"subprojects/compression/lean/Compression/Reader.lean" = [
+    "Byte: 8 bits stored or transmitted as a unit (same as an octet). For this specification, a byte is exactly 8 bits, even on machines which store a character on a number of bits different from eight",
+]
+"subprojects/compression/lean/Compression/TextsTest.lean" = [
+    "In this example, note that DBlockSwitch(1, 3) immediately precedes the next required distance, D1. It does not follow the last distance of the previous block, D0",
+]
+"subprojects/compression/lean/Compression/Zstd/Fse.lean" = [
+    "If the number of symbols decoded is larger than the expected, the header should be considered corrupt",
+]
+"subprojects/compression/lean/Compression/Zstd/Sequences.lean" = [
+    "must not be larger than Window_Size",
+]
+"subprojects/crypto/lean/Crypto/Curve/Ed448.lean" = [
+    "Check the group equation [4][S]B = [4]R + [4][k]A'. It's sufficient, but not required, to instead check [S]B = R + [k]A'",
+]
+"subprojects/crypto/lean/Crypto/Jose/Keys.lean" = [
+    'If other members are present, the contents of those members MUST be semantically consistent with the related fields in the first certificate. For instance, if the "use" member is present, then it MUST correspond to the usage that is specified in the certificate, when it includes this information. Similarly, if the "alg" member is present, it MUST correspond to the algorithm specified in the certificate',
+]
+"subprojects/crypto/lean/Crypto/Jose/Signatures.lean" = [
+    "Validation of the signature or MAC fails when the algorithm used requires a key […] and the key used cannot be determined",
+]
+"subprojects/crypto/lean/Crypto/Pkix/ListProfile.lean" = [
+    "the thisUpdate and nextUpdate times specified in the corresponding fields of the delta CRL",
+]
+"subprojects/crypto/lean/Crypto/Pkix/Names.lean" = [
+    "A distinguished name DN1 is within the subtree defined by the distinguished name DN2 if DN1 contains at least as many RDNs as DN2, and DN1 and DN2 are a match when trailing RDNs in DN1 are ignored",
+]
+"subprojects/crypto/lean/Crypto/Tsp/Accept.lean" = [
+    "[t]he requester SHALL verify that the TimeStampToken contains the correct certificate identifier of the TSA",
+]
+"subprojects/fonts/lean/Fonts/Cff/Charstring.lean" = [
+    "Fast splittable pseudorandom number generators",
+]
+"subprojects/fonts/lean/Fonts/Layout/Features.lean" = [
+    "by its own heuristics",
+]
+"subprojects/fonts/lean/Fonts/Layout/Languages.lean" = [
+    "an application may make use of",
+]
+"subprojects/images/lean/Images/Ico/File.lean" = [
+    "whose format closely resembles",
+]
+"subprojects/images/lean/Images/Png/Browser/Firefox.lean" = [
+    "bad adaptive filter value",
+]
+"subprojects/net/lean/Net/Http/Alternatives.lean" = [
+    'the "h2c" protocol […] there is no mechanism (at the time of the publication of this specification) in that protocol to establish the relationship between the origin and the alternative',
+]
+"subprojects/net/lean/Net/Quic/Acks.lean" = [
+    "ECN counts are only incremented when QUIC packets from the received IP packet are processed. As such, packets detected as duplicates are not processed and do not increase ECN counts",
+]
+"subprojects/net/lean/Net/Quic/Connection.lean" = [
+    "Endpoints MUST NOT coalesce QUIC packets with different connection IDs into a single UDP datagram",
+]
+"subprojects/net/lean/Net/Tls/Answer12.lean" = [
+    "[i]f a server receives an encrypt-then-MAC request extension from a client and then selects a stream or Authenticated Encryption with Associated Data (AEAD) ciphersuite, it MUST NOT send an encrypt-then-MAC response extension back to the client",
+]
+"subprojects/net/lean/Net/Tls/Channel.lean" = [
+    "0-RTT Application and EndOfEarlyData",
+]
+"subprojects/net/lean/Net/Tls/Greeting.lean" = [
+    "[I]f the server cannot produce a certificate chain that is signed only via the indicated supported algorithms, then it SHOULD continue the handshake by sending a certificate chain of its choice that may include algorithms that are not known to be supported by the client. This fallback chain MUST NOT use the deprecated SHA-1 hash, unless the client specifically advertises that it is willing to accept SHA-1",
+]
+"subprojects/net/lean/Net/Tls/Hello12.lean" = [
+    "if an implementation […] does not support any of the above key exchange methods, all of its supported key exchange methods can be whitelisted",
+]
+"subprojects/net/lean/Net/Tls/Server.lean" = [
+    "a server which is requesting certificate-based client authentication",
+]
+"subprojects/net/lean/Net/Tls/ServerConnection.lean" = [
+    "[T]he server might wish to treat data received after the handshake is complete differently",
+    "[t]his type of ticket issuance",
+]
+"subprojects/net/lean/Net/Tls/ServerConnection12.lean" = [
+    "the recipient should respond with a no_renegotiation alert",
+]
+"subprojects/net/lean/Net/Tls/Window.lean" = [
+    "A minimum window size of 32 MUST be supported, but a window size of 64 is preferred and SHOULD be employed as the default",
+]
+"subprojects/rust/lean/Rust/Edition.lean" = [
+    "The Rust editions are 2015, 2018, 2021 and 2024",
+]
+"subprojects/rust/lean/Rust/Macro/Rules.lean" = [
+    "Unresolved metavariable indications are kept as tokens in the output verbatim",
+]
+"subprojects/rust/lean/Rust/Names/Derive.lean" = [
+    "The default variant is the one with `#[default]`",
+]
+"subprojects/rust/lean/Rust/Names/Validate.lean" = [
+    "re-export with path-based scope from within its textual scope",
+]
+"subprojects/rust/lean/Rust/Syntax/Input.lean" = [
+    "The `TokenTree` of the macro invocation has all outer block docs and outer line docs contained within replaced by their equivalent attribute `doc` representation",
+]
+"subprojects/rust/lean/Rust/Syntax/Ready.lean" = [
+    "may be treated as a single compound punctuator or two adjacent simple punctuators",
+]
+"subprojects/rust/lean/Rust/Syntax/Words.lean" = [
+    "arbitrary expressions aren't allowed in patterns",
+]
+"subprojects/rust/lean/Rust/Written/Bounds.lean" = [
+    "Generic arguments shall be conformant.",
+]
+"subprojects/rust/lean/Rust/Written/Builtin.lean" = [
+    "Concatenates literals into a static string slice. … Integer and floating point literals are stringified in order to be concatenated.",
+    "The maximum depth for recursive compile-time operations like macro expansion",
+]
+"subprojects/rust/lean/Rust/Written/Expressions.lean" = [
+    "A try block creates a new scope one can use the `?` operator in",
+    "tuples of assignee expressions, slices of assignee expressions, tuple structs of assignee expressions, structs of assignee expressions, unit structs",
+]
+"subprojects/rust/lean/Rust/Written/Format.lean" = [
+    "If you don't say which, it's the next one",
+]
+"subprojects/rust/lean/Rust/Written/Forms.lean" = [
+    "An external block function shall not specify a `GenericParameterList` containing constant parameters or type parameters.",
+]
+"subprojects/rust/lean/Rust/Written/Types.lean" = [
+    "a lifetime, a trait, or a use bound",
+    "… as a standalone argument, possibly inside a block",
+]
+"subprojects/shaders/lean/Shaders/Run/Main.lean" = [
+    "reference for the stencil",
+]
+"subprojects/shaders/lean/Shaders/Test/Wgsl/Texture.lean" = [
+    "the implementation may assume that NaNs and infinities are not present",
+]
+"subprojects/shaders/lean/Shaders/Wgsl/Interface.lean" = [
+    "the set of all shader stage inputs, shader stage outputs, pipeline-overridable constants and resources",
+]
+"subprojects/shaders/lean/Shaders/Wgsl/Run/Group.lean" = [
+    "Atomically stores the value v in the atomic object pointed to atomic_ptr and returns the original value stored in the atomic object before the operation.",
+]
+"subprojects/wasm/lean/Wasm/Algorithm.lean" = [
+    "For each entered block, the control stack records a *control frame* with the originating opcode, the types on the top of the operand stack at the start and end of the block, the height of the operand stack at the start of the block, the height of the initialization stack at the start of the block, and a flag recording whether the remainder of the block is unreachable",
+    "These representations assume that all types have been closed by substituting all type indices with their respective defined types.",
+]
+"subprojects/wasm/lean/Wasm/Custom.lean" = [
+    "directly after the keyword, or if present, after the following identifier",
+    "the following module will result in the following section ordering",
+]
+"subprojects/wasm/lean/Wasm/Embed.lean" = [
+    "If the module is valid, then return nothing. Else, return `ERROR`.",
+    "If there exists a derivation for the byte sequence as a `Bmodule`, yielding a module, then return it. Else, return `ERROR`.",
+    "If there exists a derivation for the source as a `Tmodule` according to the text grammar for modules, yielding a module, then return it.",
+    "If there exists an `exportinst_i` such that its name equals `name`, then return the external address.",
+    "Let `funcaddr` be the result of allocating a host function in the store with the defined type, host function code and an empty module instance.",
+    "Try instantiating the module in the store with external addresses as imports",
+    "Try invoking the function in the store with values as arguments",
+]
+"subprojects/wasm/lean/Wasm/Lattice.lean" = [
+    "**Theorem (Conditional Least Upper Bounds for Value Types).** Any two value types `t_1` and `t_2` that are valid either have no common supertype, or there exists a valid value type `t` that is a supertype of both, such that *every* valid value type `t'` that also is a supertype of both is a supertype of `t`.",
+    "**Theorem (Greatest Lower Bounds for Value Types).** For any two value types `t_1` and `t_2` that are valid, there exists a valid value type `t` that is a subtype of both, such that *every* valid value type `t'` that also is a subtype of both is a subtype of `t`.",
+]
+"subprojects/wasm/lean/Wasm/Numbers.lean" = [
+    "A *limit* number is a positive or negative number whose magnitude is the smallest power of 2 that is not exactly representable.",
+]
+"subprojects/wasm/lean/Wasm/Operators/Relaxed.lean" = [
+    "Relaxed dot product is implementation-dependent when the second operand is negative in a signed interpretation",
+]
+"subprojects/wasm/lean/Wasm/Principal.lean" = [
+    "**Corollary (Soundness).** If a configuration `S;T` is valid, then it either diverges or takes a finite number of steps to reach a terminal configuration `S';T'` that is valid with the same result type and where `S'` is an extension of `S`.",
+    "**Theorem (Closed Principal Forward Types).** If closed input type `[t_1*]` is given and the instruction sequence is valid with instruction type `[t_1*] →_x* [t_2*]`, then it is also valid with instruction type `[t_1*] →_x* [α_valtype* t*]`, where all `t*` are closed, such that for *every* closed result type `[t'_2*]` with which it is valid, there exists a substitution `σ`, such that `[t'_2*] = [σ(α_valtype*) t*]`.",
+    "**Theorem (Composition).** If two instruction sequences are valid with types `[t_1*] →_x_1* [t*]` and `[t*] →_x_2* [t_2*]`, respectively, then the concatenated instruction sequence is valid with type `[t_1*] →_x_1*x_2* [t_2*]`.",
+    "**Theorem (Conditional Least Upper Bounds for Value Types).** Any two value types `t_1` and `t_2` that are valid either have no common supertype, or there exists a valid value type `t` that is a supertype of both, such that *every* valid value type `t'` that also is a supertype of both is a supertype of `t`.",
+    "**Theorem (Decomposition).** If an instruction sequence that is valid with type `[t_1*] →_x* [t_2*]` is split into two instruction sequences at any point, then these are separately valid with some types `[t_1*] →_x_1* [t*]` and `[t*] →_x_2* [t_2*]`, respectively, where `x* = x_1* x_2*`.",
+    "**Theorem (Greatest Lower Bounds for Value Types).** For any two value types `t_1` and `t_2` that are valid, there exists a valid value type `t` that is a subtype of both, such that *every* valid value type `t'` that also is a subtype of both is a subtype of `t`.",
+    "**Theorem (Principal Types).** If an instruction sequence is valid with some closed instruction type, then it is also valid with a possibly open instruction type `instrtype_min`, such that for *every* closed type `instrtype'` with which it is valid, there exists a substitution `σ`, such that `σ(instrtype_min)` is a subtype of `instrtype'`.",
+    "**Theorem (Progress).** If a configuration `S;T` is valid, then either it is terminal, or it can step to some configuration `S';T'`.",
+]
+"subprojects/wasm/lean/Wasm/Symmetric.lean" = [
+    "the smaller of z₁ and z₂",
+]
+"subprojects/wasm/lean/Wasm/Test/Notes.lean" = [
+    "the following instruction sequence terminates after three steps",
+]
+"subprojects/wasm/lean/Wasm/Test/Proposals.lean" = [
+    "module uses a mix of legacy and new exception handling instructions",
+    "operation does not support unaligned accesses",
+    "rethrow not targeting catch or catch-all",
+    "shared memory must have a maximum defined",
+]
+"subprojects/wasm/lean/Wasm/Test/RelaxedChoices.lean" = [
+    "Relaxed dot product is implementation-dependent when the second operand is negative in a signed interpretation",
+]
+"subprojects/wasm/lean/Wasm/Text/Implicit.lean" = [
+    "A type use may also be replaced entirely by inline parameter and result declarations. In that case, a type index is automatically inserted, where `x` is the smallest existing type index whose recursive type definition parses into a singular, final function type with the same parameters and results. If no such index exists, then a new recursive type of the same form is inserted at the end of the module. Abbreviations are expanded in the order they appear, such that previously inserted type definitions are reused by consecutive expansions.",
+]

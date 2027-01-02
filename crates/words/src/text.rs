@@ -41,9 +41,11 @@ pub fn text_of(path: &str, bytes: Vec<u8>, names: Option<&Names>) -> Result<Opti
             // Some files with comments have this name too.
             Err(_) => Ok(decoded(bytes)),
         },
-        "html" | "htm" | "xhtml" | "xml" | "svg" | "bs" | "emu" | "md" | "markdown" => {
+        "html" | "htm" | "xhtml" | "xml" | "svg" | "bs" | "emu" => {
             Ok(decoded(bytes).map(|text| of_page(&text)))
         }
+        "md" | "markdown" => Ok(decoded(bytes).map(|text| of_page(&of_markdown(&text)))),
+        "rst" => Ok(decoded(bytes).map(|text| of_restructured(&text))),
         "adoc" | "asciidoc" => Ok(decoded(bytes).map(|text| of_asciidoc(&text))),
         _ => Ok(decoded(bytes)),
     }
@@ -91,6 +93,55 @@ fn of_asciidoc(text: &str) -> String {
         }
     }
     of_page(&out)
+}
+
+/// Markdown as its reader sees it: of a reference its words, `[lamp][harbour.lamps]`, `[lamp](lamps.md)`, and nothing for where it leads. The lines stay as they are.
+fn of_markdown(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = rest.find("](").into_iter().chain(rest.find("][")).min() {
+        out.push_str(&rest[..at]);
+        let end = if rest[at + 1..].starts_with('(') { ')' } else { ']' };
+        rest = &rest[at + 2..];
+        // An address has no end of a line in it.
+        let length = rest.find([end, '\n']).filter(|length| rest[*length..].starts_with(end));
+        match length {
+            Some(length) => rest = &rest[length + 1..],
+            None => out.push(' '),
+        }
+    }
+    out + rest
+}
+
+/// reStructuredText as its reader sees it: the words of a reference, :ref:`lamps <harbour-lamps>` or :t:`lamp|harbour lamp`, and nothing of a formula, whose names are others on the page. What stands right behind
+/// belongs to the last word, :t:`lamp`s. The lines stay as they are.
+fn of_restructured(text: &str) -> String {
+    let is_of_a_role = |c: char| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | ':');
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some((before, behind)) = rest.split_once('`') {
+        // The role stands right in front of it, between two colons.
+        let start = before.rfind(|c| !is_of_a_role(c));
+        let start = start.map_or(0, |at| at + before[at..].chars().next().map_or(0, char::len_utf8));
+        let role = before[start..].strip_prefix(':').and_then(|role| role.strip_suffix(':'));
+        let inside = behind.split_once('`').filter(|(inside, _)| !inside.contains("\n\n"));
+        let (Some(role), Some((inside, after))) = (role, inside) else {
+            out.push_str(before);
+            rest = behind;
+            continue;
+        };
+        out.push_str(&before[..start]);
+        let shown = inside.split_once('<').map_or(inside, |(shown, _)| shown).trim_end();
+        let shown =
+            shown.split_once('|').map_or(shown, |(shown, _)| shown).trim_start_matches(['~', '!', '$']);
+        let shown = if role == "math" { " " } else { shown };
+        out.push_str(shown);
+        let ends = |text: &str| text.matches('\n').count();
+        out.extend(std::iter::repeat_n('\n', ends(inside) - ends(shown)));
+        // `\ ` stands where a word goes on.
+        rest = after.strip_prefix("\\ ").unwrap_or(after);
+    }
+    out + rest
 }
 
 /// UTF-8, or Latin-1, in which any bytes are a text; nothing where one is a zero, which no text has.

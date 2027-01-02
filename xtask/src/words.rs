@@ -230,6 +230,7 @@ fn check_with(
         Finding::new(LIST, 0, format!("`[turns]`: nothing says `{turn}`, or no such text has it"))
     });
     findings.extend(judged_by_the_cycle(unneeded, lands));
+    findings.extend(of_quotations(repo, program, &versions, &tree, base)?);
     // A file in another encoding would be passed over, and nobody would know.
     for path in
         tree.binary.iter().filter(|path| path.ends_with(".md") || path.ends_with(".txt") || is_source(path))
@@ -452,6 +453,225 @@ fn texts(repo: &Repo, versions: &Versions, list: &List) -> Result<Read> {
         }
     }
     Ok(read)
+}
+
+/// Quotations that nobody has found in a text yet, by their files: from here they only get fewer.
+const NOWHERE: &str = "xtask/quotations.toml";
+
+/// Where the runs of words that each text has are kept, each text by itself, for nearly all stay the same from one commit to the next.
+const RUNS: &str = "target/quotations";
+
+/// What `words nowhere` is asked.
+#[derive(Debug, Default, Serialize)]
+struct Asked {
+    quotations: Vec<Quotation>,
+    sources: BTreeMap<String, Source>,
+    names: BTreeMap<String, PathBuf>,
+}
+
+/// Something in quotation marks, and where it stands.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Quotation {
+    path: String,
+    line: usize,
+    text: String,
+}
+
+/// A quotation that no text has, and the first words of it in a row that none has; nothing where each text has only some of them.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NoText {
+    quotation: Quotation,
+    without: String,
+}
+
+/// The files of a text, and the name by which what it has is kept.
+#[derive(Debug, Serialize)]
+struct Source {
+    key: String,
+    files: Vec<PathBuf>,
+}
+
+/// What files of ours have in quotation marks: in the comments of Lean that somebody writes, and in the heads of entries in the notations.
+fn quotations(tree: &Tree) -> Vec<Quotation> {
+    let is_lean = |path: &str| path.ends_with(".lean") && !path.contains("/Gen/");
+    let files: Vec<(&String, &String)> = tree
+        .files
+        .iter()
+        .filter(|(path, _)| {
+            is_lean(path) || path.ends_with(".notation") && layout::inside(path, "spec-data/").is_some()
+        })
+        .collect();
+    let of_each = in_parallel(&files, |(path, text)| {
+        let of = |line: usize, comment: &str| -> Vec<Quotation> {
+            let all = units::sentences::quoted_in(comment, None).into_iter();
+            all.map(|(text, _)| Quotation { path: path.to_string(), line, text }).collect()
+        };
+        let comments =
+            || units::lean::split(text).comments.into_iter().flat_map(|own| of(own.line, &own.text));
+        // What is indented there are the steps, and a line with `#` is ours.
+        let is_head = |line: &str| !line.starts_with([' ', '#']);
+        let heads =
+            || text.lines().zip(1..).filter(|(line, _)| is_head(line)).flat_map(|(line, n)| of(n, line));
+        if is_lean(path) { comments().collect::<Vec<_>>() } else { heads().collect() }
+    });
+    let mut all: Vec<Quotation> = of_each.into_iter().flatten().collect();
+    all.sort();
+    all.dedup();
+    all
+}
+
+/// Quotations by their files, as the list has them.
+type Listed = BTreeMap<String, Vec<String>>;
+
+/// The list of a tree, empty where there is none.
+fn listed(tree: &Tree) -> Result<Listed> {
+    tree.files
+        .get(NOWHERE)
+        .map_or(Ok(Listed::new()), |text| toml::from_str(text).with_context(|| format!("reading {NOWHERE}")))
+}
+
+/// What the list has more than at the base: nothing may come into it.
+fn longer_lists(repo: &Repo, base: &str, tree: &Tree) -> Result<Vec<Finding>> {
+    let at =
+        |path: &str| crate::repo::output(repo.command("git").args(["show", &format!("{base}:{path}")])).ok();
+    // It came with this check: before that nobody had one.
+    let Some(before) = at(NOWHERE) else { return Ok(Vec::new()) };
+    let before: Listed = toml::from_str(&before).with_context(|| format!("reading {NOWHERE} at {base}"))?;
+    let known: Vec<&String> = before.values().flatten().collect();
+    let mut findings = Vec::new();
+    for (path, all) in listed(tree)? {
+        // One whose file has another name now is the same.
+        let new = all.iter().filter(|text| !known.contains(text));
+        findings.extend(new.map(|text| {
+            Finding::new(NOWHERE, 0, format!("{path}: “{text}” wasn't there at {base}, and nobody writes one in: the quotation is repaired, or loses its marks (spec 003 FR14, spec 006 DEC-26)"))
+        }));
+    }
+    Ok(findings)
+}
+
+/// Those quotations that no text of any input has, for which nobody needs a license: the sources of programs are read, too.
+fn in_no_text(
+    repo: &Repo,
+    program: &Path,
+    versions: &Versions,
+    quotations: Vec<Quotation>,
+) -> Result<(Vec<NoText>, BTreeSet<String>)> {
+    let own = fetch::sha256(&fs::read(program).with_context(|| format!("reading {}", program.display()))?);
+    let (mut sources, mut without) = (BTreeMap::new(), BTreeSet::new());
+    for (name, input) in versions.inputs().filter(|(name, _)| !is_large(name)) {
+        for (version, pin) in &input.versions {
+            let Some(directory) = versions.if_there(name, version)? else {
+                without.insert(name.to_string());
+                continue;
+            };
+            let key =
+                fetch::sha256(format!("{own}\n{name} {version} {}", pin.hash).as_bytes())[..32].to_string();
+            let files = coverage::files(&directory)?.into_iter().map(|path| directory.join(path)).collect();
+            sources.insert(format!("{name} {version}"), Source { key, files });
+        }
+    }
+    // Comments quote the project's own specs, too, which change with every commit.
+    let specs: Vec<PathBuf> =
+        Tree::load(repo)?.under("", "/spec.md").map(|(path, _)| repo.path(path)).collect();
+    let says: Vec<String> = specs.iter().map(|path| Ok(fs::read_to_string(path)?)).collect::<Result<_>>()?;
+    let key = fetch::sha256(format!("{own}\n{}", says.join("\n")).as_bytes())[..32].to_string();
+    sources.insert("specs".to_string(), Source { key, files: specs });
+    if quotations.is_empty() {
+        return Ok((Vec::new(), without));
+    }
+    let place = repo.path(RUNS);
+    // What is kept of other versions, and for another program, goes.
+    let keys: BTreeSet<&str> = sources.values().map(|source| source.key.as_str()).collect();
+    for entry in fs::read_dir(&place).into_iter().flatten().flatten() {
+        if !keys.contains(entry.file_name().to_string_lossy().as_ref()) {
+            let _ = fs::remove_file(entry.path());
+        }
+    }
+    let is_pdf = |path: &PathBuf| path.extension().is_some_and(|end| end == "pdf");
+    let mut names = BTreeMap::new();
+    if sources.values().flat_map(|source| &source.files).any(is_pdf) {
+        let set = versions.set(DEFAULT_SET)?;
+        for name in NAMES {
+            names.insert(name.to_string(), set.directory(name)?);
+        }
+    }
+    let asked = Asked { quotations, sources, names };
+    let mut ask = Command::new(program);
+    let said = processes::answer(ask.arg("nowhere").arg(&place), &serde_json::to_string(&asked)?);
+    let read = |line: &str| serde_json::from_str(line).with_context(|| format!("`{line}`"));
+    let found = said.context("looking for quotations")?.lines().map(read).collect::<Result<_>>()?;
+    Ok((found, without))
+}
+
+/// What nobody quotes, and has hundreds of megabytes: browsers and engines as they are built, compilers, and the data of all locales.
+fn is_large(input: &str) -> bool {
+    ["chromium", "firefox", "webkit", "spidermonkey", "javascriptcore", "lean", "zig", "cldr"]
+        .contains(&input)
+}
+
+/// What is wrong with the quotations of all files. Where a text is missing that anybody can fetch, one of it would look like somebody's own words: then those of the files that a change touches are only shown, and the landing, which has
+/// every text, judges.
+fn of_quotations(
+    repo: &Repo,
+    program: &Path,
+    versions: &Versions,
+    tree: &Tree,
+    base: &str,
+) -> Result<Vec<Finding>> {
+    let all = quotations(tree);
+    let of_all = all.len();
+    let (found, gone) = in_no_text(repo, program, versions, all)?;
+    println!("words: {} of {of_all} quotations are in no text", found.len());
+    let all = not_listed(&found, &listed(tree)?);
+    // A program that nobody has fetched yet is quoted nowhere.
+    let texts = inputs(repo, versions)?;
+    let is_needed = |name: &&str| texts.contains(*name) && !versions.may_be_gone(name);
+    let needed: Vec<&str> = gone.iter().map(String::as_str).filter(is_needed).collect();
+    let mut findings = Vec::new();
+    if needed.is_empty() {
+        findings.extend(all.into_iter().map(|(_, finding)| finding));
+    } else {
+        let changed: BTreeSet<String> = gates::changed(repo, base)?.into_iter().collect();
+        let own: Vec<Finding> =
+            all.into_iter().filter(|(path, _)| changed.contains(path)).map(|(_, finding)| finding).collect();
+        if !own.is_empty() {
+            println!("words: no text that is here has these, and one of these could: {}", needed.join(", "));
+            own.iter().for_each(|finding| println!("  {finding}"));
+        }
+    }
+    findings.extend(longer_lists(repo, base, tree)?);
+    Ok(findings)
+}
+
+/// The quotations that no text has and the list doesn't have either, and those of the list that are found now, or stand in their file no more: each with its file.
+fn not_listed(nowhere: &[NoText], listed: &Listed) -> Vec<(String, Finding)> {
+    let mut left = listed.clone();
+    let mut findings = Vec::new();
+    for NoText { quotation: Quotation { path, line, text }, without } in nowhere {
+        let own = left.entry(path.clone()).or_default();
+        match own.iter().position(|one| one == text) {
+            Some(at) => drop(own.remove(at)),
+            None => {
+                let no = match without.as_str() {
+                    "" => "each text has only some of its words".to_string(),
+                    without => format!("none has “{without}”"),
+                };
+                let what = format!(
+                    "“{text}” stands in no pinned text, word for word: {no}. What is in quotation marks is a text's: `…` is for what is left out, and `[…]` for another word; what somebody says in words of his own has no marks (spec 003 FR14, \
+                     spec 006 DEC-26)"
+                );
+                findings.push((path.clone(), Finding::new(path, *line, what)));
+            }
+        }
+    }
+    let gone = left.into_iter().flat_map(|(path, all)| all.into_iter().map(move |text| (path.clone(), text)));
+    findings.extend(gone.map(|(path, text)| {
+        let what = format!("{path} has “{text}” no more, or a text has it now: the line goes");
+        (path, Finding::new(NOWHERE, 0, what))
+    }));
+    findings
 }
 
 /// The file with what only those texts have, written if it is not there. It is another one for other texts, for other files of these, and for another
@@ -821,6 +1041,55 @@ mod tests {
         let after = scratch.commit(&[("new.md", Some("nothing"))], "Take it out");
         scratch.commit(&[], &format!("Say something\n\nThere, {quoted}."));
         assert!(!passes_with(&scratch, &after, true).unwrap().0);
+    }
+
+    /// spec 003 FR14, spec 006 DEC-26: what a comment or the head of a notation has in quotation marks is in some pinned text, word for word, or in the list of those that were there when somebody began to look, which only gets shorter.
+    #[test]
+    fn quotations_of_no_text_are_refused() {
+        let lean = "lean/Lamp.lean";
+        let of = |comment: &str, list: Option<&str>| {
+            let code = format!("/-- {comment} -/\ndef lamp := 1\n");
+            let mut files = vec![(lean, code.as_str())];
+            files.extend(list.map(|list| (NOWHERE, list)));
+            let (scratch, base) = with_texts("words-quoted", &files);
+            (passes(&scratch, &base).unwrap().0, scratch, base)
+        };
+        let (right, wrong) =
+            ("\"No boat leaves while the tide turns\"", "\"No boat leaves before the moon rises\"");
+        let listed = "\"lean/Lamp.lean\" = [\n    \"No boat leaves before the moon rises\",\n]\n";
+        for (comment, list, passes) in [
+            (right, None, true),
+            (wrong, None, false),
+            (wrong, Some(listed), true),
+            // A line that nothing needs goes.
+            (right, Some(listed), false),
+            ("No boat leaves before the moon rises", None, true),
+        ] {
+            assert_eq!(of(comment, list).0, passes, "{comment} {list:?}");
+        }
+        // Nobody writes one in: the list is what it was where the change starts, or shorter.
+        let (_, scratch, base) = of(wrong, Some(listed));
+        let more = format!("{listed}\"lean/Other.lean\" = [\n    \"a lamp that somebody has made up\",\n]\n");
+        scratch.commit(
+            &[
+                ("lean/Other.lean", Some("/-- \"a lamp that somebody has made up\" -/")),
+                (NOWHERE, Some(&more)),
+            ],
+            "Quote",
+        );
+        assert!(!passes(&scratch, &base).unwrap().0);
+        // The same in a file with another name isn't new.
+        scratch.git(&["reset", "--quiet", "--hard", &base]);
+        let code = fs::read_to_string(scratch.0.path(lean)).unwrap();
+        scratch.commit(
+            &[
+                (lean, None),
+                ("lean/Light.lean", Some(&code)),
+                (NOWHERE, Some(&listed.replace("Lamp", "Light"))),
+            ],
+            "Call it another name",
+        );
+        assert!(passes(&scratch, &base).unwrap().0);
     }
 
     /// spec 003 FR14: every pinned text has a license that the committed list knows, and an Internet-Draft has a line of its own.
