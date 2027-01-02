@@ -83,7 +83,7 @@ prose evaluating: The result is the result of the child term.
     if value.[[type]] is not "simple block" or value.[[associated token]] is not "(-token" then return ~unknown~
     let inside = all one in value.[[value]] satisfying (one.[[type]] is not "whitespace-token")
     if MatchAgainstTheGrammar(inside, "<media-condition>") is not ~failure~ then return TheResultOfAMediaCondition(inside, document)
-    if MatchAgainstTheGrammar(« value », "<media-feature>") is ~failure~ then return ~unknown~
+    if HasWhitespaceInASign(value.[[value]]) is true or MatchAgainstTheGrammar(« value », "<media-feature>") is ~failure~ then return ~unknown~
     return TheResultOfAMediaFeature(inside, document)
 
 # Features (2.4).
@@ -105,43 +105,80 @@ helper mq-boolean-context: “If the feature would be true for any value other t
 prose mq-min-max: Using a “min-” prefix on a feature name is equivalent to using the “>=” operator. For example, (min-height: 600px) is equivalent to (height >= 600px).
 
   operation TheResultOfAPlainFeature(name, values, document)
-    if StartsWith(name, "min-") is true then return TheResultOfAComparison(CodePointSubstringToTheEnd(name, 4), ~at least~, values, document)
-    if StartsWith(name, "max-") is true then return TheResultOfAComparison(CodePointSubstringToTheEnd(name, 4), ~at most~, values, document)
+    if StartsWith(name, "min-") is true then return TheResultOfARangeFeature(CodePointSubstringToTheEnd(name, 4), ~at least~, values, document)
+    if StartsWith(name, "max-") is true then return TheResultOfARangeFeature(CodePointSubstringToTheEnd(name, 4), ~at most~, values, document)
     return TheResultOfAComparison(name, ~equal~, values, document)
 
 prose mq-range-context: The basic form, consisting of a feature name, a comparison operator, and a value, returns true if the relationship is true.
 
   operation TheResultInARangeContext(inside, document)
     let parts = TheSidesOfComparisons(inside)
-    if #listLength(parts.[[sides]]) = 2 then
-      if parts.[[sides]][0][0].[[type]] is "ident-token" then return TheResultOfAComparison(AsciiLowercase(parts.[[sides]][0][0].[[value]]), parts.[[comparisons]][0], parts.[[sides]][1], document)
-      return TheResultOfAComparison(AsciiLowercase(parts.[[sides]][1][0].[[value]]), TheComparisonTurnedAround(parts.[[comparisons]][0]), parts.[[sides]][0], document)
-    let name = AsciiLowercase(parts.[[sides]][1][0].[[value]])
-    let first = TheResultOfAComparison(name, TheComparisonTurnedAround(parts.[[comparisons]][0]), parts.[[sides]][0], document)
-    let second = TheResultOfAComparison(name, parts.[[comparisons]][1], parts.[[sides]][2], document)
-    if first is ~unknown~ or second is ~unknown~ then return ~unknown~
-    if first is true and second is true then return true else return false
+    if #listLength(parts.[[sides]]) = 3 then return TheResultBetweenTwoValues(parts, document)
+    let (first, second) = parts.[[sides]]
+    let comparison = parts.[[comparisons]][0]
+    if IsTheNameOfAFeature(first[0]) is true then return TheResultOfARangeFeature(AsciiLowercase(first[0].[[value]]), comparison, second, document)
+    if IsTheNameOfAFeature(second[0]) is false then return ~unknown~
+    return TheResultOfARangeFeature(AsciiLowercase(second[0].[[value]]), TheComparisonTurnedAround(comparison), first, document)
 
-helper mq-range-context: Bookkeeping for the forms of this section: what stands around the signs of comparison, and these signs
+prose mq-range-context: The remaining forms, with the feature name nested between two value comparisons, returns true if both comparisons are true.
+
+  operation TheResultBetweenTwoValues(parts, document)
+    let (first, middle, last) = parts.[[sides]]
+    let name = AsciiLowercase(middle[0].[[value]])
+    let one = TheResultOfARangeFeature(name, TheComparisonTurnedAround(parts.[[comparisons]][0]), first, document)
+    let other = TheResultOfARangeFeature(name, parts.[[comparisons]][1], last, document)
+    if one is ~unknown~ or other is ~unknown~ then return ~unknown~
+    if one is true and other is true then return true else return false
+
+helper error-handling: “An unknown <mf-name>”: whether a component value is the name of a feature in this text. In `(infinite > resolution)` both sides are identifiers, and only one of them is a name
+
+  operation IsTheNameOfAFeature(value)
+    if value.[[type]] is "ident-token" and #isInTable(~mediaqueries-5-properties~, "Name", AsciiLowercase(value.[[value]])) then return true else return false
+
+prose mq-ranges: The only significant difference between the two types is that “range” media features can be evaluated in a range context and accept “min-” and “max-” prefixes on their name. Doing either of these changes the meaning of the feature—​rather than the media feature being true when the feature exactly matches the given value, it matches when the feature is greater than/less than/equal to the given value.
+
+  operation TheResultOfARangeFeature(name, comparison, values, document)
+    if not #isInTable(~mediaqueries-5-properties~, "Name", name) then return ~unknown~
+    if #tableValue(~mediaqueries-5-properties~, "Name", name, "Type") is not "range" then return ~unknown~
+    return TheResultOfAComparison(name, comparison, values, document)
+
+helper mq-range-context: Bookkeeping for the forms of this section: what stands around the signs of comparison, and these signs. “`<mf-lt> = '<' '='?`” and “`<mf-gt> = '>' '='?`”, so that an equals sign right behind one of these is a part of it
 
   operation TheSidesOfComparisons(inside)
     let sides = « « » »
     let comparisons = « »
     for each one in inside
-      let sign = ~none~
-      if one.[[type]] is "delim-token" then
-        if one.[[value]] is "<" then set sign = ~less~
-        if one.[[value]] is ">" then set sign = ~greater~
-        if one.[[value]] is "=" then set sign = ~equal~
-      if sign is ~none~ then #append(one, #last(sides))
-      else if sign is ~equal~ and #isEmpty(#last(sides)) then
+      if IsTheSign(one, <U+003D EQUALS SIGN>) is true and #listLength(sides) > 1 and #isEmpty(#last(sides)) then
         let before = #last(comparisons)
         #removeLast(comparisons)
         if before is ~less~ then #append(~at most~, comparisons) else #append(~at least~, comparisons)
       else
-        #append(sign, comparisons)
-        #append(« », sides)
+        let sign = TheComparisonOf(one)
+        if sign is ~none~ then #append(one, #last(sides))
+        else
+          #append(sign, comparisons)
+          #append(« », sides)
     return range in its parts { [[sides]]: sides, [[comparisons]]: comparisons }
+
+helper mq-range-context: Bookkeeping for the forms of this section: the comparison that a sign stands for, and ~none~ for another component value
+
+  operation TheComparisonOf(value)
+    if IsTheSign(value, <U+003C LESS-THAN SIGN>) is true then return ~less~
+    if IsTheSign(value, <U+003E GREATER-THAN SIGN>) is true then return ~greater~
+    if IsTheSign(value, <U+003D EQUALS SIGN>) is true then return ~equal~ else return ~none~
+
+prose mq-syntax: No whitespace is allowed between the “<” or “>” <delim-token>s and the following “=” <delim-token>, if it's present.
+
+  operation HasWhitespaceInASign(values)
+    let isBehindASign = false
+    let isBehindWhitespace = false
+    for each one in values
+      if one.[[type]] is "whitespace-token" then set isBehindWhitespace = true
+      else
+        if IsTheSign(one, <U+003D EQUALS SIGN>) is true and isBehindASign is true and isBehindWhitespace is true then return true
+        if TheComparisonOf(one) is one of (~less~, ~greater~) then set isBehindASign = true else set isBehindASign = false
+        set isBehindWhitespace = false
+    return false
 
 helper mq-range-context: Bookkeeping for the forms of this section: a comparison whose sides change places
 
@@ -156,7 +193,6 @@ helper mq-ranges: a feature compared with a value: “Any two values can be comp
 
   operation TheResultOfAComparison(name, comparison, values, document)
     if not #isInTable(~mediaqueries-5-properties~, "Name", name) then return ~unknown~
-    if comparison is not ~equal~ and #tableValue(~mediaqueries-5-properties~, "Name", name, "Type") is not "range" then return ~unknown~
     let value = TheValueOfAMediaFeature(name, document)
     let other = MatchAgainstTheGrammar(values, #tableValue(~mediaqueries-5-properties~, "Name", name, "Value"))
     if other is ~failure~ then return ~unknown~

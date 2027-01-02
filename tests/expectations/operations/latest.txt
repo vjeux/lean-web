@@ -414,9 +414,6 @@ fail: “without alpha” shows {"alpha":false,"colorSpace":"srgb","colorType":"
 fail (spec 023 FR13): “xywh in percent of a root without a size” shows 0,0,0,0 and not 255,0,0,255 at 0 (chromium), 0,0,0,0 and not 0,255,0,255 at 5 (firefox), 0,0,0,0 and not 255,0,0,255 at 0 (webkit)
   views/108
 
-skip: unsupported: MediaQueriesOfAPageWithoutLayout
-  svginterfaces/196
-
 skip: unsupported: Selection.removeAllRanges
   svgtext/362
   svgtext/363

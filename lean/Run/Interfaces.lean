@@ -231,7 +231,7 @@ def ofAnOpenedDocument : List Alg := [
   nothing n%"StopLoading" [n%"navigable"]]
 
 /-- What HTML asks of CSS for a page that nobody lays out. CSSOM's “create a CSS style sheet” (§6.2) makes the style sheet and gives it to its owner node, here without the rules in it, and none of them has anything to wait for, so its `style`
-element gets its `load` event (HTML §4.2.6). A media query list stands for a window that nobody sees: `all` and `screen` hold, and for every other one the run stops. -/
+element gets its `load` event (HTML §4.2.6). -/
 def ofAStyleSheet : List Alg := [
   operation n%"CreateACSSStyleSheet" [n%"properties"] [
     .let_ 1 n%"owner" (.field (var n%"properties") n%"owner node"),
@@ -240,10 +240,7 @@ def ofAStyleSheet : List Alg := [
     .set 3 (.field (var n%"owner") n%"associated CSS style sheet") (var n%"properties"),
     .perform 4 (.call n%"TheStyleSheetIsProcessed" [var n%"properties", .lit (.bool false)]),
     .return_ 5 unused],
-  operation n%"RemoveACSSStyleSheet" [n%"styleSheet"] [.set 1 (.field (.field (var n%"styleSheet") n%"owner node") n%"associated CSS style sheet") null, .return_ 2 unused],
-  operation n%"DoesTheMediaQueryListMatch" [n%"string"] [
-    .if_ 1 (.is (.call n%"IsAnASCIICaseInsensitiveMatch" [.call n%"StripLeadingAndTrailingASCIIWhitespace" [var n%"string"], text u%"screen"]) (.lit (.bool true))) [.return_ 0x0101 (.lit (.bool true))] [],
-    .return_ 2 (.call n%"MediaQueriesOfAPageWithoutLayout" [var n%"string"])]]
+  operation n%"RemoveACSSStyleSheet" [n%"styleSheet"] [.set 1 (.field (.field (var n%"styleSheet") n%"owner node") n%"associated CSS style sheet") null, .return_ 2 unused]]
 
 /-- What the end of loading tells others (HTML §13.2.7, step 9.16 and the two behind it): Navigation Timing (§4) gets its entry when somebody asks for it, and nobody prints the page. -/
 def ofALoadedPage : List Alg := [nothing n%"QueueTheNavigationTimingEntry" [n%"document"], nothing n%"PrintingSteps" [n%"document"]]

@@ -88,8 +88,6 @@ mq-ranges/requirement-1 reader
   “Discrete” media features, like pointer take their values from a set.
 mq-ranges/prose-2 steps mq-ranges, helper:TheResultOfAComparison
   #6517d798a289cd0e
-mq-ranges/prose-3 steps mq-ranges, helper:TheResultOfAComparison
-  #22bd8e460dc4f1e0
 mq-boolean-context/prose-1 reader
   While media features normally have a syntax similar to CSS properties,
 boolean-context steps mq-boolean-context, helper:TheResultInABooleanContext
@@ -98,8 +96,6 @@ range-context steps mq-range-context/prose-2
   #0891e1295fba0edc
 mq-range-context/prose-1 head
   ( feature name/value > <= < = >= feature value/name value < <= feature
-mq-range-context/prose-3 steps mq-range-context/prose-2
-  #fa4022f5a2fecd78
 false-in-the-negative-range steps mq-ranges, helper:TheResultOfAComparison
   #74b415c55ef8dcf9
 mq-range-context/requirement-1 reader
@@ -132,8 +128,6 @@ typedef-media-query-list steps mq-list/prose-2, helper:ParseAMediaQueryList
   #29e17ea460f06ef5
 mq-syntax/prose-2 steps media/prose-2
   #3639dda1809bc002
-mq-syntax/prose-3 text css-values-4#component-types
-  #ca68fea980fe6e90
 mq-syntax/requirement-1 steps evaluating/prose-6
   #9fe3f721df259cf1
 evaluating/prose-1 head

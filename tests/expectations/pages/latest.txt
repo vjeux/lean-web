@@ -127,9 +127,6 @@ skip: unsupported: LayOutTheLinesOf
   things/94
   things/95
 
-skip: unsupported: MediaQueriesOfAPageWithoutLayout
-  things/98
-
 skip: unsupported: TheAdvanceMeasureOfAGlyph
   things/49
 

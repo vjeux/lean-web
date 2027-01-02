@@ -230,10 +230,12 @@ async function answer() {
 /// The files that a browser finds beside the page that it is asked for.
 type There = Arc<Mutex<BTreeMap<String, (String, String)>>>;
 
-/// Ask three browsers for every page, and write the files of answers anew. Each is given as `chromium=<the directory of the input>`.
+/// Ask three browsers for every page, and write the files of answers anew. Each is given as `chromium=<the directory of the input>`. With `only=<topic>` the others keep their answers.
 pub fn ask(folder: &Path, directories: &[&str]) -> Result<()> {
+    let only: Vec<&str> = directories.iter().filter_map(|one| one.strip_prefix("only=")).collect();
     let topics: Vec<(String, Vec<Page>)> = files(&folder.join(PAGES))?
         .into_iter()
+        .filter(|(topic, _)| only.is_empty() || only.contains(&topic.as_str()))
         .map(|(topic, path)| Ok((topic, pages_of(&path)?)))
         .collect::<Result<_>>()?;
     let mut asked: Vec<Script> = topics

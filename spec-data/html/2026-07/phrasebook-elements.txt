@@ -353,7 +353,7 @@ if ShouldElementsInlineBehaviorBeBlocked(element, "style", ChildTextContent(elem
   If the Should element's inline behavior be blocked by Content Security Policy? algorithm returns *"Blocked"* when executed upon the `style` element, *"style"*, and the `style` element's child text content, then return.
 if ContributesAScriptBlockingStyleSheet(element) is true then perform AddToSet(element, element.[[node document]].[[script-blocking style sheet set]])
   If _element_ contributes a script-blocking style sheet, append _element_ to its node document's script-blocking style sheet set.
-if MatchesTheEnvironment(AttributeValue(element, "media")) is true and IsPotentiallyRenderBlocking(element) is true then perform BlockRendering(element)
+if MatchesTheEnvironment(AttributeValue(element, "media"), element.[[node document]]) is true and IsPotentiallyRenderBlocking(element) is true then perform BlockRendering(element)
   If _element_'s `media` attribute's value matches the environment and _element_ is potentially render-blocking, then block rendering on _element_.
 let containerDocument = ContainerDocumentOfANavigable(NodeNavigable(document))
   Let _containerDocument_ be _document_'s node navigable's container document.

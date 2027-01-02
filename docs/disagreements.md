@@ -2140,6 +2140,14 @@ Where the boxes are, as `getBoundingClientRect()` says it. Chromium 159.0.8154.1
 | – | Whether a scroll bar takes room in the box that scrolls is left open (CSS Overflow 3 §4.2; things: "scroll-bar") | 15 pixels at the right and below | none | none | `chromium` |
 | – | The size of `medium` for `monospace` alone is left open (CSS Fonts 4 §2.5.1; things: "monospace"); a size that came of it changes with the family, 13 to 16 (`DIFFERENCES.md`) | 13 pixels | 12 pixels, and 9, 10, 14, 18, 24 and 36 for other keywords; `calc(100%)` keeps the size, and one that came of `large` changes by 14/18 | 13 pixels; a size that came of a keyword gets no smaller than 9 pixels, and one that `initial` gave doesn't change | `firefox`, `webkit` |
 
+## Media Queries 5
+
+Which conditions hold in a window of 800 to 600 pixels, by six pages of `tests/pages/sentences.txt` with 88 conditions, each with what the text asks for written down before any program saw it. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 ran them on Jan 2 2027, and for the other 87 all three do as the text says.
+
+| Case | What the text says | Chromium | Firefox | WebKit | Not yet here |
+|---|---|---|---|---|---|
+| – | Only a feature of the type “range” “can be evaluated in a range context” (§2.4.1), so `(portrait < orientation)` is unknown, and so is its negation (sentences: "a-discrete-feature-in-a-range") | as the text says | it holds, and `(orientation > portrait)` doesn't | as the text says | `firefox` |
+
 ## Selectors 4, CSS Nesting 1 and CSS Namespaces 3
 
 What the browsers do otherwise than the Working Drafts of Jan 22 2026 and the Recommendation of Mar 20 2014. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 ran the scripts `selectors.js` and `cascade.js` of `tests/operations/` on Jan 1 2027; in brackets is the name of a case. They agree on 954 of 996. A case is right when it gives what one of the browsers gives, and the steps do what the text says, but for what [DIFFERENCES.md](../DIFFERENCES.md) names.

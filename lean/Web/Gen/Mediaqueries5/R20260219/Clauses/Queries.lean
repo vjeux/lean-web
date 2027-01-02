@@ -246,10 +246,14 @@ def «TheResultInParentheses» : Alg :=
             .return_ 0x0300
               (.call n%"TheResultOfAMediaCondition" [.var n%"inside", .var n%"document"])] [],
         .if_ 0x04
-          (.is
-            (.call n%"MatchAgainstTheGrammar"
-              [.list [.var n%"value"], .lit (.string u%"<media-feature>")])
-            (.lit (.enum n%"failure"))) [.return_ 0x0400 (.lit (.enum n%"unknown"))] [],
+          (.or
+            [
+              .is (.call n%"HasWhitespaceInASign" [.field (.var n%"value") n%"value"])
+                (.lit (.bool true)),
+              .is
+                (.call n%"MatchAgainstTheGrammar"
+                  [.list [.var n%"value"], .lit (.string u%"<media-feature>")])
+                (.lit (.enum n%"failure"))]) [.return_ 0x0400 (.lit (.enum n%"unknown"))] [],
         .return_ 0x05 (.call n%"TheResultOfAMediaFeature" [.var n%"inside", .var n%"document"])] }
 
 def «TheResultOfAMediaFeature» : Alg :=
@@ -317,7 +321,7 @@ def «TheResultOfAPlainFeature» : Alg :=
           (.is (.call n%"StartsWith" [.var n%"name", .lit (.string u%"min-")]) (.lit (.bool true)))
           [
             .return_ 0x0100
-              (.call n%"TheResultOfAComparison"
+              (.call n%"TheResultOfARangeFeature"
                 [
                   .call n%"CodePointSubstringToTheEnd" [.var n%"name", .lit (.math 4 1)],
                   .lit (.enum n%"at least"),
@@ -327,7 +331,7 @@ def «TheResultOfAPlainFeature» : Alg :=
           (.is (.call n%"StartsWith" [.var n%"name", .lit (.string u%"max-")]) (.lit (.bool true)))
           [
             .return_ 0x0200
-              (.call n%"TheResultOfAComparison"
+              (.call n%"TheResultOfARangeFeature"
                 [
                   .call n%"CodePointSubstringToTheEnd" [.var n%"name", .lit (.math 4 1)],
                   .lit (.enum n%"at most"),
@@ -346,78 +350,114 @@ def «TheResultInARangeContext» : Alg :=
       [
         .let_ 0x01 n%"parts" (.call n%"TheSidesOfComparisons" [.var n%"inside"]),
         .if_ 0x02
-          (.compare .eq (.call n%"SizeOf" [.field (.var n%"parts") n%"sides"]) (.lit (.math 2 1)))
+          (.compare .eq (.call n%"SizeOf" [.field (.var n%"parts") n%"sides"]) (.lit (.math 3 1)))
           [
-            .if_ 0x0201
-              (.is
-                (.field
-                  (.call n%"ItemAt"
-                    [
-                      .call n%"ItemAt" [.field (.var n%"parts") n%"sides", .lit (.math 0 1)],
-                      .lit (.math 0 1)]) n%"type") (.lit (.string u%"ident-token")))
-              [
-                .return_ 0x020100
-                  (.call n%"TheResultOfAComparison"
-                    [
-                      .call n%"AsciiLowercase"
-                        [
-                          .field
-                            (.call n%"ItemAt"
-                              [
-                                .call n%"ItemAt"
-                                  [.field (.var n%"parts") n%"sides", .lit (.math 0 1)],
-                                .lit (.math 0 1)]) n%"value"],
-                      .call n%"ItemAt" [.field (.var n%"parts") n%"comparisons", .lit (.math 0 1)],
-                      .call n%"ItemAt" [.field (.var n%"parts") n%"sides", .lit (.math 1 1)],
-                      .var n%"document"])] [],
-            .return_ 0x0202
-              (.call n%"TheResultOfAComparison"
+            .return_ 0x0200
+              (.call n%"TheResultBetweenTwoValues" [.var n%"parts", .var n%"document"])] [],
+        .lets 0x03 [n%"first", n%"second"] (.field (.var n%"parts") n%"sides"),
+        .let_ 0x04 n%"comparison"
+          (.call n%"ItemAt" [.field (.var n%"parts") n%"comparisons", .lit (.math 0 1)]),
+        .if_ 0x05
+          (.is (.call n%"IsTheNameOfAFeature" [.call n%"ItemAt" [.var n%"first", .lit (.math 0 1)]])
+            (.lit (.bool true)))
+          [
+            .return_ 0x0500
+              (.call n%"TheResultOfARangeFeature"
                 [
                   .call n%"AsciiLowercase"
-                    [
-                      .field
-                        (.call n%"ItemAt"
-                          [
-                            .call n%"ItemAt" [.field (.var n%"parts") n%"sides", .lit (.math 1 1)],
-                            .lit (.math 0 1)]) n%"value"],
-                  .call n%"TheComparisonTurnedAround"
-                    [.call n%"ItemAt" [.field (.var n%"parts") n%"comparisons", .lit (.math 0 1)]],
-                  .call n%"ItemAt" [.field (.var n%"parts") n%"sides", .lit (.math 0 1)],
+                    [.field (.call n%"ItemAt" [.var n%"first", .lit (.math 0 1)]) n%"value"],
+                  .var n%"comparison",
+                  .var n%"second",
                   .var n%"document"])] [],
-        .let_ 0x03 n%"name"
-          (.call n%"AsciiLowercase"
+        .if_ 0x06
+          (.is
+            (.call n%"IsTheNameOfAFeature" [.call n%"ItemAt" [.var n%"second", .lit (.math 0 1)]])
+            (.lit (.bool false))) [.return_ 0x0600 (.lit (.enum n%"unknown"))] [],
+        .return_ 0x07
+          (.call n%"TheResultOfARangeFeature"
             [
-              .field
-                (.call n%"ItemAt"
-                  [
-                    .call n%"ItemAt" [.field (.var n%"parts") n%"sides", .lit (.math 1 1)],
-                    .lit (.math 0 1)]) n%"value"]),
-        .let_ 0x04 n%"first"
-          (.call n%"TheResultOfAComparison"
+              .call n%"AsciiLowercase"
+                [.field (.call n%"ItemAt" [.var n%"second", .lit (.math 0 1)]) n%"value"],
+              .call n%"TheComparisonTurnedAround" [.var n%"comparison"],
+              .var n%"first",
+              .var n%"document"])] }
+
+def «TheResultBetweenTwoValues» : Alg :=
+  { id := n%"TheResultBetweenTwoValues",
+    clause := n%"mq-range-context",
+    params := [{ name := n%"parts" }, { name := n%"document" }],
+    quantities := true,
+    body := .steps
+      [
+        .lets 0x01 [n%"first", n%"middle", n%"last"] (.field (.var n%"parts") n%"sides"),
+        .let_ 0x02 n%"name"
+          (.call n%"AsciiLowercase"
+            [.field (.call n%"ItemAt" [.var n%"middle", .lit (.math 0 1)]) n%"value"]),
+        .let_ 0x03 n%"one"
+          (.call n%"TheResultOfARangeFeature"
             [
               .var n%"name",
               .call n%"TheComparisonTurnedAround"
                 [.call n%"ItemAt" [.field (.var n%"parts") n%"comparisons", .lit (.math 0 1)]],
-              .call n%"ItemAt" [.field (.var n%"parts") n%"sides", .lit (.math 0 1)],
+              .var n%"first",
               .var n%"document"]),
-        .let_ 0x05 n%"second"
-          (.call n%"TheResultOfAComparison"
+        .let_ 0x04 n%"other"
+          (.call n%"TheResultOfARangeFeature"
             [
               .var n%"name",
               .call n%"ItemAt" [.field (.var n%"parts") n%"comparisons", .lit (.math 1 1)],
-              .call n%"ItemAt" [.field (.var n%"parts") n%"sides", .lit (.math 2 1)],
+              .var n%"last",
               .var n%"document"]),
-        .if_ 0x06
+        .if_ 0x05
           (.or
             [
-              .is (.var n%"first") (.lit (.enum n%"unknown")),
-              .is (.var n%"second") (.lit (.enum n%"unknown"))])
-          [.return_ 0x0600 (.lit (.enum n%"unknown"))] [],
-        .if_ 0x07
+              .is (.var n%"one") (.lit (.enum n%"unknown")),
+              .is (.var n%"other") (.lit (.enum n%"unknown"))])
+          [.return_ 0x0500 (.lit (.enum n%"unknown"))] [],
+        .if_ 0x06
+          (.and [.is (.var n%"one") (.lit (.bool true)), .is (.var n%"other") (.lit (.bool true))])
+          [.return_ 0x0600 (.lit (.bool true))] [.return_ 0x0600 (.lit (.bool false))],
+        .return_ 0x07 (.lit (.enum n%"unused"))] }
+
+def «IsTheNameOfAFeature» : Alg :=
+  { id := n%"IsTheNameOfAFeature",
+    clause := n%"error-handling",
+    params := [{ name := n%"value" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
           (.and
-            [.is (.var n%"first") (.lit (.bool true)), .is (.var n%"second") (.lit (.bool true))])
-          [.return_ 0x0700 (.lit (.bool true))] [.return_ 0x0700 (.lit (.bool false))],
-        .return_ 0x08 (.lit (.enum n%"unused"))] }
+            [
+              .is (.field (.var n%"value") n%"type") (.lit (.string u%"ident-token")),
+              .pred .isInTable
+                [
+                  .lit (.enum n%"mediaqueries-5-properties:2"),
+                  .call n%"AsciiLowercase" [.field (.var n%"value") n%"value"]]])
+          [.return_ 0x0100 (.lit (.bool true))] [.return_ 0x0100 (.lit (.bool false))],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «TheResultOfARangeFeature» : Alg :=
+  { id := n%"TheResultOfARangeFeature",
+    clause := n%"mq-ranges",
+    params := [
+      { name := n%"name" },
+      { name := n%"comparison" },
+      { name := n%"values" },
+      { name := n%"document" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.not (.pred .isInTable [.lit (.enum n%"mediaqueries-5-properties:2"), .var n%"name"]))
+          [.return_ 0x0100 (.lit (.enum n%"unknown"))] [],
+        .if_ 0x02
+          (.not
+            (.is (.prim .tableValue [.lit (.enum n%"mediaqueries-5-properties:2:5"), .var n%"name"])
+              (.lit (.string u%"range")))) [.return_ 0x0200 (.lit (.enum n%"unknown"))] [],
+        .return_ 0x03
+          (.call n%"TheResultOfAComparison"
+            [.var n%"name", .var n%"comparison", .var n%"values", .var n%"document"])] }
 
 def «TheSidesOfComparisons» : Alg :=
   { id := n%"TheSidesOfComparisons",
@@ -430,35 +470,77 @@ def «TheSidesOfComparisons» : Alg :=
         .let_ 0x02 n%"comparisons" (.list []),
         .forEach 0x03 n%"one" (.var n%"inside")
           [
-            .let_ 0x0301 n%"sign" (.lit (.enum n%"none")),
-            .if_ 0x0302 (.is (.field (.var n%"one") n%"type") (.lit (.string u%"delim-token")))
+            .if_ 0x0301
+              (.and
+                [
+                  .is (.call n%"IsTheSign" [.var n%"one", .lit (.codePoint 0x003D)])
+                    (.lit (.bool true)),
+                  .compare .gt (.call n%"SizeOf" [.var n%"sides"]) (.lit (.math 1 1)),
+                  .is (.call n%"HasNoItems" [.prim .last [.var n%"sides"]]) (.lit (.bool true))])
               [
-                .if_ 0x030201 (.is (.field (.var n%"one") n%"value") (.lit (.string u%"<")))
-                  [.set 0x03020100 (.var n%"sign") (.lit (.enum n%"less"))] [],
-                .if_ 0x030202 (.is (.field (.var n%"one") n%"value") (.lit (.string u%">")))
-                  [.set 0x03020200 (.var n%"sign") (.lit (.enum n%"greater"))] [],
-                .if_ 0x030203 (.is (.field (.var n%"one") n%"value") (.lit (.string u%"=")))
-                  [.set 0x03020300 (.var n%"sign") (.lit (.enum n%"equal"))] []] [],
-            .if_ 0x0303 (.is (.var n%"sign") (.lit (.enum n%"none")))
-              [.act 0x030300 .append [.var n%"one", .prim .last [.var n%"sides"]]]
+                .let_ 0x030101 n%"before" (.prim .last [.var n%"comparisons"]),
+                .act 0x030102 .removeLast [.var n%"comparisons"],
+                .if_ 0x030103 (.is (.var n%"before") (.lit (.enum n%"less")))
+                  [.act 0x03010300 .append [.lit (.enum n%"at most"), .var n%"comparisons"]]
+                  [.act 0x03010300 .append [.lit (.enum n%"at least"), .var n%"comparisons"]]]
               [
-                .if_ 0x0304
-                  (.and
-                    [
-                      .is (.var n%"sign") (.lit (.enum n%"equal")),
-                      .is (.call n%"HasNoItems" [.prim .last [.var n%"sides"]]) (.lit (.bool true))])
+                .let_ 0x030201 n%"sign" (.call n%"TheComparisonOf" [.var n%"one"]),
+                .if_ 0x030202 (.is (.var n%"sign") (.lit (.enum n%"none")))
+                  [.act 0x03020200 .append [.var n%"one", .prim .last [.var n%"sides"]]]
                   [
-                    .let_ 0x030401 n%"before" (.prim .last [.var n%"comparisons"]),
-                    .act 0x030402 .removeLast [.var n%"comparisons"],
-                    .if_ 0x030403 (.is (.var n%"before") (.lit (.enum n%"less")))
-                      [.act 0x03040300 .append [.lit (.enum n%"at most"), .var n%"comparisons"]]
-                      [.act 0x03040300 .append [.lit (.enum n%"at least"), .var n%"comparisons"]]]
-                  [
-                    .act 0x030501 .append [.var n%"sign", .var n%"comparisons"],
-                    .act 0x030502 .append [.list [], .var n%"sides"]]]],
+                    .act 0x03020301 .append [.var n%"sign", .var n%"comparisons"],
+                    .act 0x03020302 .append [.list [], .var n%"sides"]]]],
         .return_ 0x04
           (.record n%"range in its parts" [n%"sides", n%"comparisons"]
             [.var n%"sides", .var n%"comparisons"])] }
+
+def «TheComparisonOf» : Alg :=
+  { id := n%"TheComparisonOf",
+    clause := n%"mq-range-context",
+    params := [{ name := n%"value" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is (.call n%"IsTheSign" [.var n%"value", .lit (.codePoint 0x003C)]) (.lit (.bool true)))
+          [.return_ 0x0100 (.lit (.enum n%"less"))] [],
+        .if_ 0x02
+          (.is (.call n%"IsTheSign" [.var n%"value", .lit (.codePoint 0x003E)]) (.lit (.bool true)))
+          [.return_ 0x0200 (.lit (.enum n%"greater"))] [],
+        .if_ 0x03
+          (.is (.call n%"IsTheSign" [.var n%"value", .lit (.codePoint 0x003D)]) (.lit (.bool true)))
+          [.return_ 0x0300 (.lit (.enum n%"equal"))] [.return_ 0x0300 (.lit (.enum n%"none"))],
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
+
+def «HasWhitespaceInASign» : Alg :=
+  { id := n%"HasWhitespaceInASign",
+    clause := n%"mq-syntax",
+    params := [{ name := n%"values" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"isBehindASign" (.lit (.bool false)),
+        .let_ 0x02 n%"isBehindWhitespace" (.lit (.bool false)),
+        .forEach 0x03 n%"one" (.var n%"values")
+          [
+            .if_ 0x0301 (.is (.field (.var n%"one") n%"type") (.lit (.string u%"whitespace-token")))
+              [.set 0x030100 (.var n%"isBehindWhitespace") (.lit (.bool true))]
+              [
+                .if_ 0x030201
+                  (.and
+                    [
+                      .is (.call n%"IsTheSign" [.var n%"one", .lit (.codePoint 0x003D)])
+                        (.lit (.bool true)),
+                      .is (.var n%"isBehindASign") (.lit (.bool true)),
+                      .is (.var n%"isBehindWhitespace") (.lit (.bool true))])
+                  [.return_ 0x03020100 (.lit (.bool true))] [],
+                .if_ 0x030202
+                  (.isOneOf (.call n%"TheComparisonOf" [.var n%"one"])
+                    [.lit (.enum n%"less"), .lit (.enum n%"greater")])
+                  [.set 0x03020200 (.var n%"isBehindASign") (.lit (.bool true))]
+                  [.set 0x03020200 (.var n%"isBehindASign") (.lit (.bool false))],
+                .set 0x030203 (.var n%"isBehindWhitespace") (.lit (.bool false))]],
+        .return_ 0x04 (.lit (.bool false))] }
 
 def «TheComparisonTurnedAround» : Alg :=
   { id := n%"TheComparisonTurnedAround",
@@ -491,48 +573,40 @@ def «TheResultOfAComparison» : Alg :=
         .if_ 0x01
           (.not (.pred .isInTable [.lit (.enum n%"mediaqueries-5-properties:2"), .var n%"name"]))
           [.return_ 0x0100 (.lit (.enum n%"unknown"))] [],
-        .if_ 0x02
-          (.and
-            [
-              .not (.is (.var n%"comparison") (.lit (.enum n%"equal"))),
-              .not
-                (.is
-                  (.prim .tableValue [.lit (.enum n%"mediaqueries-5-properties:2:5"), .var n%"name"])
-                  (.lit (.string u%"range")))]) [.return_ 0x0200 (.lit (.enum n%"unknown"))] [],
-        .let_ 0x03 n%"value" (.call n%"TheValueOfAMediaFeature" [.var n%"name", .var n%"document"]),
-        .let_ 0x04 n%"other"
+        .let_ 0x02 n%"value" (.call n%"TheValueOfAMediaFeature" [.var n%"name", .var n%"document"]),
+        .let_ 0x03 n%"other"
           (.call n%"MatchAgainstTheGrammar"
             [
               .var n%"values",
               .prim .tableValue [.lit (.enum n%"mediaqueries-5-properties:2:4"), .var n%"name"]]),
-        .if_ 0x05 (.is (.var n%"other") (.lit (.enum n%"failure")))
-          [.return_ 0x0500 (.lit (.enum n%"unknown"))] [],
-        .if_ 0x06 (.not (.isA (.var n%"value") (.kind .mathematicalValue)))
+        .if_ 0x04 (.is (.var n%"other") (.lit (.enum n%"failure")))
+          [.return_ 0x0400 (.lit (.enum n%"unknown"))] [],
+        .if_ 0x05 (.not (.isA (.var n%"value") (.kind .mathematicalValue)))
           [
-            .if_ 0x0601 (.is (.var n%"value") (.var n%"other"))
-              [.return_ 0x060100 (.lit (.bool true))] [.return_ 0x060100 (.lit (.bool false))]] [],
-        .let_ 0x07 n%"number" (.var n%"other"),
-        .if_ 0x08 (.not (.isA (.var n%"number") (.kind .mathematicalValue)))
-          [.set 0x0800 (.var n%"number") (.call n%"TheLengthWithInitialUnits" [.var n%"other"])] [],
-        .if_ 0x09 (.is (.var n%"comparison") (.lit (.enum n%"equal")))
+            .if_ 0x0501 (.is (.var n%"value") (.var n%"other"))
+              [.return_ 0x050100 (.lit (.bool true))] [.return_ 0x050100 (.lit (.bool false))]] [],
+        .let_ 0x06 n%"number" (.var n%"other"),
+        .if_ 0x07 (.not (.isA (.var n%"number") (.kind .mathematicalValue)))
+          [.set 0x0700 (.var n%"number") (.call n%"TheLengthWithInitialUnits" [.var n%"other"])] [],
+        .if_ 0x08 (.is (.var n%"comparison") (.lit (.enum n%"equal")))
           [
-            .if_ 0x0901 (.compare .eq (.var n%"value") (.var n%"number"))
+            .if_ 0x0801 (.compare .eq (.var n%"value") (.var n%"number"))
+              [.return_ 0x080100 (.lit (.bool true))] [.return_ 0x080100 (.lit (.bool false))]] [],
+        .if_ 0x09 (.is (.var n%"comparison") (.lit (.enum n%"less")))
+          [
+            .if_ 0x0901 (.compare .lt (.var n%"value") (.var n%"number"))
               [.return_ 0x090100 (.lit (.bool true))] [.return_ 0x090100 (.lit (.bool false))]] [],
-        .if_ 0x0A (.is (.var n%"comparison") (.lit (.enum n%"less")))
+        .if_ 0x0A (.is (.var n%"comparison") (.lit (.enum n%"greater")))
           [
-            .if_ 0x0A01 (.compare .lt (.var n%"value") (.var n%"number"))
+            .if_ 0x0A01 (.compare .gt (.var n%"value") (.var n%"number"))
               [.return_ 0x0A0100 (.lit (.bool true))] [.return_ 0x0A0100 (.lit (.bool false))]] [],
-        .if_ 0x0B (.is (.var n%"comparison") (.lit (.enum n%"greater")))
+        .if_ 0x0B (.is (.var n%"comparison") (.lit (.enum n%"at least")))
           [
-            .if_ 0x0B01 (.compare .gt (.var n%"value") (.var n%"number"))
+            .if_ 0x0B01 (.compare .ge (.var n%"value") (.var n%"number"))
               [.return_ 0x0B0100 (.lit (.bool true))] [.return_ 0x0B0100 (.lit (.bool false))]] [],
-        .if_ 0x0C (.is (.var n%"comparison") (.lit (.enum n%"at least")))
-          [
-            .if_ 0x0C01 (.compare .ge (.var n%"value") (.var n%"number"))
-              [.return_ 0x0C0100 (.lit (.bool true))] [.return_ 0x0C0100 (.lit (.bool false))]] [],
-        .if_ 0x0D (.compare .le (.var n%"value") (.var n%"number"))
-          [.return_ 0x0D00 (.lit (.bool true))] [.return_ 0x0D00 (.lit (.bool false))],
-        .return_ 0x0E (.lit (.enum n%"unused"))] }
+        .if_ 0x0C (.compare .le (.var n%"value") (.var n%"number"))
+          [.return_ 0x0C00 (.lit (.bool true))] [.return_ 0x0C00 (.lit (.bool false))],
+        .return_ 0x0D (.lit (.enum n%"unused"))] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheLengthWithInitialUnits» : Alg :=

@@ -516,6 +516,43 @@ mod tests {
         assert!(member_of(&entries[0]).is_none());
     }
 
+    /// spec 022 FR5, spec 002 FR7 (CSS Syntax 3 §4): the value of a `delim-token` is a code point, so that `one.[[value]] is "<"` never holds. Comparisons in `@media` ended every run by three of these.
+    #[test]
+    fn no_sign_of_css_is_compared_with_a_string() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../spec-data");
+        let inside = |at: &std::path::Path| {
+            std::fs::read_dir(at).into_iter().flatten().flatten().map(|one| one.path())
+        };
+        let files = inside(&root).flat_map(|text| inside(&text)).flat_map(|version| inside(&version));
+        let (mut seen, mut wrong) = (0, Vec::new());
+        for file in files.filter(|file| file.extension().is_some_and(|name| name == "notation")) {
+            let text = std::fs::read_to_string(&file).unwrap();
+            for (at, line) in text.lines().enumerate().filter(|(_, line)| line.contains("\"delim-token\"")) {
+                seen += 1;
+                // Its own line, and those that stand under its condition.
+                let depth = line.len() - line.trim_start().len();
+                let under =
+                    text.lines().skip(at + 1).take_while(|next| next.len() - next.trim_start().len() > depth);
+                let compares = |one: &str| {
+                    one.match_indices(".[[value]] is ").any(|(place, what)| {
+                        let rest = one[place + what.len()..]
+                            .trim_start_matches("not ")
+                            .trim_start_matches("one of (");
+                        // A sign is one character that is no letter.
+                        let mut signs = rest.strip_prefix('"').into_iter().flat_map(str::chars);
+                        signs.next().is_some_and(|sign| !sign.is_alphanumeric() && sign != '"')
+                            && signs.next() == Some('"')
+                    })
+                };
+                if std::iter::once(line).chain(under).any(compares) {
+                    wrong.push(format!("{}:{}: {}", file.display(), at + 1, line.trim()));
+                }
+            }
+        }
+        assert!(seen > 10, "{seen} lines about signs");
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
+
     /// spec 020 FR1, spec 002 FR13: `index of a list { … }` is no Record, so a run would stop at an operation `index`.
     #[test]
     fn the_name_of_a_record_has_no_of_in_it() {

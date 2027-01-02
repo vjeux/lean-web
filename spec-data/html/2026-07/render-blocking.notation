@@ -84,7 +84,7 @@ clause update-a-style-block: The update a `style` block algorithm is as follows:
     if ShouldElementsInlineBehaviorBeBlocked(element, "style", ChildTextContent(element)) is "Blocked" then return ~unused~
     perform CreateACSSStyleSheet(Record { [[type]]: "text/css", [[owner node]]: element, [[media]]: TheAttributeOrTheEmptyString(element, "media"), [[title]]: TheTitleOfAStyleSheet(element), [[alternate flag]]: false, [[origin-clean flag]]: true, [[location]]: null, [[parent CSS style sheet]]: null, [[owner CSS rule]]: null })
     if ContributesAScriptBlockingStyleSheet(element) is true then perform AddToSet(element, element.[[node document]].[[script-blocking style sheet set]])
-    if MatchesTheEnvironment(AttributeValue(element, "media")) is true and IsPotentiallyRenderBlocking(element) is true then perform BlockRendering(element)
+    if MatchesTheEnvironment(AttributeValue(element, "media"), element.[[node document]]) is true and IsPotentiallyRenderBlocking(element) is true then perform BlockRendering(element)
 
 clause the-style-element:critical-subresources: Once the attempts to obtain the style sheet's critical subresources, if any, are complete, or, if the style sheet has no critical subresources, once the style sheet has been parsed and processed, the user agent must run these steps:
 
@@ -134,14 +134,14 @@ prose contributes-a-script-blocking-style-sheet: An element _el_ in the context 
   operation ContributesAScriptBlockingStyleSheet(element)
     if WasCreatedByTheParserOf(element, element.[[node document]]) is false then return false
     if IsAnHTMLElementNamed(element, "style") is false and (IsAnHTMLElementNamed(element, "link") is false or HasTheKeyword(AttributeValue(element, "rel"), "stylesheet") is false) then return false
-    if MatchesTheEnvironment(AttributeValue(element, "media")) is false then return false
+    if MatchesTheEnvironment(AttributeValue(element, "media"), element.[[node document]]) is false then return false
     if Root(element) is element.[[node document]] then return true
     return false
 
 prose matches-the-environment: A string matches the environment of the user if it is the empty string, a string consisting of only ASCII whitespace, or is a media query list that matches the user's environment according to the definitions given in Media Queries.
 
-  operation MatchesTheEnvironment(string)
+  operation MatchesTheEnvironment(string, document)
     if string is null then return true
     if StripLeadingAndTrailingASCIIWhitespace(string) is "" then return true
     if IsAnASCIICaseInsensitiveMatch(StripLeadingAndTrailingASCIIWhitespace(string), "all") is true then return true
-    return DoesTheMediaQueryListMatch(string)
+    return DoesAMediaQueryListMatch(ParseAMediaQueryList(ParseAListOfComponentValues(string)), document)

@@ -290,8 +290,9 @@ def «UpdateAStyleBlock» : Alg :=
             [
               .is
                 (.call n%"MatchesTheEnvironment"
-                  [.call n%"AttributeValue" [.var n%"element", .lit (.string u%"media")]])
-                (.lit (.bool true)),
+                  [
+                    .call n%"AttributeValue" [.var n%"element", .lit (.string u%"media")],
+                    .field (.var n%"element") n%"node document"]) (.lit (.bool true)),
               .is (.call n%"IsPotentiallyRenderBlocking" [.var n%"element"]) (.lit (.bool true))])
           [.perform 0x0800 (.call n%"BlockRendering" [.var n%"element"])] [],
         .return_ 0x09 (.lit (.enum n%"unused"))] }
@@ -442,8 +443,10 @@ def «ContributesAScriptBlockingStyleSheet» : Alg :=
         .if_ 0x03
           (.is
             (.call n%"MatchesTheEnvironment"
-              [.call n%"AttributeValue" [.var n%"element", .lit (.string u%"media")]])
-            (.lit (.bool false))) [.return_ 0x0300 (.lit (.bool false))] [],
+              [
+                .call n%"AttributeValue" [.var n%"element", .lit (.string u%"media")],
+                .field (.var n%"element") n%"node document"]) (.lit (.bool false)))
+          [.return_ 0x0300 (.lit (.bool false))] [],
         .if_ 0x04
           (.is (.call n%"Root" [.var n%"element"]) (.field (.var n%"element") n%"node document"))
           [.return_ 0x0400 (.lit (.bool true))] [],
@@ -452,7 +455,7 @@ def «ContributesAScriptBlockingStyleSheet» : Alg :=
 def «MatchesTheEnvironment» : Alg :=
   { id := n%"MatchesTheEnvironment",
     clause := n%"matches-the-environment",
-    params := [{ name := n%"string" }],
+    params := [{ name := n%"string" }, { name := n%"document" }],
     quantities := true,
     body := .steps
       [
@@ -467,6 +470,11 @@ def «MatchesTheEnvironment» : Alg :=
                 .call n%"StripLeadingAndTrailingASCIIWhitespace" [.var n%"string"],
                 .lit (.string u%"all")]) (.lit (.bool true))) [.return_ 0x0300 (.lit (.bool true))]
           [],
-        .return_ 0x04 (.call n%"DoesTheMediaQueryListMatch" [.var n%"string"])] }
+        .return_ 0x04
+          (.call n%"DoesAMediaQueryListMatch"
+            [
+              .call n%"ParseAMediaQueryList"
+                [.call n%"ParseAListOfComponentValues" [.var n%"string"]],
+              .var n%"document"])] }
 
 end Web.Gen.Html.R202607

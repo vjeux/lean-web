@@ -3907,7 +3907,7 @@ if MatchAURLPattern($a, $b.[[url]]) is not null then return true
   If performing a ⟦match⟧(urlpattern#url-pattern-match) given $a and $b's ⟦url⟧(#concept-hyperlink-url) gives a non-null value, then return true.
 if MatchesAboutBlank($a.[[URL]]) is false then perform NavigateANavigable(element.[[content navigable]], $a.[[URL]], element.[[node document]], null, null, false, "replace")
   If $a's ⟦URL⟧(fetch#concept-response-url) does not ⟦match `about:blank`⟧(#matches-about:blank), then ⟦navigate⟧(#navigate) the element's ⟦content navigable⟧(#content-navigable) to $a's ⟦URL⟧(fetch#concept-response-url) using the element's ⟦node document⟧(dom#concept-node-document), with ⟦historyHandling⟧(#navigation-hh) set to ⟦*"replace"*⟧(#navigationhistorybehavior-replace).
-if MatchesTheEnvironment(AttributeValue($a, "media")) is true and IsPotentiallyRenderBlocking($a) is true then perform BlockRendering($a)
+if MatchesTheEnvironment(AttributeValue($a, "media"), $a.[[node document]]) is true and IsPotentiallyRenderBlocking($a) is true then perform BlockRendering($a)
   If $a's ⟦`media`⟧(#attr-style-media) attribute's value ⟦matches the environment⟧(#matches-the-environment) and $a is ⟦potentially render-blocking⟧(#potentially-render-blocking), then ⟦block rendering⟧(#block-rendering) on $a.
 if MightHavePendingRenderingUpdates($a) is true then set $b = true
   If $a's ⟦map of animation frame callbacks⟧(#list-of-animation-frame-callbacks) is not ⟦empty⟧(infra#map-is-empty), or if the user agent believes that the $a might have pending rendering updates, set $b to true.

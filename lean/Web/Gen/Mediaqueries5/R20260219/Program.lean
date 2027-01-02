@@ -12,26 +12,31 @@ open Ecma Ecma.Notation
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
   .node n%"TheResultOfAMediaQuery" «TheResultOfAMediaQuery»
-    (.node n%"ParseAMediaQueryList" «ParseAMediaQueryList»
-      (.node n%"WithoutUnknown" «WithoutUnknown»
+    (.node n%"IsTheNameOfAFeature" «IsTheNameOfAFeature»
+      (.node n%"TheComparisonOf" «TheComparisonOf»
         (.node n%"TheResultOfAny" «TheResultOfAny»
-          (.node n%"TheResultOfAll" «TheResultOfAll» .leaf .leaf) .leaf)
+          (.node n%"TheResultOfAll" «TheResultOfAll» .leaf .leaf)
+          (.node n%"WithoutUnknown" «WithoutUnknown» .leaf .leaf))
         (.node n%"DoesAMediaTypeMatch" «DoesAMediaTypeMatch»
           (.node n%"TheOrientationOf" «TheOrientationOf» .leaf .leaf) .leaf))
-      (.node n%"TheResultInParentheses" «TheResultInParentheses»
-        (.node n%"TheSidesOfComparisons" «TheSidesOfComparisons»
-          (.node n%"TheNegationOfAResult" «TheNegationOfAResult» .leaf .leaf) .leaf)
-        (.node n%"TheResultOfAComparison" «TheResultOfAComparison» .leaf .leaf)))
+      (.node n%"TheSidesOfComparisons" «TheSidesOfComparisons»
+        (.node n%"ParseAMediaQueryList" «ParseAMediaQueryList»
+          (.node n%"HasWhitespaceInASign" «HasWhitespaceInASign» .leaf .leaf)
+          (.node n%"TheNegationOfAResult" «TheNegationOfAResult» .leaf .leaf))
+        (.node n%"TheResultOfAComparison" «TheResultOfAComparison»
+          (.node n%"TheResultInParentheses" «TheResultInParentheses» .leaf .leaf) .leaf)))
     (.node n%"TheValueOfADeviceFeature" «TheValueOfADeviceFeature»
-      (.node n%"TheResultInARangeContext" «TheResultInARangeContext»
+      (.node n%"TheResultOfAMediaFeature" «TheResultOfAMediaFeature»
         (.node n%"DoesAMediaQueryListMatch" «DoesAMediaQueryListMatch»
-          (.node n%"TheValueOfAMediaFeature" «TheValueOfAMediaFeature» .leaf .leaf) .leaf)
-        (.node n%"TheResultOfAPlainFeature" «TheResultOfAPlainFeature»
-          (.node n%"TheResultOfAMediaFeature" «TheResultOfAMediaFeature» .leaf .leaf) .leaf))
-      (.node n%"TheResultInABooleanContext" «TheResultInABooleanContext»
+          (.node n%"TheValueOfAMediaFeature" «TheValueOfAMediaFeature» .leaf .leaf)
+          (.node n%"TheResultInARangeContext" «TheResultInARangeContext» .leaf .leaf))
+        (.node n%"TheResultOfARangeFeature" «TheResultOfARangeFeature»
+          (.node n%"TheResultOfAPlainFeature" «TheResultOfAPlainFeature» .leaf .leaf) .leaf))
+      (.node n%"TheResultBetweenTwoValues" «TheResultBetweenTwoValues»
         (.node n%"TheLengthWithInitialUnits" «TheLengthWithInitialUnits»
           (.node n%"TheComparisonTurnedAround" «TheComparisonTurnedAround» .leaf .leaf) .leaf)
-        (.node n%"TheResultOfAMediaCondition" «TheResultOfAMediaCondition» .leaf .leaf)))
+        (.node n%"TheResultOfAMediaCondition" «TheResultOfAMediaCondition»
+          (.node n%"TheResultInABooleanContext" «TheResultInABooleanContext» .leaf .leaf) .leaf)))
 
 /-- The syntax-directed operations, by name. -/
 def sdos : NameMap Sdo :=
