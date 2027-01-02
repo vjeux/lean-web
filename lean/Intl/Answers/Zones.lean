@@ -2,6 +2,7 @@ import Intl.Answers.Values
 import Intl.Implementation
 import Intl.Numbers.Format
 import Intl.Zones.Formatter
+import Intl.Zones.NamesByIcu
 
 /-!
 # Answers about time zones
@@ -35,10 +36,17 @@ def wholeOf (v : Val O.toSorts) : Option Int :=
   | .big b => some (O.bigInt b)
   | v => intOf v
 
-/-- A named zone at an instant, as its name depends on it. -/
+/-- A named zone at an instant, as its name depends on it, by the text or as ICU has it. The text goes by the locale data alone; ICU knows what a name of the database is a link to, too. -/
 def momentIn (I : Implementation) (zone : String) (seconds : Int) : Option Moment := do
   let d := I.directory.get
-  some (momentOf d I.zones.find (nameByIcu d I.zones zone) (← I.zones.find zone) seconds)
+  let all ← I.zones.find zone
+  some (if I.zoneChoices.asIcu then momentByIcu d (nameByIcu d I.zones zone) all seconds else momentOf d (d.canonicalName zone) all seconds)
+
+/-- What a zone is called at an instant, in a form and long or short. -/
+def calledAt (I : Implementation) (v : Zones.View) (moment : Moment) (seconds : Int) (isLong : Bool) (form : Form) : String :=
+  if v.choices.asIcu then v.calledByIcu moment (agrees v.directory I.zones.find moment seconds) isLong form
+  -- A name that the locale data don't know has the unknown zone for its zone, and that has no name and no place.
+  else Dates.zoneText v moment "" (moment.zone != "Etc/Unknown") (if form == .generic then 'v' else 'z') (if isLong then 4 else 1)
 
 /-- `IsInDaylightSavingTime ( _epochNs_, _calendar_, _timeZoneIdentifier_ )` -/
 def isInDaylightSavingTime (I : Implementation) : Operation O
@@ -58,7 +66,7 @@ def timeZoneInLocale (I : Implementation) : Operation O
     let name ← nameOfTag I tag
     let digits := (((Numbers.digitSystems I.data).lookup (← textField σ dtf n%"NumberingSystem")).getD "0123456789").toList
     let withDigits (s : String) : String := s.map fun c => if c.isDigit then digits[c.toNat - '0'.toNat]?.getD c else c
-    let region := ((Locale.Id.read I.grammars.core (withoutKeys tag)).map (Regions.regionOf I)).getD "001"
+    let region := ((Locale.Id.read I.grammars.core (withoutKeys tag)).map (countryOfLocale I.toLocales)).getD "001"
     let v : Zones.View := { I, directory := I.directory.get, name, region, withDigits, choices := I.zoneChoices }
     let (zone, style) := (← textOf zone, ← textOf style)
     let isLong := style.startsWith "long"
@@ -68,9 +76,10 @@ def timeZoneInLocale (I : Implementation) : Operation O
     match offset.filter (· != 0) with
     | some offset => some (.text (v.offset isLong offset))
     | none =>
-      let moment ← momentIn I zone (secondsOf (← wholeOf ns))
+      let seconds := secondsOf (← wholeOf ns)
+      let moment ← momentIn I zone seconds
       some (.text (if style.endsWith "Offset" then v.offset isLong moment.offset
-        else v.nameOf moment isLong (if style.endsWith "Generic" then .generic else if moment.isDaylight then .daylight else .standard)))) σ
+        else calledAt I v moment seconds isLong (if style.endsWith "Generic" then .generic else if moment.isDaylight then .daylight else .standard)))) σ
   | _ => .missing n%"TimeZoneInLocale"
 
 /-- `ZoneOfAFormatter ( _name_, _isOfAnObject_ )`: the name that a formatter keeps for its time zone, where the engine has it in another way than the text. -/

@@ -102,7 +102,8 @@ def fractionText (length nanosecond : Nat) : String :=
 
 /-! ## Time zones by letters -/
 
-/-- An offset in a form of ISO 8601: with or without a `:`, with minutes only where they are not 0, with seconds where there are some, and `Z` for no offset. -/
+/-- An offset in a form of ISO 8601: with a `:` between its parts, or without one, in which form RFC 822 has it, too; with minutes only where they are not 0, and with seconds where there are some, which ISO 8601 itself doesn't have. An offset of 0 is `+00:00`, or `Z` by the letter `X`. Its digits are
+always those of ASCII. [Time_Zone_Goals/1/item-4/1, 2; Time_Zone_Format_Terminology/prose-33/1 to 3, prose-38] -/
 def isoOffset (hasColon hasMinutes hasSeconds hasZ : Bool) (seconds : Int) : String :=
   if hasZ && seconds == 0 then "Z"
   else
@@ -111,8 +112,9 @@ def isoOffset (hasColon hasMinutes hasSeconds hasZ : Bool) (seconds : Int) : Str
     let colon := if hasColon then ":" else ""
     (if seconds < 0 then "-" else "+") ++ Zones.twoDigits h ++ (if hasMinutes || m != 0 then colon ++ Zones.twoDigits m else "") ++ if hasSeconds && s != 0 then colon ++ Zones.twoDigits s else ""
 
-/-- What a zone is called by a letter and its length, with what is taken where it has no such name (`#Time_Zone_Goals`): a name with its place, then the place alone, and then the offset. `id` is its short
-identifier in the locale data, and `isKnown` is whether the locale data has the zone at all. -/
+/-- What a zone is called by a letter and its length, with what is taken where it has no such name: behind the name of `z` the offset, short or long as the name; behind that of `v` the place, and then the offset; behind the place of `VVVV` the long offset. `V` has the short identifier, `unk` where the
+data have none, `VV` the long one, and `VVV` the city. Metazones are asked for by `z` and `v` alone. `id` is the short identifier of the zone in the data, and `isKnown` is whether they have the zone at all: one that they don't have is called by its offset.
+[Time_Zone_Goals/prose-12/1, 2, prose-14 to prose-19, prose-21 to prose-33; Time_Zone_Goals/1/item-2; Metazone_Names/prose-6/1, 2] -/
 def zoneText (z : Zones.View) (moment : Zones.Moment) (id : String) (isKnown : Bool) (letter : Char) (length : Nat) : String :=
   let isLong := length == 4
   let offset (isLong : Bool) : String := z.offset isLong moment.offset

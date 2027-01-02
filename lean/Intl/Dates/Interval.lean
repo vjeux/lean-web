@@ -15,7 +15,7 @@ open Data (Element)
 
 /-! ## The data -/
 
-/-- `#intervalFormats/prose-6`: an `intervalFormatItem` has a skeleton as its name, as those of `availableFormats`, and a pattern for each greatest difference, by the letter of the field. -/
+/-- `#intervalFormats/prose-6`: an `intervalFormatItem` has a skeleton as its name, as those of `availableFormats`, and a pattern for each greatest difference, by the letter of the field. [intervalFormats/prose-6/1, 2] -/
 structure Interval where
   skeleton : Skeleton
   patterns : List (Char × String)
@@ -50,7 +50,7 @@ def View.data (v : View) (written : Char → Char := id) : CalendarData :=
 
 /-! ## The greatest difference -/
 
-/-- `#intervalFormats/prose-2`: two dates differ in one of these first, from the greatest. A day has two halves, and other periods that have names. -/
+/-- `#intervalFormats/prose-2`: two dates differ in one of these first, from the greatest. A day has two halves, and other periods that have names. [intervalFormats/prose-2/1 to 3] -/
 inductive Difference where
   | era
   | year
@@ -108,10 +108,10 @@ deriving Repr, Inhabited, DecidableEq
 abbrev Sameness := Field → Option (Kind × Option Char)
 
 /-- `#intervalFormats/prose-4`: the forms of a field for a word alone and for a date are the same when a repeated field is looked for, `L` as `M`. So are all letters for one field here, but for the number of a year and its name in a cycle, which stand
-beside each other for one date. -/
+beside each other for one date. [intervalFormats/prose-4/1 to 3] -/
 def sameField : Sameness := fun f => f.kind.map (·, if f.letter == 'U' then some 'U' else none)
 
-/-- `#intervalFormats/prose-3`: a pattern is broken where the first field stands that repeats an earlier one, `MMM d-d, y` into `MMM d-` and `d, y`. -/
+/-- `#intervalFormats/prose-3`: a pattern is broken where the first field stands that repeats an earlier one, `MMM d-d, y` into `MMM d-` and `d, y`. [intervalFormats/prose-3/1 to 3] -/
 def breakAt (same : Sameness) : (before : List Item) → (seen : List (Kind × Option Char)) → List Item → List Item × List Item
   | before, _, [] => (before, [])
   | before, seen, .literal t :: items => breakAt same (before ++ [.literal t]) seen items
@@ -124,10 +124,10 @@ def cutAt (place text : String) : String × String := match text.splitOn place w
   | before :: rest => (before, place.intercalate rest)
   | [] => (text, "")
 
-/-- `#intervalFormats/prose-5`: the fallback has `{0}` for the first date and `{1}` for the last one, and stands for the order of all patterns of the locale: `{1} - {0}` is the last date first. -/
+/-- `#intervalFormats/prose-5`: the fallback has `{0}` for the first date and `{1}` for the last one, and stands for the order of all patterns of the locale: `{1} - {0}` is the last date first. [intervalFormats/prose-5/2 to 4] -/
 def isLatestFirst (fallback : String) : Bool := ((cutAt "{0}" fallback).1.splitOn "{1}").length > 1
 
-/-- `#intervalFormats/prose-7`: a pattern of the data in its two pieces, each like the pattern of a date. By what it begins with, a pattern can say which date is first, and otherwise the order is that of the fallback. -/
+/-- `#intervalFormats/prose-7`: a pattern of the data in its two pieces, each like the pattern of a date. By what it begins with, a pattern can say which date is first, and otherwise the order is that of the fallback. [intervalFormats/prose-7/1 to 7] -/
 def readPieces (same : Sameness) (fallback pattern : String) : Pieces :=
   let (latest, earliest) := ("latestFirst:", "earliestFirst:")
   let (latestFirst, pattern) : Bool × String :=
@@ -137,7 +137,7 @@ def readPieces (same : Sameness) (fallback pattern : String) : Pieces :=
   let (one, two) := breakAt same [] [] (readPattern pattern)
   { one, two, latestFirst }
 
-/-- `#intervalFormats/prose-5`: two whole dates in the places of the fallback. Its words are a text, and no pattern. -/
+/-- `#intervalFormats/prose-5`: two whole dates in the places of the fallback. Its words are a text, and no pattern. [intervalFormats/prose-5/1, 2] -/
 def joined (fallback : String) (items : List Item) : Pieces :=
   let word (s : String) : List Item := if s.isEmpty then [] else [.literal s]
   let latestFirst := isLatestFirst fallback
@@ -154,7 +154,7 @@ def CalendarData.closest (d : CalendarData) (request : Skeleton) : Option (Inter
   let found ← { d.generator with asIcu := false, available := all.map (·.2) : Generator }.closest request
   if found.missing.isEmpty then all.find? fun (_, a) => a.skeleton == found.found.skeleton else none
 
-/-- `#Interval_Format_Algorithm/prose-1`, steps 6 and 7, with `#Interval_Format_Algorithm/1/item-2`: the pieces of an item for a difference, in the widths and with the letters of the request, adjusted as the pattern of a single date is (`#Matching_Skeletons`). -/
+/-- `#Interval_Format_Algorithm/prose-1`, steps 6 and 7, with `#Interval_Format_Algorithm/1/item-2`: the pieces of an item for a difference, in the widths and with the letters of the request, adjusted as the pattern of a single date is (`#Matching_Skeletons`). [Interval_Format_Algorithm/1/item-2/1, 2; Interval_Format_Algorithm/prose-1/12] -/
 def CalendarData.ofItem (d : CalendarData) (request : Skeleton) (difference : Difference) : Interval × Available → Option Pieces
   | (i, a) => (i.patternFor difference).map fun pattern =>
     let pieces := readPieces sameField d.fallback pattern
@@ -162,7 +162,7 @@ def CalendarData.ofItem (d : CalendarData) (request : Skeleton) (difference : Di
     { pieces with one := adjusted pieces.one, two := adjusted pieces.two }
 
 /-- `#Interval_Format_Algorithm/prose-1`, the second part of step 3: a date, which is written once, beside an interval of times. A `dateTimeFormat` joins them, for an interval the standard one (`#dateTimeFormat/prose-4`); the example of this step has `'at'`, which is
-the pattern for a certain time (`docs/spec-issues/uts35-slips.md`). -/
+the pattern for a certain time (`docs/spec-issues/uts35-slips.md`). [Interval_Format_Algorithm/prose-1/2 to 6] -/
 def besideDate (glue : String) (date : List Item) (times : Pieces) : Pieces :=
   let (before, after) := cutAt "{0}" glue
   { times with one := fillPlaces before [('1', date)] ++ times.one, two := times.two ++ fillPlaces after [('1', date)] }
@@ -177,7 +177,9 @@ def CalendarData.inInterval (d : CalendarData) (request : Skeleton) : List Item 
 * `#Interval_Format_Algorithm/1/item-4`: where the dates are other days that is two whole dates with their times, by the fallback.
 * `#Interval_Format_Algorithm/prose-1`, step 3: on one day it is the date beside an interval of times.
 * `#Interval_Format_Algorithm/prose-1`, step 4: where the dates differ in no field of the pattern for a single date, that is written.
-* `#Interval_Format_Algorithm/prose-1`, step 8: what has no pattern for the greatest difference is two whole dates, by the fallback. -/
+* `#Interval_Format_Algorithm/prose-1`, step 8: what has no pattern for the greatest difference is two whole dates, by the fallback.
+
+[Interval_Format_Algorithm/prose-1/1 to 14] -/
 def CalendarData.intervalByText (d : CalendarData) (request : Skeleton) (single : List Item) (differs : Field → Bool) : Option Pieces := do
   let request := request.whole
   let greatest ← greatestOf differs

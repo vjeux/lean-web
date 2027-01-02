@@ -824,31 +824,31 @@ Variable_periods/1/item-9 reader
   #ef7335418a0f3304
 Time_Zone_Goals/1/intro reader
   #f9190afed77aedee
-Time_Zone_Goals/1/item-1 Intl.Zones.directoryOf
+Time_Zone_Goals/1/item-1 Intl.Zones.Directory.canonicalName
   #d34a9cafde0a3ab6
-Time_Zone_Goals/1/item-2 Intl.Dates.zoneText
+Time_Zone_Goals/1/item-2 Intl.Dates.zoneText; issue uts35-as-icu-finds-it
   #d62fbe293a1e80ae
 Time_Zone_Goals/1/item-3 Intl.Zones.View.offset
   #5b6e12d1ed957b8a
 Time_Zone_Goals/1/item-4 Intl.Dates.isoOffset
   #5ec47c5f597bd7de
-Time_Zone_Goals/1/item-5 Intl.Zones.View.nameByText
+Time_Zone_Goals/1/item-5 Intl.Zones.View.nameByText; issue uts35-as-icu-finds-it
   #0b24c26a19f637b1
 Time_Zone_Goals/1/item-6 Intl.Zones.View.own?
   #24dc9dd9d4c16e55
-Time_Zone_Goals/1/item-7 Intl.Zones.withFallback; issue uts35-as-icu-finds-it
+Time_Zone_Goals/1/item-7 Intl.Zones.View.own?; Intl.Zones.withFallback; issue uts35-as-icu-finds-it
   #a8347c8f6308508a
 Time_Zone_Goals/1/item-8 Intl.Zones.View.nameByText
   #4a285e6758182812
-Time_Zone_Goals/1/item-9 Intl.Zones.withFallback; issue uts35-as-icu-finds-it
+Time_Zone_Goals/1/item-9 Intl.Zones.View.own?; Intl.Zones.withFallback; issue uts35-as-icu-finds-it
   #ef47d83f47b6eeb8
 Time_Zone_Goals/1/item-10 Intl.Zones.View.nameByText
   #2bc8dff27308b008
 Time_Zone_Goals/1/item-11 Intl.Zones.View.nameByText
   #df46557a5239bb14
-Time_Zone_Goals/1/item-12 Intl.Zones.View.reference?
+Time_Zone_Goals/1/item-12 Intl.Zones.countryOfLocale
   #f01fcaa20bac6da9
-Time_Zone_Goals/1/item-13 Intl.Zones.View.reference?
+Time_Zone_Goals/1/item-13 Intl.Zones.Directory.referenceIn?
   #22024eaf8abe3439
 Time_Zone_Goals/1/item-14 Intl.Zones.View.nameByText
   #d6fc22117cff191d
@@ -862,7 +862,7 @@ Time_Zone_Goals/1/item-18 Intl.Zones.View.location?
   #9502bb43ea55b763
 Time_Zone_Goals/1/item-19 Intl.Zones.View.countryAlone?
   #8050b1a8fb57f70b
-Time_Zone_Goals/1/item-20 Intl.Zones.View.countryAlone?; issue uts35-as-icu-finds-it
+Time_Zone_Goals/1/item-20 Intl.Zones.View.countryAlone?; Intl.Zones.View.country; issue uts35-as-icu-finds-it
   #bc742cae2cb68b7e
 Time_Zone_Goals/1/item-21 Intl.Zones.View.city
   #37d0ac277b63df09
@@ -880,7 +880,7 @@ Time_Zone_Goals/2/item-2 Intl.Zones.withFallback; issue uts35-as-icu-finds-it
   #5e4951bf7e9f650e
 Time_Zone_Goals/2/item-3 Intl.Zones.withFallback; issue uts35-as-icu-finds-it
   #28c9f4edd6e221d2
-Time_Zone_Goals/2/item-4 Intl.Zones.withFallback; issue uts35-as-icu-finds-it
+Time_Zone_Goals/2/item-4 Intl.Zones.withFallback; Intl.Zones.hasOneTime; issue uts35-as-icu-finds-it
   #274d935eb42cea54
 Time_Zone_Goals/2/item-5 reader
   #1673ce02c39a6b46
@@ -1718,23 +1718,23 @@ Numbering%20System%20Data/prose-1 Intl.Locale.keyAliases
   #1fae080f549c6707
 Numbering%20System%20Data/prose-2 Intl.Numbers.digitSystems
   #d9e500109abbf06d
-Time_Zone_Identifiers/prose-1 Intl.Zones.Directory.addZone
+Time_Zone_Identifiers/prose-1 Intl.Zones.Directory; Intl.Zones.Directory.addZone
   #4afa155134a37e9f
 Time_Zone_Identifiers/prose-2 reader
   #438a019f2200afe7
 Time_Zone_Identifiers/prose-3 Intl.Zones.regionOfType
   #04c24e9372c98396
-Time_Zone_Identifiers/prose-4 Intl.Zones.View.city
+Time_Zone_Identifiers/prose-4 Intl.Zones.View.city; Intl.Zones.Directory.canonicalName
   #6f67b0bb5b33a977
 Time_Zone_Identifiers/prose-5 head
   #6b38e7617d1a2328
 Time_Zone_Identifiers/prose-6 reader
   #907b332e5ea52fc2
-Time_Zone_Identifiers/prose-7 Intl.Zones.Directory.addZone
+Time_Zone_Identifiers/prose-7 Intl.Zones.Directory; Intl.Zones.Directory.addZone
   #4c762410939467de
 Time_Zone_Identifiers/prose-8 head
   #7458c3e835ad08bc
-Time_Zone_Identifiers/prose-9 Intl.Zones.Directory.addZone
+Time_Zone_Identifiers/prose-9 Intl.Zones.Directory; Intl.Zones.Directory.addZone
   #1268a2c5f0de2730
 Time_Zone_Identifiers/prose-10 head
   #688f0b00eede6039
@@ -6204,7 +6204,7 @@ Time_Zone_Names/requirement-1 reader
   #f6c065b97a814008
 Time_Zone_Names/requirement-2 reader
   #ae3bbbf621d3750a
-Time_Zone_Names/prose-2 Intl.Zones.Directory.addZone
+Time_Zone_Names/prose-2 Intl.Zones.Directory; Intl.Zones.Directory.addZone
   #f2fc51f48f1a3293
 Time_Zone_Names/prose-3 reader
   #240e14317dce8ac6
@@ -6236,7 +6236,7 @@ Time_Zone_Names/prose-11 reader
   #de57a2942f99a7e0
 Time_Zone_Names/prose-12 head
   #91e12afef6a111b8
-Time_Zone_Names/table-1 Intl.Zones.View.offset; Intl.Zones.View.location?
+Time_Zone_Names/table-1 Intl.Zones.View.offset; Intl.Zones.View.location?; Intl.Zones.View.withPlace
   #dbf4500563f31f69
 Time_Zone_Names/requirement-6 reader
   #a420dbd710ce502e
@@ -6244,13 +6244,13 @@ Time_Zone_Names/prose-13 reader
   #1e4b1fc2a3143b5a
 Metazone_Names/prose-1 Intl.Zones.Directory; Intl.Zones.Directory.use?; issue uts35-as-icu-finds-it
   #c1767d8039f2b41a
-Metazone_Names/prose-2 Intl.Zones.Directory; Intl.Zones.Directory.use?; issue uts35-as-icu-finds-it
+Metazone_Names/prose-2 Intl.Zones.Directory; Intl.Zones.Directory.use?; Intl.Zones.View.nameByText; issue uts35-as-icu-finds-it
   #0154e2ebab33cb73
 Metazone_Names/data-1 reader
   #b34d4fa17a02fc9e
 Metazone_Names/prose-3 Intl.Zones.readInstant
   #cf75d76eea2e94a3
-Metazone_Names/requirement-1 Intl.Zones.Use; Intl.Zones.isAhead; issue uts35-as-icu-finds-it
+Metazone_Names/requirement-1 Intl.Zones.Use; Intl.Zones.offsetsAt; issue uts35-as-icu-finds-it
   #bb527ceb64643e2c
 Metazone_Names/data-2 reader
   #a338f35da4cb8a4f
@@ -6276,7 +6276,7 @@ Metazones/prose-1 Intl.Zones.Directory; Intl.Zones.Directory.use?
   #8a564c6756eff22d
 Metazones/data-2 reader
   #555bc440cc66d2fe
-Metazones/prose-2 Intl.Zones.View.reference?
+Metazones/prose-2 Intl.Zones.Directory; Intl.Zones.Directory.referenceIn?
   #201d71f2b14c70a8
 Metazones/data-3 reader
   #ebcc8fe0366b3dd0
@@ -6292,7 +6292,7 @@ Windows_Zones/prose-3 out nothing that a browser or Node does reaches it
   #0d3ac09db6a7da7e
 Primary_Zones/data-1 out it is for whoever writes a file, and a reader takes any
   #05d18042b4b7a3a7
-Primary_Zones/requirement-1 Intl.Zones.directoryOf
+Primary_Zones/requirement-1 Intl.Zones.Directory; Intl.Zones.View.countryAlone?
   #858c6de17225fe83
 Primary_Zones/data-2 reader
   #b8a4dd9ad441443e
@@ -6302,13 +6302,13 @@ Using_Time_Zone_Names/prose-1 reader
   #1294aa6f51b5c671
 Time_Zone_Format_Terminology/prose-1 head
   #09efa5b3f2f8441e
-Time_Zone_Format_Terminology/prose-2 Intl.Zones.View.nameByText
+Time_Zone_Format_Terminology/prose-2 Intl.Zones.Form; Intl.Zones.View.nameByText
   #333fd8a14de216b9
 Time_Zone_Format_Terminology/prose-3 reader
   #69d83a4282e10052
 Time_Zone_Format_Terminology/prose-4 reader
   #7421e130cde6cfe0
-Time_Zone_Format_Terminology/prose-5 Intl.Zones.View.nameByText
+Time_Zone_Format_Terminology/prose-5 Intl.Zones.View.withPlace
   #09d1c875292defae
 Time_Zone_Format_Terminology/prose-6 reader
   #db2870627fa4931b
@@ -6334,9 +6334,9 @@ Time_Zone_Format_Terminology/prose-16 reader
   #d3a93220a62342f1
 Time_Zone_Format_Terminology/prose-17 reader
   #f4cc2b90b5b563b0
-Time_Zone_Format_Terminology/requirement-1 Intl.Dates.zoneText; Intl.Zones.View.location?
+Time_Zone_Format_Terminology/requirement-1 Intl.Zones.View.location?; Intl.Dates.zoneText
   #4da0ff57119d893d
-Time_Zone_Format_Terminology/requirement-2 Intl.Zones.View.nameByText
+Time_Zone_Format_Terminology/requirement-2 Intl.Zones.Form; Intl.Zones.View.nameByText
   #00d4c2481634f409
 Time_Zone_Format_Terminology/prose-18 reader
   #c6ccc5c0f17df7cf
@@ -6400,11 +6400,11 @@ Time_Zone_Format_Terminology/requirement-8 reader
   #c008f84a0bbdefbd
 Time_Zone_Format_Terminology/prose-42 reader
   #01b6c3c645e44271
-Time_Zone_Format_Terminology/prose-43 Intl.Zones.View.reference?
+Time_Zone_Format_Terminology/prose-43 Intl.Zones.Directory; Intl.Zones.Directory.referenceIn?
   #5a905f8c2e9aa24e
 Time_Zone_Format_Terminology/prose-44 head
   #88c0a69538b0691a
-Time_Zone_Format_Terminology/prose-45 Intl.Zones.View.reference?
+Time_Zone_Format_Terminology/prose-45 Intl.Zones.Directory; Intl.Zones.Directory.referenceIn?
   #5189fef1e435e4cc
 Time_Zone_Format_Terminology/prose-46 reader
   #fb213d7cd25db3f8
@@ -6418,11 +6418,11 @@ Time_Zone_Format_Terminology/requirement-11 reader
   #854a4b553dbe1305
 Time_Zone_Format_Terminology/prose-48 reader
   #3eaadc31e06aad11
-Time_Zone_Format_Terminology/prose-49 Intl.Zones.View.reference?
+Time_Zone_Format_Terminology/prose-49 Intl.Zones.Directory; Intl.Zones.Directory.referenceIn?
   #b4945b937da14f9b
 Time_Zone_Format_Terminology/prose-50 head
   #88c0a69538b0691a
-Time_Zone_Format_Terminology/prose-51 Intl.Zones.View.reference?
+Time_Zone_Format_Terminology/prose-51 Intl.Zones.Directory; Intl.Zones.Directory.referenceIn?
   #a61b4e79583074e3
 Time_Zone_Format_Terminology/prose-52 reader
   #8925af121c5edf21

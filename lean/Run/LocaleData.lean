@@ -201,14 +201,14 @@ def written (I : Implementation) (locale calendar zone : String) (time : Int) (i
   let v := I.numbers locale
   let own := (((Numbers.digitSystems I.data).lookup v.system).getD "").toList
   let digits (s : String) : String := s.map fun c => if c.isDigit then (own[c.toNat - 48]?).getD c else c
-  let zones : Zones.View := { I, directory := I.directory.get, name := locale, region, withDigits := digits, choices := I.zoneChoices }
+  let zones : Zones.View := { I, directory := I.directory.get, name := locale, region := Zones.countryOfLocale I.toLocales id, withDigits := digits, choices := I.zoneChoices }
   let short := ((I.directory.get.short.toList.find? fun (_, name) => name == moment.zone).map (·.1)).getD "unk"
   let C ← ruleOf? calendar
   let writer : Dates.Writer := {
     view := (I.calendarData locale calendar).view
     manner := { digits, firstDay := (Regions.firstDay? I.data region).getD 1, minDays := Regions.minDays I.data region, period := Dates.periodOf I locale }
     daysIn := fun year => (C.first (year + 1) - C.first year).toNat
-    zone := Dates.zoneText zones moment short (I.directory.get.canonical.contains moment.zone)
+    zone := Dates.zoneText zones moment short (moment.zone != "Etc/Unknown")
     decimal := (v.symbol? "decimal").getD "." }
   some (writer.write fields items)
 
