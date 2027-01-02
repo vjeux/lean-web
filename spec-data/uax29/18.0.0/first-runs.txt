@@ -5,3 +5,7 @@
 not recorded: they were asked first at the commit that brought them, and all 18 stopped with `unsupported: clusters`, as `tests/expectations/unicode-examples/latest.txt` of the commit behind it has it. `cargo xtask conformance` looked for the examples of a sub-project in that sub-project alone then, and wrote nothing down
   3.1.1/table-2/1 3.1.1/table-2/2 3.1.1/table-2/3 3.1.1/table-2/4 3.1.1/table-2/5 3.1.1/table-2/6 3.1.1/table-2/7 3.1.1/table-2/8 3.1.1/table-2/9 3.1.1/table-2/10 3.1.1/table-2/11
   3.1.1/table-2/12 3.1.1/table-2/13 3.1.1/table-2/14 2/requirement-5/1 2/requirement-5/2 3.1.1/requirement-3/1 3.1.1/requirement-3/2
+
+c169caadc8166f77: 20 of 20 passed
+  2/prose-5/1 2/prose-5/2 3/table-1/1 3/table-1/2 3/prose-7/1 3/prose-7/2 3/prose-8/1 3/prose-8/2 3/requirement-9/1 3/requirement-9/2 3/requirement-10/1 3/requirement-10/2
+  3.1.1/requirement-1/1 3.1.1/requirement-1/2 3.1.1/table-1/1 3.1.1/table-1/2 3.1.1/prose-4/1 3.1.1/prose-4/2 3.1.1/prose-5/1 3.1.1/prose-5/2

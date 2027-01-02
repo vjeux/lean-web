@@ -43,7 +43,7 @@ says what is asked. Values are written as the files of the Character Database wr
 * `ages`: `{"groups": [[name, runs], …], "ages": [[name, runs], …]}`: which code points are in each group of categories, and which were assigned in each version;
 * `emojiCodes`, with `"texts"` and the `"codes"` of regions and of parts of countries: `{"texts": [{"isValidFlag", "isValidTagged", "style"}, …]}`;
 * `emojiForms`, with `"texts"`: `{"texts": [{"form", "status"}, …]}`: whether each text is an emoji, by the grammar of UTS #51 §1.4, and how it is qualified, by the names of `emoji-test.txt`;
-* `clusters`, with `"texts"` of code points in hexadecimal digits: `{"texts": [[0, 2, …], …]}`: where the extended grapheme clusters of each text begin and where it ends, counted in characters (UAX #29 §3.1.1);
+* `clusters`, with `"texts"` of code points in hexadecimal digits: `{"texts": [[0, 2, …], …]}`: where the grapheme clusters of each text begin and where it ends, counted in characters (UAX #29 §3.1.1): the extended ones, or with `"variant": "legacy"` the others;
 * `breaks`, with `"of"` that is `lines`, and a `"text"` or its `"units"` of UTF-16: `{"breaks": ["× LB2", …, "! LB3"]}`: what stands at every place of the text, from its start to its end, and the rule that decides there (UAX #14 §6); with `"example"`
   for a tailoring by its number in §8.2, `"context"` that is `east asian`, and `"classes"`, `{"1": "GL"}`, for the classes that somebody else gives to some characters;
 * `pair`, with a `"text"` of two characters: `{"pair": …}`: whether a break between their classes is `direct`, `indirect` or `prohibited` (UAX #14 §2);
@@ -328,7 +328,8 @@ def respond (request : Json) : Except String (IO Json) := do
     -- The code points are in hexadecimal digits, as in `GraphemeBreakTest.txt`.
     let codes (text : Json) : Option (List Nat) := do (← text.arr?).mapM fun code => code.str?.bind hexadecimal?
     let some texts := (← request.get "texts" Json.arr?).mapM codes | .error "`texts` has lists of numbers in hexadecimal digits"
-    return pure (.obj [("texts", .arr (texts.map fun text => .arr ((Segmentation.boundaries db text).map fun (n : Nat) => .num n)))])
+    let some variant := [("extended", Segmentation.ClusterVariant.extended), ("legacy", .legacy)].lookup (← request.getD "variant" Json.str? "extended") | .error "`variant` is `extended` or `legacy`"
+    return pure (.obj [("texts", .arr (texts.map fun text => .arr ((Segmentation.boundaries db text variant).map fun (n : Nat) => .num n)))])
   | "breaks" =>
     let "lines" ← request.get "of" Json.str? | .error "only the breaks of lines are here"
     let text ← match request.field? "units" with

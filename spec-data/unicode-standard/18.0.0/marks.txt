@@ -882,6 +882,8 @@ heading-1/prose-3 reader
   #dfa22e016f737e1d
 3.6.3/prose-8 reader
   #32c642c638637af3
+3.6.3/prose-9 Unicode.Segmentation.boundaries
+  #0d7e63566f08fdeb
 3.6.3/prose-10 reader
   #0c6d983e090f5da0
 3.6.3/requirement-3 reader
@@ -892,6 +894,8 @@ heading-1/prose-3 reader
   #2aa80f5d58cc8cfa
 3.6.3/prose-12 reader
   #182ea42da95693b2
+3.6.3/prose-13 Unicode.Segmentation.boundaries
+  #7b7ba9de57ab598e
 3.6.3/prose-14 reader
   #50e554f1c7b53e21
 3.6.3/requirement-5 reader

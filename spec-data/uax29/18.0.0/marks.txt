@@ -50,6 +50,10 @@
   #a8863c6a3d8adde9
 2/prose-3 reader
   #3069f41cb22c10d6
+2/prose-4 Unicode.Segmentation.ClusterVariant
+  #e6d1452e3e0937c5
+2/prose-5 Unicode.Segmentation.ClusterVariant
+  #eed181b51f4b3875
 2/requirement-4 out it says what others may consider
   #89af9e4e48ef43df
 2/prose-10 reader
@@ -80,8 +84,18 @@
   #b87639e8f29a6400
 3/prose-5 reader
   #24ef8248d1e6ba63
+3/table-1 Unicode.Segmentation.clusters_of_two_variants
+  #fba966c6ac98ee51
 3/prose-6 reader
   #25de0af73b355ff4
+3/prose-7 Unicode.Segmentation.ClusterVariant
+  #07c679a31fab956f
+3/prose-8 Unicode.Segmentation.ClusterVariant
+  #9d18dc7a6a697e2e
+3/requirement-9 Unicode.Segmentation.isBoundary, Unicode.Segmentation.non_joiners_divide_nothing
+  #6462e3bfdf0ff8e3
+3/requirement-10 Unicode.Segmentation.ClusterVariant, Unicode.Segmentation.isBoundary_legacy
+  #dab7649f87dd0d70
 3/prose-9 reader
   #6882f55999e31885
 3/requirement-11 out it says what others may consider
@@ -98,6 +112,8 @@
   #21d04d9a7979f10d
 3/prose-13 reader
   #981d9897f65494b9
+3/requirement-16 Unicode.Segmentation.isBoundary
+  #c67bb816cd330f4a
 3/prose-14 reader
   #1f17ea57d2412806
 3/prose-15 reader
@@ -114,9 +130,9 @@
   #8d57c475f10123f6
 3.1/table-1 issue uax29-slips; Unicode.BreaksTest.clusters_by_table_2, Unicode.BreaksTest.clusters_by_table_2_and_syllables
   #e5f68e7d40a0e68e
-3.1.1/requirement-1 Unicode.Segmentation.isBoundary, Unicode.Segmentation.boundaries
+3.1.1/requirement-1 Unicode.Segmentation.ClusterVariant, Unicode.Segmentation.isBoundary
   #c6c0a3b829884a88
-3.1.1/table-1 Unicode.Segmentation.isBoundary, Unicode.Segmentation.boundaries
+3.1.1/table-1 Unicode.Segmentation.ClusterVariant, Unicode.Segmentation.isBoundary
   #0da3376ff68792f0
 3.1.1/requirement-2 out it says how standards are to be written
   #9483836d1a98e727
@@ -128,9 +144,9 @@
   #ea4640a1c8defdd3
 3.1.1/prose-3 reader
   #ec599c2cb272b5cf
-3.1.1/requirement-3 Unicode.Segmentation.isBoundary
+3.1.1/requirement-3 Unicode.Segmentation.clusters_of_two_variants
   #f6d6009e350e36dd
-3.1.1/prose-5 Unicode.Segmentation.isBoundary
+3.1.1/prose-5 Unicode.Segmentation.conjoining_vowels
   #5a30c195071f6cb8
 4/requirement-1 out it is about a user interface, which no program can see
   #803c048dc9892d08
