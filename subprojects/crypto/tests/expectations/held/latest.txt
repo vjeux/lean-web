@@ -54,6 +54,7 @@ run hybrid_frameworks
 run hybrid_keys_cases
 run key_cases
 run key_pairs
+run key_uses_cases
 run maps_of_rfc7748
 run multiples_agree
 run named_groups

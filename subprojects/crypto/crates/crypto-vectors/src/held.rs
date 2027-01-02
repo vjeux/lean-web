@@ -24,6 +24,7 @@ const HELD: &[&str] = &[
     "certificate_names_and_policies_cases",
     "certificate_extensions_cases",
     "certificate_departures_cases",
+    "key_uses_cases",
     "server_names_cases",
     "revocation_cases",
     "path_search_cases",

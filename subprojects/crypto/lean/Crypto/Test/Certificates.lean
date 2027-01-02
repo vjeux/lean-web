@@ -245,6 +245,19 @@ def certificate_departures_cases (_ : Unit) : Bool :=
     && ((RevocationList.read (listOf "Middle" 2 [(3, [])] [extension (ce 20) false (whole 1), authority 2])).toOption.any fun own => own.departures.isEmpty)
     && ((RevocationList.read (listOf "Middle" 2 [(3, [extension (ce 21) false (element 10 ⟨#[8]⟩)])] [authority 2])).toOption.any fun own => own.departures.map (·.section_) == ["5.2.3", "5.3.1"])
 
+/-- spec 063 FR10: what a key can be for in a certificate, by its algorithm (RFC 3279, 2.3 with erratum 6672; RFC 4055, 1.2; RFC 5480, 3): for lists also where the subject is no CA, for certificates only where it is one, and for one side of an agreement only together with the agreement. -/
+def key_uses_cases (_ : Unit) : Bool :=
+  let wrong (key : PublicKey) (uses : List KeyUse) (isCa : Bool := false) : List (String × Bool) := (wrongUses key isCa uses).map fun one => (one.section_, one.isDemanded)
+  let (rsa, pss, curve) := (PublicKey.rsa .any ⟨77, 3⟩, PublicKey.rsa (.pss none) ⟨77, 3⟩, PublicKey.ec .any .inherited .empty)
+  [(rsa, "RFC 3279, 2.3.1"), (pss, "RFC 4055, 1.2"), (.dsa none 5, "RFC 3279, 2.3.2"), (curve, "RFC 5480, 3")].all (fun (key, text) =>
+    wrong key [.digitalSignature, .cRLSign] == [] && wrong key [.digitalSignature, .keyCertSign] == [(text, true)] && wrong key [.digitalSignature, .keyCertSign, .cRLSign] true == [])
+    -- RSASSA-PSS alone has to have one of its uses, and of a CA's the two for certificates and lists are among them.
+    && wrong pss [.cRLSign] == [("RFC 4055, 1.2", true)] && wrong pss [.cRLSign] true == [] && wrong rsa [.cRLSign] == [] && wrong curve [.cRLSign] == []
+    && wrong curve [.keyAgreement, .encipherOnly] == [] && wrong curve [.digitalSignature, .encipherOnly] == [("RFC 5480, 3", true)] && wrong curve [.digitalSignature, .decipherOnly] == [("RFC 5480, 3", true)]
+    && wrong curve [.keyAgreement, .encipherOnly, .decipherOnly] == [("RFC 3279, 2.3.3", true)] && wrong curve [.keyEncipherment] == [("RFC 5480, 3", true)]
+    -- What is recommended for curves says nothing of RSA.
+    && wrong curve [.keyCertSign, .keyAgreement] true == [("RFC 5480, 3", false)] && wrong rsa [.cRLSign, .keyAgreement] == [("RFC 3279, 2.3.1", true)] && wrong rsa [.cRLSign, .keyEncipherment] == [("RFC 3279, 2.3.1", false)]
+
 /-- spec 063 FR11: a path is found among certificates that lead nowhere, by either of two ways, and not where a rule of the program is against it; and which algorithms, keys and purposes the two browsers take (spec 063 FR16). -/
 def path_search_cases (_ : Unit) : Bool :=
   let others := [certificate 8 "Elsewhere" "Middle" 9 2 [basic true, ofCa], certificate 9 "Root" "Middle" 1 6 [basic true, ofCa], below, leaf].filterMap read
