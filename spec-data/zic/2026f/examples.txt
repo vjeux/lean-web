@@ -59,6 +59,8 @@ FILES/16
     text {"found":[[0,0,"WST"],[3600,1,"WDT"]]}
   {"ask":"source","at":[962323200],"lines":["Rule R 2000 max - J 1 0 0 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
     text {"refused":true}
+  {"ask":"source","at":[946684800],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R \"\" only - Jan 1 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
+    text {"refused":true}
 FILES/17
   {"ask":"source","at":[646790400],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 1990 only - Apr 1 2:00 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
     text {"found":[[3600,1,"WST"]]}
@@ -103,6 +105,12 @@ FILES/27
     text {"found":[[0,0,"WT"]]}
   {"ask":"source","at":[946684800],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 1990 only - Jan 1 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
     text {"found":[[3600,1,"WST"]]}
+  {"ask":"source","at":[804556800,13585190400,13598409600],"lines":["Rule R 1980 300000000000 - Oct 1 0 0 -","Rule R 1990 300000000000 - Apr 1 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
+    text {"found":[[3600,1,"WST"],[3600,1,"WST"],[0,0,"WT"]]}
+  {"ask":"source","at":[962409600,975628800],"lines":["Rule R -300000000000 max - Oct 1 0 0 -","Rule R -300000000000 max - Apr 1 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
+    text {"found":[[3600,1,"WST"],[0,0,"WT"]]}
+  {"ask":"source","at":[962409600,975628800],"lines":["Rule R 1980 max - Oct 1 0 0 -","Rule R 1980 max - Apr 1 0 1:00 S","Zone A/B 0 R W%sT 300000000000","1:00 - BBB"],"zone":"A/B"}
+    text {"found":[[3600,1,"WST"],[0,0,"WT"]]}
 FILES/28
   {"ask":"source","at":[804556800,836179200],"lines":["Rule R 1980 max - Oct 1 0 0 -","Rule R 1990 1995 - Apr 1 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
     text {"found":[[3600,1,"WST"],[0,0,"WT"]]}
@@ -135,6 +143,16 @@ FILES/34
     text {"found":[[3600,1,"WST"]]}
   {"ask":"source","at":[639705600],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 1990 only - Apr 15 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
     text {"found":[[0,0,"WT"]]}
+  {"ask":"source","at":[646790400],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 1990 only - Apr 30 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
+    text {"found":[[3600,1,"WST"]]}
+  {"ask":"source","at":[646790400],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 1990 only - Apr 31 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
+    text {"refused":true}
+  {"ask":"source","at":[646790400],"lines":["Zone A/B 0 - AAA 1990 Jun 31","1:00 - BBB"],"zone":"A/B"}
+    text {"refused":true}
+  {"ask":"source","at":[1088640000],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 2004 only - Feb 29 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
+    text {"found":[[3600,1,"WST"]]}
+  {"ask":"source","at":[993945600],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 2001 only - Feb 29 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
+    text {"refused":true}
 FILES/36
   {"ask":"source","at":[639273599,639273600],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 1990 only - Apr 5 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
     text {"found":[[0,0,"WT"],[3600,1,"WST"]]}
@@ -148,6 +166,8 @@ FILES/36
     text {"found":[[0,0,"WT"],[3600,1,"WST"]]}
   {"ask":"source","at":[639532800],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 1990 only - Apr Sun>=9 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
     text {"found":[[0,0,"WT"]]}
+  {"ask":"source","at":[1771718399,1771718400],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 2026 only - Feb Sun<=29 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
+    text {"found":[[0,0,"WT"],[3600,1,"WST"]]}
 FILES/37
   {"ask":"source","at":[641260799,641260800],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 1990 only - Apr lastsa 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
     text {"found":[[0,0,"WT"],[3600,1,"WST"]]}
@@ -240,6 +260,10 @@ FILES/47
     text {"found":[[-18000,0,"ET"],[-18000,0,"ET"]]}
   {"ask":"source","at":[638963999,638964000,638978399,638978400],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 1990 only - Apr 1 20:00w 1:00 S","Rule R 1990 only - Apr 1 14:00u 0 X","Zone A/B 10:00 R W%sT"],"zone":"A/B"}
     text {"found":[[36000,0,"WT"],[39600,1,"WST"],[39600,1,"WST"],[36000,0,"WXT"]]}
+  {"ask":"source","at":[662698799,662698800,662709599,662709600],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 1990 only - Dec 31 20:00 1:00 S","Rule R 1991 only - Jan 1 3:00u 0 X","Zone A/B -10:00 R W%sT"],"zone":"A/B"}
+    text {"found":[[-36000,0,"WT"],[-36000,0,"WXT"],[-36000,0,"WXT"],[-32400,1,"WST"]]}
+  {"ask":"source","at":[654742800,654744599,654744600],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 1990 only - Apr 1 0 1:00 S","Rule R 1990 only - Oct 1 1:00u 0 X","Rule R 1990 only - Oct 1 1:30u 0:10 Y","Zone A/B 0 R W%sT"],"zone":"A/B"}
+    text {"found":[[0,0,"WXT"],[0,0,"WXT"],[600,1,"WYT"]]}
 FILES/48
   {"ask":"source","at":[646790400],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 1990 only - Apr 1 0 0:30 S","Zone A/B 1:00 R W%sT"],"zone":"A/B"}
     text {"found":[[5400,1,"WST"]]}
@@ -332,6 +356,8 @@ FILES/68
     text {"found":[[5400,0,"WT"]]}
   {"ask":"source","at":[646790400],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 1990 only - Apr 1 0 1:00 S","Zone A/B 1:00 R W%sT"],"zone":"A/B"}
     text {"found":[[7200,1,"WST"]]}
+  {"ask":"source","at":[646790400],"lines":["Rule s 1980 only - Jan 1 0 0 -","Rule s 1990 only - Apr 1 0 1:00 S","Zone A/B 0 s W%sT"],"zone":"A/B"}
+    text {"found":[[3600,1,"WST"]]}
 FILES/69
   {"ask":"source","at":[946684800],"lines":["Zone A/B 1:00 - AAA"],"zone":"A/B"}
     text {"found":[[3600,0,"AAA"]]}
@@ -354,6 +380,10 @@ FILES/72
     text {"found":[[0,0,"WXT"]]}
   {"ask":"source","at":[376012800],"lines":["Rule R 1980 only - Apr 1 0 1:00 S","Rule R 1980 only - Oct 1 0 0 X","Rule R 1981 only - Oct 1 0 0 Y","Zone A/B 0 R W%sT"],"zone":"A/B"}
     text {"found":[[0,0,"WYT"]]}
+  {"ask":"source","at":[646790400],"lines":["Rule R 1990 only - Apr 1 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
+    text {"refused":true}
+  {"ask":"source","at":[632361600,646790400],"lines":["Rule R 1990 only - Apr 1 0 1:00 S","Zone A/B 0 R AAA/BBB"],"zone":"A/B"}
+    text {"found":[[0,0,"AAA"],[3600,1,"BBB"]]}
 FILES/73
   {"ask":"source","at":[946684800],"lines":["Zone A/B 3:00 - %z"],"zone":"A/B"}
     text {"found":[[10800,0,"+03"]]}
@@ -423,11 +453,23 @@ FILES/85
     text {"found":[[7200,1,"WTT"]]}
   {"ask":"source","at":[646790400],"lines":["Zone A/B 0 - AAA 1990","1:00 - BBB 1990 Jan 1 1:00","2:00 - CCC"],"zone":"A/B"}
     text {"refused":true}
+  {"ask":"source","at":[646790400],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 1990 only - Apr 1 0u 1:00 S","Rule R 1990 only - Apr 1 0s 2:00 T","Zone A/B 0 R W%sT"],"zone":"A/B"}
+    text {"refused":true}
+  {"ask":"source","at":[646790400],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 1990 only - Apr 1 0 1:00 S","Rule R 1990 only - Apr 1 1:00 2:00 T","Zone A/B 0 R W%sT"],"zone":"A/B"}
+    text {"refused":true}
+  {"ask":"source","at":[646790400],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 1985 only - Apr 1 0 1:00 S","Rule R 1985 only - Apr 1 0 2:00 T","Zone A/B 0 - AAA 1990","1:00 - BBB"],"zone":"A/B"}
+    text {"found":[[3600,0,"BBB"]]}
 FILES/86
   {"ask":"source","at":[104914799,104914800],"lines":["Rule US 1967 2006 - Oct lastSun 2:00 0 S","Rule US 1967 1973 - Apr lastSun 2:00 1:00 D","Zone A/B -5:00 - EST 1973 Apr 29 2:00","-6:00 US C%sT"],"zone":"A/B"}
     text {"found":[[-18000,0,"EST"],[-18000,1,"CDT"]]}
   {"ask":"source","at":[104918399,104918400],"lines":["Rule US 1967 2006 - Oct lastSun 2:00 0 S","Rule US 1967 1973 - Apr lastSun 2:00 1:00 D","Zone A/B -5:00 - EST 1973 Apr 28 2:00","-6:00 US C%sT"],"zone":"A/B"}
     text {"found":[[-21600,0,"CST"],[-18000,1,"CDT"]]}
+  {"ask":"source","at":[104914799,104914800],"lines":["Rule US 1967 2006 - Oct lastSun 2:00 0 S","Rule US 1967 1973 - Apr lastSun 1:30 1:00 D","Zone A/B -5:00 - EST 1973 Apr 29 2:00","-6:00 US C%sT"],"zone":"A/B"}
+    text {"found":[[-18000,0,"EST"],[-18000,1,"CDT"]]}
+  {"ask":"source","at":[104914800,104918400,104918401],"lines":["Rule US 1967 2006 - Oct lastSun 2:00 0 S","Rule US 1967 1973 - Apr lastSun 2:00:01 1:00 D","Zone A/B -5:00 - EST 1973 Apr 29 2:00","-6:00 US C%sT"],"zone":"A/B"}
+    text {"found":[[-21600,0,"CST"],[-21600,0,"CST"],[-18000,1,"CDT"]]}
+  {"ask":"source","at":[104914799,104914800,104918400],"lines":["Rule US 1967 2006 - Oct lastSun 2:00 0 S","Rule US 1967 1973 - Apr lastSun 2:00 1:00 D","Zone A/B -5:00 - EST 1973 Apr 29 7:00u","-6:00 US C%sT"],"zone":"A/B"}
+    text {"found":[[-18000,0,"EST"],[-21600,0,"CST"],[-18000,1,"CDT"]]}
 FILES/88
   {"ask":"source","at":[104914799,104914800],"lines":["Rule US 1967 2006 - Oct lastSun 2:00 0 S","Rule US 1967 1973 - Apr lastSun 2:00 1:00 D","Zone America/Menominee -5:00 - EST 1973 Apr 29 2:00","-6:00 US C%sT"],"zone":"America/Menominee"}
     text {"found":[[-18000,0,"EST"],[-18000,1,"CDT"]]}
@@ -480,6 +522,8 @@ FILES/98
     text {"found":[[3600,0,"AAA"]]}
   {"ask":"source","at":[946684800],"lines":["Zone A/B 1:00 - AAA","Link E/F C/D","Link C/D E/F"],"zone":"A/B"}
     text {"refused":true}
+  {"ask":"source","at":[946684800],"lines":["Zone A/B 1:00 - AAA","Link A/B L1","Link L1 L2","Link L2 L3","Link L3 L4","Link L4 L5","Link L5 L6","Link L6 L7","Link L7 L8","Link L8 L9","Link L9 L10"],"zone":"L10"}
+    text {"found":[[3600,0,"AAA"]]}
 FILES/99
   {"ask":"source","at":[946684800],"lines":["Link A/B C/D","Zone A/B 1:00 - AAA"],"zone":"C/D"}
     text {"found":[[3600,0,"AAA"]]}
@@ -646,6 +690,10 @@ tzset-DESCRIPTION/15
   {"ask":"machine","at":[991353600],"files":{},"tz":"ABC-1"}
     text {"found":[[3600,0,"ABC"]]}
   {"ask":"machine","at":[991353600],"files":{},"tz":"AB-1"}
+    text {"found":[[0,0,"UTC"]]}
+  {"ask":"machine","at":[991353600],"files":{},"tz":"ÉA-1"}
+    text {"found":[[3600,0,"ÉA"]]}
+  {"ask":"machine","at":[991353600],"files":{},"tz":"É-1"}
     text {"found":[[0,0,"UTC"]]}
 tzset-DESCRIPTION/16
   {"ask":"machine","at":[993945600],"files":{},"tz":"AAA-1"}
