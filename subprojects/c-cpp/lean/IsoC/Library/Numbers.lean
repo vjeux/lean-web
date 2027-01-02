@@ -116,7 +116,7 @@ def floatingIn (text : List Nat) (point : List Nat := [46]) : Option (Bool × Re
     none
 
 /-- The number in a format, and the exceptions of its rounding. The coefficient and the exponent of a decimal one are those of the text, as far as there is room (C23 7.24.2.7p5, 6.4.5.3p7, 7.24.2.6p5/1, 7.24.2.6p6, 7.24.2.6p9, 7.24.2.7p4/2,
-7.24.2.7p7/1, 7.24.2.7p6/1 to 7.24.2.7p6/4, 7.31.4.2.2p8, 7.31.4.2.3p4/2, 7.31.4.2.3p7/1, 7.31.4.2.3p7/2, 7.31.4.2.2p6/1, 7.31.4.2.2p6/2, 7.31.4.2.3p5, 7.31.4.2.3p6/1 to 7.31.4.2.3p6/4, F.3p1/44, F.3p1/46, F.5p3/1 to F.5p3/3,
+7.24.2.7p7/1, 7.24.2.7p6/1 to 7.24.2.7p6/4, 7.31.4.2.2p8, 7.31.4.2.3p4/2, 7.31.4.2.3p7/1, 7.31.4.2.3p7/2, 7.31.4.2.2p6/1, 7.31.4.2.2p6/2, 7.31.4.2.3p5, 7.31.4.2.3p6/1 to 7.31.4.2.3p6/4, F.3p1/46, F.3p1/48, F.5p3/1 to F.5p3/3,
 5.3.5.3.4p11/20). -/
 def numberOf (format : Format) (mode : Mode) (isNegative : Bool) : Resembled → Number × Floating.Exceptions
   | .infinity => (.infinity isNegative, {})
@@ -272,7 +272,7 @@ def floatingCodes (library : LibraryProfile) (format : Format) (direction : Dire
       if -4 ≤ exponent && exponent < p then inF (p - 1 - exponent).toNat (!isAlternative) else inE (p - 1) (!isAlternative)
     | _ => if base = 10 then decimalStyle format direction s c q precision isAlternative isUpper else hexadecimal format direction s c q precision isAlternative isUpper shifted
 
-/-- Whether a finite number is exactly what some characters say, and wasn't rounded for them (C23 F.3p1/45, F.3p1/47). -/
+/-- Whether a finite number is exactly what some characters say, and wasn't rounded for them (C23 F.3p1/47, F.3p1/49). -/
 def saysExactly (format : Format) (x : Number) (isHexadecimal : Bool) (digits : List Nat) : Bool :=
   match x, floatingIn ((if isHexadecimal then [48, 120] else []) ++ digits) with
   | .finite _ c q, some (_, .number _ coefficient exponent, _) =>

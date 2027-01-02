@@ -116,7 +116,8 @@ impl Has {
             has.names.extend(Declared::of(&text).into_iter().map(|own| own.name));
             let places = |word: &str| places_behind(&text, word);
             has.asked.extend(["ask ", ".choose ", "⟨"].into_iter().flat_map(places));
-            has.stops.extend(["undefined ", "refuse ", "⟨"].into_iter().flat_map(places));
+            let words = ["undefined ", "critical ", "note ", "refuse ", "⟨"];
+            has.stops.extend(words.into_iter().flat_map(places));
             for (first, last) in cites::cited(&text, "C23 ") {
                 for place in std::iter::once(&first).chain(&last) {
                     if let Some(Ok(number)) = place.paragraph.as_ref().map(|own| own.parse()) {

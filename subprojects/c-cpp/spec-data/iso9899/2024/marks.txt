@@ -558,25 +558,25 @@
 5.3.5.3.4.p11/23 IsoC.Library.Math.copysign
 5.3.5.3.4.p11/24 IsoC.Library.Math.quantize
 5.3.5.3.4.p11/25 IsoC.Library.Math.quantum
-5.3.5.3.4.p11/26 IsoC.Library.Encodings.decodeTo
-5.3.5.3.4.p11/27 IsoC.Floating.remainder
-5.3.5.3.4.p11/28 IsoC.Library.Math.fdim
-5.3.5.3.4.p11/29 IsoC.Library.Math.unaries
-5.3.5.3.4.p11/30 IsoC.Library.Math.binaries
+5.3.5.3.4.p11/27 IsoC.Library.Encodings.decodeTo
+5.3.5.3.4.p11/28 IsoC.Floating.remainder
+5.3.5.3.4.p11/29 IsoC.Library.Math.fdim
+5.3.5.3.4.p11/30 IsoC.Library.Math.unaries
 5.3.5.3.4.p11/31 IsoC.Library.Math.binaries
-5.3.5.3.4.p11/32 IsoC.Library.Math.modf
+5.3.5.3.4.p11/32 IsoC.Library.Math.binaries
 5.3.5.3.4.p11/33 IsoC.Library.Math.modf
-5.3.5.3.4.p11/34 IsoC.Library.Math.frexp
-5.3.5.3.4.p11/35 IsoC.Library.Math.setpayload
-5.3.5.3.4.p11/36 IsoC.Library.Math.getpayload
-5.3.5.3.4.p11/37 IsoC.Library.Math.integerPowers
+5.3.5.3.4.p11/34 IsoC.Library.Math.modf
+5.3.5.3.4.p11/35 IsoC.Library.Math.frexp
+5.3.5.3.4.p11/36 IsoC.Library.Math.setpayload
+5.3.5.3.4.p11/37 IsoC.Library.Math.getpayload
 5.3.5.3.4.p11/38 IsoC.Library.Math.integerPowers
-5.3.5.3.4.p11/39 IsoC.Library.Math.binaries
-5.3.5.3.4.p11/40 IsoC.Library.Math.integerPowers
-5.3.5.3.4.p11/41 IsoC.Library.Math.unaries
+5.3.5.3.4.p11/39 IsoC.Library.Math.integerPowers
+5.3.5.3.4.p11/40 IsoC.Library.Math.binaries
+5.3.5.3.4.p11/41 IsoC.Library.Math.integerPowers
 5.3.5.3.4.p11/42 IsoC.Library.Math.unaries
-5.3.5.3.4.p11/43 reader
+5.3.5.3.4.p11/43 IsoC.Library.Math.unaries
 5.3.5.3.4.p11/44 reader
+5.3.5.3.4.p11/45 reader
 6.1.p1/1 reader
 6.1.p1/2 reader
 6.1.p1/3 reader
@@ -3141,12 +3141,12 @@
 7.6.4.p2/17 IsoC.Headers.isRoundedByPragma
 7.6.4.p2/18 IsoC.Headers.isRoundedByPragma
 7.6.4.p2/19 IsoC.Headers.isRoundedByPragma
-7.6.4.p2/20 IsoC.Headers.convertingByPragma, IsoC.Headers.isRoundedByPragma
 7.6.4.p2/21 IsoC.Headers.convertingByPragma, IsoC.Headers.isRoundedByPragma
 7.6.4.p2/22 IsoC.Headers.convertingByPragma, IsoC.Headers.isRoundedByPragma
 7.6.4.p2/23 IsoC.Headers.convertingByPragma, IsoC.Headers.isRoundedByPragma
-7.6.4.p2/24 IsoC.Headers.isDecimalSuffix?
+7.6.4.p2/24 IsoC.Headers.convertingByPragma, IsoC.Headers.isRoundedByPragma
 7.6.4.p2/25 IsoC.Headers.isDecimalSuffix?
+7.6.4.p2/26 IsoC.Headers.isDecimalSuffix?
 7.6.5.1.p1/1 head
 7.6.5.1.p1/2 IsoC.Library.Math.exceptions
 7.6.5.1.p1/3 IsoC.Library.Math.exceptions
@@ -6930,8 +6930,8 @@
 7.27.p15/37 IsoC.Translate.typeGenericCall
 7.27.p15/38 IsoC.Translate.typeGenericCall
 7.27.p15/39 IsoC.Translate.typeGenericCall
-7.27.p15/40 IsoC.Translate.typeGenericCall
 7.27.p15/41 IsoC.Translate.typeGenericCall
+7.27.p15/42 IsoC.Translate.typeGenericCall
 7.28.1.p1/1 IsoC.Headers.threadsH
 7.28.1.p2/1 IsoC.Headers.threadsH
 7.28.1.p3/1 IsoC.Headers.threadsH
@@ -8338,20 +8338,19 @@ F.3.p1/6 IsoC.Library.Math.integral, IsoC.Profile.faults
 F.3.p1/7 IsoC.Library.Math.integral, IsoC.Profile.faults
 F.3.p1/8 IsoC.Library.Math.integral, IsoC.Profile.faults
 F.3.p1/9 IsoC.Library.Math.integral, IsoC.Profile.faults
-F.3.p1/10 IsoC.Library.Math.nextTo, IsoC.Profile.faults
 F.3.p1/11 IsoC.Library.Math.nextTo, IsoC.Profile.faults
-F.3.p1/12 IsoC.Library.Math.getpayload, IsoC.Profile.faults
-F.3.p1/13 IsoC.Library.Math.setpayload, IsoC.Profile.faults
+F.3.p1/12 IsoC.Library.Math.nextTo, IsoC.Profile.faults
+F.3.p1/13 IsoC.Library.Math.getpayload, IsoC.Profile.faults
 F.3.p1/14 IsoC.Library.Math.setpayload, IsoC.Profile.faults
-F.3.p1/15 IsoC.Library.Math.quantize, IsoC.Profile.faults
-F.3.p1/16 IsoC.Library.Math.samequantum, IsoC.Profile.faults
-F.3.p1/17 IsoC.Library.Math.quantum, IsoC.Profile.faults
-F.3.p1/18 IsoC.Library.Encodings.entries, IsoC.Profile.faults
+F.3.p1/15 IsoC.Library.Math.setpayload, IsoC.Profile.faults
+F.3.p1/16 IsoC.Library.Math.quantize, IsoC.Profile.faults
+F.3.p1/17 IsoC.Library.Math.samequantum, IsoC.Profile.faults
+F.3.p1/18 IsoC.Library.Math.quantum, IsoC.Profile.faults
 F.3.p1/19 IsoC.Library.Encodings.entries, IsoC.Profile.faults
 F.3.p1/20 IsoC.Library.Encodings.entries, IsoC.Profile.faults
 F.3.p1/21 IsoC.Library.Encodings.entries, IsoC.Profile.faults
-F.3.p1/22 IsoC.Library.Math.remainderOf, IsoC.Profile.faults
-F.3.p1/23 IsoC.Library.Math.extremeOf, IsoC.Profile.faults
+F.3.p1/22 IsoC.Library.Encodings.entries, IsoC.Profile.faults
+F.3.p1/23 IsoC.Library.Math.remainderOf, IsoC.Profile.faults
 F.3.p1/24 IsoC.Library.Math.extremeOf, IsoC.Profile.faults
 F.3.p1/25 IsoC.Library.Math.extremeOf, IsoC.Profile.faults
 F.3.p1/26 IsoC.Library.Math.extremeOf, IsoC.Profile.faults
@@ -8359,71 +8358,72 @@ F.3.p1/27 IsoC.Library.Math.extremeOf, IsoC.Profile.faults
 F.3.p1/28 IsoC.Library.Math.extremeOf, IsoC.Profile.faults
 F.3.p1/29 IsoC.Library.Math.extremeOf, IsoC.Profile.faults
 F.3.p1/30 IsoC.Library.Math.extremeOf, IsoC.Profile.faults
-F.3.p1/31 IsoC.Library.Math.scalbn, IsoC.Profile.faults
-F.3.p1/32 IsoC.Library.Math.logb, IsoC.Profile.faults
-F.3.p1/33 IsoC.Profile.faults, IsoC.floatingBinary
+F.3.p1/31 IsoC.Library.Math.extremeOf, IsoC.Profile.faults
+F.3.p1/32 IsoC.Library.Math.scalbn, IsoC.Profile.faults
+F.3.p1/33 IsoC.Library.Math.logb, IsoC.Profile.faults
 F.3.p1/34 IsoC.Profile.faults, IsoC.floatingBinary
 F.3.p1/35 IsoC.Profile.faults, IsoC.floatingBinary
 F.3.p1/36 IsoC.Profile.faults, IsoC.floatingBinary
-F.3.p1/37 IsoC.Library.Math.sqrt, IsoC.Profile.faults
-F.3.p1/38 IsoC.Library.Math.fma, IsoC.Profile.faults
-F.3.p1/39 IsoC.Library.Math.fromfp, IsoC.Profile.faults
-F.3.p1/40 IsoC.Library.Math.fromfp, IsoC.Profile.faults
+F.3.p1/37 IsoC.Profile.faults, IsoC.floatingBinary
+F.3.p1/38 IsoC.Library.Math.sqrt, IsoC.Profile.faults
+F.3.p1/39 IsoC.Library.Math.fma, IsoC.Profile.faults
 F.3.p1/41 IsoC.Library.Math.fromfp, IsoC.Profile.faults
-F.3.p1/42 IsoC.Floating.convert, IsoC.Profile.faults
-F.3.p1/43 IsoC.Library.Math.canonicalize, IsoC.Profile.faults
-F.3.p1/44 IsoC.Library.numberOf, IsoC.Profile.faults
-F.3.p1/45 IsoC.Library.saysExactly, IsoC.Profile.faults
+F.3.p1/42 IsoC.Library.Math.fromfp, IsoC.Profile.faults
+F.3.p1/43 IsoC.Library.Math.fromfp, IsoC.Profile.faults
+F.3.p1/44 IsoC.Floating.convert, IsoC.Profile.faults
+F.3.p1/45 IsoC.Library.Math.canonicalize, IsoC.Profile.faults
 F.3.p1/46 IsoC.Library.numberOf, IsoC.Profile.faults
 F.3.p1/47 IsoC.Library.saysExactly, IsoC.Profile.faults
-F.3.p1/48 IsoC.Library.Strings.memcpy
-F.3.p1/49 IsoC.unaryValue
-F.3.p1/50 IsoC.Library.Math.fabs
-F.3.p1/51 IsoC.Library.Math.copysign
-F.3.p1/52 IsoC.floatingBinary
-F.3.p1/53 IsoC.Translate.condition, IsoC.floatingBinary
-F.3.p1/54 IsoC.Library.Math.iseqsig
-F.3.p1/55 IsoC.floatingBinary
-F.3.p1/56 IsoC.floatingBinary
+F.3.p1/48 IsoC.Library.numberOf, IsoC.Profile.faults
+F.3.p1/49 IsoC.Library.saysExactly, IsoC.Profile.faults
+F.3.p1/50 IsoC.Library.Strings.memcpy
+F.3.p1/51 IsoC.unaryValue
+F.3.p1/52 IsoC.Library.Math.fabs
+F.3.p1/53 IsoC.Library.Math.copysign
+F.3.p1/54 IsoC.floatingBinary
+F.3.p1/55 IsoC.Translate.condition, IsoC.floatingBinary
+F.3.p1/56 IsoC.Library.Math.iseqsig
 F.3.p1/57 IsoC.floatingBinary
 F.3.p1/58 IsoC.floatingBinary
-F.3.p1/59 IsoC.Library.Math.iseqsig
+F.3.p1/59 IsoC.floatingBinary
 F.3.p1/60 IsoC.floatingBinary
-F.3.p1/61 IsoC.floatingBinary
+F.3.p1/61 IsoC.Library.Math.iseqsig
 F.3.p1/62 IsoC.floatingBinary
 F.3.p1/63 IsoC.floatingBinary
-F.3.p1/64 IsoC.Library.Math.comparisons
-F.3.p1/65 IsoC.Library.Math.comparisons
+F.3.p1/64 IsoC.floatingBinary
+F.3.p1/65 IsoC.floatingBinary
 F.3.p1/66 IsoC.Library.Math.comparisons
-F.3.p1/67 IsoC.Library.Math.comparisons
 F.3.p1/68 IsoC.Library.Math.comparisons
 F.3.p1/69 IsoC.Library.Math.comparisons
 F.3.p1/70 IsoC.Library.Math.comparisons
 F.3.p1/71 IsoC.Library.Math.comparisons
 F.3.p1/72 IsoC.Library.Math.comparisons
-F.3.p1/73 IsoC.Library.Math.kindOf
-F.3.p1/74 IsoC.Library.Math.tests
-F.3.p1/75 IsoC.Library.Math.tests
-F.3.p1/76 IsoC.Library.Math.tests
+F.3.p1/73 IsoC.Library.Math.comparisons
+F.3.p1/74 IsoC.Library.Math.comparisons
+F.3.p1/75 IsoC.Library.Math.comparisons
+F.3.p1/76 IsoC.Library.Math.kindOf
 F.3.p1/77 IsoC.Library.Math.tests
 F.3.p1/78 IsoC.Library.Math.tests
 F.3.p1/79 IsoC.Library.Math.tests
 F.3.p1/80 IsoC.Library.Math.tests
 F.3.p1/81 IsoC.Library.Math.tests
 F.3.p1/82 IsoC.Library.Math.tests
-F.3.p1/83 IsoC.Headers.floatH
-F.3.p1/84 IsoC.Library.Math.totalorder
-F.3.p1/85 IsoC.Library.Math.totalorder
-F.3.p1/86 IsoC.Library.Math.feclearexcept
-F.3.p1/87 IsoC.Library.Math.fesetexcept
-F.3.p1/88 IsoC.Library.Math.fetestexcept
-F.3.p1/89 IsoC.Library.Math.fetestexceptflag
-F.3.p1/90 IsoC.Library.Math.fesetexceptflag
-F.3.p1/91 IsoC.Library.Math.fegetexceptflag
-F.3.p1/92 IsoC.Library.Math.fegetround
-F.3.p1/93 IsoC.Library.Math.setRound
-F.3.p1/94 IsoC.Library.Math.fegetmode
-F.3.p1/95 IsoC.Library.Math.fesetmode
+F.3.p1/83 IsoC.Library.Math.tests
+F.3.p1/84 IsoC.Library.Math.tests
+F.3.p1/85 IsoC.Library.Math.tests
+F.3.p1/86 IsoC.Headers.floatH
+F.3.p1/87 IsoC.Library.Math.totalorder
+F.3.p1/88 IsoC.Library.Math.totalorder
+F.3.p1/89 IsoC.Library.Math.feclearexcept
+F.3.p1/90 IsoC.Library.Math.fesetexcept
+F.3.p1/91 IsoC.Library.Math.fetestexcept
+F.3.p1/92 IsoC.Library.Math.fetestexceptflag
+F.3.p1/93 IsoC.Library.Math.fesetexceptflag
+F.3.p1/94 IsoC.Library.Math.fegetexceptflag
+F.3.p1/95 IsoC.Library.Math.fegetround
+F.3.p1/96 IsoC.Library.Math.setRound
+F.3.p1/97 IsoC.Library.Math.fegetmode
+F.3.p1/99 IsoC.Library.Math.fesetmode
 F.3.p2/1 IsoC.Translate.usualConversions
 F.3.p2/2 reader
 F.3.p2/3 reader
@@ -9037,7 +9037,7 @@ G.5.3.p1/1 IsoC.Translate.domainOfResult
 G.5.3.p1/2 IsoC.Translate.domainOfResult
 G.5.3.p2/1 IsoC.mixedBinary
 G.5.3.p2/2 IsoC.mixedBinary
-G.5.3.p2/3 IsoC.mixedBinary
+G.5.3.p2/4 IsoC.mixedBinary
 G.6.1.p1/1 IsoC.Headers.complexH
 G.6.1.p1/2 IsoC.Headers.complexH
 G.6.1.p1/3 IsoC.Headers.complexH

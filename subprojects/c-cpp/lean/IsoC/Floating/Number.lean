@@ -410,7 +410,7 @@ def ofFraction (base precision : Nat) (isNegative : Bool) (numerator denominator
     let scaled := numerator * base ^ more
     ⟨isNegative, scaled / denominator, -more, scaled % denominator != 0⟩
 
-/-- A number of one format in another one (C23 6.3.2.5, F.3p18, 5.3.5.3.4p11/16 to 5.3.5.3.4p11/18, 6.3.2.5p1, 6.3.2.5p3, F.3p1/42, F.3p15/1, F.3p15/2). -/
+/-- A number of one format in another one (C23 6.3.2.5, F.3p18, 5.3.5.3.4p11/16 to 5.3.5.3.4p11/18, 6.3.2.5p1, 6.3.2.5p3, F.3p1/44, F.3p15/1, F.3p15/2). -/
 def convert (from_ to : Format) (mode : Mode) (x : Number) : Number × Exceptions :=
   match x with
   | .finite s c q =>
@@ -446,7 +446,7 @@ def toIntegral (format : Format) (mode : Mode) (direction : Direction) (x : Numb
     let (own, flags) := propagate mode [x]
     (own, false, flags)
 
-/-- x − n·y for a whole number n, which is the one nearest to x/y and even where two are, or x/y without what is behind its point; and n (C23 5.3.5.3.4p11/3, 5.3.5.3.4p11/27). -/
+/-- x − n·y for a whole number n, which is the one nearest to x/y and even where two are, or x/y without what is behind its point; and n (C23 5.3.5.3.4p11/3, 5.3.5.3.4p11/28). -/
 def remainder (format : Format) (mode : Mode) (isNearest : Bool) (x y : Number) : Number × Int × Exceptions :=
   match x, y with
   | .finite s c q, .finite s' c' q' =>

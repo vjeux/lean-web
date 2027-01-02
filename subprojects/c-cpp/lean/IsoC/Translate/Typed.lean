@@ -227,7 +227,7 @@ def condition (own : Typed) (clause : String) (paragraph : Nat) : Translate Type
   let own ← valueOf own
   if !own.type.isScalar then refuse clause paragraph
   let pragmas := (← get).pragmas
-  -- A floating-point number is compared with 0, which a NaN that signals is heard by (C23 F.4p1/1, F.3p1/53).
+  -- A floating-point number is compared with 0, which a NaN that signals is heard by (C23 F.4p1/1, F.3p1/55).
   if own.type.isFloating && pragmas.accesses && own.known.value.isNone then
     let zero := (convertArithmetic (← profile) (← tags) .toNearest .int own.held (.integer 0)).toOption.bind (·.1)
     if let some zero := zero then return { own with expr := .node (.binary .unequal own.held pragmas) [own.expr, .done (.value zero)], type := .int, wider := none }

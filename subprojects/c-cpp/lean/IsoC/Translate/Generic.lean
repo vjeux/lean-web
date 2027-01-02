@@ -30,7 +30,7 @@ def declaredFunction (name : String) (place : Place) : Translate Typed := do
   modify fun state => { state with usedFunctions := state.usedFunctions.insert number }
   return { expr := .node (.function number own.type) [], type := own.type }
 
-/-- The function that a macro of <tgmath.h> stands for, called (C23 7.27p7 to 7.27p12, 7.27p3/1, 7.27p3/2, 7.27p7/1, 7.27p7/6, 7.27p10/4, 7.27p10/5, 7.27p11/6 to 7.27p11/13, 7.27p15/1 to 7.27p15/41, G.7p1/1, G.7p1/2, G.7p2/1, G.7p2/2,
+/-- The function that a macro of <tgmath.h> stands for, called (C23 7.27p7 to 7.27p12, 7.27p3/1, 7.27p3/2, 7.27p7/1, 7.27p7/6, 7.27p10/4, 7.27p10/5, 7.27p11/6 to 7.27p11/13, 7.27p15/1 to 7.27p15/42, G.7p1/1, G.7p1/2, G.7p2/1, G.7p2/2,
 H.13p3/1 to H.13p3/6, H.13p4/1, H.13p4/2, H.13p5/1, H.13p5/6 to H.13p5/9, H.13p6/1 to H.13p6/18). -/
 def typeGenericCall (name : String) (operands : List Typed) : Translate Typed := do
   let profile ← profile

@@ -140,7 +140,7 @@ def quantumOf? : Number → Option Int
   | .finite _ _ q => some q
   | _ => none
 
-/-- The functions of C23 7.12.5 to 7.12.9, F.3p20/5 to F.3p20/43, 5.3.5.3.4p11/29, 5.3.5.3.4p11/41, 5.3.5.3.4p11/42 with one argument, with the preferred quantum exponent of each. -/
+/-- The functions of C23 7.12.5 to 7.12.9, F.3p20/5 to F.3p20/43, 5.3.5.3.4p11/30, 5.3.5.3.4p11/42, 5.3.5.3.4p11/43 with one argument, with the preferred quantum exponent of each. -/
 def unaries : List (String × Unary × (Int → Int)) :=
   let plain (_ : Int) : Int := 0
   [("acos", (Elementary.acos · false), plain), ("asin", (Elementary.asin · false), plain), ("atan", (Elementary.atan · false), plain), ("cos", Elementary.cos, plain), ("sin", Elementary.sin, plain), ("tan", Elementary.tan, plain),
@@ -156,12 +156,12 @@ def scaled (place : Elementary.Place) (y : Number) (q : Int) : Int :=
   let (a, b) := Elementary.parts place y
   ((if y.isNegative then -(a : Int) else a) * q).fdiv b
 
-/-- Those with two (C23 5.3.5.3.4p11/30, 5.3.5.3.4p11/31, 5.3.5.3.4p11/39). -/
+/-- Those with two (C23 5.3.5.3.4p11/31, 5.3.5.3.4p11/32, 5.3.5.3.4p11/40). -/
 def binaries : List (String × Binary × (Elementary.Place → Number → Number → Int)) :=
   [("atan2", (Elementary.atan2 · false), fun _ _ _ => 0), ("atan2pi", (Elementary.atan2 · true), fun _ _ _ => 0), ("hypot", Elementary.hypot, fun _ x y => min (quantumOf x) (quantumOf y)),
     ("pow", Elementary.pow, fun place x y => scaled place y (quantumOf x)), ("powr", Elementary.powr, fun place x y => scaled place y (quantumOf x))]
 
-/-- Those with a whole number: C23 7.12.8.2, 7.12.8.6 and 7.12.8.8, 5.3.5.3.4p11/37, 5.3.5.3.4p11/38, 5.3.5.3.4p11/40. -/
+/-- Those with a whole number: C23 7.12.8.2, 7.12.8.6 and 7.12.8.8, 5.3.5.3.4p11/38, 5.3.5.3.4p11/39, 5.3.5.3.4p11/41. -/
 def integerPowers : List (String × (Elementary.Place → Number → Int → Answer) × (Int → Int → Int)) :=
   [("compoundn", Elementary.compoundn, fun q n => n * min 0 q), ("pown", Elementary.pown, fun q n => n * q), ("rootn", Elementary.rootn, fun q n => q.fdiv n)]
 
@@ -190,7 +190,7 @@ def integerPower (f : Elementary.Place → Number → Int → Answer) (wanted : 
 /-- The exponent that a finite number has when its first digit stands in front of the point (C23 7.12.7.17p2). -/
 def exponentOf (format : Format) (c : Nat) (q : Int) : Int := q + digits format.base c - 1
 
-/-- C23 7.12.7.7, F.10.4.7, 7.12.7.7p2/1 to 7.12.7.7p2/3, 7.12.7.7p3/2, 7.12.7.7p3/3, F.10.4.7p1/1 to F.10.4.7p1/3, F.10.4.7p2, F.10.4.7p3, H.11.3p2, 5.3.5.3.4p11/34 -/
+/-- C23 7.12.7.7, F.10.4.7, 7.12.7.7p2/1 to 7.12.7.7p2/3, 7.12.7.7p3/2, 7.12.7.7p3/3, F.10.4.7p1/1 to F.10.4.7p1/3, F.10.4.7p2, F.10.4.7p3, H.11.3p2, 5.3.5.3.4p11/35 -/
 def frexp (type : FloatingType) (value : Number) (p : Pointer) : Lib Number := do
   let format := (← profile).format type
   match value with
@@ -221,7 +221,7 @@ def ilogb (result : IntegerType) (type : FloatingType) (x : Number) : Lib Int :=
   | .infinity _ => wrong greatest
   | .nan .. => wrong least
 
-/-- C23 7.12.7.17, F.10.4.17, 7.12.7.17p2/1 to 7.12.7.17p2/5, 7.12.7.17p3, F.3p1/32, F.10.4.17p1/1, F.10.4.17p1/2, F.10.4.17p2, H.11.3p4, 5.3.5.3.4p11/7 -/
+/-- C23 7.12.7.17, F.10.4.17, 7.12.7.17p2/1 to 7.12.7.17p2/5, 7.12.7.17p3, F.3p1/33, F.10.4.17p1/1, F.10.4.17p1/2, F.10.4.17p2, H.11.3p4, 5.3.5.3.4p11/7 -/
 def logb (type : FloatingType) (x : Number) : Lib Number := do
   let place ← placeOf type
   match x with
@@ -229,7 +229,7 @@ def logb (type : FloatingType) (x : Number) : Lib Number := do
   | .infinity _ => return .infinity false
   | .nan .. => operation type (propagate place.mode [x])
 
-/-- x times the base to a whole number (C23 7.12.7.9, 7.12.7.19, F.10.4.19, 7.12.7.9p2/1, 7.12.7.9p2/2, 7.12.7.9p3, 7.12.7.19p2/1, 7.12.7.19p2/2, 7.12.7.19p3, F.3p1/31, F.10.4.9p1, F.10.4.19p1/1 to F.10.4.19p1/3, F.10.4.19p2, H.11.3p3,
+/-- x times the base to a whole number (C23 7.12.7.9, 7.12.7.19, F.10.4.19, 7.12.7.9p2/1, 7.12.7.9p2/2, 7.12.7.9p3, 7.12.7.19p2/1, 7.12.7.19p2/2, 7.12.7.19p3, F.3p1/32, F.10.4.9p1, F.10.4.19p1/1 to F.10.4.19p1/3, F.10.4.19p2, H.11.3p3,
 H.11.3p5, 5.3.5.3.4p11/5, 5.3.5.3.4p11/6). -/
 def scalbn (type : FloatingType) (x : Number) (n : Int) : Lib Number := do
   let place ← placeOf type
@@ -244,7 +244,7 @@ def scalbn (type : FloatingType) (x : Number) (n : Int) : Lib Number := do
   | .infinity _ => return x
   | .nan .. => operation type (propagate place.mode [x])
 
-/-- C23 7.12.7.18, F.10.4.18, 7.12.7.18p2/1, 7.12.7.18p2/2, 7.12.7.18p3, F.10.4.18p1/1 to F.10.4.18p1/3, F.10.4.18p2, 5.3.5.3.4p11/32, 5.3.5.3.4p11/33 -/
+/-- C23 7.12.7.18, F.10.4.18, 7.12.7.18p2/1, 7.12.7.18p2/2, 7.12.7.18p3, F.10.4.18p1/1 to F.10.4.18p1/3, F.10.4.18p2, 5.3.5.3.4p11/33, 5.3.5.3.4p11/34 -/
 def modf (type : FloatingType) (x : Number) (iptr : Pointer) : Lib Number := do
   let place ← placeOf type
   let format := place.format
@@ -263,13 +263,13 @@ def modf (type : FloatingType) (x : Number) (iptr : Pointer) : Lib Number := do
     storeNumber iptr type own
     operation type (own, flags)
 
-/-- C23 7.12.8.3: also of a NaN that signals nothing but the sign changes (C23 F.10.5.3p2/1, F.10.5.3p2/2, 7.12.8.3p2, 7.12.8.3p3, F.3p1/50, F.10.5.3p1/1, F.10.5.3p1/2, 5.3.5.3.4p11/22). -/
+/-- C23 7.12.8.3: also of a NaN that signals nothing but the sign changes (C23 F.10.5.3p2/1, F.10.5.3p2/2, 7.12.8.3p2, 7.12.8.3p3, F.3p1/52, F.10.5.3p1/1, F.10.5.3p1/2, 5.3.5.3.4p11/22). -/
 def fabs (_type : FloatingType) (x : Number) : Lib Number := return x.withSign false
 
-/-- C23 7.12.12.1, F.10.9.1, 7.12.12.1p2/1, 7.12.12.1p3, F.3p1/51, F.10.9.1p1/1, F.10.9.1p1/2, 5.3.5.3.4p11/23 -/
+/-- C23 7.12.12.1, F.10.9.1, 7.12.12.1p2/1, 7.12.12.1p3, F.3p1/53, F.10.9.1p1/1, F.10.9.1p1/2, 5.3.5.3.4p11/23 -/
 def copysign (_type : FloatingType) (x y : Number) : Lib Number := return x.withSign y.isNegative
 
-/-- C23 7.12.8.10, 7.12.8.10p2, 7.12.8.10p3, 7.12.15.7p2/1 to 7.12.15.7p2/4, 7.12.15.7p3, F.3p1/37 -/
+/-- C23 7.12.8.10, 7.12.8.10p2, 7.12.8.10p3, 7.12.15.7p2/1 to 7.12.15.7p2/4, 7.12.15.7p3, F.3p1/38 -/
 def sqrt (type : FloatingType) (x : Number) : Lib Number := do
   let place ← placeOf type
   operation type (squareRoot place.format place.mode x)
@@ -307,7 +307,7 @@ def toWhole (direction : Option Direction) (isLoud : Bool) (result : IntegerType
     return n
   | _ => wrong
 
-/-- C23 7.12.10.10 and 7.12.10.11, F.10.7.10 and F.10.7.11, 7.12.10.10p2/1 to 7.12.10.10p2/5, 7.12.10.10p2/7, 7.12.10.10p3, 7.12.10.11p2, 7.12.10.11p3, F.3p1/39 to F.3p1/41, F.10.7.10p1, F.10.7.10p2, F.10.7.11p1, F.10.7.11p2 -/
+/-- C23 7.12.10.10 and 7.12.10.11, F.10.7.10 and F.10.7.11, 7.12.10.10p2/1 to 7.12.10.10p2/5, 7.12.10.10p2/7, 7.12.10.10p3, 7.12.10.11p2, 7.12.10.11p3, F.3p1/41 to F.3p1/43, F.10.7.10p1, F.10.7.10p2, F.10.7.11p1, F.10.7.11p2 -/
 def fromfp (isSigned isLoud : Bool) (type : FloatingType) (x : Number) (rnd : Int) (width : Nat) : Lib Number := do
   let place ← placeOf type
   let clause := if isLoud then "7.12.10.11" else "7.12.10.10"
@@ -332,7 +332,7 @@ def overZero (type : FloatingType) (x y : Number) : Lib (Option Number) := do
   let profile ← profile
   return if y.isZero && !x.isNan && !profile.floating.isIec60559 && profile.library.dividesByZero then some (.zero (profile.format type) x.isNegative) else none
 
-/-- C23 7.12.11.1 and 7.12.11.2, F.10.8.1 and F.10.8.2, 7.12.11.1p2, 7.12.11.1p3, 7.12.11.2p2, 7.12.11.2p3, F.3p1/22, F.10.8.1p1/1, F.10.8.1p1/3, F.10.8.1p2, F.10.8.2p1/1 to F.10.8.2p1/3, F.10.8.2p2 -/
+/-- C23 7.12.11.1 and 7.12.11.2, F.10.8.1 and F.10.8.2, 7.12.11.1p2, 7.12.11.1p3, 7.12.11.2p2, 7.12.11.2p3, F.3p1/23, F.10.8.1p1/1, F.10.8.1p1/3, F.10.8.1p2, F.10.8.2p1/1 to F.10.8.2p1/3, F.10.8.2p2 -/
 def remainderOf (isNearest : Bool) (type : FloatingType) (x y : Number) : Lib Number := do
   if let some zero := ← overZero type x y then return zero
   let place ← placeOf type
@@ -367,7 +367,7 @@ def nextafter (type other : FloatingType) (x y : Number) : Lib Number := do
       | _ => false
     given type ⟨own, { overflow := own.isInfinite, underflow := isSmall, inexact := own.isInfinite || isSmall }, .none⟩ true
 
-/-- C23 7.12.12.5 and 7.12.12.6, F.10.9.5 and F.10.9.6, 7.12.12.5p2/1, 7.12.12.5p2/2, 7.12.12.5p3, 7.12.12.6p2/1, 7.12.12.6p2/2, 7.12.12.6p3, F.3p1/10, F.3p1/11, F.10.9.5p1/1, F.10.9.5p1/2, F.10.9.5p2/1, F.10.9.5p2/2, F.10.9.6p1/1,
+/-- C23 7.12.12.5 and 7.12.12.6, F.10.9.5 and F.10.9.6, 7.12.12.5p2/1, 7.12.12.5p2/2, 7.12.12.5p3, 7.12.12.6p2/1, 7.12.12.6p2/2, 7.12.12.6p3, F.3p1/11, F.3p1/12, F.10.9.5p1/1, F.10.9.5p1/2, F.10.9.5p2/1, F.10.9.5p2/2, F.10.9.6p1/1,
 F.10.9.6p1/2, F.10.9.6p2/1, F.10.9.6p2/2 -/
 def nextTo (isUp : Bool) (type : FloatingType) (x : Number) : Lib Number := do
   let format := (← profile).format type
@@ -379,7 +379,7 @@ def nan (type : FloatingType) (tagp : Pointer) : Lib Number := do
   let isSequence := tag.all fun c => Locale.isAlnum c || c = 95
   return (numberOf ((← profile).format type) (← modeFor type.isDecimal) false (.nan (if isSequence then tag else []))).1
 
-/-- C23 7.12.12.7, F.10.9.7, 7.12.12.7p2/1 to 7.12.12.7p2/3, 7.12.12.7p3/1, 7.12.12.7p3/2, F.3p1/43, F.10.9.7p1/1, F.10.9.7p1/2, 5.3.5.3.4p11/19 -/
+/-- C23 7.12.12.7, F.10.9.7, 7.12.12.7p2/1 to 7.12.12.7p2/3, 7.12.12.7p3/1, 7.12.12.7p3/2, F.3p1/45, F.10.9.7p1/1, F.10.9.7p1/2, 5.3.5.3.4p11/19 -/
 def canonicalize (type : FloatingType) (cx x : Pointer) : Lib Int := do
   let .floating own ← load x (.floating type) | unsupported "7.12.12.7" 2
   if own.isSignaling then raise { invalid := true }
@@ -388,7 +388,7 @@ def canonicalize (type : FloatingType) (cx x : Pointer) : Lib Int := do
 
 /-! ## Greater and less -/
 
-/-- C23 7.12.13.1, 7.12.13.1p2/1 to 7.12.13.1p2/3, 7.12.13.1p3, 5.3.5.3.4p11/28 -/
+/-- C23 7.12.13.1, 7.12.13.1p2/1 to 7.12.13.1p2/3, 7.12.13.1p3, 5.3.5.3.4p11/29 -/
 def fdim (type : FloatingType) (x y : Number) : Lib Number := do
   let place ← placeOf type
   match compareNumbers place.format.base x y with
@@ -408,7 +408,7 @@ def extreme (base : Nat) (isMaximum isBySize : Bool) (x y : Number) : Number :=
 
 /-- C23 7.12.13.2 to 7.12.13.11, F.10.10.2 to F.10.10.5. `prefersNumber` where a NaN beside a number is as if it weren't there (C23 7.12.13.2p2, 7.12.13.2p3, 7.12.13.3p2, 7.12.13.3p3, 7.12.13.4p2/1, 7.12.13.4p2/3, 7.12.13.4p3, 7.12.13.5p2/1
 to 7.12.13.5p2/3, 7.12.13.5p3, 7.12.13.6p2/1, 7.12.13.6p2/2, 7.12.13.6p3, 7.12.13.7p2/1, 7.12.13.7p2/2, 7.12.13.7p3, 7.12.13.8p2/1 to 7.12.13.8p2/3, 7.12.13.8p3, 7.12.13.9p2/1 to 7.12.13.9p2/3, 7.12.13.9p3, 7.12.13.10p2/1 to 7.12.13.10p2/3,
-7.12.13.10p3, 7.12.13.11p2/1 to 7.12.13.11p2/3, 7.12.13.11p3, F.3p1/23 to F.3p1/30, F.3p3/1, F.3p3/2, F.10.10.2p1, F.10.10.2p2, F.10.10.2p3/1, F.10.10.2p3/2, F.10.10.3p1, F.10.10.3p2, F.10.10.4p1/1, F.10.10.4p1/2, F.10.10.5p1/1 to
+7.12.13.10p3, 7.12.13.11p2/1 to 7.12.13.11p2/3, 7.12.13.11p3, F.3p1/24 to F.3p1/31, F.3p3/1, F.3p3/2, F.10.10.2p1, F.10.10.2p2, F.10.10.2p3/1, F.10.10.2p3/2, F.10.10.3p1, F.10.10.3p2, F.10.10.4p1/1, F.10.10.4p1/2, F.10.10.5p1/1 to
 F.10.10.5p1/3, 5.3.5.3.4p11/4). -/
 def extremeOf (isMaximum isBySize prefersNumber : Bool) (type : FloatingType) (x y : Number) (isOld : Bool := false) : Lib Number := do
   let place ← placeOf type
@@ -425,7 +425,7 @@ def extremeOf (isMaximum isBySize prefersNumber : Bool) (type : FloatingType) (x
 
 /-! ## Operations with one rounding -/
 
-/-- C23 7.12.14.1 and 7.12.15: the arguments have the type of their own, and the result is rounded once to that of the function (C23 7.12.14.1p2/1 to 7.12.14.1p2/3, 7.12.14.1p3, 7.12.15.6p2/1 to 7.12.15.6p2/3, 7.12.15.6p3, F.3p1/38). -/
+/-- C23 7.12.14.1 and 7.12.15: the arguments have the type of their own, and the result is rounded once to that of the function (C23 7.12.14.1p2/1 to 7.12.14.1p2/3, 7.12.14.1p3, 7.12.15.6p2/1 to 7.12.15.6p2/3, 7.12.15.6p3, F.3p1/39). -/
 def fma (type : FloatingType) (x y z : Number) : Lib Number := do
   let place ← placeOf type
   let (own, flags) := fusedMultiplyAdd place.format place.mode x y z
@@ -450,7 +450,7 @@ def narrowings : List (String × String × FloatingType) :=
 
 /-! ## Decimal numbers -/
 
-/-- C23 7.12.16.1, 7.12.16.1p2/1 to 7.12.16.1p2/6, 7.12.16.1p3, F.3p1/15, 5.3.5.3.4p11/24 -/
+/-- C23 7.12.16.1, 7.12.16.1p2/1 to 7.12.16.1p2/6, 7.12.16.1p3, F.3p1/16, 5.3.5.3.4p11/24 -/
 def quantize (type : FloatingType) (x y : Number) : Lib Number := do
   let place ← placeOf type
   let format := place.format
@@ -463,7 +463,7 @@ def quantize (type : FloatingType) (x y : Number) : Lib Number := do
   | .nan .., _ | _, .nan .. => operation type (propagate place.mode [x, y])
   | _, _ => given type (Elementary.domainError place)
 
-/-- C23 7.12.16.2, 7.12.16.2p2/1 to 7.12.16.2p2/3, F.3p1/16, 7.12.16.2p3 -/
+/-- C23 7.12.16.2, 7.12.16.2p2/1 to 7.12.16.2p2/3, F.3p1/17, 7.12.16.2p3 -/
 def samequantum (_type : FloatingType) (x y : Number) : Lib Int := do
   let isSame : Bool := match x, y with
     | .finite _ _ q, .finite _ _ q' => q == q'
@@ -471,7 +471,7 @@ def samequantum (_type : FloatingType) (x y : Number) : Lib Int := do
     | _, _ => false
   return if isSame then 1 else 0
 
-/-- C23 7.12.16.3, 7.12.16.3p2/1, 7.12.16.3p2/2, 7.12.16.3p3, F.3p1/17, 5.3.5.3.4p11/25 -/
+/-- C23 7.12.16.3, 7.12.16.3p2/1, 7.12.16.3p2/2, 7.12.16.3p3, F.3p1/18, 5.3.5.3.4p11/25 -/
 def quantum (type : FloatingType) (x : Number) : Lib Number := do
   match x with
   | .finite _ _ q => return .finite false 1 q
@@ -488,7 +488,7 @@ def llquantexp (_type : FloatingType) (x : Number) : Lib Int := do
 
 /-! ## Which kind of number, and which order -/
 
-/-- The kinds by the numbers of our header (C23 7.12.1p12, 7.12.4.1p1/1 to 7.12.4.1p1/4, 7.12.4.2p2/1, 7.12.4.2p3, F.3p1/73). -/
+/-- The kinds by the numbers of our header (C23 7.12.1p12, 7.12.4.1p1/1 to 7.12.4.1p1/4, 7.12.4.2p2/1, 7.12.4.2p3, F.3p1/76). -/
 def kindOf (format : Format) : Number → Int
   | .nan .. => 0
   | .infinity _ => 1
@@ -499,14 +499,14 @@ def truth (clause : String) (holds : Bool) : Lib Int := do
   if holds then notZero clause 3 else return 0
 
 /-- C23 7.12.4.3 to 7.12.4.11. None raises an exception, also not for a NaN that signals (C23 7.12.4.3p2/1, 7.12.4.3p3, 7.12.4.4p2/1, 7.12.4.4p3, 7.12.4.5p2/1, 7.12.4.5p3, 7.12.4.6p2/1, 7.12.4.6p3, 7.12.4.7p2/1, 7.12.4.7p3, 7.12.4.8p2/1,
-7.12.4.8p3, 7.12.4.9p2, 7.12.4.9p3, 7.12.4.10p2/1, 7.12.4.10p3, 7.12.4.11p2/1, 7.12.4.11p3, F.3p1/74 to F.3p1/82, F.3p6/1, F.3p6/2, F.3p7/1, F.3p7/2). -/
+7.12.4.8p3, 7.12.4.9p2, 7.12.4.9p3, 7.12.4.10p2/1, 7.12.4.10p3, 7.12.4.11p2/1, 7.12.4.11p3, F.3p1/77 to F.3p1/85, F.3p6/1, F.3p6/2, F.3p7/1, F.3p7/2). -/
 def tests : List (String × String × (Format → Number → Bool)) :=
   [("iscanonical", "7.12.4.3", fun _ _ => true), ("isfinite", "7.12.4.4", fun _ x => x.isFinite), ("isinf", "7.12.4.5", fun _ x => x.isInfinite), ("isnan", "7.12.4.6", fun _ x => x.isNan),
     ("isnormal", "7.12.4.7", fun format x => kindOf format x = 4), ("signbit", "7.12.4.8", fun _ x => x.isNegative), ("issignaling", "7.12.4.9", fun _ x => x.isSignaling),
     ("issubnormal", "7.12.4.10", fun format x => kindOf format x = 3), ("iszero", "7.12.4.11", fun _ x => x.isZero)]
 
 /-- C23 7.12.18.2 to 7.12.18.7, 7.12.18.2p2/1 to 7.12.18.2p2/3, 7.12.18.2p3, 7.12.18.3p2/1 to 7.12.18.3p2/3, 7.12.18.3p3, 7.12.18.4p2/1 to 7.12.18.4p2/3, 7.12.18.4p3, 7.12.18.5p2/1 to 7.12.18.5p2/3, 7.12.18.5p3, 7.12.18.6p2/1 to
-7.12.18.6p2/3, 7.12.18.6p3, 7.12.18.7p2/1, 7.12.18.7p2/2, 7.12.18.7p3, F.3p1/64 to F.3p1/72: a NaN that doesn't signal raises nothing. -/
+7.12.18.6p2/3, 7.12.18.6p3, 7.12.18.7p2/1, 7.12.18.7p2/2, 7.12.18.7p3, F.3p1/66 to F.3p1/75: a NaN that doesn't signal raises nothing. -/
 def comparisons : List (String × (Option Ordering → Bool)) :=
   [("isgreater", (· = some .gt)), ("isgreaterequal", fun o => o = some .gt || o = some .eq), ("isless", (· = some .lt)), ("islessequal", fun o => o = some .lt || o = some .eq),
     ("islessgreater", fun o => o = some .lt || o = some .gt), ("isunordered", (· = none))]
@@ -516,7 +516,7 @@ def compared (holds : Option Ordering → Bool) (type : FloatingType) (x y : Num
   if x.isSignaling || y.isSignaling then raise { invalid := true }
   return if holds (compareNumbers ((← profile).format type).base x y) then 1 else 0
 
-/-- C23 7.12.18.8, 7.12.18.8p2/1, 7.12.18.8p2/2, 7.12.18.8p3, F.3p1/54, F.3p1/59, F.10.15.2p1 -/
+/-- C23 7.12.18.8, 7.12.18.8p2/1, 7.12.18.8p2/2, 7.12.18.8p3, F.3p1/56, F.3p1/61, F.10.15.2p1 -/
 def iseqsig (type : FloatingType) (x y : Number) : Lib Int := do
   if x.isNan || y.isNan then
     reportDomain
@@ -539,7 +539,7 @@ def isInOrder (base : Nat) (x y : Number) : Bool :=
         | _ => quantumOf x ≤ quantumOf y
     if x.isNegative then isBelow y x else isBelow x y
 
-/-- C23 F.10.13.2 and F.10.13.3, F.3p1/84, F.3p1/85, F.10.13.2p2/3, F.10.13.2p3, F.10.13.3p2/1 to F.10.13.3p2/3, F.10.13.3p3 -/
+/-- C23 F.10.13.2 and F.10.13.3, F.3p1/87, F.3p1/88, F.10.13.2p2/3, F.10.13.2p3, F.10.13.3p2/1 to F.10.13.3p2/3, F.10.13.3p3 -/
 def totalorder (isBySize : Bool) (type : FloatingType) (x y : Pointer) : Lib Int := do
   let clause := if isBySize then "F.10.13.3" else "F.10.13.2"
   let .floating a ← load x (.floating type) | unsupported clause 2
@@ -547,17 +547,17 @@ def totalorder (isBySize : Bool) (type : FloatingType) (x y : Pointer) : Lib Int
   let (a, b) := if isBySize then (a.withSign false, b.withSign false) else (a, b)
   truth clause (isInOrder ((← profile).format type).base a b)
 
-/-- C23 F.10.14.2, F.3p1/12, F.10.14.2p2/1 to F.10.14.2p2/3, F.10.14.2p3 -/
+/-- C23 F.10.14.2, F.3p1/13, F.10.14.2p2/1 to F.10.14.2p2/3, F.10.14.2p3 -/
 def getpayload (type : FloatingType) (x : Pointer) : Lib Number := do
   let .floating own ← load x (.floating type) | unsupported "F.10.14.2" 2
   let place ← placeOf type
   match own with
     | .nan _ _ payload => return (Elementary.whole place payload).value
-    -- C23 5.3.5.3.4p11/36
+    -- C23 5.3.5.3.4p11/37
     | _ => return (← withAnyQuantum place.format (Elementary.whole place (-1))).value
 
-/-- C23 F.10.14.3 and F.10.14.4. A payload has to fit beside the bit that tells the two kinds apart, and that of a NaN that signals isn't 0 (C23 F.3p1/13, F.3p1/14, F.10.14.3p2/1, F.10.14.3p2/2, F.10.14.3p3, F.10.14.4p2/1, F.10.14.4p2/2,
-F.10.14.4p3, 5.3.5.3.4p11/35). -/
+/-- C23 F.10.14.3 and F.10.14.4. A payload has to fit beside the bit that tells the two kinds apart, and that of a NaN that signals isn't 0 (C23 F.3p1/14, F.3p1/15, F.10.14.3p2/1, F.10.14.3p2/2, F.10.14.3p3, F.10.14.4p2/1, F.10.14.4p2/2,
+F.10.14.4p3, 5.3.5.3.4p11/36). -/
 def setpayload (isSignaling : Bool) (type : FloatingType) (res : Pointer) (pl : Number) : Lib Int := do
   let profile ← profile
   let format := profile.format type
@@ -622,13 +622,13 @@ def currentFlags (which : Nat := 61) : Lib Nat := do
   settleFlags which
   return bitsOf (← environment).flags
 
-/-- C23 7.6.5.2, 7.6.5.2p2, 7.6.5.2p3/1, 7.6.5.2p3/2, F.3p1/86 -/
+/-- C23 7.6.5.2, 7.6.5.2p2, 7.6.5.2p3/1, 7.6.5.2p3/2, F.3p1/89 -/
 def feclearexcept (excepts : Int) : Lib Int := do
   let own ← exceptions excepts
   setFlags own 0
   return 0
 
-/-- C23 7.6.5.3. Each flag is a bit of the number that is stored, as in the macros (C23 7.6.5.3p2/1), and that has in its upper byte which flags it is for (C23 7.6.5.6p2/2, 7.6.5.3p3/1, 7.6.5.3p3/2, F.3p1/91). -/
+/-- C23 7.6.5.3. Each flag is a bit of the number that is stored, as in the macros (C23 7.6.5.3p2/1), and that has in its upper byte which flags it is for (C23 7.6.5.6p2/2, 7.6.5.3p3/1, 7.6.5.3p3/2, F.3p1/94). -/
 def fegetexceptflag (flagp : Pointer) (excepts : Int) : Lib Int := do
   let own ← exceptions excepts
   store flagp (.integer .unsignedShort) (.integer (Nat.land (← currentFlags own) own + 256 * own))
@@ -641,7 +641,7 @@ def storedFlags (flagp : Pointer) (own : Nat) (clause : String) : Lib Nat := do
   if Nat.land which own ≠ own || Nat.land flags which ≠ flags then undefined clause 2
   return flags
 
-/-- C23 7.6.5.5p2/1 to 7.6.5.5p2/3, 7.6.5.5p3/1, 7.6.5.5p3/2, F.3p1/87: only these flags, and nothing that raising them would bring. -/
+/-- C23 7.6.5.5p2/1 to 7.6.5.5p2/3, 7.6.5.5p3/1, 7.6.5.5p3/2, F.3p1/90: only these flags, and nothing that raising them would bring. -/
 def fesetexcept (excepts : Int) : Lib Int := do
   let own ← exceptions excepts
   setFlags own own
@@ -656,18 +656,18 @@ def feraiseexcept (excepts : Int) : Lib Int := do
   setFlags own own
   return 0
 
-/-- C23 7.6.5.6, 7.6.5.6p2/1, 7.6.5.6p2/3, 7.6.5.6p3/1, 7.6.5.6p3/2, F.3p1/90 -/
+/-- C23 7.6.5.6, 7.6.5.6p2/1, 7.6.5.6p2/3, 7.6.5.6p3/1, 7.6.5.6p3/2, F.3p1/93 -/
 def fesetexceptflag (flagp : Pointer) (excepts : Int) : Lib Int := do
   let own ← exceptions excepts
   setFlags own (← storedFlags flagp own "7.6.5.6")
   return 0
 
-/-- C23 7.6.5.7, 7.6.5.7p2/1, 7.6.5.7p2/3, 7.6.5.7p3, F.3p1/89 -/
+/-- C23 7.6.5.7, 7.6.5.7p2/1, 7.6.5.7p2/3, 7.6.5.7p3, F.3p1/92 -/
 def fetestexceptflag (flagp : Pointer) (excepts : Int) : Lib Int := do
   let own ← exceptions excepts
   return Nat.land (← storedFlags flagp own "7.6.5.7") own
 
-/-- C23 7.6.5.8, 7.6.5.8p2/1, 7.6.5.8p2/2, 7.6.5.8p3, F.3p1/88 -/
+/-- C23 7.6.5.8, 7.6.5.8p2/1, 7.6.5.8p2/2, 7.6.5.8p3, F.3p1/91 -/
 def fetestexcept (excepts : Int) : Lib Int := do
   let own ← exceptions excepts
   checkAccess
@@ -681,7 +681,7 @@ def decimalDirections : List (Int × Direction) := [(0, .toNearest), (1, .toward
 /-- C23 7.6.6.3p3 -/
 def numberIn (all : List (Int × Direction)) (direction : Direction) : Int := ((all.find? (·.2 = direction)).map (·.1)).getD (-1)
 
-/-- C23 7.6.6.3, 7.6.6.3p2, F.3p1/92 -/
+/-- C23 7.6.6.3, 7.6.6.3p2, F.3p1/95 -/
 def fegetround : Lib Int := do
   let found := numberIn directions (← environment).rounding
   if found < 0 then negative "7.6.6.3" 3 else return found
@@ -690,7 +690,7 @@ def fe_dec_getround : Lib Int := do
   let found := numberIn decimalDirections (← environment).decimalRounding
   if found < 0 then negative "7.6.6.4" 3 else return found
 
-/-- C23 7.6.6.6 and 7.6.6.7, 7.6.6.6p2/1, 7.6.6.6p2/2, 7.6.6.6p3, 7.6.6.7p2/1, 7.6.6.7p2/2, 7.6.6.7p4, F.3p1/93 -/
+/-- C23 7.6.6.6 and 7.6.6.7, 7.6.6.6p2/1, 7.6.6.6p2/2, 7.6.6.6p3, 7.6.6.7p2/1, 7.6.6.7p2/2, 7.6.6.7p4, F.3p1/96 -/
 def setRound (isDecimal : Bool) (rnd : Int) : Lib Int := do
   let floating := (← profile).floating
   -- C23 F.3p10/2
@@ -728,7 +728,7 @@ def storeModes (own : Pointer) (tag : String) : Lib Unit := do
   storeMember own tag "__iso_rounding" (.integer (numberIn directions environment.rounding))
   storeMember own tag "__iso_decimal" (.integer (numberIn decimalDirections environment.decimalRounding))
 
-/-- C23 7.6.6.2, 7.6.6.2p2, 7.6.6.2p3/1, 7.6.6.2p3/2, F.3p1/94 -/
+/-- C23 7.6.6.2, 7.6.6.2p2, 7.6.6.2p3/1, 7.6.6.2p3/2, F.3p1/97 -/
 def fegetmode (modep : Pointer) : Lib Int := do storeModes modep "__iso_modes"; return 0
 
 /-- The directions of rounding become these ones (C23 7.6.5). -/
@@ -736,7 +736,7 @@ def setModes (rounding decimalRounding : Direction) : Lib Unit := do
   if rounding ≠ (← profile).floating.usual || decimalRounding ≠ .toNearest then checkAccess
   onThread (Machine.modifyThread fun thread => { thread with environment := { thread.environment with rounding, decimalRounding, isFound := false } })
 
-/-- C23 7.6.6.5, 7.6.6.5p2/1, 7.6.6.5p2/3, 7.6.6.5p2/4, F.3p1/95 -/
+/-- C23 7.6.6.5, 7.6.6.5p2/1, 7.6.6.5p2/3, 7.6.6.5p2/4, F.3p1/99 -/
 def fesetmode (modep : Pointer) : Lib Int := do
   let (rounding, decimalRounding) ← if isDefault modep then pure ((← profile).floating.usual, .toNearest) else loadModes modep "__iso_modes" "7.6.6.5"
   setModes rounding decimalRounding

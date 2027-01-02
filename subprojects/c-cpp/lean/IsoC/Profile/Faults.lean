@@ -39,7 +39,7 @@ def Profile.faults (profile : Profile) : List Place :=
     ++ asks "6.2.5" 12 (floating.float.isWithin floating.double && floating.double.isWithin floating.longDouble)
     -- C23 F.2.1p1/1 to F.2.1p1/4: the formats of the standard types with Annex F.
     ++ (if !floating.isIec60559 then [] else asks "F.2.1" 1 (floating.float = .binary32 && floating.double = .binary64 && floating.longDouble.isOfIec60559)
-      -- C23 F.3p1/5 to F.3p1/47: the operations round correctly.
+      -- C23 F.3p1/5 to F.3p1/49: the operations round correctly.
       ++ asks "F.3" 1 (floating.accuracy = 0 && floating.conversionAccuracy = 0))
     -- C23 G.1p1/2, G.2p1/1: Annex G has imaginary types and is for an implementation with Annex F.
     ++ asks "G.1" 1 (!floating.hasImaginary || floating.hasComplex)

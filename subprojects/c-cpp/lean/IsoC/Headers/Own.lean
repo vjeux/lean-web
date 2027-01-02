@@ -142,7 +142,7 @@ def furtherCharacteristics (profile : Profile) : List String :=
   (profile.floating.further.flatMap fun type => define (frontOf type ++ "_SNAN") (signalingOf type.suffix) :: characteristics profile (frontOf type) type)
     ++ profile.floating.encodings.flatMap fun width => (characteristics profile s!"FLT{width}" (.interchange width)).filter fun line => (line.splitOn "_DIG ").length = 2 && (line.splitOn "MANT").length = 1
 
-/-- C23 7.7, 5.3.5.3.3, 5.3.5.3.4, 5.3.5.3.1p1/1, 5.3.5.3.3p21/2, 5.3.5.3.3p31/2, 5.3.5.3.3p31/3, 5.3.5.3.3p31/9 to 5.3.5.3.3p31/11, 5.3.5.3.4p1/2, 5.3.5.3.4p1/3, 7.7p1, 7.7p2/1 to 7.7p2/3, 7.7p3/1, F.2.2p2/1, F.2.2p2/2, F.3p1/83, F.5p1/1
+/-- C23 7.7, 5.3.5.3.3, 5.3.5.3.4, 5.3.5.3.1p1/1, 5.3.5.3.3p21/2, 5.3.5.3.3p31/2, 5.3.5.3.3p31/3, 5.3.5.3.3p31/9 to 5.3.5.3.3p31/11, 5.3.5.3.4p1/2, 5.3.5.3.4p1/3, 7.7p1, 7.7p2/1 to 7.7p2/3, 7.7p3/1, F.2.2p2/1, F.2.2p2/2, F.3p1/86, F.5p1/1
 to F.5p1/6 -/
 def floatH (profile : Profile) : List String :=
   let own := profile.floating

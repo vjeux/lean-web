@@ -33,7 +33,7 @@ def copyTypes (to from_ : Pointer) (count : Nat) : Lib Unit := do
   modify fun state => { state with memory := { state.memory with storages := state.memory.storages.modify target fun own =>
     if own.declared.isSome then own else { own with effective := found.foldl (fun all (start, length, type) => all.insert (place + start) (length, type)) own.effective } } }
 
-/-- C23 7.26.2.1. What is copied is the representation, so that also a part that nobody has set, or a pointer, comes along as it is (C23 7.26.2.1p2/1, 7.26.2.1p3, F.3p1/48). -/
+/-- C23 7.26.2.1. What is copied is the representation, so that also a part that nobody has set, or a pointer, comes along as it is (C23 7.26.2.1p2/1, 7.26.2.1p3, F.3p1/50). -/
 def memcpy (s1 s2 : Pointer) (n : Nat) : Lib Pointer := do
   let bytes ← readArray s2 n
   if 0 < n && overlap s1 s2 n n then undefined "7.26.2.1" 2

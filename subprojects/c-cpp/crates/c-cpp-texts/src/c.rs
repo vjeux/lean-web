@@ -217,6 +217,8 @@ struct Builder<'a, K> {
     open: Vec<&'a Line>,
     kind: Kind,
     area: Option<&'a Area>,
+    /// The page where the last table ends, and whether a caption stands behind it.
+    last_of_table: Option<(usize, bool)>,
 }
 
 /// What the lines of each clause are.
@@ -247,6 +249,7 @@ pub fn structure(edition: &Edition, pages: &[Page], knows: &impl Fn(&str) -> boo
             open: vec![],
             kind: Kind::Words,
             area: None,
+            last_of_table: None,
         };
         builder
             .lines(&section.lines, &boxes)
@@ -297,6 +300,7 @@ impl<'a, K: Fn(&str) -> bool> Builder<'a, K> {
                     self.element = Some(line.text());
                 }
                 (self.beside, self.lists) = (None, vec![]);
+                self.last_of_table = self.last_of_table.map(|(page, _)| (page, true));
                 continue;
             }
             let area = areas[i];
@@ -431,11 +435,19 @@ impl<'a, K: Fn(&str) -> bool> Builder<'a, K> {
             Kind::Table(..) => {
                 let mut table = table(&lines, self.area.context("a table without strokes")?);
                 table.shown = Stream::of(&lines, self.footnotes, self.knows).whole(false);
-                // One that goes on at the top of the next page shows its heads again.
-                let before = self.clause.blocks.last_mut().filter(|before| before.at + 1 == first.page);
+                // One that goes on at the top of the next page shows its heads again, and then its caption, too, or has a row there at once. Another one has a caption, or heads
+                // that begin as those before.
+                let is_next = self.last_of_table.is_some_and(|(page, _)| page + 1 == first.page);
+                let has_caption = self.last_of_table.is_some_and(|(_, has_caption)| has_caption);
+                self.last_of_table = lines.last().map(|line| (line.page, false));
+                let begins = |own: &Table| own.heads.first().and_then(|row| row.first()).cloned();
+                let before = self.clause.blocks.last_mut().filter(|_| is_next);
                 if let Some(Block { what: What::Table(own), .. }) = before
-                    && own.heads == table.heads
+                    && (own.heads == table.heads || !has_caption && begins(own) != begins(&table))
                 {
+                    if own.heads != table.heads {
+                        own.rows.append(&mut table.heads);
+                    }
                     own.rows.extend(table.rows);
                     push(&mut own.shown, " ", Look::PLAIN);
                     own.shown.extend(table.shown);

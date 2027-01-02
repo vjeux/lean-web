@@ -70,14 +70,14 @@ def roundedByPragma : List String :=
     ++ ["sin", "sinh", "sqrt", "sinpi", "scalbn", "scalbln"]
     ++ ["tan", "tanh", "tanpi", "tgamma"]
 
-/-- The functions of both tables that convert characters, for which each of the two pragmas counts by the types of what is converted (C23 7.6.3p4/19 to 7.6.3p4/22, 7.6.4p2/20 to 7.6.4p2/23). -/
+/-- The functions of both tables that convert characters, for which each of the two pragmas counts by the types of what is converted (C23 7.6.3p4/19 to 7.6.3p4/22, 7.6.4p2/21 to 7.6.4p2/24). -/
 def convertingByPragma : List String :=
   ["atof", "printf", "fprintf", "sprintf", "snprintf", "vprintf", "vfprintf", "vsprintf", "vsnprintf", "scanf", "fscanf", "sscanf", "vscanf", "vfscanf", "vsscanf", "wprintf", "fwprintf", "swprintf", "vwprintf", "vfwprintf", "vswprintf",
     "wscanf", "fwscanf", "swscanf", "vwscanf", "vfwscanf", "vswscanf"]
     ++ ["printf", "fprintf", "sprintf", "snprintf", "vprintf", "vfprintf", "vsprintf", "vsnprintf", "scanf", "fscanf", "sscanf", "vscanf", "vfscanf", "vsscanf", "wprintf", "fwprintf", "swprintf", "snwprintf", "vwprintf", "vfwprintf", "vswprintf",
       "vsnwprintf", "wscanf", "fwscanf", "swscanf", "vwscanf", "vfwscanf", "vswscanf"].map (· ++ "_s")
 
-/-- Whether what stands behind the name of a family is for a decimal type; none where no type has it (C23 7.6.3p4/23, 7.6.4p2/24, H.10p4/2, H.10p5/1). -/
+/-- Whether what stands behind the name of a family is for a decimal type; none where no type has it (C23 7.6.3p4/23, 7.6.4p2/25, H.10p4/2, H.10p5/1). -/
 def isDecimalSuffix? (suffix : String) : Option Bool := if ["", "f", "l"].contains suffix then some false else (furtherSuffix? suffix).map (·.isDecimal)
 
 /-- What stands behind a name that begins so. -/

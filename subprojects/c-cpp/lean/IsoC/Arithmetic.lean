@@ -146,8 +146,8 @@ def nearOf (profile : Profile) (units : Nat) (type : Ty) (own : Value × Excepti
     return (.complex x y, own.2)
   | _ => return own
 
-/-- C23 6.5.6, 6.5.7, 6.5.9 and 6.5.10 for two numbers of the same floating type, as ISO/IEC 60559 has them (C23 F.3p1/33 to F.3p1/36). Without Annex F a division by zero, and a result that can't be represented, have no meaning (C23
-6.5.6p6/2, 6.5.1p5, 6.5.1p9, F.3p1/52, F.3p1/53, F.3p1/55 to F.3p1/58, F.3p1/60 to F.3p1/63, F.9.4p1/1, F.9.4p1/2, 5.3.5.3.4p11/8). -/
+/-- C23 6.5.6, 6.5.7, 6.5.9 and 6.5.10 for two numbers of the same floating type, as ISO/IEC 60559 has them (C23 F.3p1/34 to F.3p1/37). Without Annex F a division by zero, and a result that can't be represented, have no meaning (C23
+6.5.6p6/2, 6.5.1p5, 6.5.1p9, F.3p1/54, F.3p1/55, F.3p1/57 to F.3p1/60, F.3p1/62 to F.3p1/65, F.9.4p1/1, F.9.4p1/2, 5.3.5.3.4p11/8). -/
 def floatingBinary (profile : Profile) (direction : Floating.Direction) (operator : Binary) (type : FloatingType) (x y : Number) : Computed := do
   let format := profile.format type
   let mode := profile.mode direction
@@ -268,7 +268,7 @@ where
       return (.complex nan nan, flags)
 
 /-- The same where the operands are of different domains, or both imaginary: by the formulas of Tables G.1, G.2 and G.3, which take a part that isn't there as none and not as zero (C23 G.5.2p2/1 to G.5.2p2/4, G.5.2p3/1 to G.5.2p3/4,
-G.5.3p2/1 to G.5.3p2/3). Two numbers from different domains are equal where they are as complex ones (C23 6.5.10p5/4). -/
+G.5.3p2/1 to G.5.3p2/4). Two numbers from different domains are equal where they are as complex ones (C23 6.5.10p5/4). -/
 def mixedBinary (profile : Profile) (direction : Floating.Direction) (operator : Binary) (type : FloatingType) (x y : Value) : Computed := do
   let format := profile.format type
   let mode := profile.mode direction
@@ -340,7 +340,7 @@ def binaryValue (profile : Profile) (tags : Tags) (direction : Floating.Directio
     | none => unsupported "6.5.1" 4
   | _, _ => unsupported "6.5.1" 4
 
-/-- C23 6.5.4.4, for an operand that is promoted. The sign of a number changes without any exception (C23 F.3p11, 6.5.4.4p3/1, 6.5.4.4p3/2, 6.5.4.4p4/1 to 6.5.4.4p4/3, F.3p1/49, F.3p5, H.3p6/4, 5.3.5.3.3p28/5, 5.3.5.3.4p3/4). -/
+/-- C23 6.5.4.4, for an operand that is promoted. The sign of a number changes without any exception (C23 F.3p11, 6.5.4.4p3/1, 6.5.4.4p3/2, 6.5.4.4p4/1 to 6.5.4.4p4/3, F.3p1/51, F.3p5, H.3p6/4, 5.3.5.3.3p28/5, 5.3.5.3.4p3/4). -/
 def unaryValue (profile : Profile) (tags : Tags) (operator : Unary) (type : Ty) (x : Value) : Except Stop Value := do
   match operator, x with
   | .negate, .integer n =>

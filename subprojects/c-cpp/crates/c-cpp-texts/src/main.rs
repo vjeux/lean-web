@@ -361,7 +361,7 @@ mod tests {
                     ("sentences", 7736),
                     ("a production", 189),
                     ("a declaration", 2094),
-                    ("a row of a table", 403),
+                    ("a row of a table", 411),
                     ("a formula", 15),
                     ("code", 331),
                 ],

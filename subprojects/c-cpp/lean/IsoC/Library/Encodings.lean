@@ -38,7 +38,7 @@ def encodeFrom (own : Encoding) (type : FloatingType) (encptr xptr : Pointer) : 
   let .floating x ← load xptr (.floating type) | unsupported "7.12.17.1" 1
   writeAt own encptr x
 
-/-- C23 7.12.17.3, 7.12.17.5 and H.11.4.2.3, 7.12.17.3p2/1 to 7.12.17.3p2/5, 7.12.17.3p3, 7.12.17.5p2/1 to 7.12.17.5p2/5, 7.12.17.5p3, H.11.4.2.3p2/1 to H.11.4.2.3p2/5, H.11.4.2.3p3, 5.3.5.3.4p11/26 -/
+/-- C23 7.12.17.3, 7.12.17.5 and H.11.4.2.3, 7.12.17.3p2/1 to 7.12.17.3p2/5, 7.12.17.3p3, 7.12.17.5p2/1 to 7.12.17.5p2/5, 7.12.17.5p3, H.11.4.2.3p2/1 to H.11.4.2.3p2/5, H.11.4.2.3p3, 5.3.5.3.4p11/27 -/
 def decodeTo (own : Encoding) (type : FloatingType) (xptr encptr : Pointer) : Lib Unit := do
   store xptr (.floating type) (.floating (← readAt own encptr))
 
@@ -69,7 +69,7 @@ def typeOf (own : Encoding) : FloatingType :=
 def conversions (all : List (String × Encoding)) (front : String) : List Entry :=
   all.flatMap fun (_, to) => (all.filter fun (_, from_) => from_.width ≠ to.width && from_.isPacked = to.isPacked).map fun (name, from_) => entry s!"{front}{to.width}enc{name}" (convert to from_)
 
-/-- C23 F.3p1/18 to F.3p1/21, H.2.3p1, H.4.4p1/4 to H.4.4p1/6, H.4.4p1/8, H.4.4p1/10 -/
+/-- C23 F.3p1/19 to F.3p1/22, H.2.3p1, H.4.4p1/4 to H.4.4p1/6, H.4.4p1/8, H.4.4p1/10 -/
 def entries : List Entry :=
   ((binary ++ decimal).flatMap fun (name, own) =>
     [entry ("encode" ++ name) (encodeFrom own (typeOf own)), entry ("decode" ++ name) (decodeTo own (typeOf own)), entry ("strfromenc" ++ name) (strfromenc own (typeOf own)), entry ("strtoenc" ++ name) (strtoenc false own),
