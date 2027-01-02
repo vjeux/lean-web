@@ -212,6 +212,8 @@ The JavaScript semantics is the text of ECMA-262, transcribed into a formal nota
 | FR12 | `theorem EcmaEngine.UsesTest.uses_are_listed` | unit, integration, proof |
 | FR12 | `theorem EcmaEngine.UsesTest.uses_are_seen` (which algorithms use what) | unit, integration, proof |
 | FR12 | `theorem Host.Test.functions_of_the_host` | unit, integration, proof |
+| FR12 | `TODO theorem string_objects_keep`, `TODO theorem arrays_keep`, `TODO theorem arguments_objects_keep`, `TODO theorem typed_arrays_keep`, `TODO theorem module_namespaces_keep`, `TODO theorem proxies_keep` (so do the other kinds of objects, §10.4 and §10.5, as §6.1.7.3 says of all standard ones) | proof |
+| FR12 | `TODO theorem our_parser_reads_literals` (our parser has what these theorems ask of one) | proof |
 | FR12 | `units_are_named_by_numbers_too` | unit, integration, proof |
 | FR12 | `what_a_sentence_introduces_is_there` | unit, integration, proof |
 | FR12 | `what_stands_in_front_is_said` | unit, integration, proof |
