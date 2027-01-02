@@ -838,56 +838,6 @@ def «TheTransformPropertyAsAMatrix» : Alg :=
                   .prim .sub
                     [.lit (.math 0 1), .call n%"ItemAt" [.var n%"origin", .lit (.math 1 1)]]]])] }
 
-def «TheTransformOriginOf» : Alg :=
-  { id := n%"TheTransformOriginOf",
-    clause := n%"TransformProperty",
-    params := [{ name := n%"element" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"origin"
-          (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"transform-origin")]),
-        .let_ 0x02 n%"kind"
-          (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"transform-box")]),
-        .if_ 0x03
-          (.isOneOf (.var n%"kind")
-            [
-              .lit (.enum n%"fill-box"),
-              .lit (.enum n%"stroke-box"),
-              .lit (.enum n%"content-box"),
-              .lit (.enum n%"border-box")])
-          [
-            .let_ 0x0301 n%"box"
-              (.call n%"TheBoundingBoxOf" [.var n%"element", .lit (.enum n%"object")]),
-            .return_ 0x0302
-              (.list
-                [
-                  .prim .add
-                    [
-                      .field (.var n%"box") n%"x",
-                      .call n%"ResolvedAgainst"
-                        [
-                          .call n%"ItemAt" [.var n%"origin", .lit (.math 0 1)],
-                          .field (.var n%"box") n%"width"]],
-                  .prim .add
-                    [
-                      .field (.var n%"box") n%"y",
-                      .call n%"ResolvedAgainst"
-                        [
-                          .call n%"ItemAt" [.var n%"origin", .lit (.math 1 1)],
-                          .field (.var n%"box") n%"height"]]])] [],
-        .return_ 0x04
-          (.list
-            [
-              .call n%"ResolvedAgainst"
-                [
-                  .call n%"ItemAt" [.var n%"origin", .lit (.math 0 1)],
-                  .call n%"TheWidthForPercentages" [.var n%"element"]],
-              .call n%"ResolvedAgainst"
-                [
-                  .call n%"ItemAt" [.var n%"origin", .lit (.math 1 1)],
-                  .call n%"TheHeightForPercentages" [.var n%"element"]]])] }
-
 def «CanTheStyleBeResolved» : Alg :=
   { id := n%"CanTheStyleBeResolved",
     clause := n%"__svg__SVGGraphicsElement__getCTM",

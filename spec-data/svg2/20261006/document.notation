@@ -320,16 +320,6 @@ helper TransformProperty: the computed value of `transform`, as a matrix around 
     let moved = Multiplied(Matrix2D(1, 0, 0, 1, origin[0], origin[1]), TheMatrixOfATransformList(value))
     return Multiplied(moved, Matrix2D(1, 0, 0, 1, 0 - origin[0], 0 - origin[1]))
 
-helper TransformProperty: the place of `transform-origin` in the box that `transform-box` names
-
-  operation TheTransformOriginOf(element)
-    let origin = TheComputedValueOf(element, "transform-origin")
-    let kind = TheComputedValueOf(element, "transform-box")
-    if kind is one of (~fill-box~, ~stroke-box~, ~content-box~, ~border-box~) then
-      let box = TheBoundingBoxOf(element, ~object~)
-      return « box.[[x]] + ResolvedAgainst(origin[0], box.[[width]]), box.[[y]] + ResolvedAgainst(origin[1], box.[[height]]) »
-    return « ResolvedAgainst(origin[0], TheWidthForPercentages(element)), ResolvedAgainst(origin[1], TheHeightForPercentages(element)) »
-
 helper __svg__SVGGraphicsElement__getCTM: not able to resolve the style on the element, which the engines can for every element of a document
 
   operation CanTheStyleBeResolved(element)

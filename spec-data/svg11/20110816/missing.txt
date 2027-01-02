@@ -6,3 +6,4 @@
 IsAFontFormatSupported: DoesAFormatHintFit
 TheFirstAvailableFontOf: TheBaselineByTheScriptOf
 TheInstalledFontNamed: TheLocalFontOf
+Turned: SVGMatrix.rotate, SVGMatrix.rotateFromVector

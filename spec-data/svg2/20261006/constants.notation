@@ -203,40 +203,6 @@ helper __svg__SVGTransform__matrix: the sixteen elements of the matrix of a tran
     let m = TheMatrixOfATransformFunction(value)
     return « m.[[a]], m.[[b]], 0, 0, m.[[c]], m.[[d]], 0, 0, 0, 0, 1, 0, m.[[e]], m.[[f]], 0, 1 »
 
-helper __svg__SVGTransform__setTranslate: the matrix of a transform function in two dimensions, arguments that are left out being those of CSS Transforms
-
-  operation TheMatrixOfATransformFunction(value)
-    let name = value.[[name]]
-    let given = value.[[arguments]]
-    if name is ~matrix~ then return Matrix2D(given[0], given[1], given[2], given[3], given[4], given[5])
-    if #listLength(given) > 1 then let second = given[1] else let second = ~none~
-    if name is ~translate~ then
-      if second is ~none~ then set second = 0
-      return Matrix2D(1, 0, 0, 1, given[0], second)
-    if name is ~scale~ then
-      if second is ~none~ then set second = given[0]
-      return Matrix2D(given[0], 0, 0, second, 0, 0)
-    let angle = InRadians(given[0])
-    if name is ~skewX~ then return Matrix2D(1, 0, TheTangentOf(angle), 1, 0, 0)
-    if name is ~skewY~ then return Matrix2D(1, TheTangentOf(angle), 0, 1, 0, 0)
-    if second is ~none~ then return Turned(angle, 0, 0)
-    return Turned(angle, second, given[2])
-
-helper __svg__SVGTransform__setRotate: a rotation around a point
-
-  operation Turned(angle, cx, cy)
-    let cosine = TheCosineOf(angle)
-    let sine = TheSineOf(angle)
-    let turned = Matrix2D(cosine, sine, 0 - sine, cosine, cx, cy)
-    return Multiplied(turned, Matrix2D(1, 0, 0, 1, 0 - cx, 0 - cy))
-
-helper InterfaceSVGTransformList: the product of all functions of a list
-
-  operation TheMatrixOfATransformList(functions)
-    let product = Matrix2D(1, 0, 0, 1, 0, 0)
-    for each function in functions do set product = Multiplied(product, TheMatrixOfATransformFunction(function))
-    return product
-
 helper __svg__SVGTransformList__consolidate: the result of multiplying together all of the SVGTransform objects' matrix values
 
   operation TheProductOfTheMatrixObjectsOf(transforms)

@@ -74,18 +74,13 @@ def turnedBy : Alg := alg n%"TurnedBy" [n%"x", n%"y"] [
   .return_ 4 (.list ([n%"m11 element", n%"m12 element", n%"m21 element", n%"m22 element"].map fun part => millionths (.field (x n%"matrix") part)))]
 where millionths (e : Expr) : Expr := .prim .floor [.prim .add [.prim .mul [int 1000000, e], frac 1 2]]
 
-/-- The same for the matrix that SVG 1.1's `rotateFromVector` multiplies by. -/
-def turnedByAnSVGMatrix : Alg := alg n%"TurnedByAnSVGMatrix" [n%"x", n%"y"] [
-  .let_ 1 n%"matrix" (.call n%"Turned" [.call n%"TheAngleOfAVector" [x n%"x", x n%"y"], int 0, int 0]),
-  .return_ 2 (.list ([n%"a", n%"b", n%"c", n%"d"].map fun part => turnedBy.millionths (.field (x n%"matrix") part)))]
-
 /-- An angle with the two coordinates exchanged, as `arcTo` and `rotateFromVector` once took it. -/
 def exchanged : Alg := alg n%"TheAngleOfTheVector" [n%"x", n%"y"] [.return_ 1 (.call n%"TheAngleFromTheAxisOfY" [x n%"x", x n%"y"])]
 
 /-! ## The program and what it gives -/
 
 /-- The algorithms of the cases. -/
-def own : List Alg := [cone, turnedBy, turnedByAnSVGMatrix] ++ paths.map (·.1)
+def own : List Alg := [cone, turnedBy] ++ paths.map (·.1)
 
 def program (_ : Unit) : Machine.Program := programWith own
 
@@ -132,10 +127,10 @@ def turned (program : Machine.Program) (id : Name) (vectors : List (Int × Int �
     | .xs own => areNear own [100000 * cos, 100000 * sin, -100000 * sin, 100000 * cos]
     | _ => false
 
-/-- spec 065 FR12 (Geometry Interfaces 1 §5.4, SVG 1.1 §7.15.3): `rotateFromVector` turns the x-axis to the vector, in `DOMMatrix` and in `SVGMatrix`. -/
+/-- spec 065 FR12 (Geometry Interfaces 1 §5.4): `rotateFromVectorSelf` turns the x-axis to the vector. -/
 def vectors_turn_the_axis_to_themselves (_ : Unit) : Bool :=
   let program := program ()
-  turned program n%"TurnedBy" (vectors ++ [(0, 5, 0, 10), (5, 0, 10, 0)]) && turned program n%"TurnedByAnSVGMatrix" vectors
+  turned program n%"TurnedBy" (vectors ++ [(0, 5, 0, 10), (5, 0, 10, 0)])
 
 /-- spec 065 FR11, spec 005 FR13: with the coordinates of the angle exchanged, as `arcTo` and `rotateFromVector` of `DOMMatrix` once had them, each of these is wrong. An arc around a right corner
 is the same then, for it is its own mirror image, and so the cases have others. -/
@@ -146,9 +141,21 @@ def exchanged_coordinates_are_noticed (_ : Unit) : Bool :=
     !turned wrongProgram n%"TurnedBy" [(3, 4, 6, 8)] &&
     (match gives wrongProgram n%"Cone" [0] with | .xs own => !areNear own [159, 178, 204, 224, 141, 159, 223, 242, 114, 96, 31, 13, 96, 77, 51, 32] | _ => false)
 
+/-- `Scaled ( )`: the elements that SVG's steps give for the function `scaleX(2)` of CSS. -/
+def scaled : Alg := alg n%"Scaled" [] [
+  .return_ 1 (.call n%"TheElementsOfATransformFunction" [.record n%"transform function" [n%"name", n%"arguments"] [.lit (.enum n%"scalex"), .list [int 2]]])]
+
+/-- spec 023 FR10 (CSS Transforms 1 §9): `scaleX(2)` scales, or a run stops at what nobody has written yet. It was a rotation by two degrees once. -/
+def a_scale_is_no_rotation (_ : Unit) : Bool :=
+  match gives (programWith [scaled]) n%"Scaled" [] with
+    | .stops (.unsupported _) => true
+    | .xs own => same (.xs own) (.xs ([2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1].map fun n => .n n))
+    | _ => false
+
 /-- What the program answers for by its name, as those of `Run.DrawingTest`. -/
 def all : List (String × (Unit → Bool)) :=
   [("arcs_are_those_of_the_browsers", arcs_are_those_of_the_browsers), ("cones_are_those_of_the_browsers", cones_are_those_of_the_browsers),
-    ("vectors_turn_the_axis_to_themselves", vectors_turn_the_axis_to_themselves), ("exchanged_coordinates_are_noticed", exchanged_coordinates_are_noticed)]
+    ("vectors_turn_the_axis_to_themselves", vectors_turn_the_axis_to_themselves), ("exchanged_coordinates_are_noticed", exchanged_coordinates_are_noticed),
+    ("a_scale_is_no_rotation", a_scale_is_no_rotation)]
 
 end Run.ArcsTest
