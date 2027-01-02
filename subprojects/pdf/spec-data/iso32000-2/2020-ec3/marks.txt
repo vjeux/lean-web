@@ -2613,15 +2613,10 @@ Figure_85 Pdf.Fdf.read
 12.8.1/31 5ed08cd5 reader
 12.8.1/32 e5b539c7 Pdf.File.signatures
 12.8.1/35 03107584 issue pdf-reference-of-usage-rights; Pdf.Signature.rules
-12.8.1/37 45a5888e reader
-12.8.1/38 daa308c5 Pdf.File.signatures
-12.8.1/40 2d1eb473 Pdf.File.signatures
 12.8.1/43 615db1f2 Pdf.File.signatures
 12.8.1/46 caf6cf69 Pdf.File.signatures
 12.8.1/49 66762f80 reader
-12.8.2.2.1/2 23e971a9 Pdf.Signature.Role
 12.8.2.2.1/5 9f9442e0 reader
-12.8.2.2.2/3 807c019d Pdf.Signature.coversRevision
 12.8.2.3/1 35f8580e reader
 12.8.2.4/2 246b1ecb head
 12.8.2.4/11 7e0b8042 head
@@ -2668,12 +2663,10 @@ Figure_85 Pdf.Fdf.read
 12.8.3.4.4/18 ef4a9948 reader
 12.8.3.4.5/3 4f2aedcf Pdf.Signature.verify
 12.8.3.4.5/5 24385ec2 Pdf.Signature.verify
-12.8.3.4.5/7 9d09e2a9 Pdf.Signature.ValidationTime
 12.8.3.4.6/2 b87d4d23 Pdf.Signature.ValidationData
 12.8.3.4.6/4 077174be Pdf.Signature.ValidationData
 12.8.3.4.6/5 c6bfec98 Pdf.Signature.ValidationTime
 12.8.3.4.6/6 4578958d Pdf.Signature.ValidationTime
-12.8.3.4.6/7 8c41a354 Pdf.Signature.ValidationTime
 12.8.3.4.7/3 70de6676 Pdf.Signature.Verifier
 12.8.3.4.7/4 6d3867cc Pdf.Signature.Verifier
 12.8.3.4.8/3 c36f79f5 Pdf.Signature.Verifier
@@ -2709,7 +2702,6 @@ Figure_85 Pdf.Fdf.read
 12.8.4.3/10 32360fe7 Pdf.Signature.validationData
 12.8.4.3/11 84ddc67c reader
 12.8.4.3/12 cf47f5b9 head
-12.8.4.3/13 ca0d8345 reader
 12.8.4.4/3 72b4417b Pdf.Signature.ValidationData.read
 12.8.4.4/4 d71d40ed Pdf.Signature.ValidationData.read
 12.8.4.4/5 f9c9dda0 Pdf.Signature.ValidationData.read
@@ -2722,11 +2714,8 @@ Figure_85 Pdf.Fdf.read
 12.8.4.5/6 9265a922 Pdf.Signature.validationData
 12.8.5.1 head
 12.8.5.2/2 1446b728 Pdf.Signature.Role
-12.8.5.2/6 7ffaa6e0 reader
-12.8.5.2/7 cfb427b6 reader
 12.8.5.3/1 630c70a0 reader
 12.8.5.3/2 f5a14ca4 reader
-12.8.5.3/5 8401424a reader
 12.8.5.3/6 1f2ab233 head
 Figure_86 Pdf.Signature.validationData, Pdf.Signature.verify
 12.8.6/3 fc40d4d7 Pdf.Signature.Change
@@ -5694,9 +5683,7 @@ table_236/4 2a20f209 Pdf.lockedBy
 table_236/5 154525b1 Pdf.lockedBy
 table_236/6 ab6dda07 Pdf.lockedBy, Pdf.Signature.rules
 table_236/13 0b9e8641 Pdf.lockedBy
-table_236/14 3609bd1d Pdf.lockedBy
 table_236/15 99382b96 Pdf.lockedBy
-table_236/16 77c41270 Pdf.lockedBy
 table_237/1 2e688ec6 Pdf.Signature.SeedValues.read, Pdf.Signature.isAcceptable
 table_237/3 61ef3e84 Pdf.Signature.SeedValues.read
 table_237/4 efe83953 Pdf.Signature.SeedValues.read
@@ -5795,9 +5782,6 @@ table_250/7 70831431 Pdf.iconMatrix
 table_250/8 b52f99f7 Pdf.iconMatrix
 table_250/9 28c86f58 Pdf.iconMatrix
 table_252/7 bad8a0e9 head
-table_255/1 80c5294d reader
-table_255/3 6c84dff9 reader
-table_255/4 362089dd reader
 table_255/5 7dc33e4f reader
 table_255/7 53353d3d Pdf.SignatureFormat.of?
 table_255/8 e8799cd5 reader
@@ -5805,7 +5789,6 @@ table_255/13 eadf2088 reader
 table_255/14 44c26609 reader
 table_255/16 92a7239a Pdf.Signature.read
 table_255/34 9553a66a reader
-table_255/49 dbbf1a5f Pdf.Signature.hasUnknownRule
 table_255/51 dc7f84b2 Pdf.Signature.hasUnknownRule
 table_256/2 b6c5fdfd Pdf.Signature.rules
 table_256/3 684123cc Pdf.Signature.rules

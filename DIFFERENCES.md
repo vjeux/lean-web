@@ -3277,6 +3277,15 @@ The reference is RFC 6386, and in it the program of §20, which defines the form
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `suite pdf/viewers`, `Pdf.EventsTest.what_answers_a_click`, `Pdf.EventsTest.texts_are_typed`.
 
+### A user can fill in a form that its author has closed (ISO 32000-2, 12.8.2.2.1 and table 263)
+
+- **The reference**: where the permissions of a document lead to the signature of its author, whoever shows it has to keep a user from the changes that this signature forbids.
+- **Here** ([pdf-permissions-of-the-author](docs/spec-issues/pdf-permissions-of-the-author.md)): a user can fill in such a form. The signature doesn't hold any more then, as the text says, and `Pdf.File.permitsChange` says what the author allows.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, given the file of `tests/profiles/iso32000-2/form-that-its-author-has-closed.case` and a click at its check box on Jan 2 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/viewers`, `Pdf.SignedTest.permissions_are_those_of_all`.
+
 ### A usage that is `OFF` hides a group, and sizes and languages don't count (ISO 32000-2, 8.11.4.4)
 
 - **The reference**: what the `Usage` of a group says for an occasion, a size, a language or a person counts only where a dictionary in `AS` of the configuration asks for it, and then all of these count. A group without one of the configuration's intents has no effect.

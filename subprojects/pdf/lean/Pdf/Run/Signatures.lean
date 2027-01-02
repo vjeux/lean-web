@@ -1,4 +1,4 @@
-import Pdf.Interactive.Signature
+import Pdf.Interactive.Verdict
 import Pdf.Run.Files
 
 /-!
@@ -6,7 +6,8 @@ import Pdf.Run.Files
 
 What a document says of its signatures, which bytes each is about, what was changed since, and what its author asks of the next signer.
 Whether a signature is that of its signer is for the standards that it is made by, whose answers come with the request, as `"signed"`: a
-list with `{"holds", "time", "certificates"}` for the signatures in their order. Without them nobody knows it, and the verdict says so.
+list with `{"holds", "time", "certificates"}` for the signatures in their order, where `"certificates"` can be the last moment at which they were good.
+Without them nobody knows it, and the verdict says so.
 -/
 
 namespace Pdf.Run.Signed
@@ -17,25 +18,34 @@ open Pdf.Signature
 /-! ## Who answers for a signature -/
 
 /-- What a request says of a signature: whether it is that of the signer for its bytes, the time of a stamp in it, and whether its
-certificates were good then. -/
+certificates are good, or until when they were. -/
 structure Known where
   holds : Option Bool := none
   time : Option Int := none
   certificates : Option Bool := none
+  lastly : Option Int := none
 
 def Known.read (json : Json) : Known :=
   let bool (name : String) : Option Bool := (json.field? name).bind Json.bool?
-  { holds := bool "holds", time := (json.field? "time").bind Json.int?, certificates := bool "certificates" }
+  let number (name : String) : Option Int := (json.field? name).bind Json.int?
+  { holds := bool "holds", time := number "time", certificates := bool "certificates", lastly := number "certificates" }
 
 def verdictOf (what : String) : Option Bool → Verdict
   | some true => .valid
   | some false => .invalid what
   | none => .unknown what
 
-def Known.verifier (known : Known) : Verifier where
-  signature := fun _ _ _ _ => verdictOf "the signature" known.holds
-  stampedTime? := fun _ => known.time
-  certificates := fun _ _ _ _ _ => verdictOf "the certificates" known.certificates
+/-- Whether its certificates are good at a time. -/
+def Known.isGood? (known : Known) (time : ValidationTime) : Option Bool :=
+  let moment := match time with | .now moment | .stamped moment => moment
+  known.certificates <|> known.lastly.map fun last => decide (moment ≤ last)
+
+/-- Who answers for the signatures of a document, each of which is known by its bytes. A stamp holds if the certificates of its signature do. -/
+def verifier (all : List (ByteArray × Known)) : Verifier :=
+  let of (contents : ByteArray) : Known := ((all.find? (·.1 == contents)).map (·.2)).getD {}
+  { signature := fun _ contents _ _ => verdictOf "the signature" (of contents).holds
+    stampedTime? := fun contents _ _ _ time => if (of contents).isGood? time = some true then (of contents).time else none
+    certificates := fun contents _ _ _ time => verdictOf "the certificates" ((of contents).isGood? time) }
 
 def ofVerdict : Verdict → Json
   | .valid => .str "valid"
@@ -46,8 +56,23 @@ def ofVerdict : Verdict → Json
 
 def ofChange : Change → Json
   | .fieldValue name => .arr [.str "field", .str name]
-  | .signing name => .arr [.str "signing", .str name]
+  | .fieldAdded name => .arr [.str "fieldAdded", .str name]
+  | .fieldGone name => .arr [.str "fieldGone", .str name]
+  | .signing name place => .arr [.str "signing", .str name, .str (wordOf place)]
+  | .clearing name => .arr [.str "clearing", .str name]
+  | .annotation doing => .arr [.str "annotation", .str doing.name]
+  | .embeddedFile doing => .arr [.str "embeddedFile", .str doing.name]
   | change => .str (wordOf change)
+
+/-- What a signature allows: `P` of its author, the fields that are locked, or the rights of a user. -/
+def ofRule : ChangeRule → Json
+  | .document permission => .arr [.str "document", .num permission]
+  | .fields action names => .arr [.str "fields", .str action, words names]
+  | .rights names => .arr [.str "rights", words names]
+
+def ofTime : ValidationTime → Json
+  | .now time => .arr [.str "now", .num time]
+  | .stamped time => .arr [.str "stamped", .num time]
 
 /-- What was used once to verify a signature, by how many there are of each kind. -/
 def ofData (data : ValidationData) : Json :=
@@ -87,23 +112,25 @@ def allFormats : List String := ["ETSI.CAdES.detached", "adbe.pkcs7.detached", "
 /-- All signatures of a document in the order in which they were made, each with what the next revisions have changed since (12.8.1 to
 12.8.4). -/
 def signatures (request : Json) (file : File) : Json := orStop id do
-  let place := file.place
   let known : List Known := (((request.field? "signed").bind Json.arr?).getD []).map Known.read
   let now := ((request.field? "now").bind Json.int?).getD 0
+  let password := (request.field? "password").bind Json.str?
   let all ← file.signatures limits
-  let shown ← (all.zipIdx).mapM fun ((field, role, signature), i) => do
+  let known := (all.zipIdx).map fun ((_, _, signature), i) => (signature.contents, (known[i]?).getD {})
+  let judged ← file.judge (verifier known) now (File.read · limits password) limits
+  let shown := judged.map fun { field, role, signature, signed, data, time, verdict } =>
+    -- All that it says stands in the document as it was when somebody signed it.
+    let place := match signed with | .ok (some signed) => signed.before.place | _ => file.place
     let said := signature.statement place
-    -- The document as it was when somebody signed it.
-    let before := (File.read (file.bytes.extract 0 signature.revisionEnd)).toOption
-    let changes ← match before with | some before => changes before file limits | none => pure []
-    let data ← validationData file signature limits
-    let verdict := signature.verify place file.bytes ((known[i]?).getD {}).verifier (data.flatMap (·.certificates)) (data.flatMap (·.lists))
-      (data.flatMap (·.answers)) now changes
     let isSeen := field.map fun (field : Field) => field.widgets.any fun (identifier, widget) =>
-      match (place.find? widget "Rect").bind place.rectangle? with
-      | some area => isSignatureShown place { identifier, type := "Widget", entries := widget, area }
+      match (file.place.find? widget "Rect").bind file.place.rectangle? with
+      | some area => isSignatureShown file.place { identifier, type := "Widget", entries := widget, area }
       | none => false
-    return Json.obj [("field", orNull (fun field => .str field.name) field), ("role", .str (wordOf role)),
+    let (rules, changes) : Json × Json := match signed with
+      | .ok (some signed) => (.arr (signed.rules.map ofRule), .arr (signed.changes.map ofChange))
+      | .ok none => (.null, .null)
+      | .error stop => (.null, ofStop stop)
+    Json.obj [("field", orNull (fun field => .str field.name) field), ("role", .str (wordOf role)),
       ("format", orNull (fun format => .str (wordOf format)) signature.format),
       ("deprecated", orNull ofVersion (signature.format.bind (·.deprecated?))),
       ("digests", .arr ((signature.format.map (·.digests)).getD [] |>.map fun (name, since, last) => .arr [.str name, ofVersion since,
@@ -112,20 +139,24 @@ def signatures (request : Json) (file : File) : Json := orStop id do
         orNull (fun n => .num n) most, ofVersion since])),
       ("covers", .bool (signature.coversRevision file.bytes)), ("end", .num signature.revisionEnd),
       ("sum", orNull (fun bytes => .str (digits bytes)) (signature.digest? file.bytes .sha256)),
-      ("handler", .str said.handler), ("terms", orNull (fun (text, isStrict) => .arr [orNull .str text, .bool isStrict])
+      ("handler", .str said.handler), ("version", orNull .num said.version),
+      ("references", .arr ((signature.references place).map fun one =>
+        .arr [.str one.method, orNull (fun (number, _) => .num number) one.data, orNull .str one.digest])), ("terms", orNull (fun (text, isStrict) => .arr [orNull .str text, .bool isStrict])
         (signature.usageTerms? place)),
       ("name", orNull .str said.name), ("time", orNull ofDate said.time), ("location", orNull .str said.location),
       ("reason", orNull .str said.reason),
-      ("contact", orNull .str said.contact), ("rules", .arr ((signature.rules place).map fun rule => .str (nameOf rule))),
-      ("unknownRule", .bool (signature.hasUnknownRule place)), ("changes", .arr (changes.map ofChange)), ("seen", orNull .bool isSeen),
+      ("contact", orNull .str said.contact), ("rules", rules),
+      ("unknownRule", .bool (signature.hasUnknownRule place)), ("changes", changes), ("at", ofTime time), ("seen", orNull .bool isSeen),
       ("key", .str signature.validationKey), ("data", .arr (data.map ofData)), ("verdict", ofVerdict verdict)]
-  -- What whoever has the document open may do to it, if the signatures that hold are those of the request.
-  let holds (signature : Signature) : Bool := (all.zipIdx).any fun ((_, _, one), i) =>
-    one.contents == signature.contents && ((known[i]?).bind (·.holds)) == some true
+  -- What whoever has the document open may do to it, by the signatures that hold.
+  let holds (signature : Signature) : Bool := judged.any fun one => one.signature.contents == signature.contents && one.verdict = .valid
   let may (change : Change) : Json := .arr [ofChange change, .bool (file.permitsChange holds change)]
   let (counts, said) := file.attestation
-  return .obj [("all", .arr shown), ("may", .arr ([.fieldValue "", .signing "", .annotation, .pageFromTemplate, .other].map may)),
-    ("attested", .obj [("text", orNull .str said), ("counts", .obj (counts.filterMap fun (key, value) => match place.follow value with
+  return .obj [("all", .arr shown),
+    ("may", .arr ([.fieldValue "", .signing "" .there, .annotation .create, .pageFromTemplate, .other].map may)),
+    ("uses", .arr (((["Copy", "Export", "Online", "SummaryView"].map ("Annots." ++ ·))
+      ++ ["Import", "Export", "SubmitStandalone", "BarcodePlaintext", "Online"].map ("Form." ++ ·)).map fun name => .arr [.str name, .bool (file.permitsUse holds name)])),
+    ("attested", .obj [("text", orNull .str said), ("counts", .obj (counts.filterMap fun (key, value) => match file.place.follow value with
       | .integer n => some (key, .num n)
       | _ => none))])]
 

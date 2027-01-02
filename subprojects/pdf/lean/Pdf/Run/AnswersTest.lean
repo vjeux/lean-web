@@ -364,8 +364,8 @@ def fonts_say_what_they_are : Bool :=
 /-! ## Forms and signatures (12.7, 12.8) -/
 
 /-- A document with a text field and a signature field, whose signature covers all of its bytes but itself, and whose author lets others
-fill in fields or not (`P` of table 257). -/
-def signed (permission : Nat) : FileTest.Draft :=
+fill in fields or not (`P` of table 257). A field of some name is locked when it is signed. -/
+def signed (permission : Nat) (locked : String := "t") : FileTest.Draft :=
   let of (gap behind length : Nat) : FileTest.Draft :=
     let range := s!"[0 {FileTest.digits 5 gap} {FileTest.digits 5 behind} {FileTest.digits 5 length}]"
     let rule := s!"[<</TransformMethod/DocMDP/TransformParams<</P {permission}/V/1.2>>>>]"
@@ -373,7 +373,7 @@ def signed (permission : Nat) : FileTest.Draft :=
       |>.object 2 "<</Kids[3 0 R]/Type/Pages/Count 1>>"
       |>.object 3 "<</MediaBox[0 0 9 9]/Type/Page/Resources<<>>/Annots[4 0 R 5 0 R]/Parent 2 0 R>>"
       |>.object 4 "<</FT/Tx/T(t)/V(a)/Rect[0 0 5 5]/Subtype/Widget/Type/Annot>>"
-      |>.object 5 "<</FT/Sig/T(s)/V 6 0 R/Rect[0 0 0 0]/Subtype/Widget/Type/Annot/Lock<</Action/Include/Fields[(t)]>>>>"
+      |>.object 5 s!"<</FT/Sig/T(s)/V 6 0 R/Rect[0 0 0 0]/Subtype/Widget/Type/Annot/Lock<</Action/Include/Fields[({locked})]>>>>"
       |>.object 6 s!"<</Type/Sig/Filter/X/SubFilter/adbe.pkcs7.detached/Name(Ada)/Reference{rule}/ByteRange{range}/Contents<0102>>>"
       |>.table "/Root 1 0 R"
   let draft := of 0 0 0
@@ -384,21 +384,24 @@ def signed (permission : Nat) : FileTest.Draft :=
 that of its signer nobody here knows, and with somebody's word for that the changes decide. A value that is locked is locked by its name
 (table 236). -/
 def signatures_hold_for_their_document : Bool :=
-  let after (permission : Nat) (isChanged : Bool) : Option File := do
-    let file ← FileTest.file? (signed permission)
+  let after (permission : Nat) (isChanged : Bool) (locked := "t") : Option File := do
+    let file ← FileTest.file? (signed permission locked)
     if !isChanged then return file
     let bytes ← Write.update? file.bytes file [(4, dict [("Type", name "Annot"), ("Subtype", name "Widget"), ("Rect", integers [0, 0, 5, 5]),
       ("T", str "t"), ("FT", name "Tx"), ("V", str "b")])] []
     (File.read bytes).toOption
   let request : Json := .obj [("signed", .arr [.obj [("holds", .bool true), ("certificates", .bool true)]])]
-  let says' (permission : Nat) (isChanged : Bool) (request : Json) := says (about (after permission isChanged) (Signed.signatures request))
+  let says' (permission : Nat) (isChanged : Bool) (request : Json) (wanted : List (String × Json)) (locked := "t") : Bool :=
+    says (about (after permission isChanged locked) (Signed.signatures request)) wanted
   says' 1 false request [("all.0.field", .str "s"), ("all.0.name", .str "Ada"), ("all.0.covers", .bool true), ("all.0.changes", .arr []),
       ("all.0.verdict", .str "valid"), ("all.0.seen", .bool false), ("may.0", .arr [.arr [.str "field", .str ""], .bool false]),
       ("may.4", .arr [.str "other", .bool false])]
     && says' 1 false (.obj []) [("all.0.verdict", .arr [.str "unknown", .str "the signature"])]
     && says' 1 true request [("all.0.covers", .bool true), ("all.0.changes", .arr [.arr [.str "field", .str "t"]]),
       ("all.0.verdict", .arr [.str "invalid", .str "a change that the signature does not allow"])]
-    && says' 2 true request [("all.0.verdict", .str "valid"), ("may.0", .arr [.arr [.str "field", .str ""], .bool true])]
+    && says' 2 true request [("all.0.verdict", .str "valid"), ("may.0", .arr [.arr [.str "field", .str ""], .bool true])] "u"
+    && says' 2 true request [("all.0.verdict", .arr [.str "invalid", .str "a change that the signature does not allow"]),
+      ("all.0.rules", .arr [.arr [.str "document", .num 2], .arr [.str "fields", .str "Include", texts ["t"]]])]
     && says (about (after 2 false) (Signed.form (.obj []))) [("signed", .bool true), ("appendOnly", .bool true), ("fields.0.name", .str "t"),
       ("fields.0.value", .str "(a)"), ("fields.1.type", .str "Sig"), ("fields.1.locks", texts ["t"])]
 
@@ -406,17 +409,19 @@ def signatures_hold_for_their_document : Bool :=
 
 /-- spec 070 FR16: an object that an update writes again is no change when only the order of its entries is another one (7.3.7), an entry is null, or
 a number has a point (12.8.2.2.2). A page that gets another annotation is a change of its annotations, in whatever order its entries stand, and one that is
-turned is another one. -/
+turned or that loses a field is another one. -/
 def order_of_entries_is_no_change : Bool :=
-  let changes (number : Nat) (value : Object) : Option (List Signature.Change) := do
+  let changes (number : Nat) (value : Object) (more : List (Nat × Object) := []) : Option (List Signature.Change) := do
     let file ← FileTest.file? (signed 1)
-    let bytes ← Write.update? file.bytes file [(number, value)] []
+    let bytes ← Write.update? file.bytes file ((number, value) :: more) []
     (Signature.changes file (← (File.read bytes).toOption)).toOption
+  let note : Nat × Object := (7, dict [("Type", name "Annot"), ("Subtype", name "Text"), ("Rect", integers [0, 0, 5, 5])])
   let page (more : Dictionary) (annotations := [4, 5]) : Object := dict ([("Parent", .reference 2 0), ("Annots", .array (annotations.map (.reference · 0))),
     ("Resources", dict []), ("Type", name "Page")] ++ more)
   let box : Object := .array [.integer 0, .real 0, .integer 9, .integer 9]
   changes 3 (page [("MediaBox", box)]) == some [] && changes 3 (page [("Rotate", .null), ("MediaBox", box)]) == some []
-    && changes 3 (page [("MediaBox", box)] [4]) == some [.annotation] && changes 3 (page [("MediaBox", box), ("Rotate", .integer 90)]) == some [.other]
+    && changes 3 (page [("MediaBox", box)] [4, 5, 7]) [note] == some [.annotation .create] && changes 3 (page [("MediaBox", box)] [4]) == some [.other]
+    && changes 3 (page [("MediaBox", box), ("Rotate", .integer 90)]) == some [.other]
     && changes 1 (dict [("AcroForm", dict [("SigFlags", .integer 3), ("Fields", .array [.reference 4 0, .reference 5 0])]), ("Pages", .reference 2 0),
       ("Perms", dict [("DocMDP", .reference 6 0)]), ("Type", name "Catalog")]) == some []
 
@@ -667,7 +672,8 @@ def signatures_say_what_they_ask_for : Bool :=
       ("all.0.terms", .arr [.str "for a school", .bool true]), ("all.0.unknownRule", .bool false),
       ("all.0.data.0.3", .str "2026-1-2 0:0:0 0"), ("all.0.data.0.4", .null)]
     && says (answer (rule "DocMDP" [("V", name "1.2")])) [("all.0.unknownRule", .bool false), ("all.0.terms", .null)]
-    && says (answer (rule "DocMDP" [("V", name "1.3")])) [("all.0.unknownRule", .bool true), ("all.0.rules", .arr [])]
+    -- Its bytes are no document, so nobody knows what it allows.
+    && says (answer (rule "DocMDP" [("V", name "1.3")])) [("all.0.unknownRule", .bool true), ("all.0.rules", .null)]
     && says (answer (rule "FieldMDP" [("V", name "1.3")]) 0) [("all.0.unknownRule", .bool false)]
     && says (about (file []) (Documents.information (.obj []))) [("requirements.signature.0.0", .str "Adobe.PPKLite"),
       ("requirements.encryption.0", .str "<</Filter /Standard >>")]

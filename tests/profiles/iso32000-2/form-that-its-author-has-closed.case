@@ -1,0 +1,8 @@
+# A click at a check box of a document that its author has signed so that nothing may be changed in it, and whose permissions lead to that signature. By tables 257 and 263 whoever shows it has to
+# keep a user from filling it in. Both viewers let them (docs/spec-issues/pdf-permissions-of-the-author.md).
+
+fields [[4000,6000],"leave"] 1 0 obj <</Pages 2 0 R/Type/Catalog/AcroForm<</SigFlags 3/Fields[6 0 R 7 0 R]>>/Perms<</DocMDP 8 0 R>>>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</MediaBox[0 0 200 100]/Parent 2 0 R/Type/Page/Contents 4 0 R/Annots[6 0 R 7 0 R]>> endobj 4 0 obj <</Length 3>> stream q Q endstream endobj 5 0 obj <</Subtype/Form/BBox[0 0 40 40]/Length 24>> stream 1 0 0 rg 0 0 40 40 re f  endstream endobj 6 0 obj <</Subtype/Widget/FT/Btn/T(a)/Rect[20 20 60 60]/F 4/V/Off/AS/Off/AP<</N<</On 5 0 R/Off 9 0 R>>>>>> endobj 7 0 obj <</Subtype/Widget/FT/Sig/T(s)/Rect[0 0 0 0]/V 8 0 R>> endobj 8 0 obj <</Type/Sig/Filter/Adobe.PPKLite/SubFilter/adbe.pkcs7.detached/ByteRange[0 10 20 30]/Contents<00>/Reference[<</TransformMethod/DocMDP/TransformParams<</P 1/V/1.2>>>>]>> endobj 9 0 obj <</Subtype/Form/BBox[0 0 40 40]/Length 24>> stream 0 0 1 rg 0 0 40 40 re f  endstream endobj
+
+standard, chromium, firefox:
+a = On
+s =

@@ -1,4 +1,7 @@
+import Crypto.Der.Write
 import Crypto.Hash.Function
+import Crypto.Ocsp.Message
+import Crypto.Pkix.RevocationList
 import Pdf.Interactive.Form
 
 /-!
@@ -87,7 +90,7 @@ structure Signature where
   contents : ByteArray
   /-- `ByteRange` (0x98bec316, 0x7eafb744). -/
   ranges : List ByteSpan
-  /-- The certificates in `Cert`, the signer's own first (0xeb8e97a2, 0xaa69c209, 0x88e5aa99, 0x6da341e8). -/
+  /-- The certificates in `Cert`, the signer's own first (0xeb8e97a2, 0xaa69c209). -/
   certificates : List ByteArray
 
 namespace Signature
@@ -102,13 +105,16 @@ def read (place : Place) (entries : Dictionary) : Signature :=
         if 0 ≤ start && 0 ≤ length then (spans rest).map (⟨start.toNat, length.toNat⟩ :: ·) else none
       | _, _ => none
     | _ => none
-  { entries, format := SignatureFormat.of? (nameIn (get Gen.Signature.SubFilter))
+  let format := SignatureFormat.of? (nameIn (get Gen.Signature.SubFilter))
+  { entries, format
     contents := ((get Gen.Signature.Contents).bind string).getD .empty
     ranges := match get Gen.Signature.ByteRange with | some (.array items) => (spans items).getD [] | _ => []
-    certificates := match get Gen.Signature.Cert with
-      | some (.array items) => items.filterMap string
-      | some one => (string one).toList
-      | none => [] }
+    -- All other formats that are known have the certificates in themselves, and nothing here counts (0x88e5aa99, 0x6da341e8).
+    certificates := match format, get Gen.Signature.Cert with
+      | some .cmsDetached, _ | some .cmsSha1, _ | some .cades, _ | some .timestamp, _ => []
+      | _, some (.array items) => items.filterMap string
+      | _, some one => (string one).toList
+      | _, none => [] }
 
 /-! ## Which bytes are signed (12.8.1) -/
 
@@ -117,19 +123,45 @@ def signedBytes? (signature : Signature) (file : ByteArray) : Option ByteArray :
   if signature.ranges.isEmpty || signature.ranges.any fun span => file.size < span.start + span.length then none
   else some (signature.ranges.foldl (init := .empty) fun all span => all ++ file.extract span.start (span.start + span.length))
 
+/-- Whether a file could end at a place: behind `%%EOF`, with or without one end of a line behind it (0xd635af99). -/
+def isEndOfFile (file : ByteArray) (place : Nat) : Bool :=
+  let is (stop : Nat) (text : String) : Bool := text.utf8ByteSize ≤ stop && file.extract (stop - text.utf8ByteSize) stop == text.toUTF8
+  place ≤ file.size && ["", "\n", "\r", "\r\n"].any fun line => is place line && is (place - line.utf8ByteSize) "%%EOF"
+
 /-- Whether they are all of a file as it was once, but for the signature itself (0xa1aff134, 0xd635af99; 12.8.3.3.1, 0x86acf8e8; 12.8.3.4.2,
-0x8cca374a; 12.8.5.2, 0x87f5ab93; table 255: 0x8742f7d7, 0x1fcdcd5d): two parts, the first from the beginning on, and between them the
-string of `Contents` in its angle brackets and nothing else. `Contents` has to be hexadecimal for that (12.8.3.3.1, 0xae9f10d3). -/
+0x8cca374a; 12.8.5.2, 0x87f5ab93; table 255: 0x8742f7d7, 0x1fcdcd5d): two parts, the first from the beginning on and the second to the end
+of the update that the signature came with, and between them the string of `Contents` with its angle brackets, and not one byte more.
+`Contents` has to be hexadecimal for that (12.8.3.3.1, 0xae9f10d3). -/
 def coversRevision (signature : Signature) (file : ByteArray) : Bool :=
   match signature.ranges with
   | [first, second] =>
-    let gap := (file.extract first.length second.start).toList
-    let hex := gap.filter fun c => !isWhite c
-    let isHex (c : UInt8) : Bool := isDigit c || 'a'.toUInt8 ≤ c && c ≤ 'f'.toUInt8 || 'A'.toUInt8 ≤ c && c ≤ 'F'.toUInt8
-    first.start = 0 && first.length < second.start && second.start + second.length ≤ file.size && hex.head? == some '<'.toUInt8
-        && hex.getLast? == some '>'.toUInt8
-      && ((hex.drop 1).dropLast).all isHex
+    let isContents := file[first.length]? == some '<'.toUInt8 && match hexadecimal file (file.size + 1) (first.length + 1) none .empty with
+      | .ok (bytes, stop) => stop = second.start && bytes == signature.contents
+      | .error _ => false
+    first.start = 0 && isContents && isEndOfFile file (second.start + second.length)
   | _ => false
+
+mutual
+
+/-- Whether an object has all in it itself, but for what `Data` leads to (table 256, 0xaabd93c5). -/
+def isWhole : Object → Bool
+  | .reference .. => false
+  | .array items => areWhole items
+  | .dictionary entries | .stream entries _ => haveWhole entries
+  | _ => true
+
+def areWhole : List Object → Bool
+  | [] => true
+  | item :: rest => isWhole item && areWhole rest
+
+def haveWhole : Dictionary → Bool
+  | [] => true
+  | (key, value) :: rest => (key == "Data" || isWhole value) && haveWhole rest
+
+end
+
+/-- Whether its values stand in the signature dictionary themselves, as they have to where bytes are signed (0x2d0de409). -/
+def hasOwnValues (signature : Signature) : Bool := haveWhole signature.entries
 
 /-- Where the revision that is signed ends. What is behind it was appended later. -/
 def revisionEnd (signature : Signature) : Nat := (signature.ranges.map fun span => span.start + span.length).foldl max 0
@@ -161,8 +193,8 @@ structure Verifier where
   0xed94467b; 12.8.3.4.4: 0xfed8a25e, 0xa227b376, 0xf531edbc; 12.8.3.4.5: 0xd873cf93, 0xe7ce7229). -/
   signature : SignatureFormat → (contents : ByteArray) → (certificates : List ByteArray) → (signed : ByteArray) → Verdict
   /-- The time of a stamp in it, if it has one that holds (12.8.3.3.1, 0xb5226a7c; 12.8.3.4.3, 0x6937bff7; 12.8.4.2, 0x8047767f; 12.8.5.2,
-  0x59aed78d). -/
-  stampedTime? : (contents : ByteArray) → Option Int
+  0x59aed78d). Its own certificates have to be good at the given time for that, by the same data as those of a signature. -/
+  stampedTime? : (contents : ByteArray) → (chain lists answers : List ByteArray) → ValidationTime → Option Int
   /-- Whether its certificates were good at a time: each leads to the next and none was taken back, by the lists and the answers that are
   given (12.8.3.4.5: 0xe92fc196, 0x899018fa, 0xa8fb6fd2; 12.8.3.4.6: 0x1ef82b29, 0x56bcdc8c; 12.8.3.4.7, 0xc088f925; 12.8.3.4.8: 0xba6e0952,
   0xdff480e4, 0x415a0112, 0xad66f987, 0x5a5064e3; 12.8.3.3.2: 0x664c21c5, 0xa33d59ba). -/
@@ -214,17 +246,17 @@ def Reference.isKnown (place : Place) (reference : Reference) : Bool := match re
   | "UR" | "UR3" => true
   | _ => false
 
-/-- The rules in `Reference` that are known (12.8.1: 0x03107584, 0xe462dfb3; table 263: 0x8ed6a5be, 0x4852a16a). Table 259, 0x55d72327. -/
-def rules (place : Place) (signature : Signature) : List ChangeRule :=
-  ((signature.references place).filter (Reference.isKnown place)).filterMap fun reference =>
-    let parameters := reference.parameters
-    let names (object : Option Object) : List String := match object with
-      | some (.array items) => items.filterMap fun item => match place.follow item with
-        | .name name => some name
-        | .string text => some (textOf text)
-        | _ => none
-      | _ => []
-    match reference.method with
+/-- The rule of a reference that is known. -/
+def Reference.rule? (place : Place) (reference : Reference) : Option ChangeRule :=
+  let parameters := reference.parameters
+  let names (object : Option Object) : List String := match object with
+    | some (.array items) => items.filterMap fun item => match place.follow item with
+      | .name name => some name
+      | .string text => some (textOf text)
+      | _ => none
+    | _ => []
+  if !reference.isKnown place then none
+  else match reference.method with
     | "DocMDP" => match Gen.DocMdpParameters.get place parameters Gen.DocMdpParameters.P with
       -- Another number says nothing (`docs/open-points.md`), and then the value without one counts.
       | some (.integer n) => some (.document (if 1 ≤ n && n ≤ 3 then n.toNat else 2))
@@ -232,53 +264,103 @@ def rules (place : Place) (signature : Signature) : List ChangeRule :=
     | "FieldMDP" => some (.fields (nameIn (Gen.FieldMdpParameters.get place parameters Gen.FieldMdpParameters.Action))
           (names (Gen.FieldMdpParameters.get place parameters Gen.FieldMdpParameters.Fields)))
     | "UR" | "UR3" =>
-      -- Table 258: 0x02e77f2e, 0xe7bb9caf, 0x92efba81, 0x879385e8, 0xb8fc00dd, 0x7ad3416b, 0x1e61f8e9, 0x2ad53747, 0x5e3f1a1b, 0x5d0d187e.
+      -- Table 258: 0x02e77f2e, 0xe7bb9caf.
       let get := Gen.UsageRightsParameters.get place parameters
       if nameIn (get Gen.UsageRightsParameters.V) "2.2" != "2.2" then some (.rights [])
       else
         let of (kind : String) (entry : Entry) := (names (get entry)).map fun name => s!"{kind}.{name}"
-        let annotations := of "Annots" Gen.UsageRightsParameters.Annots
-        let saves := annotations.any fun name => ["Annots.Create", "Annots.Delete", "Annots.Modify", "Annots.Import"].contains name
-        some (.rights (of "Document" Gen.UsageRightsParameters.Document ++ annotations ++ of "Form" Gen.UsageRightsParameters.Form
-            ++ of "Signature" Gen.UsageRightsParameters.Signature
-          ++ of "EF" Gen.UsageRightsParameters.EF ++ if saves then ["Document.FullSave"] else []))
+        some (.rights (of "Document" Gen.UsageRightsParameters.Document ++ of "Annots" Gen.UsageRightsParameters.Annots
+          ++ of "Form" Gen.UsageRightsParameters.Form ++ of "Signature" Gen.UsageRightsParameters.Signature ++ of "EF" Gen.UsageRightsParameters.EF))
     | _ => none
+
+/-- The rules in `Reference` that are known (12.8.1, 0xe462dfb3; table 263, 0x8ed6a5be). Table 259, 0x55d72327. -/
+def rules (place : Place) (signature : Signature) : List ChangeRule := (signature.references place).filterMap (Reference.rule? place)
+
+/-- What is done to an annotation or to an embedded file. -/
+inductive Doing where
+  | create | delete | modify
+deriving Repr, DecidableEq, Inhabited
+
+/-- Its name among the rights of a user (table 258: 0x2ad53747, 0x5d0d187e). -/
+def Doing.name : Doing → String
+  | create => "Create"
+  | delete => "Delete"
+  | modify => "Modify"
+
+/-- Where somebody signs: in a field that was there, or in one that came with the signature, which is seen on a page or isn't. -/
+inductive SigningPlace where
+  | there | unseen | seen
+deriving Repr, DecidableEq, Inhabited
 
 /-- What somebody has done to a document since it was signed. -/
 inductive Change where
   /-- Data for validation (`DSS`) or a time stamp for the document, which are no changes (table 257, 0xa7033334; 12.8.5.3, 0x0e02a1e4). -/
   | validationData
+  /-- Another value of a field, or what its value looks like. -/
   | fieldValue (name : String)
+  /-- The looks of all fields were made, which the form had left to whoever shows it, or it got resources for other looks. -/
+  | looksMade
+  | fieldAdded (name : String)
+  /-- A field that isn't there any more, also under its name. -/
+  | fieldGone (name : String)
   | pageFromTemplate
-  | signing (name : String)
-  | annotation
+  /-- A signature in a field that had none. -/
+  | signing (name : String) (place : SigningPlace)
+  /-- A signature that was taken out of its field. -/
+  | clearing (name : String)
+  /-- An annotation that belongs to no field. -/
+  | annotation (doing : Doing)
+  | embeddedFile (doing : Doing)
   | other
 deriving Repr, DecidableEq, Inhabited
 
-/-- Whether a rule allows a change (12.8.2.2.2, 0x9c2e8883; 12.8.2.3, 0xd41df934; 12.8.2.4, 0x1f766544). -/
+/-- The field that a change is about, where the field was there before. -/
+def Change.field? : Change → Option String
+  | fieldValue name | fieldGone name | signing name .there | clearing name => some name
+  | _ => none
+
+/-- Whether a rule allows a change in a document that is saved (12.8.2.2.2, 0x9c2e8883; 12.8.2.3, 0xd41df934; 12.8.2.4: 0x9b4ebcfa, 0x1f766544). The right to save
+is for all that is done to fields and to annotations (table 258, 0x92efba81). Who may change annotations may save them, too (table 258: 0x879385e8, 0xb8fc00dd), and
+so may who signs (table 258, 0x1e61f8e9); all others need that right as well (table 258, 0x7ad3416b): to add fields (table 258, 0xd6f4be92), to take them away (table
+258, 0x3100d5d8), to make pages from templates (table 258, 0x20ff13c4), and for embedded files. To fill in a form is a right to save it as well (table 258,
+0x70e1e94f). What changes nothing is for `File.permitsUse`. -/
 def ChangeRule.allows (rule : ChangeRule) (change : Change) : Bool :=
-  match change, rule with
-  | .validationData, _ => true
-  | .fieldValue _, .document p | .pageFromTemplate, .document p | .signing _, .document p => 2 ≤ p
-  | .annotation, .document p => 3 ≤ p
-  | .fieldValue name, .fields action names =>
-    let isNamed := names.any fun one => one == name || name.startsWith (one ++ ".")
-    match action with
-    | "All" => false
-    | "Include" => !isNamed
-    | "Exclude" => isNamed
-    | _ => true
-  | _, .fields .. => true
-  | .fieldValue _, .rights names => names.contains "Form.FillIn" || names.contains "Document.FullSave"
-  | .pageFromTemplate, .rights names => names.contains "Form.SpawnTemplate"
-  | .signing _, .rights names => names.contains "Signature.Modify"
-  | .annotation, .rights names => names.any fun name => name.startsWith "Annots."
-  | .other, _ => false
+  match rule with
+  | .document p => match change with
+    | .validationData => true
+    | .fieldValue _ | .looksMade | .pageFromTemplate | .signing _ .there | .signing _ .unseen => 2 ≤ p
+    -- A new field on a page is an annotation that somebody makes, too (`docs/open-points.md`).
+    | .annotation _ | .signing _ .seen => 3 ≤ p
+    | _ => false
+  | .fields action names => match change.field? with
+    | some name =>
+      let isNamed := names.any fun one => one == name || name.startsWith (one ++ ".")
+      match action with
+      | "All" => false
+      | "Include" => !isNamed
+      | "Exclude" => isNamed
+      | _ => true
+    | none => true
+  | .rights names =>
+    let has := names.contains
+    let saves := has "Document.FullSave" || ["Annots.Create", "Annots.Delete", "Annots.Modify", "Annots.Import"].any has
+    match change with
+    | .validationData => true
+    | .fieldValue _ | .looksMade => has "Form.FillIn" || saves
+    | .fieldAdded _ => has "Form.Add" && saves
+    | .fieldGone _ => has "Form.Delete" && saves
+    | .pageFromTemplate => has "Form.SpawnTemplate" && saves
+    -- It lets somebody sign a field that is there (0x5e3f1a1b).
+    | .signing _ place => has "Signature.Modify" && (place = .there || has "Form.Add")
+    | .clearing _ => has "Signature.Modify"
+    | .annotation doing => has "Document.FullSave" || has ("Annots." ++ doing.name) || doing = .create && has "Annots.Import"
+    | .embeddedFile doing => saves && (has ("EF." ++ doing.name) || doing = .create && has "EF.Import")
+    | .other => false
 
 /-- spec 070 FR16: which changes each value of `P` in table 257 allows. -/
 theorem permissions_of_the_author :
-    [1, 2, 3].map (fun p => [.validationData, .fieldValue "a", .signing "b", .annotation, .other].map (ChangeRule.document p).allows)
-      = [[true, false, false, false, false], [true, true, true, false, false], [true, true, true, true, false]] := by decide +kernel
+    [1, 2, 3].map (fun p => [.validationData, .fieldValue "a", .signing "b" .there, .annotation .create, .signing "b" .seen, .fieldAdded "c", .other].map (ChangeRule.document p).allows)
+      = [[true, false, false, false, false, false, false], [true, true, true, false, false, false, false], [true, true, true, true, true, false, false]] := by decide +kernel
 
 /-- spec 070 FR16: negative `ByteRange` entries are rejected as a whole (table 255), and out-of-range `DocMDP` `/P` values fall back to
 the default `2` (table 257). -/
@@ -294,48 +376,6 @@ def negative_byterange_and_out_of_range_docmdp : Bool :=
     && allowsField (-1) && allowsField 0 && allowsField 4 && !allowsField 1
 
 #guard negative_byterange_and_out_of_range_docmdp
-
-/-- What is different in a later revision of a document (12.8.2.2.2, 0x85f0fc72), object by object. An object that is written again with its
-entries in another order is the same (7.3.7: 0x1997937d, 0xbb5a3830). The value of a field and what it looks like are one change; a new
-signature field with its value is a signing. -/
-def changes (before after : File) (limits : Limits := {}) : Except Stop (List Change) := do
-  let new := after.place
-  let fields : List (Nat × Nat × String × String) := match ← after.form? limits with
-    | some form => form.fields.flatMap fun field =>
-        let type := field.type after.place
-        (field.identifier.toList ++ field.widgets.filterMap (·.1)).map fun (number, generation) => (number, generation, field.name, type)
-    | none => []
-  let ofForm := (Gen.Catalog.get new after.catalog Gen.Catalog.AcroForm).isSome
-  let changed := after.objects.foldl (init := ([] : List ((Nat × Nat) × Object))) fun all key object =>
-    match (before.objects[key]? : Option Object) with
-    | some own => if own == object || own.saysSame object then all else (key, object) :: all
-    | none => (key, object) :: all
-  let isGone := before.objects.any fun key _ => !after.objects.contains key
-  let typeOf (place : Place) (object : Object) : String := nameIn ((place.find? object.entries "Type").map place.follow)
-  let isIn (key : Nat × Nat) : Option (String × String) := (fields.find? fun (number, generation, _) => (number, generation) = key).map
-      fun (_, _, name, type) => (name, type)
-  let one : (Nat × Nat) × Object → Option Change := fun (key, object) => match isIn key with
-    | some (name, "Sig") => some (.signing name)
-    | some (name, _) => some (.fieldValue name)
-    | none =>
-      let isNew := (before.objects[key]?).isNone
-      match typeOf new object, object with
-      | "Sig", _ | "DocTimeStamp", _ => some .validationData
-      | "DSS", _ | "VRI", _ => some .validationData
-      | "Annot", _ => some .annotation
-      | "Page", _ => if isNew then some .pageFromTemplate else
-          -- A page can have other annotations, and nothing else of it may be different.
-          let without (entries : Dictionary) := entries.filter fun (key, _) => key != "Annots"
-          let own := (((before.objects[key]? : Option Object).map Object.entries).getD [])
-          if (Object.dictionary (without own)).saysSame (.dictionary (without object.entries)) then some .annotation else some .other
-      | "Catalog", _ =>
-        let without (entries : Dictionary) := entries.filter fun (key, _) => key != "DSS" && key != "AcroForm"
-        let own := (((before.objects[key]? : Option Object).map Object.entries).getD [])
-        if (Object.dictionary (without own)).saysSame (.dictionary (without object.entries)) then some .validationData else some .other
-      -- An appearance or data that did not exist before: what refers to it says what it is.
-      | _, .stream .. => if isNew then none else some .other
-      | _, _ => if isNew && ofForm then none else some .other
-  return (changed.filterMap one).eraseDups ++ if isGone then [.other] else []
 
 /-- Whether a rule stands there that nobody knows, by its method or its version, and that has to be known for a verdict: with 1 for `V`
 (table 255: 0x480abd2a, 0x19b8ecd4). -/
@@ -366,6 +406,8 @@ structure Statement where
   secondsSince : Option Int := none
   /-- What the program that signed says of itself (0x8ea8d16d). -/
   program : Dictionary := []
+  /-- The version of the handler that made it, which newer files say in `program` (0xdbbf1a5f, 0x371564c4). -/
+  version : Option Int := none
   /-- The handler that whoever signed would like to have for it, and that has made it where nothing else says so (table 255: 0x80c5294d,
   0x3bf683a7, 0x6c84dff9). Any other one that knows the format can verify it as well (0x362089dd). -/
   handler : String := ""
@@ -382,32 +424,9 @@ def statement (signature : Signature) (place : Place) : Statement :=
     changes := match get Gen.Signature.Changes with
       | some (.array items) => items.filterMap fun item => match place.follow item with | .integer n => some n | _ => none
       | _ => []
+    version := match get Gen.Signature.R with | some (.integer n) => some n | _ => none
     asked := (get Gen.Signature.Prop_AuthType).map fun object => nameIn (some object)
     secondsSince := match get Gen.Signature.Prop_AuthTime with | some (.integer n) => some n | _ => none }
-
-/-! ## Whether it holds -/
-
-/-- The verdict on a signature with byte ranges (12.8.2.2.2, 0x707d6045; 12.8.2.3: 0x57976775, 0xad7bffe2; 12.8.1: 0x2d0de409, 0xfe504f1a,
-0xb411b3b3, 0x96201fc7; table 255, 0x2d0de409): first the signed bytes, then the certificates at the right time, and then the changes that
-were made since. What was appended and is no change does not count. -/
-def verify (signature : Signature) (place : Place) (file : ByteArray) (verifier : Verifier) (chain lists answers : List ByteArray)
-    (now : Int) (changes : List Change) : Verdict :=
-  match signature.format, signature.signedBytes? file with
-  | none, _ => .unknown "a format that is in no table"
-  | _, none => .unknown "no byte range of the file"
-  | some format, some signed =>
-    if !signature.coversRevision file then .invalid "bytes that nobody has signed"
-    else match verifier.signature format signature.contents signature.certificates signed with
-      | .valid =>
-        let time : ValidationTime := match verifier.stampedTime? signature.contents with | some time => .stamped time | none => .now now
-        match verifier.certificates signature.contents (signature.certificates ++ chain) lists answers time with
-        | .valid =>
-          if signature.hasUnknownRule place then .unknown "a rule about changes that nobody knows"
-          else match changes.find? fun change => (signature.rules place).any fun rule => !rule.allows change with
-          | some _ => .invalid "a change that the signature does not allow"
-          | none => .valid
-        | verdict => verdict
-      | verdict => verdict
 
 /-! ## Data for later (12.8.4) -/
 
@@ -437,26 +456,42 @@ def ValidationData.read (place : Place) (entries : Dictionary) (certificates lis
   return { certificates := ← streams certificates, lists := ← streams lists, answers := ← streams answers, stamp
            made := (textOf? ((place.find? entries "TU").map place.follow)).bind date? }
 
-/-- The key of a signature in `VRI`: the SHA-1 digest of its `Contents` in capital hexadecimal digits. -/
-def validationKey (signature : Signature) : String :=
-  String.join ((Crypto.Hash.sha1.digest signature.contents).toList.map fun c =>
+/-- The key of a signature in `VRI`: the SHA-1 digest of its bytes in capital hexadecimal digits. -/
+def keyOf (bytes : ByteArray) : String :=
+  String.join ((Crypto.Hash.sha1.digest bytes).toList.map fun c =>
     String.ofList [(Nat.digitChar (c.toNat / 16)).toUpper, (Nat.digitChar (c.toNat % 16)).toUpper])
 
+/-- That of a signature in the document, whose bytes are all of its `Contents`. -/
+def validationKey (signature : Signature) : String := keyOf signature.contents
+
+/-- That of the signature on a list of certificates or on an answer about them, whose bytes are those of an OCTET STRING of ASN.1 (12.8.4.3, 0xca0d8345), or nothing
+where the data are neither. -/
+def keyOfAnswer? (data : ByteArray) : Option String :=
+  let signature : Option (List Bool) := match Crypto.Pkix.RevocationList.read data, Crypto.Ocsp.Response.read data with
+    | .ok list, _ => some list.signature
+    | _, .ok (.basic own) => some own.signature
+    | _, _ => none
+  signature.map fun bits => keyOf (Crypto.Der.octetString (Crypto.Asn1.octetsOfBits bits))
+
 /-- The data for a signature in the order in which they are looked for (12.8.4.5, 0x7572430d): its own in `VRI`, those of the whole
-document, and then those in the signature itself, which the verifier has. -/
+document, and then those in the signature itself, which the verifier has. Behind its own stand those for the signatures of the lists and the answers that it has, by
+their keys. -/
 def validationData (file : File) (signature : Signature) (limits : Limits := {}) : Except Stop (List ValidationData) := do
   let place := file.place
   let some (.dictionary store) := Gen.Catalog.get place file.catalog Gen.Catalog.DSS | return []
-  let own := ((Gen.DocumentSecurityStore.get place store Gen.DocumentSecurityStore.VRI).map Object.entries).bind
-      (place.find? · signature.validationKey)
-  let own ← own.mapM fun object => ValidationData.read place (place.follow object).entries "Cert" "CRL" "OCSP" limits
-  return own.toList ++ [← ValidationData.read place store "Certs" "CRLs" "OCSPs" limits]
+  let related := ((Gen.DocumentSecurityStore.get place store Gen.DocumentSecurityStore.VRI).map Object.entries).getD []
+  let of (key : String) : Except Stop (Option ValidationData) :=
+    (place.find? related key).mapM fun object => ValidationData.read place (place.follow object).entries "Cert" "CRL" "OCSP" limits
+  let own ← of signature.validationKey
+  let answers := (own.toList.flatMap fun one => one.lists ++ one.answers).filterMap keyOfAnswer?
+  return own.toList ++ (← answers.eraseDups.filterMapM of) ++ [← ValidationData.read place store "Certs" "CRLs" "OCSPs" limits]
 
 /-! ## All signatures of a document -/
 
 /-- What a signature is for (12.8.1). -/
 inductive Role where
-  /-- Of the author: at most one, with a rule about the document (0xfe504f1a). -/
+  /-- Of the author: at most one, with a rule about the document (0xfe504f1a). Whoever trusts only documents that their author has signed asks for this one
+  (12.8.7, 0x38f1b584). -/
   | certification
   /-- Of somebody who approves. -/
   | approval
@@ -467,7 +502,7 @@ inductive Role where
 deriving Repr, DecidableEq, Inhabited
 
 /-- The signatures of a document with the fields that they are in, in the order in which they were made (table 255: 0xee9858d8,
-0x3e3399a0). -/
+0x3e3399a0). That of the author is there also where only the permissions of the document still lead to it (12.8.1, 0x2d1eb473). -/
 def _root_.Pdf.File.signatures (file : File) (limits : Limits := {}) : Except Stop (List (Option Field × Role × Signature)) := do
   let place := file.place
   let inFields : List (Field × Signature) := match ← file.form? limits with
@@ -475,17 +510,24 @@ def _root_.Pdf.File.signatures (file : File) (limits : Limits := {}) : Except St
       (field.value? place).map fun value => (field, Signature.read place value.entries) else none
     | none => []
   let permissions := ((Gen.Catalog.get place file.catalog Gen.Catalog.Perms).map Object.entries).getD []
-  let rights := (Gen.Permissions.get place permissions Gen.Permissions.UR3).map fun object => Signature.read place object.entries
+  let of (entry : Entry) : Option Signature := (Gen.Permissions.get place permissions entry).map fun object => Signature.read place object.entries
+  let isIn (signature : Signature) : Bool := inFields.any fun (_, own) => own.ranges = signature.ranges && own.contents == signature.contents
+  let alone := (of Gen.Permissions.DocMDP).filter (!isIn ·)
+  let hasAuthor (signature : Signature) : Bool := (signature.rules place).any fun | .document _ => true | _ => false
+  let all : List (Option Field × Signature) := inFields.map (fun (field, own) => (some field, own)) ++ alone.toList.map (none, ·)
+  let byTime (all : List (Option Field × Role × Signature)) := all.mergeSort fun a b => a.2.2.revisionEnd ≤ b.2.2.revisionEnd
+  -- Only one is that of the author (0xdaa308c5; 12.8.2.2.1, 0x23e971a9), the first.
+  let author := ((all.mergeSort fun a b => a.2.revisionEnd ≤ b.2.revisionEnd).find? fun (_, own) => hasAuthor own).map (·.2.ranges)
   let role (signature : Signature) : Role :=
     if signature.format = some .timestamp || nameIn ((place.find? signature.entries "Type").map place.follow) == "DocTimeStamp" then
       .documentTime
-    else if (signature.rules place).any fun | .document _ => true | _ => false then .certification else .approval
-  return (inFields.mergeSort fun a b => a.2.revisionEnd ≤ b.2.revisionEnd).map (fun (field, signature) => (some field, role signature, signature))
-      ++ (rights.map fun signature => (none, .usageRights, signature)).toList
+    else if hasAuthor signature && author = some signature.ranges then .certification else .approval
+  return byTime (all.map (fun (field, signature) => (field, role signature, signature)) ++ ((of Gen.Permissions.UR3).map fun signature => (none, .usageRights, signature)).toList)
 
 /-- What the document allows to whoever has it open (12.8.6: 0xa241474a, 0x8714b9c1, 0xa3715dcd; table 29: 0x6d0c89ca, 0x15fd142b; table
-263: 0xb3ad8b79, 0xb0366173, 0x9fcaf018; 12.8.2.2.1, 0x5095a383): the author's signature in `DocMDP` takes away, and rights in `UR3` give,
-but only if they hold (12.8.2.3, 0x09b4ab76). Both have to agree with the encryption. -/
+263: 0xb0366173, 0x9fcaf018): all that its author's signature in `DocMDP` (12.8.1, 0x2d1eb473) and its encryption both
+allow. Rights in `UR3` are for a viewer that lets nobody do these things without them, and none here does; so they give nothing beyond that, and take away only
+where they say that they are the only ones, and if they hold (12.8.2.3, 0x09b4ab76). -/
 def _root_.Pdf.File.permitsChange (file : File) (isValid : Signature → Bool) (change : Change) : Bool :=
   let place := file.place
   let permissions := ((Gen.Catalog.get place file.catalog Gen.Catalog.Perms).map Object.entries).getD []
@@ -493,14 +535,25 @@ def _root_.Pdf.File.permitsChange (file : File) (isValid : Signature → Bool) (
     | some object => ((Signature.read place object.entries).rules place).all (·.allows change)
     | none => true
   let operation : Handler.Operation := match change with
-    | .fieldValue _ | .signing _ => .fillForms
-    | .annotation => .annotate
+    | .fieldValue _ | .looksMade | .signing _ .there | .signing _ .unseen | .clearing _ => .fillForms
+    | .annotation _ => .annotate
     | _ => .modify
   let byRights := match Gen.Permissions.get place permissions Gen.Permissions.UR3 with
-    | some object => let signature := Signature.read place object.entries;
-      isValid signature && (signature.rules place).any (·.allows change)
-    | none => false
-  byAuthor && (byRights || file.security.all (·.permits operation))
+    | some object => let signature := Signature.read place object.entries
+      !isValid signature || !(signature.usageTerms? place).any (·.2) || (signature.rules place).all (·.allows change)
+    | none => true
+  byAuthor && byRights && file.security.all (·.permits operation)
+
+/-- Whether a user may do something that changes nothing and for which table 258 has a name: always but where rights say that they are the only ones, and hold. Nobody
+needs them for anything here (12.8.1, 0x45a5888e). For annotations these are `Copy` and `Export`, `Online` (0xb9cdc319) and `SummaryView` (0x6b20209d), and for forms
+`Import` (0x33ebb494), `Export` (0x2faf5b84), `SubmitStandalone` (0x306ab80d), `BarcodePlaintext` (0xae650254) and `Online` (0x9acba245). -/
+def _root_.Pdf.File.permitsUse (file : File) (isValid : Signature → Bool) (name : String) : Bool :=
+  let place := file.place
+  let permissions := ((Gen.Catalog.get place file.catalog Gen.Catalog.Perms).map Object.entries).getD []
+  match (Gen.Permissions.get place permissions Gen.Permissions.UR3).map fun object => Signature.read place object.entries with
+  | some signature => !isValid signature || !(signature.usageTerms? place).any (·.2)
+    || (signature.rules place).any fun | .rights names => names.contains name | _ => false
+  | none => true
 
 /-! ## What the author of a field asks of a signer (12.7.5.5, tables 237 and 238) -/
 
@@ -642,7 +695,7 @@ def policy? (place : Place) (seed : Dictionary) : Option SignaturePolicy :=
         if all.contains "" then none else some all
       | _ => none }
 
-/-- What the author says that a reader could see otherwise (12.8.7: 0x38f1b584, 0xf602ee3c; table 29, 0x81be316e; table 264): numbers by
+/-- What the author says that a reader could see otherwise (12.8.7, 0xf602ee3c; table 29, 0x81be316e; table 264): numbers by
 their names, and a text. -/
 def _root_.Pdf.File.attestation (file : File) : Dictionary × Option String :=
   let entries := ((Gen.Catalog.get file.place file.catalog Gen.Catalog.Legal).map Object.entries).getD []
