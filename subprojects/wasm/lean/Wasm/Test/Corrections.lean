@@ -370,10 +370,42 @@ theorem counted_parameters_have_no_names :
   ⟨_, .result (bs := ["0"]) (bs_1 := []) (bs_2 := []) (.mk (zero_is_read _)) .nil .nil rfl rfl rfl, rfl,
     .mk (fieldss := []) rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (by simp) rfl⟩
 
+theorem param_first {us : List String} {ps : List (ValType × Option Name)} (g : Spec.Tparam_.many I us ps) : us = [] ∨ ∃ more, us = "(" :: "param" :: more := by
+  induction g using Spec.Tparam_.many.rec (motive_1 := fun us _ _ => ∃ more, us = "(" :: "param" :: more) with
+  | mk => exact ⟨_, rfl⟩
+  | nil => exact .inl rfl
+  | cons _ _ h _ => obtain ⟨more, rfl⟩ := h; exact .inr ⟨_, rfl⟩
+  | abbrev_param => exact .inr ⟨_, rfl⟩
+
+theorem result_first {us : List String} {ts : List ValType} (g : Spec.Tresult_.many I us ts) : us = [] ∨ ∃ more, us = "(" :: "result" :: more := by
+  induction g using Spec.Tresult_.many.rec (motive_1 := fun us _ _ => ∃ more, us = "(" :: "result" :: more) with
+  | mk => exact ⟨_, rfl⟩
+  | nil => exact .inl rfl
+  | cons _ _ h _ => obtain ⟨more, rfl⟩ := h; exact .inr ⟨_, rfl⟩
+  | abbrev_result => exact .inr ⟨_, rfl⟩
+
+theorem result_nothing {ts : List ValType} (g : Spec.Tresult_.many I [] ts) : ts = [] := by
+  generalize e : ([] : List String) = us at g
+  induction g using Spec.Tresult_.many.rec (motive_1 := fun us _ _ => us ≠ []) with
+  | mk => simp
+  | nil => rfl
+  | cons _ _ h _ => exact absurd (List.append_eq_nil_iff.mp e.symm).1 h
+  | abbrev_result => cases e
+
+/-- What begins with an index is no block type of at most one result. -/
+theorem index_is_no_result {us : List String} : ¬Spec.Tblocktype_.before_IDX I ("(" :: "type" :: us) := by
+  intro h
+  generalize e : "(" :: "type" :: us = vs at h
+  cases h with
+  | RESULT g g' =>
+    rcases param_first g with rfl | ⟨_, rfl⟩
+    · rcases result_first g' with rfl | ⟨_, rfl⟩ <;> simp at e
+    · simp at e
+
 /-- spec 016 FR2 (`wasm-unnamed-locals`): a block can have such a type, whose parameters have no names. -/
 theorem blocks_can_have_parameters (final? : Option Final) :
     Spec.Tblocktype_ (oneType final?) ["(", "type", "0", ")"] (.IDX 0) :=
-  .IDX (id?s := [none, none]) (.result (bs := ["0"]) (bs_1 := []) (bs_2 := []) (.mk (zero_is_read _)) .nil .nil rfl rfl rfl) rfl (by simp)
+  .IDX (I := oneType final?) (id?s := [none, none]) (.result (bs := ["0"]) (bs_1 := []) (bs_2 := []) (.mk (zero_is_read _)) .nil .nil rfl rfl rfl) rfl (by simp) index_is_no_result
 
 /-- spec 016 FR2 (`wasm-unnamed-locals`): so can the function that a call finds in a table. -/
 theorem calls_can_have_parameters (final? : Option Final) :
@@ -467,6 +499,28 @@ theorem other_types_can_be_used (ft : FieldType) (fts : List FieldType) (final? 
       Spec.Ttypeuse_ { nothing with TYPES := [none], TYPEDEFS := [some (.DEF (.REC [.SUB final? yys (.ARRAY ft)]) 0)] }
         ["(", "type", "0", ")"] (0, nothing) :=
   ⟨.result_4 (bs := ["0"]) (bs_1 := []) (bs_2 := []) (.mk (zero_is_read _)) .nil .nil rfl rfl, .result_5 (bs := ["0"]) (bs_1 := []) (bs_2 := []) (.mk (zero_is_read _)) .nil .nil rfl rfl⟩
+
+/-- spec 016 FR2 (`wasm-one-meaning`): `select` is the instruction without types and no other, and an empty block type is the one without a result and no other. -/
+theorem one_meaning {i : Instr} {bt : BlockType} : (Spec.Tplaininstr_ I ["select"] i ↔ i = .SELECT none) ∧ (Spec.Tblocktype_ I [] bt ↔ bt = .RESULT none) := by
+  constructor
+  · constructor
+    · intro g
+      generalize e : ["select"] = us at g
+      cases g <;> first | rfl | (simp at e; done) | skip
+      rename_i no
+      exact absurd (by rw [← e]; exact .SELECT) no
+    · rintro rfl; exact .SELECT
+  · constructor
+    · intro g
+      generalize e : ([] : List String) = us at g
+      cases g with
+      | @RESULT t? bs bs_1 g g' =>
+        obtain ⟨rfl, rfl⟩ := List.append_eq_nil_iff.mp e.symm
+        cases t? with
+        | none => rfl
+        | some t => exact absurd (result_nothing g') (by simp)
+      | IDX _ _ _ no => exact absurd (by rw [← e]; exact .RESULT (t? := none) (bs := []) (bs_1 := []) .nil .nil) no
+    · rintro rfl; exact .RESULT (t? := none) (bs := []) (bs_1 := []) .nil .nil
 
 /-- spec 016 FR2 (`wasm-empty-groups`): `(param)` and `(result)` declare nothing, so they can stand beside the index of any type, and a block with them has no function type. -/
 theorem empty_groups_declare_nothing (final? : Option Final) :

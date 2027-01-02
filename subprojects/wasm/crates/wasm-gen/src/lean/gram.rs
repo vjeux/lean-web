@@ -716,6 +716,10 @@ pub fn grammars(lang: &Lang, grams: &[Gram]) -> Result<Vec<String>> {
     let mut out = Vec::new();
     for g in grams {
         let (text, mut alternatives) = inductive(lang, g).with_context(|| g.id.it.to_string())?;
+        ensure!(
+            grams.len() == 1 || !g.prods.iter().any(is_otherwise),
+            "an `otherwise` in grammars that need each other"
+        );
         out.push(text);
         out.append(&mut alternatives);
     }
@@ -755,6 +759,41 @@ fn inductive(lang: &Lang, g: &Gram) -> Result<(String, Vec<String>)> {
     let mut taken: BTreeMap<String, usize> = BTreeMap::new();
     let all: BTreeSet<String> = g.prods.iter().map(|p| production(p, false)).collect();
     let prods: Vec<Prod> = g.prods.iter().map(|p| implicit(p, g.typ)).collect();
+    // What a production says, and that one before another applies, which says nothing of the value.
+    let says =
+        |p: &Prod, relation: &str, is_before: bool, b: &mut Builder, alternatives: &mut Vec<String>| {
+            let exps: Vec<Param> = g.params.iter().filter(|p| matches!(p.it, ExpP(..))).cloned().collect();
+            b.quantify(&exps, &Contents::new())?;
+            let mut args = fixed.clone();
+            for p in &exps {
+                if let ExpP(x, _) = &p.it {
+                    args.push(b.cx.vars[&x.it].term.clone());
+                }
+            }
+            let mut numbers = Contents::new();
+            read(&lang.types, &p.sym, g.letter, &mut numbers);
+            b.quantify(&p.quants, &numbers)?;
+            let mut symbols = Symbols {
+                b,
+                local: &local,
+                letter: g.letter,
+                name: &name,
+                alternatives,
+                known: vec![],
+                is_right: false,
+            };
+            let s = symbols.symbol(&p.sym, None)?;
+            b.premises(&p.prems)?;
+            args.push(s);
+            if !is_unit(g.typ) && !is_before {
+                let v = b.cx.exp_as(&p.exp, g.typ)?;
+                b.drain()?;
+                args.push(v);
+            }
+            anyhow::Ok(app(relation, &args))
+        };
+    let mut first = String::new();
+    let mut named: Vec<(String, &Prod)> = Vec::new();
     for p in &prods {
         let base = production(p, g.prods.len() == 1);
         let n = taken.entry(base.clone()).and_modify(|n| *n += 1).or_insert(1);
@@ -764,35 +803,26 @@ fn inductive(lang: &Lang, g: &Gram) -> Result<(String, Vec<String>)> {
         let con = if *n == 1 { base.clone() } else { format!("{}_{n}", base) };
         let here = || format!("line {}, {con}", p.at.left.line);
         let mut b = Builder::new(lang);
-        let exps: Vec<Param> = g.params.iter().filter(|p| matches!(p.it, ExpP(..))).cloned().collect();
-        b.quantify(&exps, &Contents::new())?;
-        let mut args = fixed.clone();
-        for p in &exps {
-            if let ExpP(x, _) = &p.it {
-                args.push(b.cx.vars[&x.it].term.clone());
+        let conclusion = says(p, &name, false, &mut b, &mut alternatives).with_context(here)?;
+        if is_otherwise(p) {
+            let other = format!("{name}.before_{con}");
+            let before = named.iter().filter(|(_, q)| can_be_both(&q.sym, &p.sym));
+            let mut text = String::new();
+            for (con, q) in before {
+                let mut b = Builder::new(lang);
+                let conclusion = says(q, &other, true, &mut b, &mut alternatives).with_context(here)?;
+                text += &b.finish(con, conclusion).text();
             }
+            ensure!(!text.is_empty(), "an `otherwise` after nothing");
+            first += &format!(
+                "/-- A production before `{con}` derives this. -/\ninductive {other}{head} : {from}{bytes} → Prop where\n{text}\n"
+            );
+            // The same arguments but the value, which comes last.
+            let without = if is_unit(g.typ) { conclusion.as_str() } else { without_value(&conclusion) };
+            b.premise(format!("¬ {other}{}", without.strip_prefix(&name).unwrap_or_default()));
         }
-        let mut numbers = Contents::new();
-        read(&lang.types, &p.sym, g.letter, &mut numbers);
-        b.quantify(&p.quants, &numbers).with_context(here)?;
-        let mut symbols = Symbols {
-            b: &mut b,
-            local: &local,
-            letter: g.letter,
-            name: &name,
-            alternatives: &mut alternatives,
-            known: vec![],
-            is_right: false,
-        };
-        let s = symbols.symbol(&p.sym, None).with_context(here)?;
-        b.premises(&p.prems).with_context(here)?;
-        args.push(s);
-        if !is_unit(g.typ) {
-            let v = b.cx.exp_as(&p.exp, g.typ).with_context(here)?;
-            b.drain()?;
-            args.push(v);
-        }
-        let con = b.finish(&con, app(&name, &args));
+        named.push((con.clone(), p));
+        let con = b.finish(&con, conclusion);
         out += &con.text();
         if &*g.id.it == INSTRUCTIONS {
             lang.instructions.borrow_mut().push(con);
@@ -878,7 +908,39 @@ fn inductive(lang: &Lang, g: &Gram) -> Result<(String, Vec<String>)> {
             g.id.it
         ));
     }
-    Ok((out, alternatives))
+    ensure!(
+        first.is_empty() || g.abbrevs.iter().all(|a| !is_several(g.id, a)),
+        "an `otherwise` among phrases"
+    );
+    Ok((first + &out, alternatives))
+}
+
+/// Whether a production is only for what none before it derives: "is not regarded as an abbreviation …, but is parsed directly" (`text/instructions.rst`).
+pub fn is_otherwise(p: &Prod) -> bool {
+    p.prems.iter().any(|p| matches!(p.it, ElsePr))
+}
+
+/// Whether two symbols can derive one string, as far as their first words tell.
+pub fn can_be_both(a: &Sym, b: &Sym) -> bool {
+    fn first(g: &Sym) -> Option<&[u8]> {
+        match &g.it {
+            TextG(s) => Some(s),
+            SeqG(gs) => gs.first().and_then(first),
+            AttrG(_, g1) => first(g1),
+            _ => None,
+        }
+    }
+    !matches!((first(a), first(b)), (Some(a), Some(b)) if a != b)
+}
+
+/// An application without its last argument.
+fn without_value(term: &str) -> &str {
+    let mut depth = 0;
+    let at = term.char_indices().rev().find(|(_, c)| {
+        depth += i32::from(")]}⟩".contains(*c)) - i32::from("([{⟨".contains(*c));
+        depth == 0 && *c == ' '
+    });
+    at.map_or(term, |(at, _)| &term[..at])
 }
 
 /// The grammar that derives what the abbreviations of this one stand for, if it is another one.

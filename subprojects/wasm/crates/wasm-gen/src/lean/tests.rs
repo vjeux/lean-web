@@ -597,6 +597,39 @@ fn text_grammars_are_relations_of_characters_and_tokens() {
     assert_eq!((found.untouched, missed), (0, Vec::<&String>::new()));
 }
 
+/// An instruction alone, and the same with any number of types, which can be none.
+const ONE_OR_ANY: &str = r#"
+grammar Top_(m : n) : n = | "add" => 0 | "const" n:Tnum => n | "add" n_1:Tnum n_2*:Tnum* => m -- if n_1 < m -- otherwise
+"#;
+
+/// spec 016 FR2: a production that is for what none before it derives has a proposition that says so of those that can derive the same, by their first words, and
+/// the comparison sees whether that proposition has each of them and nothing else.
+#[test]
+fn what_is_left_over_is_derived_by_none_before_it() {
+    let (source, lang, out) = text_format(ONE_OR_ANY);
+    assert_eq!(out.errors, Vec::<String>::new());
+    let lean: String = out.modules.into_iter().map(|(_, text)| text).collect();
+    let before = "
+inductive Spec.Top_.before_num_2 : (m : Nat) → List String → Prop where
+  | mk {m : Nat} :
+      Spec.Top_.before_num_2 m [\"add\"]
+
+";
+    assert!(
+        lean.contains(before.trim_start_matches('\n'))
+            && lean.contains("      ¬ Spec.Top_.before_num_2 m ([\"add\"]"),
+        "{lean}"
+    );
+    assert_eq!(super::complete::missing(&source, &lang, &lean), Vec::<String>::new());
+    // A production that is not before it, or one that is missing, is seen.
+    let other =
+        lean.replace("      Spec.Top_.before_num_2 m [\"add\"]", "      Spec.Top_.before_num_2 m [\"const\"]");
+    let none = lean.replace("  | mk {m : Nat} :\n      Spec.Top_.before_num_2 m [\"add\"]\n", "");
+    for wrong in [other, none] {
+        assert!(wrong != lean && !super::complete::missing(&source, &lang, &wrong).is_empty());
+    }
+}
+
 /// Declarations, and an import of several things at once, which stands for as many declarations.
 const IMPORTS: &str = r#"
 syntax decl = | IMPORT n n

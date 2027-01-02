@@ -228,6 +228,24 @@ correction wasm-empty-groups
   becomes
       | eps:Tparam_(I)* t?:Tresult_(I)? => _RESULT t?
 
+correction wasm-one-meaning
+  in 6.3-text.instructions.spectec
+      | "select" (t*:Tresult_(I)*)? => SELECT (t*)?
+  becomes
+      | "select" => SELECT
+      | "select" t*:Tresult_(I)* => SELECT t*  -- otherwise
+  in 6.3-text.instructions.spectec
+      | (x,I'):Ttypeuse_(I) => _IDX x
+        ----
+        -- if I' = {LOCALS (id?)*}
+        -- (if id? = eps)*
+  becomes
+      | (x,I'):Ttypeuse_(I) => _IDX x
+        ----
+        -- if I' = {LOCALS (id?)*}
+        -- (if id? = eps)*
+        -- otherwise
+
 correction wasm-unnamed-labels
   in 6.3-text.instructions.spectec
       | eps => (eps, {LABELS eps} ++ I)

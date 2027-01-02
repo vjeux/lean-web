@@ -23,6 +23,13 @@ inductive Spec.Tlabel_ : (I : IdCtxt) → List String → (Option Name) × IdCtx
       x.toNat < I.LABELS.length →
       Spec.Tlabel_ I bs (some id, { { I with LABELS := I.LABELS.set x.toNat none } with LABELS := [some id] ++ { I with LABELS := I.LABELS.set x.toNat none }.LABELS })
 
+/-- A production before `IDX` derives this. -/
+inductive Spec.Tblocktype_.before_IDX : (I : IdCtxt) → List String → Prop where
+  | RESULT {I : IdCtxt} {t? : Option ValType} {bs bs_1 : List String} :
+      Spec.Tparam_.many I bs [] →
+      Spec.Tresult_.many I bs_1 t?.toList →
+      Spec.Tblocktype_.before_IDX I (bs ++ bs_1)
+
 /-- `Tblocktype_` -/
 inductive Spec.Tblocktype_ : (I : IdCtxt) → List String → BlockType → Prop where
   | RESULT {I : IdCtxt} {t? : Option ValType} {bs bs_1 : List String} :
@@ -33,6 +40,7 @@ inductive Spec.Tblocktype_ : (I : IdCtxt) → List String → BlockType → Prop
       Spec.Ttypeuse_ I bs (x, I') →
       I' = { TYPES := [], TAGS := [], GLOBALS := [], MEMS := [], TABLES := [], FUNCS := [], DATAS := [], ELEMS := [], LOCALS := id?s, LABELS := [], FIELDS := [], TYPEDEFS := [] : IdCtxt } →
       (∀ id? ∈ id?s, id? = none) →
+      ¬ Spec.Tblocktype_.before_IDX I bs →
       Spec.Tblocktype_ I bs (BlockType.IDX x)
 
 /-- `Tcatch_` -/
@@ -85,6 +93,11 @@ inductive Spec.Tmemarg_ : (N : Nat) → List String → MemArg → Prop where
       Lexeme (Spec.Talign_ N) bs_1 n →
       Spec.Tmemarg_ N (bs ++ bs_1) { ALIGN := n, OFFSET := m : MemArg }
 
+/-- A production before `SELECT_2` derives this. -/
+inductive Spec.Tplaininstr_.before_SELECT_2 : (I : IdCtxt) → List String → Prop where
+  | SELECT {I : IdCtxt} :
+      Spec.Tplaininstr_.before_SELECT_2 I ["select"]
+
 /-- `Tplaininstr_` -/
 inductive Spec.Tplaininstr_ : (I : IdCtxt) → List String → Instr → Prop where
   | UNREACHABLE {I : IdCtxt} :
@@ -93,10 +106,12 @@ inductive Spec.Tplaininstr_ : (I : IdCtxt) → List String → Instr → Prop wh
       Spec.Tplaininstr_ I ["nop"] Instr.NOP
   | DROP {I : IdCtxt} :
       Spec.Tplaininstr_ I ["drop"] Instr.DROP
-  | SELECT {I : IdCtxt} {ts? : Option (List ValType)} {bs? : Option (List String)} :
-      ts?.isSome = bs?.isSome →
-      (∀ ts bs, (ts, bs) ∈ zip? ts? bs? → Spec.Tresult_.many I bs ts) →
-      Spec.Tplaininstr_ I (["select"] ++ bs?.getD []) (Instr.SELECT ts?)
+  | SELECT {I : IdCtxt} :
+      Spec.Tplaininstr_ I ["select"] (Instr.SELECT none)
+  | SELECT_2 {I : IdCtxt} {ts : List ValType} {bs : List String} :
+      Spec.Tresult_.many I bs ts →
+      ¬ Spec.Tplaininstr_.before_SELECT_2 I (["select"] ++ bs) →
+      Spec.Tplaininstr_ I (["select"] ++ bs) (Instr.SELECT (some ts))
   | BR {I : IdCtxt} {l : LabelIdx} {bs : List String} :
       Spec.Tlabelidx_ I bs l →
       Spec.Tplaininstr_ I (["br"] ++ bs) (Instr.BR l)

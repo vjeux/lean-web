@@ -13,28 +13,6 @@ open Wasm.Test.Corrections
 
 variable {I : IdCtxt}
 
-/-- spec 016 FR2: `select` is the instruction without types, and also the one with a list of no types, which is never valid. Both parsers
-take the first, and give the second only to `select (result)`. -/
-theorem select_has_two : Spec.Tplaininstr_ I ["select"] (.SELECT none) ∧ Spec.Tplaininstr_ I ["select"] (.SELECT (some [])) := by
-  constructor
-  · simpa using Spec.Tplaininstr_.SELECT (I := I) (ts? := none) (bs? := none) rfl (by simp [zip?])
-  · simpa using Spec.Tplaininstr_.SELECT (I := I) (ts? := some []) (bs? := some []) rfl (by
-      intro a b h
-      simp only [zip?, Option.mem_some_iff, Prod.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      exact .nil)
-
-/-- A context with the type of a function from nothing to nothing, which has the index 0. -/
-def fromNothing : IdCtxt :=
-  { nothing with TYPES := [none], TYPEDEFS := [some (.DEF (.REC [.SUB (some .FINAL) [] (.FUNC [] [])]) 0)] }
-
-/-- spec 016 FR2: where such a type is there, a block without a type has no result, and also the type with this index. The document says that
-an empty type use, or one with a single result, “is not regarded as an abbreviation” there. -/
-theorem block_has_two : Spec.Tblocktype_ fromNothing [] (.RESULT none) ∧ Spec.Tblocktype_ fromNothing [] (.IDX 0) := by
-  refine ⟨.RESULT (t? := none) (bs := []) (bs_1 := []) .nil .nil, .IDX (id?s := []) ?_ rfl (by simp)⟩
-  exact .abbrev_param (id?s := []) (t_1s := []) (t_2s := []) (x := 0) (bs := []) (bs_1 := []) (bs_2 := ["0"]) rfl .nil .nil rfl
-    (fun i hi => absurd hi (by simp)) (.mk (zero_is_read _)) (.result (bs := ["0"]) (bs_1 := []) (bs_2 := []) (.mk (zero_is_read _)) .nil .nil rfl rfl rfl)
-
 /-- spec 016 FR2: a line comment can end anywhere, since the end of the input is written as nothing: `;;` is one, and so is `;;)`, so that
 `(module ;; )` is a module and none. The document says that it goes to the end of the line. -/
 theorem line_comments_end_anywhere : Spec.Tlinecomment ";;".toList ∧ Spec.Tlinecomment ";;)".toList :=

@@ -1067,8 +1067,12 @@ impl<'l> Conditions<'l> {
 
     /// `otherwise`: that the proposition with this name does not hold of what the rule is chosen by.
     pub fn otherwise(&mut self, before: &str, inputs: &[Exp]) {
-        let term = sign_before("¬", self.applied(before, inputs));
-        self.add(Kind::Sign("¬"), term, "otherwise".into());
+        self.denied(self.applied(before, inputs));
+    }
+
+    /// `otherwise`, with what does not hold.
+    pub fn denied(&mut self, term: Term) {
+        self.add(Kind::Sign("¬"), sign_before("¬", term), "otherwise".into());
     }
 
     fn typ(&mut self, t: &Typ) {

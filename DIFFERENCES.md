@@ -2197,7 +2197,7 @@ The references are the RFCs and drafts of spec 069. Each difference with a page 
 
 ## WebAssembly
 
-The reference is the source of the core specification in SpecTec, at the commit of the W3C draft of Dec 11 2026. Where it leaves a function to the document, the reference is the document's chapter on numerics at the same commit, `document/core/exec/numerics.rst`. Each difference here is a correction in `subprojects/wasm/spec-data/wasm/20261211/corrections.txt`, with the name in brackets: the reader reads the source as it is, byte for byte what the official tool reads, and the generated Lean is from the source and the document with these changes. The first one is in the binary format. The next nineteen are in the text format, and none of them changes what a module in the binary format means; the ten after them are in the chapter on numerics, and the last one is about the form that the official tool prints. V8 and JavaScriptCore have no parser of the text format. The two that there are, the reference interpreter of the same commit and SpiderMonkey's shell of 162.0.2, read the modules of each page on Dec 29 2026 and agree with what is here; where we found that they differ from each other, the page says so. The interpreter passes all 260 files of the core suite.
+The reference is the source of the core specification in SpecTec, at the commit of the W3C draft of Dec 11 2026. Where it leaves a function to the document, the reference is the document's chapter on numerics at the same commit, `document/core/exec/numerics.rst`. Each difference here is a correction in `subprojects/wasm/spec-data/wasm/20261211/corrections.txt`, with the name in brackets: the reader reads the source as it is, byte for byte what the official tool reads, and the generated Lean is from the source and the document with these changes. The first one is in the binary format. The next twenty are in the text format, and none of them changes what a module in the binary format means; the ten after them are in the chapter on numerics, and the last one is about the form that the official tool prints. V8 and JavaScriptCore have no parser of the text format. The two that there are, the reference interpreter of the same commit and SpiderMonkey's shell of 162.0.2, read the modules of each page on Dec 29 2026 and agree with what is here; where we found that they differ from each other, the page says so. The interpreter passes all 260 files of the core suite.
 
 ### The functions of an element segment (`5.4-binary.modules.spectec`, lines 100 to 108)
 
@@ -2324,6 +2324,15 @@ The reference is the source of the core specification in SpecTec, at the commit 
 - **Who does so**: the reference interpreter and SpiderMonkey 162.0.2, both asked on Jan 2 2027. V8 and JavaScriptCore have no parser of the text format.
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md"; Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
 - **Tests**: `Wasm.Test.Corrections.parameters_can_have_one_name`, `Wasm.Test.Runs.type_uses_are_refused_for_a_reason`; `corrections_have_a_page_and_an_entry`.
+
+### `select` and a block without a type have one meaning (`6.3-text.instructions.spectec`, lines 50 and 56 to 60)
+
+- **The reference**: the grammars give two meanings to `select`, the instruction without types and the one with a list of no types, and two to a block without a type, no type and the index of the function type without parameters and results.
+- **Here** ([wasm-one-meaning](docs/spec-issues/wasm-one-meaning.md)): each has the first one.
+- **Why**: the document says it of blocks: such a type use “is not regarded as an abbreviation for an inline function type”. And it has one attribute for each production.
+- **Who does so**: the reference interpreter and SpiderMonkey 162.0.2, both asked on Jan 2 2027, and `select.wast` of the core suite. V8 and JavaScriptCore have no parser of the text format.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md". The text itself asks for it of blocks.
+- **Tests**: `Wasm.Test.Corrections.one_meaning`; `corrections_have_a_page_and_an_entry`.
 
 ### A block without a name counts for the labels (`6.3-text.instructions.spectec`, line 8)
 

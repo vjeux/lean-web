@@ -19,7 +19,7 @@
 //! variables are read from values of Lean's own types (`con::contents`, `gram::read`); and `Lang`, which knows the functions that are
 //! partial or propositions, and the arguments that some of them get besides their own.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use anyhow::{Context, Result, anyhow};
 use spectec::il::*;
@@ -382,9 +382,16 @@ fn can_be_both(types: &Types, a: &Exp, b: &Exp) -> bool {
     }
 }
 
-/// What a production asks for. It has the grammars and the values that the grammar is given, the string, and the value, unless every
-/// value is `()`.
-fn production<'l>(lang: &'l Lang, g: &Grammar, p: &Prod, alternatives: &mut Alternatives) -> Needs<'l> {
+/// What a production asks for, as the constructor with this name. It has the grammars and the values that the grammar is given, the string, and the value, unless
+/// every value is `()`. With `before`, the name of a later one that is only for what none before it derives, it says of a string without a value that this one
+/// derives it.
+fn production<'l>(
+    lang: &'l Lang,
+    g: &Grammar,
+    p: &Prod,
+    (constructor, before): (&str, Option<&str>),
+    alternatives: &mut Alternatives,
+) -> Needs<'l> {
     let p = &gram::implicit(p, g.typ);
     let mut numbers = Contents::new();
     gram::read(&lang.types, &p.sym, g.format, &mut numbers);
@@ -392,10 +399,16 @@ fn production<'l>(lang: &'l Lang, g: &Grammar, p: &Prod, alternatives: &mut Alte
     let mut conditions = conditions.of_grammar(g.format, &g.name, alternatives);
     let string = conditions.symbol(&p.sym, None);
     p.prems.iter().for_each(|p| conditions.premise(p));
-    let value = if gram::is_unit(g.typ) { &[] } else { std::slice::from_ref(&p.exp) };
+    let value = if gram::is_unit(g.typ) || before.is_some() { &[] } else { std::slice::from_ref(&p.exp) };
     conditions.values(value);
     alternatives.clone_from(&conditions.alternatives);
     let value = value.iter().map(|e| conditions.term(e)).collect();
+    if let Some(later) = before {
+        return Needs { conclusion: g.holds(&g.before(later), string, value), conditions };
+    }
+    if gram::is_otherwise(p) {
+        conditions.denied(g.holds(&g.before(constructor), string.clone(), vec![]));
+    }
     Needs { conclusion: g.holds(&g.name, string, value), conditions }
 }
 
@@ -418,6 +431,11 @@ impl Grammar<'_> {
         let of = |p: &Param| if let ExpP(x, _) = &p.it { Some(names::var(&x.it)) } else { None };
         let given = self.params.iter().filter_map(grammar).chain(self.params.iter().filter_map(of));
         call(word(name), given.map(|x| word(&x)).chain([string]).chain(value).collect())
+    }
+
+    /// The name of the proposition that a production before the one with this name derives something.
+    fn before(&self, constructor: &str) -> String {
+        format!("{}.before_{constructor}", self.name)
     }
 
     /// The equations that say what one phrase stands for, or those for several.
@@ -478,6 +496,7 @@ impl Grammar<'_> {
         let (params, typ) = match name.strip_prefix(&self.name) {
             Some("") => (params.clone(), typ.clone()),
             Some(".many") => (params.clone(), ph(IterT(typ.clone(), Iter::List), NO_REGION)),
+            Some(rest) if rest.starts_with(".before_") => (params.clone(), unit()),
             _ => (vec![], unit()),
         };
         GramD(x.clone(), params, typ, vec![], vec![])
@@ -712,8 +731,17 @@ fn look(source: &Source, lang: &Lang, text: &str, each: Visit) -> Vec<String> {
             let mut alternatives = Alternatives::new();
             let (one, several) = (g.equations(&d.it, false), g.equations(&d.it, true));
             let mut all: Vec<(String, u32, Needs)> = Vec::new();
-            for p in prods {
-                all.push((name.clone(), p.at.left.line, production(lang, &g, p, &mut alternatives)));
+            let named = |i: usize| constructors.get(i).map_or("", |c| name_of(c));
+            for (i, p) in prods.iter().enumerate() {
+                let needs = production(lang, &g, p, (named(i), None), &mut alternatives);
+                all.push((name.clone(), p.at.left.line, needs));
+            }
+            for (i, p) in prods.iter().enumerate().filter(|(_, p)| gram::is_otherwise(p)) {
+                for (j, q) in prods[..i].iter().enumerate().filter(|(_, q)| gram::can_be_both(&q.sym, &p.sym))
+                {
+                    let needs = production(lang, &g, q, (named(j), Some(named(i))), &mut alternatives);
+                    all.push((g.before(named(i)), q.at.left.line, needs));
+                }
             }
             for a in one {
                 all.push((name.clone(), a.at.left.line, g.equation(lang, a, &mut alternatives)));
@@ -732,7 +760,8 @@ fn look(source: &Source, lang: &Lang, text: &str, each: Visit) -> Vec<String> {
                 all.extend(gs.iter().map(|h| (name.clone(), h.at.left.line, g.alternative(lang, &name, h))));
             }
             let mut names: Vec<&String> = all.iter().map(|(name, ..)| name).collect();
-            names.dedup();
+            let mut seen = BTreeSet::new();
+            names.retain(|name| seen.insert(*name));
             for name in names {
                 let mine: Vec<&(String, u32, Needs)> = all.iter().filter(|(of, ..)| of == name).collect();
                 let empty = Defined::default();
