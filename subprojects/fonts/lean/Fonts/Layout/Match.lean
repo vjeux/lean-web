@@ -91,7 +91,8 @@ structure Item where
 deriving Repr, DecidableEq, Inhabited
 
 /-- What `GDEF` says of glyphs (`gdef#overview`): their classes, the classes of marks, the sets of marks, and the store with what values
-change by in an instance. -/
+change by in an instance.
+[`gdef#mark-attachment-class-definition-table/1`, `gdef#overview/45`] -/
 structure Definitions where
   /-- Nothing for a font without classes: then they are the client's to say. -/
   classes? : Option Ranges := none
@@ -111,7 +112,9 @@ def orUnknown {α : Type} : Read (Option α) → Read (Option α)
 def _root_.Fonts.Font.store? (f : Font) (table : Bytes) (offset : Nat) : Read (Option ItemVariations) := do
   if offset = 0 then return none else some <$> ItemVariations.read (← table.drop offset) (← f.axisCount)
 
-/-- `GDEF`, or nothing where there is none. -/
+/-- `GDEF`, or nothing where there is none.
+[`chapter2#device-and-variationindex-tables/16`, `chapter2#opentype-layout-and-font-variations/8`, `gdef#item-variation-store-table/7`, `gdef#overview/11,56,57`,
+`gpos#gpos-table-and-opentype-font-variations/14`, `jstf#jstf-table-and-opentype-font-variations/18`] -/
 def definitionsOf (f : Font) : Read Definitions := do
   let some (b, h) ← f.known? (.of "GDEF") Gdef.Header.read | return {}
   let ranges (l : Link ClassDef) : Read (Option Ranges) := do (← l.get?).mapM ClassDef.ranges
@@ -127,13 +130,15 @@ def definitionsOf (f : Font) : Read Definitions := do
            markSets := sets, variations? }
 
 /-- The class of a glyph. A font without classes leaves it to the client (`gdef#overview`), which takes a glyph of several characters for
-a ligature, one of a character that combines for a mark, and any other for a base. -/
+a ligature, one of a character that combines for a mark, and any other for a base.
+[`gdef#glyph-class-definition-table/2`, `gdef#overview/24`] -/
 def Definitions.classOf (d : Definitions) (glyph : Nat) (isMark isLigature : Bool) : Nat :=
   match d.classes? with
   | some classes => Common.classOf classes glyph
   | none => if isMark then Gdef.GlyphClass.markGlyph else if isLigature then Gdef.GlyphClass.ligatureGlyph else Gdef.GlyphClass.baseGlyph
 
-/-- The qualifiers of a lookup. -/
+/-- The qualifiers of a lookup.
+[`chapter2#lookup-table/41`, `gdef#mark-glyph-sets-table/5`] -/
 structure Flags where
   flag : Nat := 0
   markSet? : Option Nat := none
@@ -141,7 +146,10 @@ deriving Repr, Inhabited
 
 /-- Whether a lookup passes over a glyph, as though it were not there (`chapter2#lookup-table/60,62,64`). To ignore all marks counts before a
 set of marks, and a set of them before a class. A set that the font does not have has no glyph (`chapter2#lookup-table/59,61,63` ask fonts for
-the tables). -/
+the tables).
+[`chapter2#lookup-table/50,58,65,66`, `gdef#mark-glyph-sets-table/1`, `gdef#overview/22,46,49`, `script-bengali#base-elements/11,12,14,15`, `script-devanagari#base-elements/11,12,14,15`,
+`script-gujarati#base-elements/11,12,14,15`, `script-gurmukhi#base-elements/11,12,14,15`, `script-kannada#base-elements/11,12,14,15`, `script-malayalam#base-elements/11,12,14,15`,
+`script-oriya#base-elements/11,12,14,15`, `script-tamil#base-elements/11,12,14,15`, `script-telugu#base-elements/11,12,14,15`] -/
 def Flags.skips (f : Flags) (d : Definitions) (x : Item) : Bool :=
   if x.class_ = Gdef.GlyphClass.baseGlyph then has f.flag LookupFlag.IGNORE_BASE_GLYPHS
   else if x.class_ = Gdef.GlyphClass.ligatureGlyph then has f.flag LookupFlag.IGNORE_LIGATURES
@@ -159,7 +167,8 @@ abbrev Test := Nat → Bool
 
 /-- A sequence that a contextual lookup looks for, without its first glyph, and what is done with it: lookups, each with the place in the
 sequence. The glyphs before it are in reverse order: the nearest one is the first
-(`chapter2#chained-sequence-context-format-1-simple-glyph-contexts`). -/
+(`chapter2#chained-sequence-context-format-1-simple-glyph-contexts`).
+[`chapter2#common-formats-for-contextual-lookup-subtables/5,20`, `chapter2#lookup-table/22,35`, `gsub#overview/32`] -/
 structure Rule where
   before : List Test := []
   input : List Test
@@ -182,7 +191,12 @@ def classes (offset : Link ClassDef) : Read Ranges := do return (← (← offset
 /-- The sequences that begin with a glyph, in the order in which they are tried: the first one that fits counts
 (`chapter2#sequence-context-format-1-simple-glyph-contexts/5,10,13`, `chapter2#sequence-context-format-2-class-based-glyph-contexts`,
 `chapter2#sequence-context-format-3-coverage-based-glyph-contexts`). There can be less sets than glyphs or classes, and those without a set
-begin none. -/
+begin none.
+[`chapter2#chained-sequence-context-format-1-simple-glyph-contexts/8,17,19`, `chapter2#chained-sequence-context-format-2-class-based-glyph-contexts/18`,
+`chapter2#common-formats-for-contextual-lookup-subtables/12-15`, `chapter2#sequence-context-format-1-simple-glyph-contexts/1-4,6-9,11,12,14,15`,
+`chapter2#sequence-context-format-2-class-based-glyph-contexts/1,2,4,6-9,14-17,20-24`, `chapter2#sequence-context-format-3-coverage-based-glyph-contexts/1-4`,
+`gpos#lookup-type-7-subtable-contextual-positioning/10,15,19-21,26,30,31,35,42`, `gpos#lookup-type-8-subtable-chained-contexts-positioning/15`,
+`gsub#lookup-type-5-subtable-contextual-substitution/25,30,34-36,40,44,45,49,56`, `gsub#lookup-type-6-subtable-chained-contexts-substitution/9,16`, `gsub#overview/33`] -/
 def rulesOf (glyph : Nat) : SequenceContext → Read (List Rule)
   | .format1 t => do
     let some k := coverageIndex (← (← t.coverageOffset.get).ranges) glyph | return []
@@ -203,7 +217,11 @@ def rulesOf (glyph : Nat) : SequenceContext → Read (List Rule)
 
 /-- The same with glyphs before the sequence and after it (`chapter2#chained-sequence-context-format-1-simple-glyph-contexts/5,18,21`,
 `chapter2#chained-sequence-context-format-2-class-based-glyph-contexts`,
-`chapter2#chained-sequence-context-format-3-coverage-based-glyph-contexts`). -/
+`chapter2#chained-sequence-context-format-3-coverage-based-glyph-contexts`).
+[`chapter2#chained-sequence-context-format-1-simple-glyph-contexts/1,3,4,6,7,17,19,20,22,23`, `chapter2#chained-sequence-context-format-2-class-based-glyph-contexts/1-7,9-12,17,19-21`,
+`chapter2#chained-sequence-context-format-3-coverage-based-glyph-contexts/1-5`, `chapter2#sequence-context-format-1-simple-glyph-contexts/9,11`,
+`gpos#lookup-type-8-subtable-chained-contexts-positioning/3,8,10,11,14,16-18,21-23,27`, `gsub#lookup-type-6-subtable-chained-contexts-substitution/3,11,12,15,17-19,22-24,28`,
+`gsub#overview/36,37`] -/
 def chainedRulesOf (glyph : Nat) : ChainedSequenceContext → Read (List Rule)
   | .format1 t => do
     let some k := coverageIndex (← (← t.coverageOffset.get).ranges) glyph | return []
@@ -256,7 +274,12 @@ structure Manner where
   lacksReverseInside : Bool := false
 deriving Repr, DecidableEq, Inhabited
 
-/-- Whether a glyph is passed over that no rule names. -/
+/-- Whether a glyph is passed over that no rule names.
+[`script-bengali#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/4`, `script-devanagari#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/4`,
+`script-gujarati#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/4`, `script-gurmukhi#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/4`,
+`script-kannada#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/4`, `script-malayalam#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/4`,
+`script-oriya#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/4`, `script-tamil#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/4`,
+`script-telugu#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/4`] -/
 def Manner.passes (m : Manner) (isInput : Bool) (x : Item) : Bool := match x.veil with
   | .seen => false
   | .hidden => true
@@ -278,7 +301,8 @@ structure View where
   /-- The syllable that it sees, if it sees only one. -/
   within? : Option Nat := none
 
-/-- Whether a glyph can be one of a sequence: the lookup has to be on for all glyphs of an input sequence, and not for those before it or after it (`chapter2#lookup-table/36`). -/
+/-- Whether a glyph can be one of a sequence: the lookup has to be on for all glyphs of an input sequence, and not for those before it or after it (`chapter2#lookup-table/36`).
+[`chapter2#lookup-table/21,37`] -/
 def View.isThere (v : View) (isInput : Bool) (x : Item) : Bool := v.within?.all (· = x.syllable) && (!isInput || v.isOn x)
 
 /-- The first glyph from a place on that is so. -/
@@ -305,16 +329,20 @@ def View.last? (v : View) (k : Nat) : Option Nat :=
 
 /-- Whether a glyph fits, and whether the search for one ends at it: that is at each one which is not passed over, and also at one that is, if the rule names it. -/
 def View.fits (v : View) (isInput : Bool) (is : Test) (x : Item) : Bool := is x.glyph && v.isThere isInput x
+/-- [`chapter2#chained-sequence-context-format-1-simple-glyph-contexts/10`, `chapter2#chained-sequence-context-format-2-class-based-glyph-contexts/14`, `chapter2#lookup-table/57`] -/
 def View.ends (v : View) (isInput : Bool) (is : Test) (x : Item) : Bool := !v.skips x && (v.fits isInput is x || !v.manner.passes isInput x)
 
-/-- The places of glyphs that fit, one after the other from a place on, or none if one does not fit. -/
+/-- The places of glyphs that fit, one after the other from a place on, or none if one does not fit.
+[`chapter2#common-formats-for-contextual-lookup-subtables/10`] -/
 def View.follow (v : View) (isInput : Bool) : List Test → (k : Nat) → Option (List Nat)
   | [], _ => some []
   | is :: rest, k => do
     let k ← v.after? (v.ends isInput is) k
     if v.items[k]?.any (v.fits isInput is) then return k :: (← v.follow isInput rest (k + 1)) else none
 
-/-- The same towards the start. -/
+/-- The same towards the start.
+[`chapter2#chained-sequence-context-format-1-simple-glyph-contexts/11`, `chapter2#chained-sequence-context-format-2-class-based-glyph-contexts/15`,
+`gpos#lookup-type-8-subtable-chained-contexts-positioning/5`, `gsub#lookup-type-6-subtable-chained-contexts-substitution/6`] -/
 def View.precede (v : View) : List Test → (k : Nat) → Bool
   | [], _ => true
   | is :: rest, k => match v.before? (v.ends false is) k with
@@ -338,7 +366,9 @@ where
       | none => none
 
 /-- The places of the glyphs of a rule's sequence, its first one at a place. All of it has to be there before anything is done
-(`chapter2#common-formats-for-contextual-lookup-subtables/7,22`). -/
+(`chapter2#common-formats-for-contextual-lookup-subtables/7,22`).
+[`chapter2#chained-sequence-context-format-1-simple-glyph-contexts/9`, `chapter2#chained-sequence-context-format-2-class-based-glyph-contexts/13`, `chapter2#lookup-table/55,77`,
+`chapter2#sequence-context-format-1-simple-glyph-contexts/22`] -/
 def View.places? (v : View) (r : Rule) (k : Nat) : Option (List Nat) := do
   let rest ← v.follow true r.input (k + 1)
   let last := rest.getLast?.getD k

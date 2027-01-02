@@ -15,11 +15,14 @@ namespace Fonts
 
 namespace RegionAxisCoordinates
 
-/-- The region on one axis that only its peak describes: from the default to the peak (`otvaroverview#variation-data`). -/
+/-- The region on one axis that only its peak describes: from the default to the peak (`otvaroverview#variation-data`).
+[`otvaroverview#algorithm-for-interpolation-of-instance-values/13-15`] -/
 def ofPeak (peak : Int) : RegionAxisCoordinates := ⟨min peak 0, peak, max peak 0⟩
 
 /-- What one axis gives to the scalar of a region, for an instance at a coordinate: the variable `AS` of the standard's
-algorithm. -/
+algorithm.
+[`otvarcommonformats#variation-regions/13-16,19,21`, `otvaroverview#algorithm-for-interpolation-of-instance-values/8,9,11,12,16,18,19,25,30,32`,
+`otvaroverview#variation-data/11-14,21,24,29,39,40,42-45,48-50,61,62,65-67,69,71,83-85`] -/
 def scalar (r : RegionAxisCoordinates) (instanceCoord : Int) : Rat :=
   if r.startCoord > r.peakCoord ∨ r.peakCoord > r.endCoord then 1
   else if r.startCoord < 0 ∧ r.endCoord > 0 ∧ r.peakCoord ≠ 0 then 1
@@ -33,7 +36,9 @@ def scalar (r : RegionAxisCoordinates) (instanceCoord : Int) : Rat :=
 
 end RegionAxisCoordinates
 
-/-- The scalar of a region: the product of what each axis gives. An axis without a coordinate is at its default. -/
+/-- The scalar of a region: the product of what each axis gives. An axis without a coordinate is at its default.
+[`otvarcommonformats#variation-regions/20,22`, `otvaroverview#algorithm-for-interpolation-of-instance-values/3,10,26,34-37`, `otvaroverview#terminology/62`,
+`otvaroverview#variation-data/28,52,53,56,57,63,64`] -/
 def regionScalar : List RegionAxisCoordinates → List Int → Rat
   | [], _ => 1
   | r :: region, instance_ => r.scalar (instance_.headD 0) * regionScalar region instance_.tail

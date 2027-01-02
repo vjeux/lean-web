@@ -17,7 +17,9 @@ open Raster
 /-! ## Before glyphs -/
 
 /-- The control values of a font at an instance (`cvar#`, `ttch01#the-control-value-program`): the numbers of `cvt ` with the deltas of `cvar`, which has one
-for each value that a region names, in the way of `gvar`. Each region of `cvar` has its own peak, for the table has no list of them. A delta for a value that is not there does nothing. -/
+for each value that a region names, in the way of `gvar`. Each region of `cvar` has its own peak, for the table has no list of them. A delta for a value that is not there does nothing.
+[`cvar#table-format/21,24-26`, `otvarcommonformats#differences-between-gvar-and-cvar-tables/11,16,19`, `otvarcommonformats#packed-point-numbers/4,8,10`,
+`otvarcommonformats#tuple-variation-store-header/7`, `otvaroverview#variation-data-tables-and-miscellaneous-requirements/23`, `ttch01#the-control-value-program/4,11`] -/
 def controlValues (f : Font) (instance_ : Array Int) (rounding : Rounding := .exact) : Read (Array Rat) := do
   let some b ← f.table? (.of "cvt ") | return #[]
   let own ← (Array.range (b.size / 2)).mapM fun k => b.i16 (2 * k)
@@ -50,7 +52,8 @@ structure Hinting where
   work : Nat
 deriving Inhabited
 
-/-- How large glyphs are, and how they are drawn. -/
+/-- How large glyphs are, and how they are drawn.
+[`ttch01#converting-funits-to-pixels/4`, `ttch01#display-device-characteristics/3`] -/
 structure FitOptions where
   ppemX : Rat
   ppemY : Rat
@@ -68,7 +71,8 @@ def outcome {α : Type} (r : EStateM.Result Fault Machine α) : Read (α × Mach
 
 /-- A font after its own program, which runs once, "the first time a font is accessed" (`ttch01#the-font-program`): there is no size yet, so an em has no pixels and
 every control value is 0. `maxp` says how much storage there is, how many functions and how many points in the twilight zone; a version of it without
-these has none of them. A program that cannot go on is a fault, whatever an engine draws then. -/
+these has none of them. A program that cannot go on is a fault, whatever an engine draws then.
+[`fpgm#/1,5`, `tt_instructing_glyphs#zones/6`, `tt_instructions#read-store/4`, `tt_instructions#write-store/5`, `ttch01#the-font-program/1`, `ttch01#the-storage-area/7`] -/
 def Hinting.start? (f : Font) (instance_ : Array Int) (rendering : Rendering := {}) (work : Nat := mostWork) : Read (Option Hinting) := do
   let .trueType source ← f.outlines instance_ | return none
   let (_, profile?) ← f.maxp
@@ -84,7 +88,9 @@ def Hinting.start? (f : Font) (instance_ : Array Int) (rendering : Rendering := 
 /-- A font at a size (`ttch01#converting-funits-to-pixels`, `ttch01#display-device-characteristics`): the program for control values, over these in pixels, with the
 twilight zone and the graphics state as they are at the beginning (`ttch01#the-control-value-program`). It can come behind one for another size: functions and
 instructions that this run defines no more are those of the run before (`ttch01#the-control-value-program`), and the storage keeps what it had, as it
-"may" (`ttch01#glyph-programs-and-persistence`). -/
+"may" (`ttch01#glyph-programs-and-persistence`).
+[`prep#/4`, `tt_graphics_state#/5`, `tt_instructions#managing-the-control-value-table/4`, `ttch01#the-control-value-program/1,12,16,20,21`, `ttch01#the-graphics-state/7`,
+`ttch01#the-storage-area/3`] -/
 def Hinting.atSize (h : Hinting) (options : FitOptions) : Read Hinting := do
   let size (x : Rat) : Rat := if h.isWhole then nearestOf x else x
   let (ppemX, ppemY) := (size options.ppemX, size options.ppemY)
@@ -119,7 +125,8 @@ def FittedGlyph.phantoms (g : FittedGlyph) : Array Vector := g.zone.current.extr
 
 /-- The program of a glyph over its points (`ttch01#the-graphics-state`): the graphics state begins again, also for a glyph without a program, the original outline
 is that before the program, and nothing is touched. The storage and the control values go on to the glyph that this one is a part of
-(`ttch01#glyph-programs-and-persistence/9,10`). `points` has the phantom points, and `isOn` is about the outline alone. -/
+(`ttch01#glyph-programs-and-persistence/9,10`). `points` has the phantom points, and `isOn` is about the outline alone.
+[`tt_instructions#instruction-execution-control/12,31`, `ttch01#from-font-file-to-paper/4,12`, `ttch01#glyph-programs-and-persistence/8`, `ttch01#what-are-instructions/10`] -/
 def Hinting.instruct (h : Hinting) (m : Machine) (code : Bytes) (isComposite : Bool) (points : Array Vector) (isOn : Array Bool) (ends : Array Nat) : Read (FittedGlyph × Machine) := do
   let zone : Zone := { original := points, current := points, touched := .replicate points.size (false, false), isOn := isOn ++ .replicate 4 true, ends }
   let graphics := h.machine.graphics.forGlyph
@@ -127,12 +134,14 @@ def Hinting.instruct (h : Hinting) (m : Machine) (code : Bytes) (isComposite : B
   let m ← if graphics.inhibitsGlyphs then pure m else (·.2) <$> outcome ((runProgram code { h.env with program := .glyph isComposite }).run m)
   return ({ zone := m.glyph, scanControl := m.graphics.scanControl, scanType := m.graphics.scanType }, m)
 
-/-- The points of a glyph in pixels. -/
+/-- The points of a glyph in pixels.
+[`ttch01#converting-funits-to-pixels/1,3`, `ttch01#device-space/3,5`, `ttch01#display-device-characteristics/20,21`, `ttch01#from-font-file-to-paper/2,3,9`, `ttch01#funits-and-the-grid/11`] -/
 def Hinting.scale (h : Hinting) (points : Array (Rat × Rat)) : Array Vector :=
   points.map fun (x, y) => (nearestOf (x * h.env.ppemX * 64 / h.env.unitsPerEm), nearestOf (y * h.env.ppemY * 64 / h.env.unitsPerEm))
 
 /-- A glyph, fitted (`glyf#composite-glyph-description`): a simple one is scaled and its program runs, and so does one without a description, as one without points. Of a composite one each component is fitted by itself,
-turned and put to its place, which goes to whole pixels with ROUND_XY_TO_GRID; then its own program runs over all points. Each glyph and each of its points is some work, as are the numbers of its variations. -/
+turned and put to its place, which goes to whole pixels with ROUND_XY_TO_GRID; then its own program runs over all points. Each glyph and each of its points is some work, as are the numbers of its variations.
+[`glyf#composite-glyph-description/25-29,42`, `glyf/Component Glyph flags/3`, `prep#/5`, `ttch01#from-font-file-to-paper/5`] -/
 def Hinting.glyph (h : Hinting) : (nesting : Nat) → (parents : List Nat) → (glyph : Nat) → Machine → Read (FittedGlyph × Machine)
   | 0, _, _, _ => .error (.limit "composite glyphs inside of each other")
   | nesting + 1, parents, glyph, m => do
@@ -171,7 +180,8 @@ def Hinting.glyph (h : Hinting) : (nesting : Nat) → (parents : List Nat) → (
 
 /-- A glyph, and the font for the next one. Each glyph has its own work, and begins with the storage and the control values of the control value program, whatever
 the one before did with them, as an implementation "may" have it; the points of the twilight zone stay as that one left them until there is another size
-(`ttch01#glyph-programs-and-persistence/7`). -/
+(`ttch01#glyph-programs-and-persistence/7`).
+[`ttch01#glyph-programs-and-persistence/2,3,6`, `ttch01#the-storage-area/4`] -/
 def Hinting.fit (h : Hinting) (glyph : Nat) (nesting : Nat := mostNesting) : Read (FittedGlyph × Hinting) := do
   let (g, m) ← h.glyph nesting [] glyph { h.machine with work := h.work }
   return (g, { h with machine := { h.machine with twilight := m.twilight } })
@@ -183,7 +193,8 @@ def FittedGlyph.outline (g : FittedGlyph) : Outline Rat :=
     ends := g.zone.ends }
 
 /-- Its advances in pixels, across and down: from the first phantom point to the second, and from the third to the fourth. These are the widths of the
-device. -/
+device.
+[`tt_instructing_glyphs#phantom-points/6-8`] -/
 def FittedGlyph.advances (g : FittedGlyph) : Rat × Rat := (mkRat (g.phantoms[1]!.1 - g.phantoms[0]!.1) 64, mkRat (g.phantoms[2]!.2 - g.phantoms[3]!.2) 64)
 
 /-- A glyph whose advance width is another one, in 1/64 of a pixel. -/
@@ -217,7 +228,8 @@ def Fitter.atSize (h : Fitter) (options : FitOptions) : Read Fitter := do
 /-- A glyph and the font for the next one. With ClearType a glyph is "adjusted post hinting" to the advance width that it has in black and white, or its width goes
 to a sixteenth of a pixel where glyphs stand between pixels, and to a whole one otherwise
 (`cleartype#compatible-width-cleartype-selector-bit-7-return-bit-14`). Nothing says what else an adjusted glyph changes, so its outline stays
-(`docs/open-points.md`). -/
+(`docs/open-points.md`).
+[`cleartype#compatible-width-cleartype-selector-bit-7-return-bit-14/2,3`] -/
 def Fitter.fit (h : Fitter) (glyph : Nat) : Read (FittedGlyph × Fitter) := do
   let (g, own) ← h.own.fit glyph
   let widthOf (g : FittedGlyph) : Int := (g.advances.1 * 64).num
@@ -238,7 +250,8 @@ namespace Fonts
 open TrueType
 
 /-- The pixels of a glyph (`ttch01#from-font-file-to-paper`): it is scaled, its instructions run, and the scan converter turns pixels on by the rules that the program
-of the glyph has chosen. `left` and `bottom` are the first column and row. -/
+of the glyph has chosen. `left` and `bottom` are the first column and row.
+[`ttch01#from-font-file-to-paper/6,15`, `ttch01#the-scan-converter/1`] -/
 def TrueType.FittedGlyph.bitmap (g : FittedGlyph) (options : FitOptions) (left bottom : Int) (width height : Nat) : Read (Array (Array Bool)) := do
   let isOn := Scan.isDropoutOn g.scanControl options.ppemY options.isRotated (options.ppemX ≠ options.ppemY)
   -- a path has y down, and the rules of the scan converter speak of the bottom

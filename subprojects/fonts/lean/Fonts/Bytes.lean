@@ -128,17 +128,20 @@ def beyond {α : Type} : Read α := throw "a read beyond the end"
 def u8 (b : Bytes) (i : Nat) : Read Nat :=
   if h : i < b.size then .ok (b.get i h).toNat else beyond
 
+/-- [`otff#data-types/2`] -/
 def u16 (b : Bytes) (i : Nat) : Read Nat :=
   if h : i + 1 < b.size then
     .ok ((b.get i (by omega)).toNat * 0x100 + (b.get (i + 1) h).toNat)
   else beyond
 
+/-- [`otff#data-types/2`] -/
 def u24 (b : Bytes) (i : Nat) : Read Nat :=
   if h : i + 2 < b.size then
     .ok (((b.get i (by omega)).toNat * 0x100 + (b.get (i + 1) (by omega)).toNat) * 0x100 +
       (b.get (i + 2) h).toNat)
   else beyond
 
+/-- [`otff#data-types/2`] -/
 def u32 (b : Bytes) (i : Nat) : Read Nat :=
   if h : i + 3 < b.size then
     .ok ((((b.get i (by omega)).toNat * 0x100 + (b.get (i + 1) (by omega)).toNat) * 0x100 +
@@ -151,6 +154,7 @@ def signed (bits n : Nat) : Int :=
 
 def i8 (b : Bytes) (i : Nat) : Read Int := return signed 8 (← b.u8 i)
 def i16 (b : Bytes) (i : Nat) : Read Int := return signed 16 (← b.u16 i)
+/-- [`otff#data-types/10`] -/
 def i32 (b : Bytes) (i : Nat) : Read Int := return signed 32 (← b.u32 i)
 
 def i64 (b : Bytes) (i : Nat) : Read Int :=

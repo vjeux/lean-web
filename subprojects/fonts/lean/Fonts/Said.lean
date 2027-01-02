@@ -30,7 +30,8 @@ structure StyleName where
 deriving Repr, DecidableEq, Inhabited
 
 /-- `user` has the value of some axes, in 1/65536, which counts as far as the axis of a font goes that varies (`otvaroverview#coordinate-scales-and-normalization`); any other axis has the default of `fvar`, or the value that the only label
-for it has in a font that doesn't vary. -/
+for it has in a font that doesn't vary.
+[`stat#alternate-font-family-models/3,19-22,26,27,29,30`, `stat#axis-value-table-format-2/5,6`] -/
 def Font.styleName? (f : Font) (user : List (Tag × Int)) : Read (Option StyleName) := do
   let some h ← stat? f | return none
   let axes ← axes h
@@ -73,13 +74,15 @@ def charactersOf? : List Nat → Option (List Char)
     else if 0xDC00 ≤ a && a < 0xE000 then none
     else (Char.ofNat a :: ·) <$> charactersOf? (b :: rest)
 
-/-- Whether the texts of a platform and an encoding are in UTF-16: all of the Unicode platform (`name#unicode-platform-platform-id--0/10`), and all of Windows but for three encodings with code pages (`name#windows-encoding-ids/5,6`). -/
+/-- Whether the texts of a platform and an encoding are in UTF-16: all of the Unicode platform (`name#unicode-platform-platform-id--0/10`), and all of Windows but for three encodings with code pages (`name#windows-encoding-ids/5,6`).
+[`name/Unicode platform (platform ID = 0)/1,2`] -/
 def isUtf16 (platform encoding : Nat) : Bool :=
   platform = Platform.unicode || (platform = Platform.windows && ![WindowsEncoding.PRC, WindowsEncoding.Big5, WindowsEncoding.wansung].contains encoding)
 
 end Name
 
-/-- The texts that a font has for one of its names, in the order of its records: those in UTF-16. The others, which are in the code pages of East Asia or of the Macintosh, are left out (`docs/open-points.md`). -/
+/-- The texts that a font has for one of its names, in the order of its records: those in UTF-16. The others, which are in the code pages of East Asia or of the Macintosh, are left out (`docs/open-points.md`).
+[`name#/6`, `name#naming-table-header/2-4`, `name#naming-table-version-1/2-5,12,13,16,17`, `name/Naming table version 0/5`, `name/Naming table version 1/7`] -/
 def Font.texts (f : Font) (name : Nat) : Read (List NameText) := do
   let some (_, t) ← f.known? (.of "name") Name.NamingTable.read | return []
   let textOf (units? : Option (List Nat)) : Option String := (units?.bind Name.charactersOf?).map String.ofList
@@ -90,7 +93,8 @@ def Font.texts (f : Font) (name : Nat) : Read (List NameText) := do
     if r.nameID ≠ name || !Name.isUtf16 r.platformID r.encodingID then return none
     return (textOf (← Rules.units? r.stringOffset r.length)).map fun text => { platform := r.platformID, language := r.languageID, tag? := if r.languageID ≥ 0x8000 then (tags[r.languageID - 0x8000]?).join else none, text }
 
-/-- What the table `meta` has under its two tags for languages (`meta#table-formats`): the first record with a tag counts, and its data are text in UTF-8. What others have need be no text, and isn't read. -/
+/-- What the table `meta` has under its two tags for languages (`meta#table-formats`): the first record with a tag counts, and its data are text in UTF-8. What others have need be no text, and isn't read.
+[`meta#metadata-tags/10,15,17,19,21`, `meta#table-formats/5-8`] -/
 def Font.metadata (f : Font) : Read (List (Tag × String)) := do
   let some (_, h) ← f.known? (.of "meta") Meta.MetaHeader.read | return []
   (← list h.dataMaps).filterMapM fun m => do
@@ -98,7 +102,8 @@ def Font.metadata (f : Font) : Read (List (Tag × String)) := do
     let own ← (← m.dataOffset.bytes).sub 0 m.dataLength
     return (String.fromUTF8? (← (List.range own.size).mapM fun k => return UInt8.ofNat (← own.u8 k)).toByteArray).map (m.tag, ·)
 
-/-- The languages that a font is made for, and those that it can write. -/
+/-- The languages that a font is made for, and those that it can write.
+[`meta#dlng-and-slng-design-and-supported-languages/5,7`, `meta#metadata-tags/16,20`] -/
 def Font.languages (f : Font) : Read (Option (List Meta.ScriptLangTag) × Option (List Meta.ScriptLangTag)) := do
   let own ← f.metadata
   return (Meta.languages own "dlng", Meta.languages own "slng")
@@ -133,7 +138,8 @@ def Font.ideographs? (f : Font) (instance_ : Coordinates := #[]) : Read (Option 
 /-! ## Sizes -/
 
 /-- How high and how deep all glyphs reach at a size on a device with this ratio of its resolutions, by `VDMX` (`vdmx#`). The first group for that ratio counts, be it made of all glyphs or of those for Windows' character set alone, which
-its `bCharSet` says. -/
+its `bCharSet` says.
+[`vdmx#/19`, `vdmx/Character Set Values, Version 0/1,3`, `vdmx/Character Set Values, Version 1/1`] -/
 def Font.heightsAt? (f : Font) (deviceX deviceY yPelHeight : Nat) : Read (Option (Int × Int)) := do
   let some (_, h) ← f.known? (.of "VDMX") Hints.VdmxHeader.read | return none
   let some k := Hints.groupFor? ((← list h.ratRange).map fun r => (r.xRatio, r.yStartRatio, r.yEndRatio)) deviceX deviceY | return none
@@ -151,7 +157,8 @@ structure Wanted where
   isSmoothedForClearType : Bool
 deriving Repr, DecidableEq, Inhabited
 
-/-- At an instance the ends of the ranges can be others, by the tags `gsp0` to `gsp9` (`gasp#gasp-table-and-opentype-font-variations`). -/
+/-- At an instance the ends of the ranges can be others, by the tags `gsp0` to `gsp9` (`gasp#gasp-table-and-opentype-font-variations`).
+[`gasp#/6,7`, `gasp#gasp-table-and-opentype-font-variations/2,3`, `gasp#gasp-table-formats/5-7`, `gasp/RangeGaspBehavior flags/1,2`, `mvar#value-tags/16,17`] -/
 def Font.wantedAt? (f : Font) (ppem : Nat) (instance_ : Coordinates := #[]) : Read (Option Wanted) := do
   let some (_, h) ← f.known? (.of "gasp") Hints.GaspHeader.read | return none
   let v? ← f.mvar?
@@ -173,7 +180,8 @@ structure Picture where
 deriving Inhabited
 
 /-- The picture of a glyph in `sbix` for a size and a density of the pixels (`sbix#`). One whose form is `dupe` has that of another glyph of the same strike, and stays where that puts it; of the glyph itself is only the box that it is placed
-from, when it has an outline. Nothing else of the strike is looked at. -/
+from, when it has an outline. Nothing else of the strike is looked at.
+[`sbix#glyph-data/8,9`, `sbix#strikes/3-8,10`, `sbix#table-dependencies/1`] -/
 def Font.pictureOf? (f : Font) (glyph ppem ppi : Nat) (instance_ : Coordinates := #[]) : Read (Option Picture) := do
   let some b ← f.table? (.of "sbix") | return none
   let count ← f.numGlyphs
@@ -234,7 +242,8 @@ structure Image where
 deriving Inhabited
 
 /-- The pixels of an image, row by row from the top, with what is left of some work. A component is an image of the same strike, put in with its top left corner at its offsets (`ebdt#table-structure`); what is black in one of them is black (`docs/open-points.md`).
-A component that is not there, or that is a PNG, is no part of such a glyph. -/
+A component that is not there, or that is a PNG, is no part of such a glyph.
+[`ebdt#table-structure/12,14,15,17`] -/
 def pixelsOf (imageOf : (glyph : Nat) → Read (Option Image)) (bitDepth : Nat) : (left work : Nat) → Image → Read (Array Nat × Option Bytes × Nat)
   | 0, _, _ => .error (.limit "components of a bitmap")
   | left + 1, work, i => do
@@ -272,7 +281,9 @@ where
 end Bitmap
 
 /-- The image of a glyph for a size in pixels, in the font's table of plain bitmaps or in that of color ones (`isColor`). Plain ones are for the sizes that the font has them for, which are its own or come from `EBSC` (`eblc#`, `ebsc#`), and a
-glyph is drawn from its outline at any other size; color ones are scaled (`cbdt#scaling-behavior/3`). Of several strikes only those count that have the glyph. -/
+glyph is drawn from its outline at any other size; color ones are scaled (`cbdt#scaling-behavior/3`). Of several strikes only those count that have the glyph.
+[`cblc#/4,7,8,10,11`, `ebdt#format-5-metrics-in-eblc-bit-aligned-image-data-only/2`, `eblc#indexsubtablelist/1-4,6-8`, `eblc#table-structure/1,4-8,17,18,35,36,38`,
+`recom#embedded-bitmaps/7,9`] -/
 def Font.bitmapOf? (f : Font) (isColor : Bool) (glyph ppemX ppemY : Nat) (isVertical : Bool := false) : Read (Option Pixels) := do
   let some data ← f.table? (.of (if isColor then "CBDT" else "EBDT")) | return none
   let some place ← f.table? (.of (if isColor then "CBLC" else "EBLC")) | return none
@@ -340,7 +351,8 @@ private def signaturesOf (h : Dsig.DsigHeader) : Read (List (List Nat)) := do
   (← list h.signatureRecords).mapM fun r => do match ← r.signatureBlockOffset.get with
     | .format1 s => return (← s.signature.toArray).toList
 
-/-- The same for a file with several fonts, whose header says where its signature is (`dsig#signatures-for-font-collection-files/11`): it is about all of the file. -/
+/-- The same for a file with several fonts, whose header says where its signature is (`dsig#signatures-for-font-collection-files/11`): it is about all of the file.
+[`dsig#signatures-for-font-collection-files/2,10`, `otff#ttc-header/4`] -/
 def signaturesOfCollection? (file : ByteArray) : Read (Option Signatures) := do
   let b := Bytes.ofFile file
   if (← Tag.shape.read b 0) ≠ .of "ttcf" then return none
@@ -351,6 +363,7 @@ def signaturesOfCollection? (file : ByteArray) : Read (Option Signatures) := do
   if at_ + size < file.size then throw "a signature of a collection that is not its last table"
   return some { canBeSigned := Dsig.canBeSigned t.flags, signatures := ← signaturesOf t, content := Dsig.signedCollection file (12 + 4 * h.numFonts) at_ t.flags }
 
+/-- [`dsig#table-structure/8,9`] -/
 def Font.signatures? (f : Font) : Read (Option Signatures) := do
   let some (_, h) ← f.known? (.of "DSIG") Dsig.DsigHeader.read | return none
   let own ← signaturesOf h

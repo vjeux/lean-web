@@ -10,7 +10,8 @@ What the pages of `head`, `hhea`, `hmtx`, `loca`, `glyf`, `cmap`, `name`, `post`
 
 namespace Fonts.Rules
 
-/-- The box of every glyph that has contours, with its left side bearing. -/
+/-- The box of every glyph that has contours, with its left side bearing.
+[`head#/3,16`, `hhea#/3`] -/
 def boxes (f : Font) : Read (List (GlyphHeader × Metric)) := do
   let some g ← f.glyphs? | return []
   let metrics ← f.horizontalMetrics
@@ -24,6 +25,7 @@ def boxed? (f : Font) : Read (Option (List (GlyphHeader × Metric) × Head)) := 
 private def smallest (l : List Int) : Option Int := l.min?
 private def largest (l : List Int) : Option Int := l.max?
 
+/-- [`glyf#glyph-headers/10`, `head#/15`, `head/table/20-23`, `hhea/table/9`, `hmtx#/9,10,32,33`, `hvar#/13`, `otvaroverview#variation-data-tables-and-miscellaneous-requirements/53,54,56`] -/
 def ofHead : List Rule := [
   .about boxed? "head#/2" (fun _ (all, h) => pure <| all.isEmpty ||
     (smallest (all.map (·.1.xMin)) = some h.xMin && smallest (all.map (·.1.yMin)) = some h.yMin &&
@@ -51,6 +53,7 @@ def ofHead : List Rule := [
   .about (fun f => if hasTrueType f then some <$> f.maxp else return none) "maxp#/3" fun _ (t, more) =>
     return t.version = 0x00010000 && more.isSome]
 
+/-- [`glyf#composite-glyph-description/22`] -/
 def ofGlyphs : List Rule := [
   needs "glyf#table-organization/6" hasTrueType ["loca", "maxp"],
   .about trueType? "loca#/3" fun _ g => return isChain (· ≤ ·) (← list g.offsets),
@@ -84,6 +87,7 @@ def ofGlyphs : List Rule := [
 
 /-! ## Characters and names -/
 
+/-- [`cmap#encoding-records-and-encodings/5`, `cmap#format-4-segment-mapping-to-delta-values/10,13`] -/
 def ofCharacters : List Rule :=
   let records? (f : Font) : Read (Option (List Cmap.EncodingRecord)) := do (← cmap? f).mapM fun h => list h.encodingRecords
   let formats (own : List Cmap.EncodingRecord) : Read (List (Nat × Nat × Nat)) := own.filterMapM fun r => do
@@ -149,6 +153,7 @@ def ofCharacters : List Rule :=
 /-- The identity of a string: its platform, encoding, language and what it is. -/
 private def key (r : Name.NameRecord) : List Nat := [r.platformID, r.encodingID, r.languageID, r.nameID]
 
+/-- [`name#naming-table-version-0/2`, `name#platform-encoding-and-language/9,10`, `name#windows-encoding-ids/4`, `recom#post-table/1`] -/
 def ofNames : List Rule := [
   .about names? "name#name-records/7" fun _ t => return isChain (fun a b => List.le (key a) (key b)) (← list t.nameRecord),
   .about names? "name#platform-encoding-and-language/8" fun _ t => do

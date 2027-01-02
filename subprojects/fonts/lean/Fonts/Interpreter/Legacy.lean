@@ -18,7 +18,9 @@ deriving Repr, DecidableEq
 
 /-- What each begins with, and the numbers that the function can have (`cleartype#typeman-talk-dstroke-and-istroke`, `cleartype#spacing-functions`,
 `cleartype#diagonal-stroke-function`, `cleartype#typeman-talk-vacuformround`). The page has two more, for functions with exceptions that `SHPIX` does. They change
-nothing: a rasterizer takes every `SHPIX` for one of such a function (`isDeltaKept`). -/
+nothing: a rasterizer takes every `SHPIX` for one of such a function (`isDeltaKept`).
+[`cleartype#deltap-and-shpix/20-23`, `cleartype#diagonal-stroke-function/3-5`, `cleartype#spacing-functions/4,9,10`, `cleartype#typeman-talk-dstroke-and-istroke/4-7`,
+`cleartype#typeman-talk-vacuformround/3,4`] -/
 def signatures : List (Known × List Nat × List Mark) := [
   (.stroke, [64, 65, 66], [.pushes 22, .does .RS, .does .IF]),
   (.spacing, [0, 1, 2, 4, 7, 8], [.does .SVTCA 1, .pushes 24, .does .RS, .does .IF]),
@@ -45,7 +47,8 @@ def known? (number : Nat) (body : Cursor) : Option Known :=
 
 /-- What an old font gets before such a function runs. The places 22 and 24 of the storage say that the size is not one for strokes and for spacing, and
 place 8 that nothing is to be rounded to a vacuum form; that one counts only once both interpolations have run. The diagonal stroke gets another cut-in while it runs
-(`controlValueCutIn`). -/
+(`controlValueCutIn`).
+[`cleartype#spacing-functions/2,3,7`, `cleartype#typeman-talk-dstroke-and-istroke/2,8`, `cleartype#typeman-talk-vacuformround/2,6`] -/
 def Known.prepare (k : Known) (m : Machine) : Machine :=
   let store (place : Nat) : Machine := { m with storage := m.storage.setIfInBounds place (some 0) }
   match k with

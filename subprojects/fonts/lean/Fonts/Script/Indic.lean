@@ -113,7 +113,12 @@ def isVedic (db : Database) (c : Nat) : Bool :=
 /-- The classes of the notation that a character has, by Unicode's categories: the properties of a character that do not change from font to
 font (`script-bengali#character-properties`). Of the placeholders for a consonant, letters that carry a sign count as consonants, and dashes
 and U+00D7 are like U+00A0, which the page has for a sign without a letter. Letters and signs that came after the pages have the class that is
-nearest to them (`docs/open-points.md`): a consonant sign, and a virama that never joins, are signs like those of vowels. -/
+nearest to them (`docs/open-points.md`): a consonant sign, and a virama that never joins, are signs like those of vowels.
+[`script-bengali#character-properties/2,4`, `script-bengali#find-next-syllable-in-the-input/9`, `script-devanagari#character-properties/2,4`,
+`script-devanagari#find-next-syllable-in-the-input/8`, `script-gujarati#character-properties/2,4`, `script-gujarati#find-next-syllable-in-the-input/9`,
+`script-gurmukhi#character-properties/2,4`, `script-gurmukhi#find-next-syllable-in-the-input/9`, `script-kannada#character-properties/2,4`, `script-kannada#find-next-syllable-in-the-input/9`,
+`script-malayalam#character-properties/2,4`, `script-malayalam#find-next-syllable-in-the-input/8`, `script-oriya#character-properties/2,4`, `script-oriya#find-next-syllable-in-the-input/9`,
+`script-tamil#character-properties/2,4`, `script-tamil#find-next-syllable-in-the-input/9`, `script-telugu#character-properties/2,4`, `script-telugu#find-next-syllable-in-the-input/9`] -/
 def classesOf (db : Database) (i : Indic) (c : Nat) : List String :=
   if c = 0x200C then ["ZWNJ"]
   else if c = 0x200D then ["ZWJ"]
@@ -135,9 +140,30 @@ def classesOf (db : Database) (i : Indic) (c : Nat) : List String :=
 /-- The rows after the patterns on the page: braces are any number of times, and parentheses once or twice. -/
 def notation_ : Notation := { braces := .any, parentheses := .upTo 2 }
 
+/-- [`script-bengali#find-next-syllable-in-the-input/2-4`, `script-bengali#glossary/28`, `script-bengali#indic-clusters-are-subject-to-the-following-constraints/7`,
+`script-devanagari#find-next-syllable-in-the-input/2,3`, `script-devanagari#glossary/28`, `script-devanagari#indic-clusters-are-subject-to-the-following-constraints/7`,
+`script-gujarati#find-next-syllable-in-the-input/2-4`, `script-gujarati#glossary/28`, `script-gujarati#indic-clusters-are-subject-to-the-following-constraints/7`,
+`script-gurmukhi#find-next-syllable-in-the-input/2-4`, `script-gurmukhi#glossary/26`, `script-gurmukhi#indic-clusters-are-subject-to-the-following-constraints/7`,
+`script-kannada#find-next-syllable-in-the-input/2-4`, `script-kannada#glossary/20`, `script-kannada#indic-clusters-are-subject-to-the-following-constraints/7`,
+`script-malayalam#find-next-syllable-in-the-input/2,3`, `script-malayalam#indic-clusters-are-subject-to-the-following-constraints/7`, `script-oriya#find-next-syllable-in-the-input/2-4`,
+`script-oriya#glossary/20`, `script-oriya#indic-clusters-are-subject-to-the-following-constraints/7`, `script-tamil#find-next-syllable-in-the-input/2-4`,
+`script-tamil#indic-clusters-are-subject-to-the-following-constraints/7`, `script-telugu#find-next-syllable-in-the-input/2-4`, `script-telugu#glossary/20`,
+`script-telugu#indic-clusters-are-subject-to-the-following-constraints/7`] -/
 def consonantSyllable : String :=
   "{C+[N]+<H+[<ZWNJ|ZWJ>]|<ZWNJ|ZWJ>+H>} + C+[N]+[A] + [< H+[<ZWNJ|ZWJ>] | {M}+[N]+[H]>]+[SM]+[(VD)]"
+/-- [`script-bengali#find-next-syllable-in-the-input/5,6`, `script-devanagari#find-next-syllable-in-the-input/4,5`, `script-gujarati#find-next-syllable-in-the-input/5,6`,
+`script-gurmukhi#find-next-syllable-in-the-input/5,6`, `script-kannada#find-next-syllable-in-the-input/5,6`, `script-malayalam#find-next-syllable-in-the-input/4,5`,
+`script-oriya#find-next-syllable-in-the-input/5,6`, `script-tamil#find-next-syllable-in-the-input/5,6`, `script-telugu#find-next-syllable-in-the-input/5,6`] -/
 def vowelSyllable : String := "[Ra+H]+V+[N]+[<[<ZWJ|ZWNJ>]+H+C|ZWJ+C>]+[{M}+[N]+[H]]+[SM]+[(VD)]"
+/-- [`script-bengali#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/12,16,17`, `script-bengali#find-next-syllable-in-the-input/8`,
+`script-devanagari#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/14,18,19`, `script-devanagari#find-next-syllable-in-the-input/7`,
+`script-gujarati#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/12,16,17`, `script-gujarati#find-next-syllable-in-the-input/8`,
+`script-gurmukhi#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/8,12,13`, `script-gurmukhi#find-next-syllable-in-the-input/8`,
+`script-kannada#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/12,15,16`, `script-kannada#find-next-syllable-in-the-input/8`,
+`script-malayalam#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/12,16,17`, `script-malayalam#find-next-syllable-in-the-input/7`,
+`script-oriya#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/15,16`, `script-oriya#find-next-syllable-in-the-input/8`,
+`script-tamil#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/12,16,17`, `script-tamil#find-next-syllable-in-the-input/8`,
+`script-telugu#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/12,16,17`, `script-telugu#find-next-syllable-in-the-input/8`] -/
 def standaloneCluster : String := "[Ra+H]+NBSP+[N]+[<[<ZWJ|ZWNJ>]+H+C>]+[{M}+[N]+[H]]+[SM]+[(VD)]"
 
 /-- What came to Unicode after the pages and begins a syllable (`docs/open-points.md`): a reph with a code of its own, and a consonant that
@@ -145,13 +171,23 @@ stands on the next one without a virama. -/
 def beginning : String := "[Repha | CS] + "
 
 /-- The three kinds of syllables, the longest of which is taken at each place, again and again up to the end of the text
-(`script-bengali#indic-input-processing/1`, `script-bengali#find-next-syllable-in-the-input/1`). -/
+(`script-bengali#indic-input-processing/1`, `script-bengali#find-next-syllable-in-the-input/1`).
+[`script-bengali#indic-clusters-are-subject-to-the-following-constraints/3`, `script-devanagari#indic-clusters-are-subject-to-the-following-constraints/3`,
+`script-gujarati#indic-clusters-are-subject-to-the-following-constraints/3`, `script-gurmukhi#indic-clusters-are-subject-to-the-following-constraints/3`,
+`script-kannada#indic-clusters-are-subject-to-the-following-constraints/3`, `script-malayalam#indic-clusters-are-subject-to-the-following-constraints/3`,
+`script-oriya#indic-clusters-are-subject-to-the-following-constraints/3`, `script-tamil#indic-clusters-are-subject-to-the-following-constraints/3`,
+`script-telugu#indic-clusters-are-subject-to-the-following-constraints/3`] -/
 def kinds : List (String × Pattern) :=
   [("consonant", pattern (beginning ++ consonantSyllable) notation_), ("vowel", pattern (beginning ++ vowelSyllable) notation_),
    ("standalone", pattern (beginning ++ standaloneCluster) notation_)]
 
 /-- Where a vowel sign stands, by which at most one of each kind can be in a syllable
-(`script-bengali#indic-clusters-are-subject-to-the-following-constraints`). One in several parts counts as each of them. -/
+(`script-bengali#indic-clusters-are-subject-to-the-following-constraints`). One in several parts counts as each of them.
+[`script-bengali#indic-clusters-are-subject-to-the-following-constraints/6`, `script-devanagari#indic-clusters-are-subject-to-the-following-constraints/6`,
+`script-gujarati#indic-clusters-are-subject-to-the-following-constraints/6`, `script-gurmukhi#indic-clusters-are-subject-to-the-following-constraints/6`,
+`script-kannada#indic-clusters-are-subject-to-the-following-constraints/6`, `script-malayalam#indic-clusters-are-subject-to-the-following-constraints/6`,
+`script-oriya#indic-clusters-are-subject-to-the-following-constraints/6`, `script-tamil#indic-clusters-are-subject-to-the-following-constraints/6`,
+`script-telugu#indic-clusters-are-subject-to-the-following-constraints/6`] -/
 def positionsOf (db : Database) (c : Nat) : List String := match db.indicPositionalCategory c with
   | .Left | .Visual_Order_Left => ["pre"]
   | .Right => ["post"]
@@ -168,7 +204,16 @@ def positionsOf (db : Database) (c : Nat) : List String := match db.indicPositio
   | .Left_And_Right => ["pre", "post"]
   | _ => []
 
-/-- Whether the vowel signs of a syllable can be there together. A second one of a kind begins a cluster of its own. -/
+/-- Whether the vowel signs of a syllable can be there together. A second one of a kind begins a cluster of its own.
+[`script-bengali#find-next-syllable-in-the-input/10`, `script-bengali#indic-clusters-are-subject-to-the-following-constraints/5`, `script-devanagari#find-next-syllable-in-the-input/9`,
+`script-devanagari#indic-clusters-are-subject-to-the-following-constraints/5`, `script-gujarati#find-next-syllable-in-the-input/10`,
+`script-gujarati#indic-clusters-are-subject-to-the-following-constraints/5`, `script-gurmukhi#find-next-syllable-in-the-input/10`,
+`script-gurmukhi#indic-clusters-are-subject-to-the-following-constraints/5`, `script-kannada#find-next-syllable-in-the-input/10`,
+`script-kannada#indic-clusters-are-subject-to-the-following-constraints/5`, `script-malayalam#find-next-syllable-in-the-input/9`,
+`script-malayalam#indic-clusters-are-subject-to-the-following-constraints/5`, `script-oriya#find-next-syllable-in-the-input/10`,
+`script-oriya#indic-clusters-are-subject-to-the-following-constraints/5`, `script-tamil#find-next-syllable-in-the-input/10`,
+`script-tamil#indic-clusters-are-subject-to-the-following-constraints/5`, `script-telugu#find-next-syllable-in-the-input/10`,
+`script-telugu#indic-clusters-are-subject-to-the-following-constraints/5`] -/
 def fittingSize (db : Database) (i : Indic) (characters : List Nat) : Nat :=
   if i.hasSeveralMatras then characters.length
   else go [] 0 characters
@@ -181,7 +226,16 @@ where
         if own.any there.contains then k else go (own ++ there) (k + 1) rest
       else go there (k + 1) rest
 
-/-- The syllables of a text. A cluster that stands alone is one only at the start of a word. -/
+/-- The syllables of a text. A cluster that stands alone is one only at the start of a word.
+[`script-bengali#character-properties/1`, `script-bengali#find-next-syllable-in-the-input/7`, `script-bengali#invalid-combining-marks/1`, `script-bengali#shaping-engine/10`,
+`script-devanagari#character-properties/1`, `script-devanagari#find-next-syllable-in-the-input/6`, `script-devanagari#invalid-combining-marks/1`, `script-devanagari#shaping-engine/10`,
+`script-gujarati#character-properties/1`, `script-gujarati#find-next-syllable-in-the-input/7`, `script-gujarati#invalid-combining-marks/1`, `script-gujarati#shaping-engine/10`,
+`script-gurmukhi#character-properties/1`, `script-gurmukhi#find-next-syllable-in-the-input/7`, `script-gurmukhi#invalid-combining-marks/1`, `script-gurmukhi#shaping-engine/10`,
+`script-kannada#character-properties/1`, `script-kannada#find-next-syllable-in-the-input/7`, `script-kannada#invalid-combining-marks/1`, `script-kannada#shaping-engine/10`,
+`script-malayalam#character-properties/1`, `script-malayalam#find-next-syllable-in-the-input/6`, `script-malayalam#invalid-combining-marks/1`, `script-malayalam#shaping-engine/3`,
+`script-oriya#character-properties/1`, `script-oriya#find-next-syllable-in-the-input/7`, `script-oriya#invalid-combining-marks/1`, `script-oriya#shaping-engine/10`,
+`script-tamil#character-properties/1`, `script-tamil#find-next-syllable-in-the-input/7`, `script-tamil#invalid-combining-marks/1`, `script-tamil#shaping-engine/10`,
+`script-telugu#character-properties/1`, `script-telugu#find-next-syllable-in-the-input/7`, `script-telugu#invalid-combining-marks/1`, `script-telugu#shaping-engine/10`] -/
 def cutting (db : Database) (i : Indic) (circles : Circles) (items : Array Item) : Cutting :=
   let characters := items.map (·.char)
   let names := items.map (·.classes)
@@ -210,7 +264,16 @@ structure Forms where
 deriving Repr, DecidableEq, Inhabited
 
 /-- Which forms a consonant has. Each feature is tried together with `locl`: `rphf` and `half` on the consonant and a virama after it, and
-`pref`, `blwf` and `pstf` on a virama and the consonant. -/
+`pref`, `blwf` and `pstf` on a virama and the consonant.
+[`script-bengali#character-properties/6,9`, `script-bengali#half-form-of-consonant/6`, `script-bengali#retrieving-dynamic-character-properties-from-indic-fonts/1-14`,
+`script-devanagari#character-properties/6,9`, `script-devanagari#half-form-of-consonant/6`, `script-devanagari#retrieving-dynamic-character-properties-from-indic-fonts/1-14`,
+`script-gujarati#character-properties/6,9`, `script-gujarati#half-form-of-consonant/6`, `script-gujarati#retrieving-dynamic-character-properties-from-indic-fonts/1-14`,
+`script-gurmukhi#character-properties/6,9`, `script-gurmukhi#half-form-of-consonant/4`, `script-gurmukhi#retrieving-dynamic-character-properties-from-indic-fonts/1-14`,
+`script-kannada#character-properties/6,9`, `script-kannada#half-form-of-consonant/5`, `script-kannada#retrieving-dynamic-character-properties-from-indic-fonts/1-14`,
+`script-malayalam#character-properties/6,9`, `script-malayalam#half-form-of-consonant/5`, `script-malayalam#retrieving-dynamic-character-properties-from-indic-fonts/1-14`,
+`script-oriya#character-properties/6,10`, `script-oriya#retrieving-dynamic-character-properties-from-indic-fonts/1-14`, `script-tamil#character-properties/6,9`,
+`script-tamil#half-form-of-consonant/5`, `script-tamil#retrieving-dynamic-character-properties-from-indic-fonts/1-14`, `script-telugu#character-properties/6,9`,
+`script-telugu#half-form-of-consonant/5`, `script-telugu#retrieving-dynamic-character-properties-from-indic-fonts/1-14`] -/
 def formsOf (s : Substitutions) (virama consonant : Nat) (asksBothOrders : Bool := false) (joiner? : Option Nat := none) : Read Forms := do
   let after (tag : String) := s.makesOne ["locl", tag] [consonant, virama]
   let before (tag : String) := do return (← s.makesOne ["locl", tag] [virama, consonant]) || asksBothOrders && (← after tag)
@@ -225,6 +288,9 @@ def formsOf (s : Substitutions) (virama consonant : Nat) (asksBothOrders : Bool 
 In the order of the page: reph, half forms, the main consonant, forms below it, forms after it, a Ra that goes before it, and then signs. The
 numbers leave room for what a table puts between two of them. -/
 
+/-- [`script-bengali#identify-key-positions-inside-syllable/2,12`, `script-devanagari#identify-key-positions-inside-syllable/2,12`, `script-gujarati#identify-key-positions-inside-syllable/2,12`,
+`script-gurmukhi#identify-key-positions-inside-syllable/2,12`, `script-kannada#identify-key-positions-inside-syllable/2,12`, `script-malayalam#identify-key-positions-inside-syllable/2,12`,
+`script-oriya#identify-key-positions-inside-syllable/2,12`, `script-tamil#identify-key-positions-inside-syllable/2,12`, `script-telugu#identify-key-positions-inside-syllable/2,12`] -/
 def places : List (String × Nat) := [("BeforeHalf", 10), ("half", 20), ("BeforeMain", 25), ("main", 30), ("AfterMain", 35), ("BeforeSubscript", 38),
   ("below", 40), ("AfterSubscript", 45), ("BeforePostscript", 48), ("post", 50), ("AfterPostscript", 55), ("sign", 60)]
 
@@ -235,14 +301,22 @@ def SyllablePlace.number : SyllablePlace → Nat
   | .BeforeSubscript => placeOf "BeforeSubscript" | .AfterSubscript => placeOf "AfterSubscript"
   | .BeforePostscript => placeOf "BeforePostscript" | .AfterPostscript => placeOf "AfterPostscript"
 
-/-- The place that a table has for a sign. -/
+/-- The place that a table has for a sign.
+[`script-bengali#retrieving-dynamic-character-properties-from-indic-fonts/16`, `script-devanagari#retrieving-dynamic-character-properties-from-indic-fonts/16`,
+`script-gujarati#retrieving-dynamic-character-properties-from-indic-fonts/16`, `script-gurmukhi#retrieving-dynamic-character-properties-from-indic-fonts/16`,
+`script-kannada#retrieving-dynamic-character-properties-from-indic-fonts/16`, `script-malayalam#retrieving-dynamic-character-properties-from-indic-fonts/16`,
+`script-oriya#retrieving-dynamic-character-properties-from-indic-fonts/16`, `script-tamil#retrieving-dynamic-character-properties-from-indic-fonts/16`,
+`script-telugu#retrieving-dynamic-character-properties-from-indic-fonts/16`] -/
 def placeIn? (i : Indic) (c : Nat) : Option Nat := match i.moved.find? fun (own, _) => own.has c with
   | some (_, place?) => some ((place?.map SyllablePlace.number).getD (placeOf "sign"))
   | none => (i.reordered.find? fun r => !r.isReph && r.characters.has c).map fun r => SyllablePlace.number r.place
 
 /-- Where a sign goes before the basic features: what the table of the script says of it
 (`script-bengali#character-reordering-classes-for-bengali`), or else by where Unicode says it stands. One before the base goes "before first
-half form in the syllable" at first, also where its row has `BeforeMain`: that is for the last order. -/
+half form in the syllable" at first, also where its row has `BeforeMain`: that is for the last order.
+[`script-bengali#reorder-characters/8,11-14`, `script-devanagari#reorder-characters/8,11-14`, `script-gujarati#reorder-characters/8,11-14`, `script-gurmukhi#reorder-characters/8,11-14`,
+`script-kannada#reorder-characters/8,11-14`, `script-malayalam#reorder-characters/8,11-14`, `script-oriya#reorder-characters/8,11-14`, `script-tamil#reorder-characters/8,11-14`,
+`script-telugu#reorder-characters/8,11-14`] -/
 def matraPlace (db : Database) (i : Indic) (c : Nat) : Nat :=
   match placeIn? i c with
   | some place => if place = placeOf "BeforeMain" then placeOf "BeforeHalf" else place
@@ -273,7 +347,16 @@ def endsWithHalf (part : List Item) : Bool :=
   go (part.reverse.takeWhile (!isLetter ·)).reverse
 
 /-- Whether a syllable begins with a reph: Ra and a virama, with a consonant after them and nothing that prevents it. A joiner after the
-virama does (`script-bengali#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/7,8`), and so does a font without a form for it. -/
+virama does (`script-bengali#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/7,8`), and so does a font without a form for it.
+[`script-bengali#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/6`, `script-bengali#glossary/56`, `script-bengali#indic-clusters-are-subject-to-the-following-constraints/1`,
+`script-devanagari#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/6,9`, `script-devanagari#glossary/58`, `script-devanagari#indic-clusters-are-subject-to-the-following-constraints/1`,
+`script-gujarati#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/6`, `script-gujarati#glossary/58`, `script-gujarati#indic-clusters-are-subject-to-the-following-constraints/1`,
+`script-gurmukhi#glossary/54`, `script-gurmukhi#indic-clusters-are-subject-to-the-following-constraints/1`, `script-kannada#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/6`,
+`script-kannada#glossary/54`, `script-kannada#indic-clusters-are-subject-to-the-following-constraints/1`, `script-malayalam#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/6`,
+`script-malayalam#glossary/50`, `script-malayalam#indic-clusters-are-subject-to-the-following-constraints/1`, `script-oriya#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/6`,
+`script-oriya#glossary/51`, `script-oriya#indic-clusters-are-subject-to-the-following-constraints/1`, `script-tamil#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/6`,
+`script-tamil#glossary/47`, `script-tamil#indic-clusters-are-subject-to-the-following-constraints/1`, `script-telugu#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/6`,
+`script-telugu#glossary/50`, `script-telugu#indic-clusters-are-subject-to-the-following-constraints/1`] -/
 def beginsWithReph (i : Indic) (forms : Nat → Forms) (part : List Item) : Bool := match part with
   | ra :: virama :: rest =>
     isRa i ra.char && isVirama virama && (forms ra.char).reph && match i.rephBy with
@@ -285,7 +368,16 @@ def beginsWithReph (i : Indic) (forms : Nat → Forms) (part : List Item) : Bool
 /-- The base of a syllable (`script-bengali#identify-key-positions-inside-syllable`): from its end back to the first consonant that has no form below or after the base, and is no Ra that goes before
 it, wherever that stands (`script-malayalam#identify-key-positions-inside-syllable`). Forms after the base come behind those below it, so one below it ends the search for more of those after it. With a reph the first
 consonant is none of those that can be the base; without another one the first of all is it. A consonant behind a virama with `U+200D` has no form with that virama. A half form in isolation has no base: all
-consonants are before it. Where a reph and such a half form don't go together (`hasRephOnHalf`), all are behind it. -/
+consonants are before it. Where a reph and such a half form don't go together (`hasRephOnHalf`), all are behind it.
+[`script-bengali#glossary/9`, `script-bengali#identify-key-positions-inside-syllable/5,9,10`, `script-bengali#introduction/6`, `script-bengali#reorder-characters/5-7`,
+`script-devanagari#glossary/9`, `script-devanagari#identify-key-positions-inside-syllable/5,9,10`, `script-devanagari#introduction/6`, `script-devanagari#reorder-characters/5-7`,
+`script-gujarati#glossary/9`, `script-gujarati#identify-key-positions-inside-syllable/5,9,10`, `script-gujarati#introduction/6`, `script-gujarati#reorder-characters/5-7`,
+`script-gurmukhi#glossary/8`, `script-gurmukhi#identify-key-positions-inside-syllable/5,9,10`, `script-gurmukhi#introduction/6`, `script-gurmukhi#reorder-characters/5-7`,
+`script-kannada#glossary/8`, `script-kannada#identify-key-positions-inside-syllable/5,9,10`, `script-kannada#introduction/6`, `script-kannada#reorder-characters/5-7`,
+`script-malayalam#glossary/8`, `script-malayalam#identify-key-positions-inside-syllable/5,9,10`, `script-malayalam#introduction/6`, `script-malayalam#reorder-characters/5-7`,
+`script-oriya#glossary/9`, `script-oriya#identify-key-positions-inside-syllable/5,9,10`, `script-oriya#introduction/6`, `script-oriya#reorder-characters/5-7`, `script-tamil#glossary/8`,
+`script-tamil#identify-key-positions-inside-syllable/5,9,10`, `script-tamil#introduction/6`, `script-tamil#reorder-characters/5-7`, `script-telugu#glossary/7`,
+`script-telugu#identify-key-positions-inside-syllable/5,9,10`, `script-telugu#introduction/6`, `script-telugu#reorder-characters/5-7`] -/
 def baseOf (i : Indic) (forms : Nat → Forms) (hasReph : Bool) (part : List Item) : Nat :=
   let first := if hasReph then 2 else 0
   let consonants := (List.range part.length).filter fun k => k ≥ first && part[k]?.any isLetter
@@ -312,7 +404,11 @@ def partsOf (db : Database) : (depth : Nat) → (c : Nat) → List Nat
     | parts@(_ :: _ :: _) => parts.flatMap (partsOf db depth)
     | _ => [c]
 
-/-- The two or three parts of a vowel sign (`script-bengali#reorder-characters`): each goes to its own place. A sign whose parts the font does not have stays as it is. -/
+/-- The two or three parts of a vowel sign (`script-bengali#reorder-characters`): each goes to its own place. A sign whose parts the font does not have stays as it is.
+[`script-bengali#glossary/58`, `script-bengali#reorder-characters/9`, `script-devanagari#glossary/60`, `script-devanagari#reorder-characters/9`, `script-gujarati#glossary/60`,
+`script-gujarati#reorder-characters/9`, `script-gurmukhi#glossary/56`, `script-gurmukhi#reorder-characters/9`, `script-kannada#glossary/56`, `script-kannada#reorder-characters/9`,
+`script-malayalam#glossary/52`, `script-malayalam#reorder-characters/9`, `script-oriya#glossary/53`, `script-oriya#reorder-characters/9`, `script-tamil#glossary/49`,
+`script-tamil#reorder-characters/9`, `script-telugu#glossary/52`, `script-telugu#reorder-characters/9`] -/
 def split (db : Database) (glyphOf : Nat → Option Nat) (x : Item) : List Item :=
   if !isClass x "M" then [x]
   else match partsOf db 3 x.char with
@@ -321,7 +417,10 @@ def split (db : Database) (glyphOf : Nat → Option Nat) (x : Item) : List Item 
       | none => [x]
     | _ => [x]
 
-/-- A nukta stands before the virama or the vedic sign beside it, as the canonical order has it (`script-bengali#reorder-characters`). -/
+/-- A nukta stands before the virama or the vedic sign beside it, as the canonical order has it (`script-bengali#reorder-characters`).
+[`script-bengali#reorder-characters/15`, `script-devanagari#reorder-characters/15`, `script-gujarati#reorder-characters/15`, `script-gurmukhi#reorder-characters/15`,
+`script-kannada#reorder-characters/15`, `script-malayalam#reorder-characters/15`, `script-oriya#reorder-characters/15`, `script-tamil#reorder-characters/15`,
+`script-telugu#reorder-characters/15`] -/
 def nuktaFirst (db : Database) : List Item → List Item
   | x :: y :: rest =>
     if (isVirama x || isClass x "VD") && isClass y "N" && db.canonicalCombiningClass y.char ≠ 0 then y :: nuktaFirst db (x :: rest)
@@ -358,7 +457,15 @@ def oldOrder (i : Indic) (base : Nat) (part : List Item) : List Item :=
       | none => part
 
 /-- The place of each glyph of a syllable, whose base is known. A virama goes with the consonant that it
-joins: behind a half form, and before a form below or after the base. A nukta and a joiner stay with what is before them. -/
+joins: behind a half form, and before a form below or after the base. A nukta and a joiner stay with what is before them.
+[`script-bengali#identify-key-positions-inside-syllable/3,4,6`, `script-bengali#reorder-characters/20`, `script-devanagari#base-elements/7`,
+`script-devanagari#identify-key-positions-inside-syllable/3,4,6`, `script-devanagari#reorder-characters/20`, `script-gujarati#base-elements/7`,
+`script-gujarati#identify-key-positions-inside-syllable/3,4,6`, `script-gujarati#reorder-characters/20`, `script-gurmukhi#base-elements/7`,
+`script-gurmukhi#identify-key-positions-inside-syllable/3,4,6`, `script-gurmukhi#reorder-characters/20`, `script-kannada#base-elements/7`,
+`script-kannada#identify-key-positions-inside-syllable/3,4,6`, `script-kannada#reorder-characters/20`, `script-malayalam#base-elements/7`,
+`script-malayalam#identify-key-positions-inside-syllable/3,4,6`, `script-malayalam#reorder-characters/20`, `script-oriya#base-elements/7`,
+`script-oriya#identify-key-positions-inside-syllable/3,4,6`, `script-oriya#reorder-characters/20`, `script-tamil#base-elements/7`, `script-tamil#identify-key-positions-inside-syllable/3,4,6`,
+`script-tamil#reorder-characters/20`, `script-telugu#base-elements/7`, `script-telugu#identify-key-positions-inside-syllable/3,4,6`, `script-telugu#reorder-characters/20`] -/
 def placed (db : Database) (i : Indic) (forms : Nat → Forms) (hasReph : Bool) (base : Nat) (part : List Item) : List Item :=
   let all := part.zipIdx.foldl (init := ([] : List Item)) fun done (x, k) =>
     -- the glyph that something is on: none that a virama moved away from, and no reph
@@ -405,7 +512,11 @@ def lastSignFirst (part : List Item) : List Item :=
     | own :: others => if isClass x "M" then [x] :: own :: others else (own ++ [x]) :: others
   front ++ groups.flatten ++ rest
 
-/-- The syllable in the order in which the basic features see it, with the place of each glyph. -/
+/-- The syllable in the order in which the basic features see it, with the place of each glyph.
+[`script-bengali#reorder-characters/1`, `script-bengali#shaping-engine/11`, `script-devanagari#reorder-characters/1`, `script-devanagari#shaping-engine/11`,
+`script-gujarati#reorder-characters/1`, `script-gujarati#shaping-engine/11`, `script-gurmukhi#reorder-characters/1`, `script-gurmukhi#shaping-engine/11`,
+`script-kannada#reorder-characters/1`, `script-kannada#shaping-engine/11`, `script-malayalam#reorder-characters/1`, `script-malayalam#shaping-engine/4`, `script-oriya#reorder-characters/1`,
+`script-oriya#shaping-engine/11`, `script-tamil#reorder-characters/1`, `script-tamil#shaping-engine/11`, `script-telugu#reorder-characters/1`, `script-telugu#shaping-engine/11`] -/
 def arranged (db : Database) (i : Indic) (forms : Nat → Forms) (glyphOf : Nat → Option Nat) (part : List Item) : List Item :=
   let part := (inOrder db i part).flatMap (split db glyphOf)
   let hasReph := beginsWithReph i forms part
@@ -417,7 +528,22 @@ def arranged (db : Database) (i : Indic) (forms : Nat → Forms) (glyphOf : Nat 
 viramas, but not where `U+200C` asks for a visible one (`script-bengali#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/10`,
 `script-bengali#half-form-of-consonant`). `pref` is for the first Ra behind the base that may go before it, as a syllable has one at most
 (`script-malayalam#indic-clusters-are-subject-to-the-following-constraints`). `pstf` is for what is behind the base, and so is `blwf`, which
-in most scripts is for a consonant behind a half form, too (`script-devanagari#below-base-form-of-consonant`). The others are for all. -/
+in most scripts is for a consonant behind a half form, too (`script-devanagari#below-base-form-of-consonant`). The others are for all.
+[`script-bengali#below-form-of-consonant/2`, `script-bengali#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/9`, `script-bengali#half-form-of-consonant/2,8`,
+`script-bengali#indic-clusters-are-subject-to-the-following-constraints/2`, `script-bengali#reph/2,3`, `script-devanagari#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/11`,
+`script-devanagari#half-form-of-consonant/2,8`, `script-devanagari#indic-clusters-are-subject-to-the-following-constraints/2`, `script-devanagari#reph/2,3`,
+`script-gujarati#below-form-of-consonant/2`, `script-gujarati#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/9`, `script-gujarati#half-form-of-consonant/2,8`,
+`script-gujarati#indic-clusters-are-subject-to-the-following-constraints/2`, `script-gujarati#reph/2,3`, `script-gurmukhi#below-form-of-consonant/2`,
+`script-gurmukhi#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/6`, `script-gurmukhi#half-form-of-consonant/1,6`,
+`script-gurmukhi#indic-clusters-are-subject-to-the-following-constraints/2`, `script-gurmukhi#reph/2,3`, `script-kannada#below-form-of-consonant/2`,
+`script-kannada#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/9`, `script-kannada#half-form-of-consonant/2,7`, `script-kannada#indic-clusters-are-subject-to-the-following-constraints/2`,
+`script-kannada#reph/2,3`, `script-malayalam#below-form-of-consonant/2,3`, `script-malayalam#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/9`,
+`script-malayalam#half-form-of-consonant/2,7`, `script-malayalam#indic-clusters-are-subject-to-the-following-constraints/2`, `script-malayalam#post-base-form-of-consonant/3`,
+`script-malayalam#reph/2,3`, `script-oriya#below-form-of-consonant/2,3`, `script-oriya#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/9,11`,
+`script-oriya#indic-clusters-are-subject-to-the-following-constraints/2`, `script-oriya#reph/2,3`, `script-tamil#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/9`,
+`script-tamil#half-form-of-consonant/2,7`, `script-tamil#indic-clusters-are-subject-to-the-following-constraints/2`, `script-tamil#reph/2,3`, `script-telugu#below-form-of-consonant/2,4`,
+`script-telugu#effect-of-zwj-zwnj-and-nbsp-on-consonant-shaping/9`, `script-telugu#half-form-of-consonant/2,7`, `script-telugu#indic-clusters-are-subject-to-the-following-constraints/2`,
+`script-telugu#reph/2,3`] -/
 def withFeatures (i : Indic) (part : List Item) : List Item :=
   -- the first virama behind the base with a Ra that may go before it
   let first? := (List.range part.length).find? fun k => part[k]?.any (fun x => (isVirama x || i.isOld) && x.place > placeOf "main" && isClass x "Pre")
@@ -440,7 +566,11 @@ def isSeen (x : Item) : Bool := isVirama x && !x.isLigature
 def Indic.isNear (i : Indic) : Bool := i.reordered.any (·.place = .BeforeMain)
 
 /-- Where a sign or a Ra that is written before the base goes, as the number of glyphs of those before the base that stay in front of it: behind
-the last virama that is still seen, and a joiner after it. `behind?` is the glyph after those. -/
+the last virama that is still seen, and a joiner after it. `behind?` is the glyph after those.
+[`script-bengali#introduction/11`, `script-bengali#reorder-characters/18,19`, `script-devanagari#introduction/11`, `script-devanagari#reorder-characters/18,19`,
+`script-gujarati#introduction/12`, `script-gujarati#reorder-characters/18,19`, `script-gurmukhi#introduction/10-13`, `script-gurmukhi#reorder-characters/18,19`,
+`script-kannada#reorder-characters/18,19`, `script-malayalam#reorder-characters/18,19`, `script-oriya#introduction/11`, `script-oriya#reorder-characters/18,19`,
+`script-tamil#reorder-characters/18,19`, `script-telugu#introduction/11`, `script-telugu#reorder-characters/18,19`] -/
 def leftTarget? (i : Indic) (before : List Item) (behind? : Option Item) : Option Nat :=
   if i.isNear then some before.length
   else ((List.range before.length).reverse.find? fun k => before[k]?.any isSeen && !(i.passesJoiners && (before[k + 1]?.or behind?).any (isClass · "ZWJ"))).map fun k =>
@@ -455,7 +585,15 @@ glyph that stands for the reph is the first one of the part and is not among `re
    base.
 4. For a place before the forms after the base: before the first of them.
 5. Without such a consonant, before the first sign behind the base whose place comes after that of the reph.
-6. At the end of the syllable. -/
+6. At the end of the syllable.
+[`features_pt#tag-rphf/5`, `script-bengali#identify-key-positions-inside-syllable/11`, `script-bengali#introduction/10`, `script-bengali#reorder-characters/22,24-27,31-33`,
+`script-bengali#reph/9`, `script-devanagari#identify-key-positions-inside-syllable/11`, `script-devanagari#introduction/10`, `script-devanagari#reorder-characters/22,24-27,31-33`,
+`script-devanagari#reph/9`, `script-gujarati#identify-key-positions-inside-syllable/11`, `script-gujarati#introduction/11`, `script-gujarati#reorder-characters/22,24-28,32-34`,
+`script-gujarati#reph/9`, `script-gurmukhi#identify-key-positions-inside-syllable/11`, `script-gurmukhi#reorder-characters/22,24-27,31-33`,
+`script-kannada#identify-key-positions-inside-syllable/11`, `script-kannada#reorder-characters/22,24-27,31-33`, `script-malayalam#identify-key-positions-inside-syllable/11`,
+`script-malayalam#reorder-characters/22,24-27,31-33`, `script-oriya#identify-key-positions-inside-syllable/11`, `script-oriya#introduction/10`,
+`script-oriya#reorder-characters/22,24-27,31-33`, `script-tamil#identify-key-positions-inside-syllable/11`, `script-tamil#reorder-characters/22,24-27,31-33`,
+`script-telugu#identify-key-positions-inside-syllable/11`, `script-telugu#introduction/10`, `script-telugu#reorder-characters/22,24-27,31-33`] -/
 def rephTarget (place : SyllablePlace) (stopsAtVirama beforeSigns : Bool) (rest : List Item) : Nat :=
   let main := (rest.findIdx? (·.isMain)).getD 0
   let find (is : Item → Bool) : Option Nat := (rest.drop (main + 1)).findIdx? is |>.map (main + 1 + ·)
@@ -479,6 +617,9 @@ def rephTarget (place : SyllablePlace) (stopsAtVirama beforeSigns : Bool) (rest 
 glyph, after initial matra position and before the main consonant". -/
 def isLeft (x : Item) : Bool := x.place = placeOf "BeforeHalf"
 
+/-- [`script-bengali#reorder-characters/17`, `script-devanagari#reorder-characters/17`, `script-gujarati#reorder-characters/17`, `script-gurmukhi#reorder-characters/17`,
+`script-kannada#reorder-characters/17`, `script-malayalam#reorder-characters/17`, `script-oriya#reorder-characters/17`, `script-tamil#reorder-characters/17`,
+`script-telugu#reorder-characters/17`] -/
 def moveMatras (i : Indic) (part : List Item) : List Item :=
   let main := (part.findIdx? (·.isMain)).getD (part.length - 1)
   let signs := (part.take main).filter isLeft
@@ -488,7 +629,15 @@ def moveMatras (i : Indic) (part : List Item) : List Item :=
   others.take target ++ signs ++ others.drop target ++ part.drop main
 
 /-- A Ra that `pref` made another glyph of goes before the base, at the same place as such a sign and behind it, or else immediately before the
-main consonant. A glyph that `pref` did not make stays where it is. -/
+main consonant. A glyph that `pref` did not make stays where it is.
+[`features_pt#tag-pref/13`, `script-bengali#glossary/54,55`, `script-bengali#identify-key-positions-inside-syllable/7,8`, `script-bengali#reorder-characters/34-39`,
+`script-devanagari#glossary/54,55`, `script-devanagari#identify-key-positions-inside-syllable/7,8`, `script-devanagari#reorder-characters/34-39`, `script-gujarati#glossary/54,55`,
+`script-gujarati#identify-key-positions-inside-syllable/7,8`, `script-gujarati#reorder-characters/35-40`, `script-gurmukhi#glossary/52,53`,
+`script-gurmukhi#identify-key-positions-inside-syllable/7,8`, `script-gurmukhi#reorder-characters/34-39`, `script-kannada#glossary/52,53`,
+`script-kannada#identify-key-positions-inside-syllable/7,8`, `script-kannada#reorder-characters/34-39`, `script-malayalam#glossary/48,49`,
+`script-malayalam#identify-key-positions-inside-syllable/7,8`, `script-malayalam#reorder-characters/34-39`, `script-oriya#glossary/49,50`,
+`script-oriya#identify-key-positions-inside-syllable/7,8`, `script-oriya#reorder-characters/34-39`, `script-tamil#glossary/45,46`, `script-tamil#identify-key-positions-inside-syllable/7,8`,
+`script-tamil#reorder-characters/34-39`, `script-telugu#glossary/48,49`, `script-telugu#identify-key-positions-inside-syllable/7,8`, `script-telugu#reorder-characters/34-39`] -/
 def movePrebase (i : Indic) (part : List Item) : List Item :=
   match part.findIdx? fun x => isClass x "pref" && isClass x "Pre" with
   | none => part
@@ -504,7 +653,14 @@ def movePrebase (i : Indic) (part : List Item) : List Item :=
           | none => main
         rest.take target ++ [x] ++ rest.drop target
 
-/-- The syllable in its last order. A reph is one only when `rphf` made one glyph of Ra and its virama, or when it has a code of its own. In a syllable without a base it goes to its end, too. -/
+/-- The syllable in its last order. A reph is one only when `rphf` made one glyph of Ra and its virama, or when it has a code of its own. In a syllable without a base it goes to its end, too.
+[`script-bengali#features/4`, `script-bengali#reorder-characters/16,21`, `script-bengali#shape-glyph-sequences-gsub-processing/4`, `script-devanagari#features/4`,
+`script-devanagari#reorder-characters/16,21`, `script-devanagari#shape-glyph-sequences-gsub-processing/4`, `script-gujarati#features/4`, `script-gujarati#reorder-characters/16,21`,
+`script-gujarati#shape-glyph-sequences-gsub-processing/4`, `script-gurmukhi#features/4`, `script-gurmukhi#reorder-characters/16,21`, `script-gurmukhi#shape-glyph-sequences-gsub-processing/4`,
+`script-kannada#features/4`, `script-kannada#reorder-characters/16,21`, `script-kannada#shape-glyph-sequences-gsub-processing/4`, `script-malayalam#features/4`,
+`script-malayalam#reorder-characters/16,21`, `script-oriya#features/4`, `script-oriya#reorder-characters/16,21`, `script-oriya#shape-glyph-sequences-gsub-processing/4`,
+`script-tamil#features/4`, `script-tamil#reorder-characters/16,21`, `script-tamil#shape-glyph-sequences-gsub-processing/4`, `script-telugu#features/4`,
+`script-telugu#reorder-characters/16,21`, `script-telugu#shape-glyph-sequences-gsub-processing/4`] -/
 def finished (i : Indic) (part : List Item) : List Item :=
   let part := moveMatras i part
   let part := match part.partition fun x => x.place = 0 with
@@ -520,12 +676,43 @@ def finished (i : Indic) (part : List Item) : List Item :=
 /-- A stage of the page by its name. -/
 def stage (i : Indic) (name : String) : List String := ((i.substitution.find? (·.1 = name)).map (·.2)).getD []
 
+/-- [`features_ae#tag-akhn/12`, `features_ae#tag-blwf/12`, `features_ae#tag-cjct/17`, `features_fj#tag-half/11`, `features_ko#tag-nukt/11`, `features_pt#tag-pref/17`, `features_pt#tag-pstf/12`,
+`features_pt#tag-rkrf/16`, `features_pt#tag-rphf/12`, `features_uz#tag-vatu/15`, `script-bengali#akhand/3-5`, `script-bengali#conjunct-forms/2,3`, `script-bengali#glossary/5`,
+`script-bengali#nukta/6,7`, `script-bengali#reph/5`, `script-bengali#shape-glyph-sequences-gsub-processing/10`, `script-bengali#vattu-variants/4`, `script-devanagari#akhand/3,5,6`,
+`script-devanagari#conjunct-forms/2,3`, `script-devanagari#glossary/5`, `script-devanagari#nukta/6,7`, `script-devanagari#rakaar/2,3,5-7`, `script-devanagari#reph/5`,
+`script-devanagari#shape-glyph-sequences-gsub-processing/10`, `script-gujarati#akhand/3,5,6`, `script-gujarati#conjunct-forms/2,3`, `script-gujarati#glossary/5`, `script-gujarati#nukta/6,7`,
+`script-gujarati#rakaar/2,3,5-7`, `script-gujarati#reph/5`, `script-gujarati#shape-glyph-sequences-gsub-processing/10`, `script-gurmukhi#akhand/3-5`, `script-gurmukhi#conjunct-forms/2,3`,
+`script-gurmukhi#glossary/4`, `script-gurmukhi#nukta/6,7`, `script-gurmukhi#reph/5`, `script-gurmukhi#shape-glyph-sequences-gsub-processing/10`, `script-kannada#akhand/3,5,6`,
+`script-kannada#conjunct-forms/2,3`, `script-kannada#glossary/4`, `script-kannada#nukta/6,7`, `script-kannada#reph/5`, `script-kannada#shape-glyph-sequences-gsub-processing/10`,
+`script-malayalam#akhand/3-5`, `script-malayalam#conjunct-forms/2,3`, `script-malayalam#glossary/4`, `script-malayalam#nukta/6,7`, `script-malayalam#reph/5`, `script-oriya#akhand/3-5`,
+`script-oriya#conjunct-forms/2,3`, `script-oriya#glossary/4`, `script-oriya#nukta/6,7`, `script-oriya#reph/5`, `script-oriya#shape-glyph-sequences-gsub-processing/10`,
+`script-tamil#akhand/3-5`, `script-tamil#glossary/4`, `script-tamil#nukta/6,7`, `script-tamil#reph/5`, `script-tamil#shape-glyph-sequences-gsub-processing/10`, `script-telugu#akhand/3-5`,
+`script-telugu#conjunct-forms/2,3`, `script-telugu#glossary/4`, `script-telugu#nukta/6,7`, `script-telugu#reph/5`, `script-telugu#shape-glyph-sequences-gsub-processing/10`] -/
 def basicFeatures (i : Indic) : List String := i.basic?.getD (stage i "Basic Shaping forms")
 
 /-- An Indic script (`script-bengali#shaping-engine`): syllables and their order, `locl` and the basic features one by one, each on a
 syllable (`script-bengali#shape-glyph-sequences-gsub-processing`, `script-bengali#shaping-features`), the last order, and then the features of
 presentation together, also on a syllable (`script-bengali#presentation-forms/3`). `init` is for the first syllable of a word
-(`script-bengali#initial-form/4`). -/
+(`script-bengali#initial-form/4`).
+[`script-bengali#features/2,3,5`, `script-bengali#glossary/20,62`, `script-bengali#indic-input-processing/2`, `script-bengali#initial-form/2`,
+`script-bengali#position-glyph-sequences-gpos-processing/1,2`, `script-bengali#presentation-forms/1,2,4`, `script-bengali#reph/4`,
+`script-bengali#shape-glyph-sequences-gsub-processing/2,3,5,6,8`, `script-bengali#shaping-engine/12,13`, `script-devanagari#features/2,3,5`, `script-devanagari#glossary/26,64`,
+`script-devanagari#indic-input-processing/2`, `script-devanagari#position-glyph-sequences-gpos-processing/1,2`, `script-devanagari#presentation-forms/1,2,4`, `script-devanagari#reph/4`,
+`script-devanagari#shape-glyph-sequences-gsub-processing/2,3,5,6,8`, `script-devanagari#shaping-engine/12,13`, `script-gujarati#features/2,3,5`, `script-gujarati#glossary/26,64`,
+`script-gujarati#indic-input-processing/2`, `script-gujarati#position-glyph-sequences-gpos-processing/1,2`, `script-gujarati#presentation-forms/1,2,4`, `script-gujarati#reph/4`,
+`script-gujarati#shape-glyph-sequences-gsub-processing/2,3,5,6,8`, `script-gujarati#shaping-engine/12,13`, `script-gurmukhi#features/2,3,5`, `script-gurmukhi#glossary/24,60`,
+`script-gurmukhi#indic-input-processing/2`, `script-gurmukhi#position-glyph-sequences-gpos-processing/1,2`, `script-gurmukhi#presentation-forms/1,2,4`, `script-gurmukhi#reph/4`,
+`script-gurmukhi#shape-glyph-sequences-gsub-processing/2,3,5,6,8`, `script-gurmukhi#shaping-engine/12,13`, `script-kannada#features/2,3,5`, `script-kannada#glossary/33,60`,
+`script-kannada#indic-input-processing/2`, `script-kannada#position-glyph-sequences-gpos-processing/1,2`, `script-kannada#presentation-forms/1,2,4`, `script-kannada#reph/4`,
+`script-kannada#shape-glyph-sequences-gsub-processing/2,3,5,6,8`, `script-kannada#shaping-engine/12,13`, `script-malayalam#below-form-of-consonant/4`, `script-malayalam#features/2,3,5`,
+`script-malayalam#glossary/56`, `script-malayalam#indic-input-processing/2`, `script-malayalam#position-glyph-sequences-gpos-processing/1,2`, `script-malayalam#presentation-forms/1,2,4`,
+`script-malayalam#reph/4`, `script-malayalam#shape-glyph-sequences-gsub-processing/2-7`, `script-malayalam#shaping-engine/5,6`, `script-oriya#below-form-of-consonant/4`,
+`script-oriya#features/2,3,5`, `script-oriya#glossary/42,57`, `script-oriya#indic-input-processing/2`, `script-oriya#position-glyph-sequences-gpos-processing/1,2`,
+`script-oriya#presentation-forms/1,2,4`, `script-oriya#shape-glyph-sequences-gsub-processing/2,3,5,6,8`, `script-oriya#shaping-engine/12,13`, `script-tamil#features/2,3,5`,
+`script-tamil#glossary/53`, `script-tamil#indic-input-processing/2`, `script-tamil#position-glyph-sequences-gpos-processing/1,2`, `script-tamil#presentation-forms/1,2,4`,
+`script-tamil#reph/4`, `script-tamil#shape-glyph-sequences-gsub-processing/2,3,5,6,8`, `script-tamil#shaping-engine/12,13`, `script-telugu#features/2,3,5`, `script-telugu#glossary/56,63`,
+`script-telugu#indic-input-processing/2`, `script-telugu#position-glyph-sequences-gpos-processing/1,3,4`, `script-telugu#presentation-forms/1,2,4`, `script-telugu#reph/4`,
+`script-telugu#shape-glyph-sequences-gsub-processing/2,3,5,6,8`, `script-telugu#shaping-engine/12,13`] -/
 def model (db : Database) (glyphOf : Nat → Option Nat) (i : Indic) : Model where
   prepare circles _ b := .ok <|
     let items := b.items.map fun x => { x with classes := circles.classesOf (classesOf db i) x.char }

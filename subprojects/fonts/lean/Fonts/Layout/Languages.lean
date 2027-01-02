@@ -46,7 +46,8 @@ def codesOf (language : String) : List String :=
   (own ++ same.take 1 ++ group).eraseDups
 
 /-- Language systems that a tag asks for by more than its language, in the place of all others: a way to write speech down, the forms of the Syriac script, Greek with all of its accents, old scripts of Irish and Georgian, western
-Armenian, and Mon in Thailand. -/
+Armenian, and Mon in Thailand.
+[`languagetags#/36,52-54,56`] -/
 def namedSystems (t : LanguageTag) (code : String) : Option (List String) :=
   let isScript (script : String) : Bool := t.script? = some script
   if t.variants.contains "fonipa" then some ["IPPH"]
@@ -76,7 +77,8 @@ def chineseSystems? (t : LanguageTag) : Option (List String) :=
     | _ => some ["ZHS "]
 
 /-- The tags of a language, from the registry (`languagetags#`). A row that names few languages comes before one that names many, so a language comes before its group, and of those that name as many the first one. Rows that are only for
-a tag that says more (`namedSystems`), and one that is deprecated, come last or not at all. A tag of the registry itself is one, too. -/
+a tag that says more (`namedSystems`), and one that is deprecated, come last or not at all. A tag of the registry itself is one, too.
+[`languagetags#/22,37-51,55`] -/
 def languageTagsOf (language : String) : List Tag :=
   let own := Registry.languages.filter fun (tag, _, _) => Tag.of tag = Tag.of language
   if !own.isEmpty then own.map fun (tag, _, _) => Tag.of tag

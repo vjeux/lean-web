@@ -28,11 +28,13 @@ structure Joint where
 deriving Repr, DecidableEq, Inhabited
 
 /-- Where a part ends and the next one begins (`math#glyphassembly-table/13`): they overlap by no more than the connector of either end, and by no less than the font wants, `least`. Of a
-connector that is shorter than that, all is used (`docs/open-points.md`). -/
+connector that is shorter than that, all is used (`docs/open-points.md`).
+[`math#glyphassembly-table/12`, `math#mathvariants-table/6,10`] -/
 def jointOf (least : Nat) (a b : GlyphPart) : Joint :=
   let most : Rat := min (a.endConnectorLength : Rat) b.startConnectorLength
   { most, extra := most - min (least : Rat) most }
 
+/-- [`math#glyphassembly-table/23`] -/
 def joints (least : Nat) : List GlyphPart → List Joint
   | a :: b :: rest => jointOf least a b :: joints least (b :: rest)
   | _ => []
@@ -42,7 +44,8 @@ def shortest (least : Nat) (parts : List GlyphPart) : Rat := (parts.map fun p =>
 def longest (least : Nat) (parts : List GlyphPart) : Rat := shortest least parts + ((joints least parts).map (·.extra)).sum
 
 /-- By how much each connection gets longer, so that all together get longer by `wanted`: each by the same amount, as step 2 of the page says, and one that has less to give than the others
-by all that it has. What they can give is in order, the least first. -/
+by all that it has. What they can give is in order, the least first.
+[`math#glyphassembly-table/24`] -/
 def level : List Rat → Rat → Rat
   | [], _ => 0
   | x :: rest, wanted => let each := wanted / (rest.length + 1); if each ≤ x then each else level rest (wanted - x)
@@ -59,18 +62,21 @@ structure PlacedPart where
   advance : Rat
 deriving Repr, DecidableEq, Inhabited
 
-/-- Each part behind the one before it, but for what the two overlap. -/
+/-- Each part behind the one before it, but for what the two overlap.
+[`math#glyphassembly-table/4`] -/
 def place : List GlyphPart → List Rat → Rat → List PlacedPart
   | [], _, _ => []
   | p :: rest, overlaps, offset => ⟨p.glyphID, offset, p.fullAdvance⟩ :: place rest (overlaps.drop 1) (offset + p.fullAdvance - overlaps.headD 0)
 
-/-- How long an assembly is: where its last part begins, and all of that part (`math#glyphassembly-table`). -/
+/-- How long an assembly is: where its last part begins, and all of that part (`math#glyphassembly-table`).
+[`math#glyphassembly-table/16`] -/
 def sizeOf (placed : List PlacedPart) : Rat := match placed.getLast? with
   | some p => p.offset + p.advance
   | none => 0
 
 /-- Steps 1 and 2 of the page: the parts with their largest overlaps, and every connection longer by the same amount until the size is reached. They are as short or as long as they can be for
-a size that is less or more than that. -/
+a size that is less or more than that.
+[`math#glyphassembly-table/21,22`] -/
 def joined (least : Nat) (parts : List GlyphPart) (size : Rat) : List PlacedPart :=
   let all := joints least parts
   let extras := (all.map (·.extra)).mergeSort
@@ -78,12 +84,14 @@ def joined (least : Nat) (parts : List GlyphPart) (size : Rat) : List PlacedPart
   let each := level extras wanted
   place parts (all.map fun j => j.most - min each j.extra) 0
 
-/-- The parts with every extender so many times, and with none of them for 0 (step 1). -/
+/-- The parts with every extender so many times, and with none of them for 0 (step 1).
+[`math#glyphassembly-table/3`] -/
 def repeated (parts : List GlyphPart) (count : Nat) : List GlyphPart :=
   parts.flatMap fun p => if Fonts.has p.partFlags EXTENDER_FLAG then List.replicate count p else [p]
 
 /-- The shape for a size, by the three steps of the page: with every extender as few times as the size asks for. `most` is how often that can be at most: a shape whose extenders don't make it
-longer, or that has none, is as long as it can be then. -/
+longer, or that has none, is as long as it can be then.
+[`math#glyphassembly-table/6,20,25`] -/
 def assemble (least : Nat) (parts : List GlyphPart) (size : Rat) (most : Nat := 1000) : List PlacedPart :=
   let count := ((List.range most).find? fun count => size ≤ longest least (repeated parts count)).getD most
   joined least (repeated parts count) size
@@ -97,7 +105,8 @@ inductive Grown where
 deriving Repr, DecidableEq, Inhabited
 
 /-- What to draw for a glyph that is too small for a size (`math#mathglyphconstruction-table`): the first of its variants that is large enough, or else an assembly of its parts, or without
-parts the largest variant that there is. A glyph for which the font has nothing stays as it is. -/
+parts the largest variant that there is. A glyph for which the font has nothing stays as it is.
+[`math#mathglyphconstruction-table/4,9,10`] -/
 def MathVariants.grow (t : MathVariants) (s : Setting) (isVertical : Bool) (glyph : Nat) (size : Rat) : Read Grown := do
   let some c ← t.construction? isVertical glyph | return .glyph glyph
   let ready := (← c.mathGlyphVariantRecords.toArray).toList

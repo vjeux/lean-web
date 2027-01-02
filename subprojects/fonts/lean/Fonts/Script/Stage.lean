@@ -107,7 +107,10 @@ inductive Stage where
   | rest (features : List String := []) (isInside : Bool := false)
 deriving Repr, Inhabited
 
-/-- Features one after the other, each with all of its lookups before the next one. -/
+/-- Features one after the other, each with all of its lookups before the next one.
+[`script-bengali#feature-examples/5`, `script-buginese#feature-examples/5`, `script-devanagari#feature-examples/6`, `script-gujarati#feature-examples/5`, `script-gurmukhi#feature-examples/5`,
+`script-javanese#feature-examples/5`, `script-kannada#feature-examples/5`, `script-malayalam#feature-examples/5`, `script-myanmar#feature-examples/5`, `script-oriya#feature-examples/5`,
+`script-sinhala#feature-examples/5`, `script-tamil#feature-examples/5`, `script-telugu#feature-examples/5`] -/
 def each (features : List String) (isInside : Bool := false) : List Stage := features.map fun tag => .apply [tag] isInside
 
 def Stage.features : Stage → List String
@@ -241,7 +244,15 @@ where
         let own := (items.extract k (k + size)).map fun y => { y with syllable := number, circle? := none, kind := kind?.getD "" }
         go left (k + size) (number + 1) (done.push { x with syllable := number, circle? := circle?.map (·.1), kind := kind?.getD "" } ++ own.extract 1 own.size)
 
-/-- The circles of a text whose clusters have their numbers. -/
+/-- The circles of a text whose clusters have their numbers.
+[`script-arabic#handling-invalid-combining-marks/2,6,10,14`, `script-bengali#invalid-combining-marks/3,8`, `script-buginese#analyzing-the-characters/12`,
+`script-buginese#handling-invalid-combining-marks/3,8`, `script-devanagari#invalid-combining-marks/3,8`, `script-gujarati#invalid-combining-marks/3,8`,
+`script-gurmukhi#invalid-combining-marks/3,8`, `script-hebrew#handling-invalid-combining-marks/2,4,7,11`, `script-javanese#analyzing-the-characters/16`,
+`script-javanese#handling-invalid-combining-marks/3,8`, `script-kannada#invalid-combining-marks/3,8`, `script-khmer#invalid-combining-marks/2,5,12`,
+`script-malayalam#invalid-combining-marks/3,8`, `script-myanmar#analyzing-the-characters/4`, `script-myanmar#feature-tag-rphf/3`, `script-myanmar#handling-invalid-combining-marks/3,8`,
+`script-oriya#invalid-combining-marks/3,8`, `script-sinhala#analyzing-the-characters/4`, `script-sinhala#handling-invalid-combining-marks/3,8`,
+`script-syriac#invalid-combining-marks/2,6,10,14`, `script-tamil#invalid-combining-marks/3,8`, `script-telugu#invalid-combining-marks/3,8`, `script-thai#invalid-combining-marks/2,6,10,14`,
+`script-tibetan#cluster-analysis/8`, `script-tibetan#handling-invalid-combining-marks/2,7`, `script-use#defective-clusters/1`, `script-use#handling-invalid-combining-marks/2,5`] -/
 def circled (circle : List String) (circles : Circles) (d : Definitions) (items : Array Item) : Array Item :=
   ((syllables items).foldl (init := (([] : List (List Item)), (none : Option Nat))) step).1.reverse.flatten.toArray
 where

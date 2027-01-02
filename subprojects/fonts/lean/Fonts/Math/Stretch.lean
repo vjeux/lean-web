@@ -13,6 +13,7 @@ open Layout Common
 
 /-! ## Assemblies (5.3.1) -/
 
+/-- [`math#glyphassembly-table/18`, `math/GlyphPart record/5`] -/
 def isExtender (p : GlyphPart) : Bool := Fonts.has p.partFlags EXTENDER_FLAG
 
 /-- The parts that are repeated, and those that are there once; and the sum of the advances of some parts. -/

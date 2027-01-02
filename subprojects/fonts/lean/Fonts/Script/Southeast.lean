@@ -16,7 +16,8 @@ namespace Fonts.Script
 open Layout Unicode Pattern
 
 /-- The classes of a page for a character, and what the pages say in words: white space, and all other characters that belong to no
-script. -/
+script.
+[`script-buginese#analyzing-the-characters/9`, `script-javanese#analyzing-the-characters/9,13`] -/
 def pageClasses (db : Database) (classes : NamedClasses) (c : Nat) : List String :=
   match classes.of c with
   | [] => match db.generalCategory c with
@@ -45,7 +46,12 @@ where
     | left + 1, x :: rest =>
       if isVowel x then let (own, others) := vowels (left + 1) (x :: rest) []; own ++ go left others else x :: go left rest
 
-/-- A text cut into clusters, with a place for a circle in those that begin with a mark. `most` is 31 where a page says that a longer one is cut (`script-buginese#analyzing-the-characters`). -/
+/-- A text cut into clusters, with a place for a circle in those that begin with a mark. `most` is 31 where a page says that a longer one is cut (`script-buginese#analyzing-the-characters`).
+[`script-buginese#analyzing-the-characters/2,10`, `script-buginese#handling-invalid-combining-marks/1`, `script-buginese#reordering-pre-base-vowels-vpre/1`,
+`script-javanese#analyzing-the-characters/2,10,14`, `script-javanese#handling-invalid-combining-marks/1`, `script-javanese#reordering-pre-base-vowels-vpre/1`,
+`script-myanmar#analyzing-the-characters/2,21`, `script-myanmar#handling-invalid-combining-marks/1`, `script-sinhala#analyzing-the-characters/2`,
+`script-sinhala#handling-invalid-combining-marks/1`, `script-tibetan#analyzing-the-text/3`, `script-tibetan#cluster-analysis/1,7`, `script-tibetan#handling-invalid-combining-marks/1`,
+`script-tibetan#reordering-characters/1`, `script-tibetan#shaping-engine/7`] -/
 def clustered (db : Database) (classesOf : Array Nat → Array (List String)) (kinds : List (String × Pattern)) (most : Nat) (circles : Circles) (b : Buffer) (beginning : List Nat → Nat := fun _ => 0) :
     Buffer :=
   let characters := b.items.map (·.char)
@@ -80,7 +86,8 @@ def kinziLength (characters : List Nat) : Nat := match characters with
   | a :: b :: c :: _ => if kinziLetters.contains a && b = 0x103A && c = 0x1039 then 3 else 0
   | _ => 0
 
-/-- The classes of characters, with the three that make a kinzi. -/
+/-- The classes of characters, with the three that make a kinzi.
+[`script-myanmar#analyzing-the-characters/20`] -/
 def classesOf (db : Database) (characters : Array Nat) : Array (List String) := Id.run do
   let mut names := characters.map (pageClasses db Scripts.Myanmar.classes)
   for k in [0 : characters.size] do
@@ -89,7 +96,8 @@ def classesOf (db : Database) (characters : Array Nat) : Array (List String) := 
       names := ((names.modify k ("K1" :: ·)).modify (k + 1) ("K2" :: ·)).modify (k + 2) ("K3" :: ·)
   return names
 
-/-- The three kinds of clusters (`script-myanmar#well-formed-clusters`). -/
+/-- The three kinds of clusters (`script-myanmar#well-formed-clusters`).
+[`script-myanmar#well-formed-clusters/3-5,7-10,12-16`] -/
 def kinds : List (String × Pattern) := [
   ("simple", pattern "<P | S | R | WJ | WS | O | D0>"),
   ("halant", pattern "[K1 K2 K3] <C | IV | D | GB> [VS] (H <C | IV> [VS])* H"),
@@ -98,7 +106,8 @@ def kinds : List (String × Pattern) := [
 
 /-- A cluster in its order (`script-myanmar#reordering-characters`, `script-myanmar#pathological-reordering-example`): the kinzi behind the
 base, the medial Ra before it, the vowels that stand before the base at the start, and an Anusvara that comes after vowels below the base in
-front of them. -/
+front of them.
+[`script-myanmar#feature-tag-rphf/2`, `script-myanmar#reordering-characters/1-7`, `script-myanmar#shaping-engine/5`] -/
 def order (part : List Item) : List Item :=
   let kinzi := if part.length > 3 then part.take (kinziLength (part.map (·.char))) else []
   let rest := part.drop kinzi.length
@@ -125,7 +134,9 @@ where
 
 /-- Myanmar (`script-myanmar#shaping-engine`, `script-myanmar#apply-opentype-gsub-features`, `script-myanmar#apply-opentype-gpos-features`): the
 basic features one by one on a cluster, `rphf` for a kinzi (`script-myanmar#feature-tag-rphf/5`), then those of presentation together over
-the text, and all that position glyphs. -/
+the text, and all that position glyphs.
+[`script-myanmar#analyzing-the-characters/5,6`, `script-myanmar#apply-opentype-gpos-features/1,2`, `script-myanmar#apply-opentype-gsub-features/1,4,5,21`, `script-myanmar#features/2,3`,
+`script-myanmar#shaping-engine/6,7`] -/
 def model (db : Database) : Model where
   prepare circles _ b := .ok (clustered db (classesOf db) kinds (if circles.kinds.isEmpty then 31 else b.items.size + 1) circles b kinziLength)
   stages := .order :: .apply early true :: each ["rphf", "pref", "blwf", "pstf"] true ++ [.rest ["pres", "abvs", "blws", "psts"]]
@@ -143,13 +154,15 @@ namespace Buginese
 (`script-buginese#reordering-pre-base-vowels-vpre`). It stands behind any part of a cluster and goes with what is before it. -/
 def joiner : Nat := 0x034F
 
-/-- The two kinds of clusters (`script-buginese#analyzing-the-characters`), with that joiner. -/
+/-- The two kinds of clusters (`script-buginese#analyzing-the-characters`), with that joiner.
+[`script-buginese#analyzing-the-characters/15-22`] -/
 def kinds : List (String × Pattern) := [
   ("simple", pattern "<S | R | WS | O | J | WJ>"),
   ("cluster", pattern "<C | GB> [VS] (CGJ)* (VPre (CGJ)*)* (VAbv (CGJ)*)* (VBlw (CGJ)*)* (VPst (CGJ)*)* [J]")]
 
 /-- Vowels before the base go to the start of the cluster, as a block, each with the joiner behind it
-(`script-buginese#reordering-pre-base-vowels-vpre`). -/
+(`script-buginese#reordering-pre-base-vowels-vpre`).
+[`script-buginese#reordering-pre-base-vowels-vpre/2-4,7,8,10`] -/
 def order (part : List Item) : List Item :=
   let (_, all) := part.foldl (init := (false, ([] : List (Bool × Item)))) fun (isMoved, done) x =>
     let isMoved := inClass "VPre" x || isMoved && x.char = joiner
@@ -160,7 +173,9 @@ def order (part : List Item) : List Item :=
 /-- Buginese (`script-buginese#how-the-buginese-shaping-engine-works`): `locl` on a cluster
 (`script-buginese#apply-opentype-gsub-features-for-localized-forms-and-basic-shaping-forms`), all others together over the text
 (`script-buginese#apply-opentype-gsub-features-for-presentation-forms`), and then the features of `GPOS`
-(`script-buginese#apply-opentype-gpos-features`). -/
+(`script-buginese#apply-opentype-gpos-features`).
+[`script-buginese#apply-opentype-gpos-features/1,2`, `script-buginese#apply-opentype-gsub-features-for-localized-forms-and-basic-shaping-forms/1,3`,
+`script-buginese#apply-opentype-gsub-features-for-presentation-forms/1`, `script-buginese#features-of-the-buginese-script/2,3`] -/
 def model (db : Database) : Model where
   prepare circles _ b := .ok (clustered db (·.map fun c => if c = joiner then ["CGJ"] else pageClasses db Scripts.Buginese.classes c) kinds 31 circles b)
   stages := [.order, .apply (early.filter (· ≠ "ccmp")) true, .rest ["ccmp", "rlig", "liga", "clig", "calt"]]
@@ -173,18 +188,21 @@ end Buginese
 namespace Javanese
 
 /-- The three kinds of clusters (`script-javanese#analyzing-the-characters`). The words of the page have the vowels behind the base after
-those below it, and its notation leaves them out. -/
+those below it, and its notation leaves them out.
+[`script-javanese#analyzing-the-characters/19-21,23-26,28,29`] -/
 def kinds : List (String × Pattern) := [
   ("simple", pattern "<IV | P | D | S | R | WS | O | WJ>"),
   ("halant", pattern "<C | GB> [VS] [N] (H C [VS] [N])* H"),
   ("complex", pattern "<C | GB> [VS] [N] (H C [VS] [N])* [MR] [MY] (VPre)* (VAbv)* (VBlw)* (VPst)* (M)* [J]")]
 
 /-- Vowels before the base go to the start of the cluster, and the medial Ra stays where it is
-(`script-javanese#reordering-pre-base-vowels-vpre`). -/
+(`script-javanese#reordering-pre-base-vowels-vpre`).
+[`script-javanese#reordering-pre-base-vowels-vpre/2-4`] -/
 def order : List Item → List Item := toFront (inClass "VPre")
 
 /-- The medial Ra goes before the base when `pref` made its form for there, one glyph (`script-javanese#reorder-medial-ra/4,5`). A ligature
-with it is a mark on the base, and stays (`script-javanese#reorder-medial-ra/7`). -/
+with it is a mark on the base, and stays (`script-javanese#reorder-medial-ra/7`).
+[`script-javanese#reorder-medial-ra/1-3,6`, `script-javanese#reordering-pre-base-vowels-vpre/11`] -/
 def orderRa (part : List Item) : List Item :=
   let isForm (x : Item) : Bool := inClass "MR" x && inClass "pref" x && x.components = 1 && x.class_ ≠ Gdef.GlyphClass.markGlyph
   let vowels := part.takeWhile (inClass "VPre")
@@ -192,7 +210,9 @@ def orderRa (part : List Item) : List Item :=
 
 /-- Javanese (`script-javanese#how-the-javanese-shaping-engine-works`,
 `script-javanese#apply-opentype-gsub-features-for-localized-forms-and-basic-shaping-forms`,
-`script-javanese#apply-opentype-gsub-features-for-presentation-forms`, `script-javanese#apply-opentype-gpos-features`). -/
+`script-javanese#apply-opentype-gsub-features-for-presentation-forms`, `script-javanese#apply-opentype-gpos-features`).
+[`script-javanese#apply-opentype-gpos-features/1,2`, `script-javanese#apply-opentype-gsub-features-for-localized-forms-and-basic-shaping-forms/1,3`,
+`script-javanese#apply-opentype-gsub-features-for-presentation-forms/1`, `script-javanese#features-of-the-javanese-script/2,3`] -/
 def model (db : Database) : Model where
   prepare circles _ b := .ok (clustered db (·.map (pageClasses db Scripts.Javanese.classes)) kinds 31 circles b)
   stages := .order :: .apply (early.filter (· ≠ "ccmp")) true :: each ["pref", "abvf", "blwf", "pstf"] true ++
@@ -207,21 +227,24 @@ end Javanese
 
 namespace Sinhala
 
-/-- Vowel signs in two parts (`script-sinhala#processing-split-matras`), and the part that goes before the base. -/
+/-- Vowel signs in two parts (`script-sinhala#processing-split-matras`), and the part that goes before the base.
+[`script-sinhala#processing-split-matras/2,3`] -/
 def splitMatras : List Nat := [0x0DDA, 0x0DDC, 0x0DDD, 0x0DDE]
 def firstPart : Nat := 0x0DD9
 /-- Vowel signs that stand before the base. -/
 def before : List Nat := [0x0DD9, 0x0DDB]
 
 /-- The clusters of the page (`script-sinhala#analyzing-the-characters`): ligatures and semivowels with a virama and `U+200D`, letters that
-touch with the two the other way round, and an independent vowel. Braces are up to eight times. -/
+touch with the two the other way round, and an independent vowel. Braces are up to eight times.
+[`script-sinhala#analyzing-the-characters/10,11,13-15`, `script-sinhala#feature-tag-akhn/2,5`] -/
 def kinds : List (String × Pattern) :=
   let n : Notation := { braces := .orNot 8 }
   [("ligatures", pattern "{C + H + ZWJ} + C + [<H | DV>] + [VM]" n), ("touching", pattern "{C + ZWJ + H} + C + [<H | DV>] + [VM]" n),
    ("vowel", pattern "IV + [VM]" n), ("other", pattern "O | WS")]
 
 /-- The first part of a vowel sign in front of it. The font makes the second one of the sign itself, with `pstf`
-(`script-sinhala#processing-split-matras/5`). -/
+(`script-sinhala#processing-split-matras/5`).
+[`script-sinhala#processing-split-matras/1,4`, `script-sinhala#terms/30`] -/
 def withFirstParts (glyphOf : Nat → Option Nat) (part : List Item) : List Item := part.flatMap fun x =>
   if splitMatras.contains x.char then match glyphOf firstPart with
     | some glyph => [{ x with char := firstPart, glyph }, x]
@@ -246,7 +269,8 @@ where
 
 /-- A cluster in its order (`script-sinhala#reordering-characters`): signs before the base at the start, then the base with a yansaya after it,
 then the repaya, and the rest. Ra, a virama, `U+200D` and Ya at the start can be a repaya on Ya and a yansaya on Ra, and the page doesn't say
-which: here it is the first (`docs/open-points.md`). -/
+which: here it is the first (`docs/open-points.md`).
+[`script-sinhala#reordering-characters/1-4`, `script-sinhala#shaping-engine/3,10`] -/
 def order (glyphOf : Nat → Option Nat) (part : List Item) : List Item :=
   let part := withFirstParts glyphOf part
   let left := part.filter (before.contains ·.char)
@@ -257,7 +281,9 @@ def order (glyphOf : Nat → Option Nat) (part : List Item) : List Item :=
   left ++ rest.take base ++ repaya ++ rest.drop base
 
 /-- Sinhala (`script-sinhala#shaping-engine`, `script-sinhala#apply-opentype-gsub-features`, `script-sinhala#shaping-features`,
-`script-sinhala#apply-opentype-gpos-features`): each feature over the whole text, one after the other, and those of presentation together. -/
+`script-sinhala#apply-opentype-gpos-features`): each feature over the whole text, one after the other, and those of presentation together.
+[`script-sinhala#analyzing-the-characters/5`, `script-sinhala#apply-opentype-gpos-features/1,2`, `script-sinhala#apply-opentype-gsub-features/1,3-5`, `script-sinhala#features/2,3`,
+`script-sinhala#shaping-engine/4,5,11`, `script-sinhala#shaping-features/14`, `script-sinhala#terms/3`] -/
 def model (db : Database) (glyphOf : Nat → Option Nat) : Model where
   prepare circles _ b := .ok (clustered db (·.map (pageClasses db Scripts.Sinhala.classes)) kinds (b.items.size + 1) circles b)
   stages := .order :: .apply early :: each ["akhn", "rphf", "vatu", "pstf"] ++ [.rest ["pres", "abvs", "blws", "psts"]]
@@ -271,7 +297,8 @@ end Sinhala
 
 namespace Tibetan
 
-/-- The classes of the notation by those of the table (`script-tibetan#character-classifications`). -/
+/-- The classes of the notation by those of the table (`script-tibetan#character-classifications`).
+[`script-tibetan#character-classifications/4,5`, `script-tibetan#cluster-analysis/9`, `script-tibetan#syllable-structure/10,11`] -/
 def classesOf (db : Database) (c : Nat) : List String :=
   let own := Scripts.Tibetan.classes.of c
   let has (name : String) : Bool := own.any fun one => (one.splitOn name).length > 1
@@ -284,14 +311,16 @@ def classesOf (db : Database) (c : Nat) : List String :=
 
 /-- A stack of letters or a digit with its marks (`script-tibetan#cluster-analysis`), of which it has one at most. A generic base can have the marks of both. Vowels of
 several kinds can follow each other, as the page says of Sanskrit (`script-tibetan#reordering-characters`), so that they are not one of three
-kinds but any number of any (`docs/open-points.md`). -/
+kinds but any number of any (`docs/open-points.md`).
+[`script-tibetan#cluster-analysis/4-6,11`, `script-tibetan#reordering-characters/6`, `script-tibetan#terms/16`] -/
 def kinds : List (String × Pattern) := [
   ("letters", pattern "<Lh | GB> (Ls)* (<Va | Vb | Vc>)* [Ml]"),
   ("digits", pattern "<D | GB> [Md]"),
   ("other", pattern "O | WS")]
 
 /-- A stack in the order of the page (`script-tibetan#reordering-characters`): the head, the letters below it, `U+0F71`, the other vowels and a
-virama, and the marks that change a vowel. -/
+virama, and the marks that change a vowel.
+[`script-tibetan#analyzing-the-text/4`, `script-tibetan#reordering-characters/2,7-15`, `script-tibetan#shaping-engine/2,9`, `script-tibetan#syllable-structure/14`] -/
 def order (part : List Item) : List Item := byPlace (part.map fun x => { x with place := placeOf x })
 where
   placeOf (x : Item) : Nat :=
@@ -302,7 +331,9 @@ where
     else 4
 
 /-- Tibetan (`script-tibetan#shaping-engine`, `script-tibetan#shaping-with-otls`, `script-tibetan#shaping-features`,
-`script-tibetan#positioning-glyphs-with-otls`, `script-tibetan#feature-tag-abvs-blws/10`). -/
+`script-tibetan#positioning-glyphs-with-otls`, `script-tibetan#feature-tag-abvs-blws/10`).
+[`script-tibetan#cluster-analysis/12`, `script-tibetan#feature-tag-abvs-blws/4,5,7`, `script-tibetan#features/2`, `script-tibetan#shaping-engine/10,11`,
+`script-tibetan#shaping-with-otls/2,3,5-7`, `script-tibetan#terms/11`] -/
 def model (db : Database) : Model where
   prepare circles _ b := .ok (clustered db (·.map (classesOf db)) kinds (b.items.size + 1) circles b)
   stages := .order :: .apply early true :: each ["abvs", "blws"] true ++ [.rest ["calt", "liga"]]

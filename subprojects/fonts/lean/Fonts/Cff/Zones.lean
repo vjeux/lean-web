@@ -8,14 +8,16 @@ What the page `cff2` says of them (`cff2#privatedict-hinting-operators`), for wh
 
 namespace Fonts.Cff
 
-/-- The zone that an edge is in: the upper edge of a stem can be in one at the top of glyphs, and the lower one in one at the bottom. `blueFuzz` makes each of them that much larger on both sides. -/
+/-- The zone that an edge is in: the upper edge of a stem can be in one at the top of glyphs, and the lower one in one at the bottom. `blueFuzz` makes each of them that much larger on both sides.
+[`cff2#privatedict-hinting-operators/15,37,99-103,107,108`] -/
 def zoneOf? (all : List AlignmentZone) (blueFuzz edge : Rat) (isUpper : Bool) : Option AlignmentZone :=
   all.find? fun z => z.isBottom ≠ isUpper && z.low - blueFuzz ≤ edge && edge ≤ z.high + blueFuzz
 
 /-- How far an edge is beyond the flat place of its zone: above it at the top, and below it at the bottom. One on the other side of it, which `blueFuzz` can let in, is not beyond it. -/
 def AlignmentZone.overshoot (z : AlignmentZone) (edge : Rat) : Rat := max 0 (if z.isBottom then z.flat - edge else edge - z.flat)
 
-/-- Whether an edge in a zone goes to the flat place at a size, whose pixels for a unit are `scale`: below the size of `blueScale` always, and from there on for one that is less than `blueShift` beyond that place and less than half a pixel. -/
+/-- Whether an edge in a zone goes to the flat place at a size, whose pixels for a unit are `scale`: below the size of `blueScale` always, and from there on for one that is less than `blueShift` beyond that place and less than half a pixel.
+[`cff2#privatedict-hinting-operators/66-69,71,73,75,86,89,90,92,93`] -/
 def isSuppressed (z : AlignmentZone) (blueScale blueShift scale edge : Rat) : Bool :=
   let far := z.overshoot edge
   scale < blueScale || (far < blueShift && far * scale < 1 / 2)
@@ -29,12 +31,14 @@ private def nearest? {α : Type} (all : List α) (far : α → Rat) : Option α 
   | some y => if far x < far y then some x else some y
   | none => some x
 
-/-- The zone of the family in the place of the own one while both are less than a pixel apart. -/
+/-- The zone of the family in the place of the own one while both are less than a pixel apart.
+[`cff2#privatedict-hinting-operators/40,42,48-50,53-56,59,61,63`] -/
 def familyZone (family : List AlignmentZone) (scale : Rat) (own : AlignmentZone) : AlignmentZone :=
   let far (z : AlignmentZone) : Rat := (z.flat - own.flat).abs
   ((nearest? (family.filter (·.isBottom = own.isBottom)) far).filter fun z => far z * scale < 1).getD own
 
-/-- The width of a stem: the common one that is nearest to it, if both are less than a pixel apart. The page says that their difference is small, and has no number for that (`docs/open-points.md`). -/
+/-- The width of a stem: the common one that is nearest to it, if both are less than a pixel apart. The page says that their difference is small, and has no number for that (`docs/open-points.md`).
+[`cff2#privatedict-hinting-operators/110,111,113,114,116,117,119,120,124,128,130,134,136,144`, `errata#/12`] -/
 def stemWidth (common : List Rat) (scale width : Rat) : Rat :=
   let far (x : Rat) : Rat := (x - width).abs
   ((nearest? common far).filter fun x => far x * scale < 1).getD width
@@ -81,7 +85,8 @@ def Alignment.stem (a : Alignment) (scale : Rat) (isHorizontal : Bool) (s : Stem
   | .edge at_ true => { isHorizontal, high? := some (to at_ true) }
   | .edge at_ false => { isHorizontal, low? := some (to at_ false) }
 
-/-- The stems of a glyph at a size, `scale` pixels for a unit: those that lie, and then those that stand. -/
+/-- The stems of a glyph at a size, `scale` pixels for a unit: those that lie, and then those that stand.
+[`cff2#hints/2`, `cff2#introduction/6`] -/
 def Table.stemsAt (t : Table) (glyph : Nat) (scale : Rat) : Read (List AlignedStem) := do
   let a ← Alignment.of (← t.font glyph).privateDict
   let steps := (← glyphSteps t glyph mostOperators).parts[0]?.getD #[]

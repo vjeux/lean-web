@@ -85,7 +85,8 @@ def has (f : Font) (tag : String) : Bool := f.tables.any (·.tableTag = .of tag)
 def hasTrueType (f : Font) : Bool := has f "glyf"
 def isVariable (f : Font) : Bool := has f "fvar"
 
-/-- Names that a font gives itself have numbers from 256 to 32767. -/
+/-- Names that a font gives itself have numbers from 256 to 32767.
+[`name#name-ids/3`] -/
 def isOwnName (id : Nat) : Bool := 255 < id && id < 32768
 
 /-- Pairs of code points for the characters that a tag can have. -/
@@ -99,6 +100,7 @@ def hasTagCharacters (tag : Tag) : Bool :=
   let own := codes tag
   own.head?.any isLetterCode && own.all fun c => isLetterCode c || isDigitCode c || c = 0x20
 def hasSpacesAtEnd (tag : Tag) : Bool := ((codes tag).dropWhile (· ≠ 0x20)).all (· = 0x20)
+/-- [`dvaraxisreg#syntactic-requirements-for-design-variation-axis-tags/3,4`] -/
 def isNarrowTag (tag : Tag) : Bool := hasTagCharacters tag && hasSpacesAtEnd tag
 
 /-- A tag that somebody made for a font: a capital letter, and then capital letters and digits. -/

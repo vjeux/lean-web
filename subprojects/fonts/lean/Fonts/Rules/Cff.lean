@@ -27,7 +27,8 @@ private def pairs : List Rat → List (Rat × Rat)
   | a :: b :: rest => (a, b) :: pairs rest
   | _ => []
 
-/-- The zones of a Private DICT: the first pair of `BlueValues` and all of `OtherBlues` are at the bottom, and the others at the top. -/
+/-- The zones of a Private DICT: the first pair of `BlueValues` and all of `OtherBlues` are at the bottom, and the others at the top.
+[`cff2#privatedict-hinting-operators/3,5,6,8,9,28,30-32,34-36`] -/
 def zones (blueValues otherBlues : List Rat) : List AlignmentZone :=
   (match pairs blueValues with
     | [] => []
@@ -43,15 +44,18 @@ inductive StemHint where
   | edge (at_ : Rat) (isHigh : Bool)
 deriving Repr, DecidableEq, Inhabited
 
+/-- [`cff2#hints/41,42,45,46`] -/
 def StemHint.of (low high : Rat) : StemHint :=
   if high - low = -20 then .edge low true else if high - low = -21 then .edge high false else .stem low high
 
-/-- Where a stem is in the order of all, by its lower or left edge; an edge alone is where it is itself, and not where its first number says (`cff2#hints`). -/
+/-- Where a stem is in the order of all, by its lower or left edge; an edge alone is where it is itself, and not where its first number says (`cff2#hints`).
+[`cff2#hints/49,50`] -/
 def StemHint.place : StemHint → Rat
   | .stem low _ => low
   | .edge at_ _ => at_
 
-/-- Whether two stems are over each other, which an edge alone never is (`cff2#hints`). -/
+/-- Whether two stems are over each other, which an edge alone never is (`cff2#hints`).
+[`cff2#hints/48`] -/
 def StemHint.overlaps : StemHint → StemHint → Bool
   | .stem a b, .stem c d => a < d && c < b
   | _, _ => false
@@ -163,7 +167,9 @@ private def areUpright (values : Array Rat) : Bool := (List.range (values.size /
 
 private def areApart (all : List AlignmentZone) (far : Rat) : Bool := isChain (fun a b => b.low - a.high ≥ far) (all.mergeSort fun a b => a.low ≤ b.low)
 
-/-- What `CFF2` asks of a font. -/
+/-- What `CFF2` asks of a font.
+[`cff2#blended-stem-and-edge-hints/9,10`, `cff2#charstring-hint-operators/41,43`, `cff2#fvar-table/1`, `cff2#head-table/5`, `cff2#hints/12,19`, `cff2#index-data/22`,
+`cff2#privatedict-hinting-operators/131,137`, `cff2#topdict-operator-specifications/8,25,28`] -/
 def ofCff2 : List Rule := [
   .about cff2? "cff2#organization-of-the-cff2-table/28" fun f t => return t.variations?.isNone || isVariable f,
   .about cff2? "cff2#index-data/21" (fun _ t => do

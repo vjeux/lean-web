@@ -51,7 +51,11 @@ def Script.scriptTags : List (String × List String) := [
   ("taml", ["tml2", "taml"]), ("telu", ["tel2", "telu"]), ("knda", ["knd2", "knda"]), ("mlym", ["mlm2", "mlym"]), ("mymr", ["mym2", "mymr"]),
   ("hira", ["kana"]), ("hrkt", ["kana"]), ("laoo", ["lao "]), ("yiii", ["yi  "]), ("nkoo", ["nko "]), ("vaii", ["vai "]), ("zmth", ["math"])]
 
-/-- The tags under which a font can have a script, by its name in ISO 15924. -/
+/-- The tags under which a font can have a script, by its name in ISO 15924.
+[`math#opentype-layout-tags-used-with-the-math-table/4,5`, `script-bengali#appendix-a-writing-system-tags/9`, `script-devanagari#appendix-a-writing-system-tags/9`,
+`script-gujarati#appendix-a-writing-system-tags/8`, `script-gurmukhi#appendix-a-writing-system-tags/8`, `script-kannada#appendix-a-writing-system-tags/8`,
+`script-malayalam#appendix-a-writing-system-tags/8`, `script-oriya#appendix-a-writing-system-tags/8-10`, `script-tamil#appendix-a-writing-system-tags/9`,
+`script-telugu#appendix-a-writing-system-tags/8`, `scripttags#/14,15`] -/
 def scriptTagsOf (script : String) : List Tag :=
   let own := script.toLower
   ((Script.scriptTags.find? (·.1 = own)).elim [own] (·.2)).map Tag.of
@@ -60,7 +64,8 @@ def scriptTagsOf (script : String) : List Tag :=
 (`script-use#writing-system-and-language-tags`), and the standard one for all others (`script-standard#shaping-engine`). Four scripts have both a
 page and a place in that list, and each of the four pages sends its reader on to the Universal engine: Buginese (`script-buginese#/5`), Javanese
 (`script-javanese#introduction/8`), Sinhala (`script-sinhala#/5`) and Tibetan (`script-tibetan#introduction/9`). What these pages describe
-is how the scripts were shaped before, and a client that wants that asks for it with `isOlder`. -/
+is how the scripts were shaped before, and a client that wants that asks for it with `isOlder`.
+[`script-buginese#/4`, `script-javanese#introduction/7`, `script-sinhala#/4`, `script-tibetan#introduction/8`] -/
 def Script.modelOf (script : String) (isOlder : Bool := false) : Shaper :=
   let own := script.toLower
   match isOlder, own with
@@ -145,7 +150,9 @@ deriving Repr, DecidableEq, Inhabited
 namespace Shaping
 
 /-- The advance of a glyph at an instance: that of the font's table, with what `HVAR` or `VVAR` says that it changes by, or without these what
-the phantom points of its outline do (`gvar#processing-the-gvar-table`). -/
+the phantom points of its outline do (`gvar#processing-the-gvar-table`).
+[`cff2#comparison-of-cff2-variations-with-gvar-variations/4,5`, `cff2#gvar-table/3`, `cff2#hmtx-and-hvar-tables/2`, `cff2#overview-1/17`, `cff2#vmtx-and-vvar-tables/2`,
+`gvar#introduction/16`, `gvar#point-numbers-and-processing-for-composite-glyphs/25`, `hmtx#/5,13,15`, `hvar#/8`, `hvar#processing/1,2,4`, `vvar#/9`] -/
 def advance (f : Font) (instance_ : Coordinates) (metrics : Metrics) (variations? : Option MetricsVariations) (outlines? : Option Outlines)
     (isVertical : Bool) (glyph : Nat) : Read Rat := do
   let own : Rat := (← metrics.get glyph).advance
@@ -209,7 +216,8 @@ def tagsOf (choices? : Option Choices) (l : Language) : Read (List String) := do
   | none => return []
 
 /-- Mirrored characters in text from right to left (`ttochap1#left-to-right-and-right-to-left-text`): each one that has a pair in OpenType's own list (`ompl#`), which is that of Unicode 5.1 and
-never changes, and whose pair the font has, has the glyph of that. Later ones are for `rtlm`. -/
+never changes, and whose pair the font has, has the glyph of that. Later ones are for `rtlm`.
+[`ttochap1#left-to-right-and-right-to-left-text/8`] -/
 def mirrored (mirrorOf? : Nat → Option Nat) (m : Cmap.Mapping) (d : Definitions) (items : List Item) : Read (List Item) :=
   items.mapM fun x => match mirrorOf? x.char with
     | some c => do
@@ -218,7 +226,8 @@ def mirrored (mirrorOf? : Nat → Option Nat) (m : Cmap.Mapping) (d : Definition
     | none => return x
 
 /-- The glyphs that a feature of `GPOS` changes by themselves or as the first one of a pair, as "an application can scan the coverage tables" of its lookups (`features_ko#tag-kern/29`,
-`features_uz#tag-vkrn/28`). -/
+`features_uz#tag-vkrn/28`).
+[`features_ko#tag-kern/31`, `features_uz#tag-vkrn/30`] -/
 def coveredBy (pos : Positions) (tag : String) : Read Common.Ranges := do
   let some c := pos.choices? | return []
   let lookups ← c.lookups pos.language pos.replaced fun own => own = some (Tag.of tag)
@@ -347,14 +356,16 @@ where
         (made ++ own, at_ + (count : Rat) * w - ((count - 1 : Nat) : Rat) * over)
       return made ++ (← go fuel rest)
 
-/-- The box around a glyph in an instance, or nothing for one without an outline. -/
+/-- The box around a glyph in an instance, or nothing for one without an outline.
+[`glyf#glyph-headers/19`, `head#/13,31`, `hmtx#/19,31,36`] -/
 def boxOf? (outlines? : Option Outlines) (glyph : Nat) : Option Box := do
   let points := (← (← outlines?).get glyph |>.toOption).points
   let some first := points[0]? | none
   return (points.foldl (init := ⟨first.x, first.y, first.x, first.y⟩) fun b p => ⟨min b.left p.x, min b.bottom p.y, max b.right p.x, max b.top p.y⟩)
 
 /-- Where the pen of a vertical line stands above the origin of a glyph (`vmtx#`, `vorg#`), as an engine finds it: by `VORG` in a font with CFF outlines, by `vmtx` and the box of the glyph, and in a font
-without both, where the box stands in the middle of a line of `hhea`, or its ascender for a glyph without a box. -/
+without both, where the box stands in the middle of a line of `hhea`, or its ascender for a glyph without a box.
+[`vmtx#overview/11-16,18`, `vmtx#table-formats/2`, `vorg#/7-12`, `vorg#vertical-origin-table-format/4-6`] -/
 def verticalOriginOf (f : Font) (outlines? : Option Outlines) (instance_ : Coordinates) (vertical? : Option Metrics) (glyph : Nat) : Read Rat := do
   let isTrueType := outlines?.any fun | .trueType _ => true | _ => false
   let vorg? ← if isTrueType then pure none else match ← f.known? (.of "VORG") Vorg.read with
@@ -428,7 +439,8 @@ def withMarks (db : Database) (boxOf : Nat → Option Box) (hasOutlines : Bool) 
     spots := spots.modify k fun s => { s with xPlacement := px - there.xPlacement, yPlacement := py - there.yPlacement, on? := some at_, isJoined := false, xAdvance := 0, yAdvance := 0 }
   return { page with spots }
 
-/-- Characters that control others and are not seen: they have no width, and no glyph of theirs is drawn. -/
+/-- Characters that control others and are not seen: they have no width, and no glyph of theirs is drawn.
+[`script-buginese#terms/10`, `script-javanese#terms/11`, `script-myanmar#terms/11`, `script-sinhala#terms/15`] -/
 def isInvisible (db : Database) (c : Nat) : Bool := db.isDefaultIgnorableCodePoint c
 
 /-- The scripts of East Asia, whose text has features of its own for its spaces. -/
@@ -456,7 +468,8 @@ or from top to bottom.
    `script-lao#shape-glyphs-with-otls/1`), with a pair of its own in text from right to left.
 2. `GSUB`: first `rvrn`, then what is for the direction, the language and the composition, and then what the model of the script does.
 3. The kerning of the old table `kern`, for a font whose `GPOS` has none for the text (`recom#kern-table/6-8`).
-4. `GPOS`: every lookup of the features that are on, in the order of the font, on the widths of the glyphs in this instance. -/
+4. `GPOS`: every lookup of the features that are on, in the order of the font, on the widths of the glyphs in this instance.
+[`ttochap1#text-processing-with-opentype-layout/1,3-5`] -/
 def Font.layout (f : Font) (instance_ : Coordinates) (text : List Nat) (o : TextOptions := {}) (db : Database := Unicode.reference) :
     Read (List PlacedGlyph) := do
   let d := { ← definitionsOf f with forgivesSets := o.profile.forgivesSets }

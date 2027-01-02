@@ -13,14 +13,16 @@ namespace Fonts
 
 namespace TrueType
 
-/-- A point as a simple glyph gives it, in font design units. -/
+/-- A point as a simple glyph gives it, in font design units.
+[`glyf#simple-glyph-description/9`, `ttch01#funits-and-the-em-square/1`] -/
 structure GlyphPoint where
   x : Int
   y : Int
   onCurve : Bool
 deriving Repr, DecidableEq, Inhabited
 
-/-- "Simple glyph description". -/
+/-- "Simple glyph description".
+[`glyf#table-organization/10`, `ttch01#outlines/2-4`] -/
 structure SimpleGlyph where
   /-- For each contour the index of its last point. -/
   endPtsOfContours : Array Nat
@@ -36,7 +38,8 @@ def SimpleGlyph.layouts : List Layout := [{ page := "glyf", caption := "Simple G
    ("uint8", "instructions[instructionLength]"), ("uint8", "flags[variable]"),
    ("uint8 or int16", "xCoordinates[variable]"), ("uint8 or int16", "yCoordinates[variable]")] }]
 
-/-- Where a component goes, by `argument1` and `argument2`. -/
+/-- Where a component goes, by `argument1` and `argument2`.
+[`glyf#composite-glyph-description/21`, `gvar#point-numbers-and-processing-for-composite-glyphs/14`] -/
 inductive Placement where
   /-- ARGS_ARE_XY_VALUES: an offset vector. -/
   | offset (x y : Int)
@@ -75,13 +78,15 @@ def unscaledComponentOffset (c : Component) : Bool := c.has ComponentFlag.UNSCAL
 
 end Component
 
-/-- "Composite glyph description". -/
+/-- "Composite glyph description".
+[`glyf#composite-glyph-description/3`, `glyf#table-organization/11`, `ttch01#outlines/5`] -/
 structure CompositeGlyph where
   components : Array Component
   instructions : Bytes
 deriving Inhabited
 
-/-- Where the font has each component, as the points of a glyph that is made of others (`gvar#point-numbers-and-processing-for-composite-glyphs`). One that is placed by points has no place of its own, and nobody asks for it. -/
+/-- Where the font has each component, as the points of a glyph that is made of others (`gvar#point-numbers-and-processing-for-composite-glyphs`). One that is placed by points has no place of its own, and nobody asks for it.
+[`gvar#point-numbers-and-processing-for-composite-glyphs/4`] -/
 def CompositeGlyph.offsets (g : CompositeGlyph) : Array (Int × Int) := g.components.map fun c => match c.placement with
   | .offset x y => (x, y)
   | .points .. => default
@@ -101,7 +106,8 @@ structure GlyphDescription where
 
 /-! ## Simple glyphs -/
 
-/-- The flags of `n` points from an offset, and the offset after them. A flag can stand for up to 256 points. -/
+/-- The flags of `n` points from an offset, and the offset after them. A flag can stand for up to 256 points.
+[`glyf#simple-glyph-description/11,14-16`, `glyf/Simple Glyph flags/10-12`, `glyf/Simple Glyph table/5,6`] -/
 def readFlags (b : Bytes) (n : Nat) (offset : Nat) : Read (Array Nat × Nat) := do
   let (flags, offset) ← go n #[] offset
   if flags.size = n then return (flags, offset) else throw "flags for more points than there are"
@@ -119,7 +125,8 @@ where
         else go fuel (flags.push flag) (offset + 1)
 
 /-- One coordinate of every point, from the flags: `short` says that it has one byte, `same` that it is the one before
-it, or that the byte is positive. -/
+it, or that the byte is positive.
+[`glyf#simple-glyph-description/7,8`, `glyf/Simple Glyph flags/2-4,6-8,14-16,18-20`, `glyf/Simple Glyph table/7-10`] -/
 def readCoordinates (b : Bytes) (flags : Array Nat) (short same : Nat) (offset : Nat) : Read (Array Int × Nat) := do
   let mut coordinates := Array.emptyWithCapacity flags.size
   let mut value : Int := 0
@@ -135,7 +142,8 @@ def readCoordinates (b : Bytes) (flags : Array Nat) (short same : Nat) (offset :
     coordinates := coordinates.push value
   return (coordinates, offset)
 
-/-- The simple glyph with a number of contours, from the offset after its header, and the offset after it. -/
+/-- The simple glyph with a number of contours, from the offset after its header, and the offset after it.
+[`glyf#simple-glyph-description/4,5,12,13`, `glyf/Simple Glyph flags/1`, `glyf/Simple Glyph table/1-4`] -/
 def readSimpleGlyph (b : Bytes) (numberOfContours offset : Nat) : Read (SimpleGlyph × Nat) := do
   let ends ← (← Elems.of uint16 b offset numberOfContours).toArray
   let mut numPoints := 0
@@ -155,7 +163,9 @@ def readSimpleGlyph (b : Bytes) (numberOfContours offset : Nat) : Read (SimpleGl
 
 /-! ## Composite glyphs -/
 
-/-- One component from an offset, and the offset after it. -/
+/-- One component from an offset, and the offset after it.
+[`glyf#composite-glyph-description/30-32,34,37,51,55,56,62,63`, `glyf/Component Glyph flags/1,2,5,6,8,9`, `glyf/Component Glyph record/1,2`,
+`gvar#point-numbers-and-processing-for-composite-glyphs/15,18`] -/
 def readComponent (b : Bytes) (offset : Nat) : Read (Component × Nat) := do
   let flags ← b.u16 offset
   let glyph ← b.u16 (offset + 2)
@@ -181,7 +191,8 @@ def readComponent (b : Bytes) (offset : Nat) : Read (Component × Nat) := do
   else return (c, offset)
 
 /-- The components from an offset, as long as MORE_COMPONENTS is set, and the offset after them. A component takes 6
-bytes or more, so what comes after `b.size` of them is beyond the end. -/
+bytes or more, so what comes after `b.size` of them is beyond the end.
+[`glyf#composite-glyph-description/15,16`, `glyf/Component Glyph flags/7`] -/
 def readComponents (b : Bytes) (offset : Nat) : Read (Array Component × Nat) := go b.size #[] offset
 where
   go : Nat → Array Component → Nat → Read (Array Component × Nat)
@@ -192,7 +203,8 @@ where
 
 /-- The components from an offset, and the instructions after them, if the last component says that there are any (WE_HAVE_INSTRUCTIONS).
 The prose says that they follow the last one when any of them has the flag; the pseudo-code tests the flags of the last one, as is done
-here. With them comes the offset after them. -/
+here. With them comes the offset after them.
+[`glyf#composite-glyph-description/64,65`, `glyf/Component Glyph flags/10`] -/
 def readCompositeGlyph (b : Bytes) (offset : Nat) : Read (CompositeGlyph × Nat) := do
   let (components, offset) ← readComponents b offset
   if components.back?.any (·.has ComponentFlag.WE_HAVE_INSTRUCTIONS) then
@@ -200,7 +212,8 @@ def readCompositeGlyph (b : Bytes) (offset : Nat) : Read (CompositeGlyph × Nat)
     return ({ components, instructions := ← b.sub (offset + 2) length }, offset + 2 + length)
   else return ({ components, instructions := .empty }, offset)
 
-/-- The glyph that some bytes describe; none for no bytes. -/
+/-- The glyph that some bytes describe; none for no bytes.
+[`glyf#composite-glyph-description/1`, `glyf#simple-glyph-description/1,3`, `glyf#table-organization/12`] -/
 def readGlyph (b : Bytes) : Read (Option GlyphDescription) := do
   if b.size = 0 then return none
   let (header, offset) ← GlyphHeader.readThen b
@@ -224,7 +237,8 @@ structure Glyphs where
   offsets : Elems Nat
 deriving Inhabited
 
-/-- Where the description of a glyph is in `glyf`. -/
+/-- Where the description of a glyph is in `glyf`.
+[`glyf#table-organization/2,4,5,7,8`, `loca#/1,2,4-6,9,10`] -/
 def Glyphs.location (g : Glyphs) (glyph : Nat) : Read (Nat × Nat) := do
   let first ← g.offsets.get glyph
   let last ← g.offsets.get (glyph + 1)
@@ -236,13 +250,15 @@ def Glyphs.bytes (g : Glyphs) (glyph : Nat) : Read Bytes := do
   let (offset, size) ← g.location glyph
   g.glyf.sub offset size
 
-/-- The description of a glyph. -/
+/-- The description of a glyph.
+[`glyf#table-organization/1`] -/
 def Glyphs.get (g : Glyphs) (glyph : Nat) : Read (Option GlyphDescription) := do
   readGlyph (← g.bytes glyph)
 
 end TrueType
 
-/-- The TrueType outlines of a font, if it has any. -/
+/-- The TrueType outlines of a font, if it has any.
+[`head/table/27`, `loca#/12`] -/
 def Font.glyphs? (f : Font) : Read (Option TrueType.Glyphs) := do
   let some glyf ← f.table? (.of "glyf") | return none
   let loca ← f.table (.of "loca")

@@ -25,12 +25,14 @@ def unit (v : Vector) : Vector :=
     let part (x : Int) : Int := let n := x.natAbs * 0x4000; x.sign * ((Nat.sqrt (4 * n * n / square) + 1) / 2 : Nat)
     (part v.1, part v.2)
 
-/-- How far a point is along a vector (`tt_instructing_glyphs#determining-distances/31`). -/
+/-- How far a point is along a vector (`tt_instructing_glyphs#determining-distances/31`).
+[`tt_instructing_glyphs#determining-distances/7,36,37,39,42-44`] -/
 def along (v p : Vector) : Int := nearest (v.1 * p.1 + v.2 * p.2) 0x4000
 
 /-! ## Zones (`tt_instructing_glyphs#zones`) -/
 
-/-- Points before and after they are moved, in which directions each was touched, which are on the curve, and the last points of the contours. -/
+/-- Points before and after they are moved, in which directions each was touched, which are on the curve, and the last points of the contours.
+[`tt_instructing_glyphs#points/1,2`, `tt_instructing_glyphs#zones/1`, `tt_instructions#the-stack/11,12`] -/
 structure Zone where
   original : Array Vector := #[]
   current : Array Vector := #[]
@@ -42,7 +44,8 @@ structure Zone where
   units : Array Vector := #[]
 deriving Repr, Inhabited, DecidableEq
 
-/-- Zone 0 with so many points, all of them at the origin. -/
+/-- Zone 0 with so many points, all of them at the origin.
+[`tt_instructing_glyphs#zones/7`] -/
 def Zone.twilight (n : Nat) : Zone :=
   { original := .replicate n (0, 0), current := .replicate n (0, 0), touched := .replicate n (false, false), isOn := .replicate n true }
 
@@ -59,15 +62,21 @@ deriving Repr, DecidableEq, Inhabited
 namespace RoundState
 
 /-- The states with a name (`tt_instructions#round-to-half-grid`, `tt_instructions#round-to-grid`, `tt_instructions#round-to-double-grid`,
-`tt_instructions#round-down-to-grid`, `tt_instructions#round-up-to-grid`). -/
+`tt_instructions#round-down-to-grid`, `tt_instructions#round-up-to-grid`).
+[`tt_instructing_glyphs#controlling-rounding/4`, `tt_instructions#round-to-half-grid/3`] -/
 def toHalfGrid : RoundState := ⟨64, 32, 32⟩
+/-- [`tt_instructions#round-to-grid/3`] -/
 def toGrid : RoundState := ⟨64, 0, 32⟩
+/-- [`tt_instructions#round-to-double-grid/3`] -/
 def toDoubleGrid : RoundState := ⟨32, 0, 16⟩
+/-- [`tt_instructions#round-down-to-grid/3`] -/
 def downToGrid : RoundState := ⟨64, 0, 0⟩
+/-- [`tt_instructions#round-up-to-grid/3`] -/
 def upToGrid : RoundState := ⟨64, 0, 63⟩
 
 /-- What the byte of `SROUND` and `S45ROUND` says (`tt_instructions/period`, `tt_instructions/phase`, `tt_instructions/threshold`): two bits for the period,
-two for the phase and four for the threshold. The period 3 is reserved, and is none. -/
+two for the phase and four for the threshold. The period 3 is reserved, and is none.
+[`tt_instructing_glyphs#controlling-rounding/6`, `tt_instructions#super-round/6,13`, `tt_instructions#threshold/13-16`] -/
 def ofByte? (grid : Rat) (n : Nat) : Option RoundState := do
   let period ← match n / 0x40 with
     | 0 => some (grid / 2)
@@ -87,7 +96,8 @@ def ofByte? (grid : Rat) (n : Nat) : Option RoundState := do
 /-- A value rounded after it was changed by `compensation` for the device (`tt_instructions#super-round`): the steps of the page in their order. A value
 below 0 is rounded like the one above 0 at the same distance, and no value goes to the other side of 0: one that would gets the round value that is nearest
 to 0, which a phase above the period is not. The last two steps say that, and the example on the page has it otherwise
-(`docs/spec-issues/opentype-rounding.md`). `fine` divides the grid. Round values are `phase` and all that are some periods from it, so the larger one of two is right. -/
+(`docs/spec-issues/opentype-rounding.md`). `fine` divides the grid. Round values are `phase` and all that are some periods from it, so the larger one of two is right.
+[`tt_instructions#super-round/4,8`, `tt_instructions#threshold/2,3,5-12`] -/
 def apply (r : RoundState) (compensation : Int) (value : Int) (fine : Nat := 1) : Int :=
   let own : Rat := value.natAbs + compensation
   let (period, phase, threshold) := (r.period / fine, r.phase / fine, r.threshold / fine)
@@ -98,7 +108,10 @@ def apply (r : RoundState) (compensation : Int) (value : Int) (fine : Nat := 1) 
 
 end RoundState
 
-/-- The variables of the graphics state with their default values (`tt_graphics_state#`). -/
+/-- The variables of the graphics state with their default values (`tt_graphics_state#`).
+[`tt_graphics_state#/2,10`, `tt_instructing_glyphs#reference-points/3,7`, `tt_instructing_glyphs#the-single_width_cut_in/5,6`, `tt_instructing_glyphs#zone-pointers/1,2`,
+`tt_instructions#managing-exceptions/8`, `tt_instructions#set-the-auto_flip-boolean-to-off/3`, `tt_instructions#set-the-auto_flip-boolean-to-on/3`, `ttch01#the-graphics-state/1-3,6`,
+`ttch01#the-truetype-interpreter/7,31`] -/
 structure Graphics where
   autoFlip : Bool := true
   /-- 17/16 of a pixel. -/
@@ -132,7 +145,8 @@ structure Graphics where
 deriving Repr, Inhabited, DecidableEq
 
 /-- What every program begins with again, whatever the one for control values did with it: the vectors, the zones, the reference points and the
-loop belong to one program. -/
+loop belong to one program.
+[`cleartype#instctrl/7`, `tt_graphics_state#/3,6,7`, `tt_instructions#instruction-execution-control/16,18,19,28`, `ttch01#preventing-dropouts/19-21`, `ttch01#the-graphics-state/8-10`] -/
 def Graphics.forGlyph (g : Graphics) : Graphics :=
   let own : Graphics := if g.ignoresControlValueProgram then
     { inhibitsGlyphs := g.inhibitsGlyphs, ignoresControlValueProgram := true } else g
@@ -140,14 +154,16 @@ def Graphics.forGlyph (g : Graphics) : Graphics :=
 
 /-! ## Programs -/
 
-/-- A place in a program. -/
+/-- A place in a program.
+[`tt_instructions#anatomy-of-a-truetype-instruction/18`] -/
 structure Cursor where
   code : Bytes := default
   offset : Nat := 0
 deriving Inhabited
 
 /-- The instruction with a code, and how far it is behind the first code of its name: its flags as a number
-(`tt_instructions#anatomy-of-a-truetype-instruction`). -/
+(`tt_instructions#anatomy-of-a-truetype-instruction`).
+[`tt_instructions#anatomy-of-a-truetype-instruction/1,7-11,44-46`] -/
 def Instruction.of? (opcode : Nat) : Option (Instruction × Nat) :=
   (Instruction.codes.find? fun (low, high, _) => low ≤ opcode && opcode ≤ high).map fun (low, _, i) => (i, opcode - low)
 
@@ -172,7 +188,8 @@ structure Call where
   known? : Option Known := none
 deriving Inhabited
 
-/-- The three kinds of programs (`ttch01#using-instructions`), and whether a glyph is made of others. -/
+/-- The three kinds of programs (`ttch01#using-instructions`), and whether a glyph is made of others.
+[`ttch01#using-instructions/1,2,4`] -/
 inductive Program where
   | font
   | controlValue
@@ -181,7 +198,8 @@ deriving Repr, DecidableEq, Inhabited
 
 /-! ## The world -/
 
-/-- What `GETINFO` can say of how a glyph is drawn (`tt_instructions#get-information`). -/
+/-- What `GETINFO` can say of how a glyph is drawn (`tt_instructions#get-information`).
+[`tt_instructions#get-information/62`] -/
 structure Rendering where
   /-- The number of the scaler: 42 is the last one that the page has. -/
   version : Nat := 42
@@ -212,7 +230,8 @@ structure Allowed where
   loops : Nat
 deriving Inhabited
 
-/-- What programs run in. -/
+/-- What programs run in.
+[`otvaroverview#coordinate-scales-and-normalization/64`, `otvaroverview#dynamic-generation-of-static-instance-fonts/16`] -/
 structure Env where
   program : Program
   /-- Pixels for an em in both directions, and the size in points. All are 0 for the font program, which knows no size. -/
@@ -260,7 +279,8 @@ structure Kept where
   steps : Nat
 deriving Inhabited
 
-/-- What programs change. -/
+/-- What programs change.
+[`tt_instructions#managing-the-storage-area/1`, `ttch01#the-font-program/3`, `ttch01#the-storage-area/1`] -/
 structure Machine where
   /-- The top is the first, and `height` is how many there are. -/
   stack : List Int

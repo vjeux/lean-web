@@ -13,7 +13,8 @@ namespace Fonts.Script
 
 open Layout Unicode
 
-/-- What a script model does with a text before its glyphs are put somewhere. -/
+/-- What a script model does with a text before its glyphs are put somewhere.
+[`script-buginese#feature-tag-dist/3`, `script-javanese#feature-tag-dist/4`, `script-myanmar#feature-tag-dist/3`, `script-use#positional-feature-application-gpos/16`] -/
 structure Model where
   /-- The characters of the text, and with them the glyphs, before any feature: their classes, their clusters, and which feature is on for which of them. -/
   prepare : Circles → Substitutions → Buffer → Read Buffer := fun _ _ b => .ok b
@@ -36,7 +37,12 @@ def substitutes (features : List ScriptFeature) : List String := (features.filte
 def positions (features : List ScriptFeature) : List String := (features.filter (·.isPositioning)).map (·.tag)
 
 /-- The value that a script gives a feature: one that it needs is always on, and of the others those that are on by default, unless somebody
-says otherwise. -/
+says otherwise.
+[`script-arabic#connection-forms/8`, `script-arabic#required-ligatures/2`, `script-bengali#contextual-alternates/2`, `script-bengali#distances/4`, `script-devanagari#contextual-alternates/2`,
+`script-devanagari#distance/4`, `script-gujarati#contextual-alternates/2`, `script-gujarati#distances/4`, `script-gurmukhi#contextual-alternates/2`, `script-gurmukhi#distances/4`,
+`script-kannada#contextual-alternates/2`, `script-kannada#distances/4`, `script-malayalam#contextual-alternates/2`, `script-malayalam#distances/4`, `script-oriya#contextual-alternates/2`,
+`script-oriya#distances/4`, `script-syriac#required-ligatures/2`, `script-tamil#contextual-alternates/2`, `script-tamil#distances/4`, `script-telugu#contextual-alternates/2`,
+`script-telugu#distances/4`, `script-use#positional-feature-application-gpos/6`] -/
 def needed (features : List ScriptFeature) (text : String → Nat) (tag : String) : Nat :=
   match features.find? (·.tag = tag) with
   | some { need := .required, .. } => max 1 (text tag)
@@ -53,7 +59,9 @@ a cluster of its own, with a dotted circle: only among the glyphs, and never in 
 /-- Pairs of classes that cannot both be on a base, besides two of the same (`script-arabic#handling-invalid-combining-marks/17`). -/
 def apartInArabic : List (String × String) := [("DIAC1", "DIAC2"), ("DIAC2", "DIAC1")]
 
-/-- Whether a mark can be on a base that has marks of some classes already. -/
+/-- Whether a mark can be on a base that has marks of some classes already.
+[`script-arabic#handling-invalid-combining-marks/16`, `script-hebrew#handling-invalid-combining-marks/13`, `script-syriac#invalid-combining-marks/16`,
+`script-thai#invalid-combining-marks/16`] -/
 def fits (apart : List (String × String)) (there : List String) (class_ : String) : Bool :=
   !there.contains class_ && !apart.any fun (a, b) => a = class_ && there.contains b
 
@@ -66,7 +74,9 @@ def isBase (db : Database) (c : Nat) : Bool := match db.generalCategory c with
 /-- The cluster at a place of a text of such a script: a base with its marks. `classes` has the classes of marks, `isMark` says which characters
 combine at all, and `isBase` on which ones; `U+200C` and `U+200D` never begin a cluster. A space is a base only for a mark that has `U+200D` between them: together they
 are a sign that stands alone (`script-arabic#handling-invalid-combining-marks/3`, `script-syriac#invalid-combining-marks/3`,
-`script-thai#invalid-combining-marks/3`). -/
+`script-thai#invalid-combining-marks/3`).
+[`script-arabic#handling-invalid-combining-marks/1,4`, `script-hebrew#handling-invalid-combining-marks/1`, `script-syriac#invalid-combining-marks/1,4`,
+`script-thai#invalid-combining-marks/1,4`] -/
 def based (classes : NamedClasses) (apart : List (String × String)) (isMark isBase : Nat → Bool) (characters : Array Nat) (k : Nat) (circle? : Option Nat) : Nat × Option String :=
   if circle?.isSome then (go (characters.size - k) k [] false, some "base")
   else match characters[k]? with
@@ -94,7 +104,9 @@ def isMark (db : Database) (c : Nat) : Bool := match db.generalCategory c with
   | .Mn | .Mc | .Me => true
   | _ => false
 
-/-- A text with its clusters numbered, and circles where they are missing. -/
+/-- A text with its clusters numbered, and circles where they are missing.
+[`script-arabic#analyzing-the-characters/4`, `script-hebrew#analyzing-the-characters/2`, `script-syriac#analyze-characters/4`, `script-thai#analyze-characters/2`,
+`script-thai#shaping-engine/7`] -/
 def withBases (db : Database) (classes : NamedClasses) (apart : List (String × String)) (circles : Circles) (d : Definitions) (b : Buffer) :
     Buffer :=
   let characters := b.items.map (·.char)
@@ -157,7 +169,8 @@ where
       else (x :: more).zipIdx.map (fun (y, k) => { y with classes := ["stch"], place := k + 1 }) ++ go fuel (rest.drop more.length)
 
 /-- Arabic: letters get their forms, and then the features come one by one (`script-arabic#shaping-with-otls`, `script-arabic#shaping-features`,
-`script-arabic#features`, `script-arabic#positioning-glyphs-with-otls`). -/
+`script-arabic#features`, `script-arabic#positioning-glyphs-with-otls`).
+[`script-arabic#features/2,3`, `script-arabic#shaping-engine/7,8`, `script-arabic#shaping-with-otls/2,3,5-7`] -/
 def arabic (db : Database) (joining : JoiningRules := {}) : Model where
   prepare circles s b := .ok <|
     let b := withBases db Scripts.Arabic.classes apartInArabic circles s.definitions b
@@ -170,7 +183,9 @@ def arabic (db : Database) (joining : JoiningRules := {}) : Model where
 
 /-- Syriac, with the forms that Alaph has of its own (`script-syriac#shape-glyphs-with-otls`, `script-syriac#shaping-features`,
 `script-syriac#features`, `script-syriac#position-glyphs-with-otls`). `stch` comes first: the mark of an abbreviation in its parts, of which
-the last one goes behind the letters that it is above (`script-syriac#stretching-glyph-decomposition`). -/
+the last one goes behind the letters that it is above (`script-syriac#stretching-glyph-decomposition`).
+[`features_pt#tag-stch/14,15`, `script-syriac#features/2,3`, `script-syriac#shape-glyphs-with-otls/2,3,5-7`, `script-syriac#shaping-engine/7,8`,
+`script-syriac#stretching-glyph-decomposition/2,4`] -/
 def syriac (db : Database) (joining : JoiningRules := {}) (inFront : Bool := false) : Model where
   prepare circles s b := .ok <|
     let b := withBases db Scripts.Syriac.classes [] circles s.definitions b
@@ -198,7 +213,8 @@ where
       else x :: go fuel rest
 
 /-- Hebrew (`script-hebrew#analyzing-the-characters`, `script-hebrew#shaping-with-otls`, `script-hebrew#shaping-features`,
-`script-hebrew#positioning-glyphs-with-otls`). -/
+`script-hebrew#positioning-glyphs-with-otls`).
+[`script-hebrew#features/2,3`, `script-hebrew#shaping-engine/7`, `script-hebrew#shaping-with-otls/2,4-6`] -/
 def hebrew (db : Database) : Model where
   prepare circles s b := .ok (withBases db Scripts.Hebrew.classes [] circles s.definitions b)
   stages := inOrder Scripts.Hebrew.features
@@ -215,7 +231,8 @@ def thaana : Model where
   positioning := positions Scripts.Thaana.features
 
 /-- Thai (`script-thai#analyze-characters`, `script-thai#shape-glyphs-with-otls`, `script-thai#shaping-features`,
-`script-thai#position-glyphs-with-otls`). -/
+`script-thai#position-glyphs-with-otls`).
+[`script-thai#features/2,3`, `script-thai#shape-glyphs-with-otls/2,4-6`, `script-thai#shaping-engine/8`] -/
 def thai (db : Database) (glyphOf : Nat → Option Nat) (passes : CodeRanges := []) (splitsAll : Bool := false) : Model where
   prepare circles s b := .ok (withBases db Scripts.Thai.classes [] circles s.definitions
     { b with items := (splitAm glyphOf s.definitions b.items.toList passes (asksFont := !splitsAll)).toArray })
@@ -252,14 +269,16 @@ def lao (db : Database) (glyphOf : Nat → Option Nat) : Model where
 Syllables of today have characters of their own, and the page is about the others: letters of three kinds, of which several together can make
 one jamo (`script-hangul#notation`, `script-hangul#compose-old-hangul-jamo-combinations`). -/
 
-/-- What a letter is in a syllable. -/
+/-- What a letter is in a syllable.
+[`script-hangul#notation/2-4`] -/
 def jamoKind (c : Nat) : Option String :=
   if 0x1100 ≤ c ∧ c ≤ 0x115F ∨ 0xA960 ≤ c ∧ c ≤ 0xA97C then some "leading"
   else if 0x1160 ≤ c ∧ c ≤ 0x11A7 ∨ 0xD7B0 ≤ c ∧ c ≤ 0xD7C6 then some "vowel"
   else if 0x11A8 ≤ c ∧ c ≤ 0x11FF ∨ 0xD7CB ≤ c ∧ c ≤ 0xD7FB then some "trailing"
   else none
 
-/-- How many letters from a place on are the longest sequence that makes one jamo, and at least one. -/
+/-- How many letters from a place on are the longest sequence that makes one jamo, and at least one.
+[`script-hangul#compose-old-hangul-jamo-combinations/2,3,5,6,8`] -/
 def jamoLength (characters : List Nat) : Nat := match characters.head?.bind jamoKind with
   | none => 0
   | some kind =>
@@ -268,7 +287,8 @@ def jamoLength (characters : List Nat) : Nat := match characters.head?.bind jamo
 
 /-- A syllable of today as one character: "if any of the Jamo sequences being analyzed is capable of forming a Modern Hangul Syllable, the
 shaping engine does not apply OpenType features to shape them. Composition […] is expected to be done using the pre-composed section"
-(`script-hangul#analyze-the-syllables`). -/
+(`script-hangul#analyze-the-syllables`).
+[`script-hangul#analyze-the-syllables/5,6`] -/
 def modern? : List Nat → Option Nat
   | [a, b] => Unicode.Hangul.compose? a b
   | [a, b, c] => (Unicode.Hangul.compose? a b).bind (Unicode.Hangul.compose? · c)
@@ -293,7 +313,8 @@ def wholeSyllables (characters starts : Array Nat) : Array Nat := (Array.range c
 
 /-- The syllables of a text: a leading jamo, a vowel and maybe a trailing one, each of one letter or of several
 (`script-hangul#analyze-the-syllables`), or a character for the first two and a trailing one. What does not fit begins the next syllable
-(`script-hangul#handling-invalid-combining-marks`), and no dotted circle comes into it. -/
+(`script-hangul#handling-invalid-combining-marks`), and no dotted circle comes into it.
+[`script-hangul#compose-old-hangul-jamo-combinations/1`, `script-hangul#handling-invalid-combining-marks/1,2`, `script-hangul#introduction/10`, `script-hangul#shaping-engine/8`] -/
 def jamoSyllables (characters : Array Nat) : Cutting where
   first k _ :=
     let part (k : Nat) (kind : String) : Nat :=
@@ -309,7 +330,8 @@ def jamoSyllables (characters : Array Nat) : Cutting where
 /-- The character for a missing leading jamo, and for a missing vowel (`script-hangul#analyze-the-syllables`). -/
 def fillers : Nat × Nat := (0x115F, 0x1160)
 
-/-- The fillers that a syllable needs to have both a leading jamo and a vowel. -/
+/-- The fillers that a syllable needs to have both a leading jamo and a vowel.
+[`script-hangul#analyze-the-syllables/2`] -/
 def filled (glyphOf : Nat → Option Nat) (part : List Item) : List Item :=
   let kinds := part.map fun x => jamoKind x.char
   if kinds.all (·.isNone) then part
@@ -372,7 +394,10 @@ syllable by its own feature (`script-hangul#leading-consonant-jamo`, `script-han
 
 The engine "replaces" several letters with "the corresponding old Hangul Jamo" (`script-hangul#compose-old-hangul-jamo-combinations`). In a
 font these are glyphs without a character, and its `ccmp` makes them, as the page has it for its example. Here the letters of one jamo stay
-together in one syllable, and `ccmp` finds them so. -/
+together in one syllable, and `ccmp` finds them so.
+[`features_ko#tag-ljmo/5`, `features_pt#tag-tjmo/5`, `features_uz#tag-vjmo/5`, `script-hangul#analyze-the-syllables/3,4`, `script-hangul#character-composition-and-decomposition/2,4,6`,
+`script-hangul#compose-old-hangul-jamo-combinations/4,7`, `script-hangul#features/2,3`, `script-hangul#leading-consonant-jamo/2,3`, `script-hangul#shaping-engine/10`,
+`script-hangul#shaping-with-otls/2,4-6`, `script-hangul#trailing-consonant-jamo/2,3`, `script-hangul#vowel-jamo/2,3`] -/
 def hangul (glyphOf : Nat → Option Nat) (offForJamo : List String := []) (hasSingles : Bool := false) (tones? : Option (Nat → Bool) := none) : Model where
   prepare _ s b := .ok <|
     let cutting := if hasSingles then singleSyllables (b.items.map (·.char)) else jamoSyllables (b.items.map (·.char))

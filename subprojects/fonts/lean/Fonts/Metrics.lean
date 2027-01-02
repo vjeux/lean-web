@@ -19,7 +19,8 @@ namespace Metrics
 
 /-! ## Values of an instance (`mvar#value-tags`, `os2#os2-table-and-opentype-font-variations`) -/
 
-/-- The value of a field with a tag of `MVAR` at an instance. A tag that the table does not have changes nothing. -/
+/-- The value of a field with a tag of `MVAR` at an instance. A tag that the table does not have changes nothing.
+[`hhea#hhea-table-and-opentype-font-variations/1,2`, `os2#os2-table-and-opentype-font-variations/4,5,16-18`] -/
 def valueAt (v? : Option ValueVariations) (instance_ : Array Int) (tag : String) (stored : Int) : Read Rat := do
   match v? with
   | some v => return stored + (← v.delta (.of tag) instance_)
@@ -38,11 +39,13 @@ structure LineMetrics where
   gap : Rat
 deriving Repr, DecidableEq, Inhabited
 
-/-- How far the baselines of two lines are apart (`os2#stypoascender/3`, `os2#stypodescender/3`, `os2#stypolinegap/3`). -/
+/-- How far the baselines of two lines are apart (`os2#stypoascender/3`, `os2#stypodescender/3`, `os2#stypolinegap/3`).
+[`recom#stypoascender-stypodescender-and-stypolinegap/2,3`] -/
 def LineMetrics.spacing (m : LineMetrics) : Rat := m.ascender - m.descender + m.gap
 
 /-- The bit of `fsSelection` that says which metrics a font wants (`os2#fsselection`). Versions before 4 do not have it, and what they have in
-bits 7 to 15 says nothing (`os2#fsselection/49,52`). -/
+bits 7 to 15 says nothing (`os2#fsselection/49,52`).
+[`os2#fsselection/16,47`] -/
 def usesTypoMetrics (version fsSelection : Nat) : Bool := version ≥ 4 && fsSelection.testBit SelectionBit.USE_TYPO_METRICS
 
 /-- Whose choice among the metrics of `OS/2` and `hhea` counts (spec 064 FR14). -/
@@ -78,7 +81,8 @@ def linesOfFreeType (ascender descender gap : Int) (moves? : Option (Int × Int 
 
 /-- The lines of a font by a choice. `hasc`, `hdsc` and `hlgp` are the tags of the typographic metrics, and `hcla` and `hcld` those of the ones for Windows (`mvar#value-tags`): nothing changes what
 `hhea` says. The libraries add the first three to whatever they took, FreeType and skrifa as whole numbers. `flag` is bit 7 of `fsSelection`, and `version` that of the table: before version 4 the bit says
-nothing (`os2#fsselection/49`), but the libraries look at it all the same. -/
+nothing (`os2#fsselection/49`), but the libraries look at it all the same.
+[`hhea#/6`, `os2#stypoascender/7,8`, `os2#stypodescender/7,8`, `os2#stypolinegap/7,8`, `os2#uswinascent/12-14`, `os2#uswindescent/14-16`] -/
 def lines (choice : LineChoice) (unitsPerEm : Nat) (hhea? : Option (Int × Int × Int)) (typo? : Option (Int × Int × Int)) (win? : Option (Nat × Nat)) (version : Nat) (flag : Bool)
     (v? : Option ValueVariations) (instance_ : Array Int) : Read LineMetrics := do
   let at_ (tag : String) (stored : Int) : Read Rat := match choice with
@@ -122,12 +126,15 @@ def lines (choice : LineChoice) (unitsPerEm : Nat) (hhea? : Option (Int × Int �
     return if choice = .freeType then m else { m with ascender := m.ascender.abs, descender := -m.descender.abs }
 
 /-- The box to which a line of glyphs is cut where something has to be (`os2#uswinascent/3`, `os2#uswindescent/3`): from this far above the
-baseline to this far below it. -/
+baseline to this far below it.
+[`os2#os2-table-and-opentype-font-variations/3`, `os2#uswinascent/17,19`, `os2#uswindescent/7,19,21`] -/
 def clipping (usWinAscent usWinDescent : Nat) (v? : Option ValueVariations) (instance_ : Array Int) : Read (Rat × Rat) := do
   return (← valueAt v? instance_ "hcla" usWinAscent, ← valueAt v? instance_ "hcld" usWinDescent)
 
 /-- A script above or below that a font has no glyphs for (`os2#ysubscriptxsize`, `os2#ysuperscriptysize`, `os2#ysubscriptyoffset`): the glyphs of
-the font in the proportion of these sizes to its em, moved by the offsets. Those of a subscript go down. -/
+the font in the proportion of these sizes to its em, moved by the offsets. Those of a subscript go down.
+[`os2#ysubscriptxoffset/1-5`, `os2#ysubscriptxsize/1-3,6-9`, `os2#ysubscriptyoffset/1-6`, `os2#ysubscriptysize/1-3,6-9`, `os2#ysuperscriptxoffset/1-6`, `os2#ysuperscriptxsize/1-3,6-9`,
+`os2#ysuperscriptyoffset/1-6`, `os2#ysuperscriptysize/1-3,6-9`] -/
 structure ScriptMetrics where
   scaleX : Rat
   scaleY : Rat
@@ -138,15 +145,18 @@ deriving Repr, DecidableEq, Inhabited
 def scripts (unitsPerEm : Nat) (xSize ySize xOffset yOffset : Rat) (isBelow : Bool) : ScriptMetrics :=
   { scaleX := xSize / unitsPerEm, scaleY := ySize / unitsPerEm, x := xOffset, y := if isBelow then -yOffset else yOffset }
 
-/-- The stroke through a text: where its upper edge and its lower edge are (`os2#ystrikeoutsize`, `os2#ystrikeoutposition`). -/
+/-- The stroke through a text: where its upper edge and its lower edge are (`os2#ystrikeoutsize`, `os2#ystrikeoutposition`).
+[`os2#ystrikeoutposition/1-3`, `os2#ystrikeoutsize/1,2`] -/
 def strikeout (size position : Rat) : Rat × Rat := (position, position - size)
 
-/-- The mean width of the glyphs that have one (`os2#xavgcharwidth`). It says nothing of a line (`os2#xavgcharwidth/5,8`). -/
+/-- The mean width of the glyphs that have one (`os2#xavgcharwidth`). It says nothing of a line (`os2#xavgcharwidth/5,8`).
+[`os2#xavgcharwidth/1-4`] -/
 def averageWidth (widths : List Nat) : Rat :=
   let own := widths.filter (· ≠ 0)
   if own.isEmpty then 0 else ((own.foldl (· + ·) 0 : Nat) : Rat) / own.length
 
-/-- The same as versions 0 to 2 had it: the widths of the letters `a` to `z` and of the space, each with its weight, by 1000. -/
+/-- The same as versions 0 to 2 had it: the widths of the letters `a` to `z` and of the space, each with its weight, by 1000.
+[`os2#xavgcharwidth/10,12`] -/
 def oldWeights : List Nat := [64, 14, 27, 35, 100, 20, 14, 42, 63, 3, 6, 35, 20, 56, 56, 17, 4, 49, 56, 71, 31, 10, 18, 3, 18, 2]
 def oldAverageWidth (letters : List Nat) (space : Nat) : Rat :=
   (((letters.zip oldWeights).foldl (fun sum (w, f) => sum + w * f) (space * 166) : Nat) : Rat) / 1000
@@ -154,12 +164,15 @@ def oldAverageWidth (letters : List Nat) (space : Nat) : Rat :=
 /-! ## Classes -/
 
 /-- The class of a weight on the axis `wght`, and that of a width on `wdth`, which has nine of them (`os2#usweightclass`,
-`os2#uswidthclass`): each width stands for a percentage, and a value between two of them has a class between theirs, which is rounded (`Rules.ofFvar.widthClassOf`). -/
+`os2#uswidthclass`): each width stands for a percentage, and a value between two of them has a class between theirs, which is rounded (`Rules.ofFvar.widthClassOf`).
+[`dvaraxistag_wght#additional-information/6`, `os2#os2-table-and-opentype-font-variations/8`, `os2#usweightclass/4`, `os2#uswidthclass/6,7`] -/
 def weightOf (wght : Rat) : Nat := (max 1 (min 1000 wght) + 1 / 2).floor.toNat
+/-- [`dvaraxistag_wdth#additional-information/8,10`, `os2#os2-table-and-opentype-font-variations/9,10`] -/
 def widthOf (wdth : Rat) : Nat := Rules.ofFvar.widthClassOf wdth
 
 /-- The class and the subclass of a family (`os2#sfamilyclass`, `ibmfc#`): the high byte and the low one. A number that is reserved says
-nothing of what the family is like. -/
+nothing of what the family is like.
+[`os2#sfamilyclass/1-4,6-8`] -/
 def familyClass (sFamilyClass : Int) : Nat × Nat := let n := (sFamilyClass % 0x10000).toNat; (n / 0x100, n % 0x100)
 
 /-- The subclasses that each class of `ibmfc` has. All others are reserved, and so are the classes 6, 11, 13 and 14. -/
@@ -172,13 +185,15 @@ def isReservedClass (sFamilyClass : Int) : Bool :=
   !(subclasses.any fun (c, all) => c = class_ && all.contains subclass)
 
 /-- How alike two families are, for a font that takes the place of a missing one (`ibmfc#/5,6`): 2 for the same subclass, 1 for the same class,
-and nothing for others and for reserved numbers. The subclasses 0 and 15 say of no family what it is like: they are for one that has none, and for all that fit into no other. -/
+and nothing for others and for reserved numbers. The subclasses 0 and 15 say of no family what it is like: they are for one that has none, and for all that fit into no other.
+[`os2#sfamilyclass/5`] -/
 def likeness (a b : Int) : Nat :=
   if isReservedClass a || isReservedClass b || (familyClass a).1 = 0 then 0
   else if familyClass a = familyClass b && ![0, 15].contains (familyClass a).2 then 2 else if (familyClass a).1 = (familyClass b).1 then 1 else 0
 
 /-- The Unicode ranges that a font says it is for: the numbers of the bits of the four fields (`os2#ulunicoderange`), and the code pages by
-those of the two others (`os2#ulcodepagerange`). -/
+those of the two others (`os2#ulcodepagerange`).
+[`os2#ulcodepagerange/1-3,5-7,13,14,16-18`, `os2#ulunicoderange/1-6,9,16,17,19,21,23-25,31-36`] -/
 def bitsOf (fields : List Nat) : List Nat := fields.zipIdx.flatMap fun (field, k) => ((List.range 32).filter field.testBit).map (32 * k + ·)
 
 /-! ## Documents (`os2#fstype`) -/
@@ -197,7 +212,8 @@ deriving DecidableEq, Repr, Inhabited
 
 /-- What the first four bits say (`os2#fstype/9`). Of a font of versions 0 to 2 that has several of them the one that lets it do the most
 counts (`os2#fstype/22,26`), and the same is done for later ones, which are not to have that. A font is restricted only when its bit stands alone, also beside bit 0, which has no meaning
-(`os2#fstype/13`). -/
+(`os2#fstype/13`).
+[`os2#fstype/1,2,10,19,23,25`, `os2/fsType/3,6,8-10`] -/
 def embedding (fsType : Nat) : Embedding :=
   if fsType.testBit 3 then .editable
   else if fsType.testBit 2 then .preview
@@ -205,36 +221,46 @@ def embedding (fsType : Nat) : Embedding :=
   else .installable
 
 /-- Whether all of the font has to go into the document, and whether only its bitmaps can: bits 8 and 9, which versions 0 and 1 do not have
-(`os2#fstype/21`). -/
+(`os2#fstype/21`).
+[`os2#fstype/20`] -/
 def isWhole (version fsType : Nat) : Bool := version ≥ 2 && fsType.testBit 8
+/-- [`os2/fsType/14,15`] -/
 def isBitmapsOnly (version fsType : Nat) : Bool := version ≥ 2 && fsType.testBit 9
 
-/-- Whether a font can be put into a document (`os2#fstype/6`). -/
+/-- Whether a font can be put into a document (`os2#fstype/6`).
+[`os2/fsType/13,16,17`] -/
 def canBeEmbedded (version fsType : Nat) (hasBitmaps : Bool) : Bool :=
   embedding fsType ≠ .restricted && (!isBitmapsOnly version fsType || hasBitmaps)
 
 /-! ## Sizes (`os2#usloweropticalpointsize`, `os2#usupperopticalpointsize`) -/
 
-/-- Whether a font is for a size, in twentieths of a point: from the lower one on, and below the upper one, where 0xFFFF has no end. -/
+/-- Whether a font is for a size, in twentieths of a point: from the lower one on, and below the upper one, where 0xFFFF has no end.
+[`os2#usloweropticalpointsize/1,3-5`, `os2#usupperopticalpointsize/1,3-5,7,11`] -/
 def isForSize (lower upper size : Nat) : Bool := lower ≤ size && (upper = 0xFFFF || size < upper)
 
 /-! ## `PCLT` -/
 
-/-- The parts of `fontNumber` (`pclt#fontnumber`): whether the font was converted, its maker, and the number that the maker gave it. -/
+/-- The parts of `fontNumber` (`pclt#fontnumber`): whether the font was converted, its maker, and the number that the maker gave it.
+[`pclt#fontnumber/1,2,4,5`] -/
 def fontNumber (n : Nat) : Bool × Nat × Nat := (n.testBit 31, n / 2 ^ 24 % 2 ^ 7, n % 2 ^ 24)
 
-/-- The parts of `style`: the structure, the width and the posture, and of `typeFamily`: the maker and the family. -/
+/-- The parts of `style`: the structure, the width and the posture, and of `typeFamily`: the maker and the family.
+[`pclt#style/1-4`] -/
 def pcltStyle (n : Nat) : Nat × Nat × Nat := (n / 2 ^ 5 % 2 ^ 5, n / 2 ^ 2 % 2 ^ 3, n % 2 ^ 2)
+/-- [`pclt#typefamily/1-3`] -/
 def pcltFamily (n : Nat) : Nat × Nat := (n / 2 ^ 12, n % 2 ^ 12)
 
-/-- A symbol set is a number and a letter (`pclt#symbolset`): the number by 32, and the place of the letter in the alphabet. -/
+/-- A symbol set is a number and a letter (`pclt#symbolset`): the number by 32, and the place of the letter in the alphabet.
+[`pclt#symbolset/1,2`] -/
 def symbolSet (n : Nat) : Nat × Option Char := (n / 32, if 1 ≤ n % 32 ∧ n % 32 ≤ 26 then some (Char.ofNat (64 + n % 32)) else none)
 
-/-- A string of the table: up to its first zero, without the spaces at its end (`pclt#typeface`, `pclt#filename`). -/
+/-- A string of the table: up to its first zero, without the spaces at its end (`pclt#typeface`, `pclt#filename`).
+[`pclt#filename/1`, `pclt#typeface/1`] -/
 def pcltString (bytes : List Int) : String :=
   String.ofList (((bytes.takeWhile (· ≠ 0)).map fun b => Char.ofNat (b % 0x100).toNat).reverse.dropWhile (· = ' ')).reverse
 
-/-- Which characters a font has by the bits of `characterComplement` (`pclt#charactercomplement`): one that is 0 says that they are there. -/
+/-- Which characters a font has by the bits of `characterComplement` (`pclt#charactercomplement`): one that is 0 says that they are there.
+[`pclt#charactercomplement/1`] -/
 def isThereInPclt (complement : List Int) (bit : Nat) : Bool :=
   let value := complement.foldl (fun n b => n * 0x100 + (b % 0x100).toNat) 0
   !value.testBit bit
@@ -261,7 +287,8 @@ def Font.hasBitmapsAlone (f : Font) : Read Bool := do
     return (ppem, ppem)
   | none, none => return false
 
-/-- The lines of a font at an instance, as the pages choose among its metrics or as somebody else does. -/
+/-- The lines of a font at an instance, as the pages choose among its metrics or as somebody else does.
+[`recom#stypoascender-stypodescender-and-stypolinegap/1`] -/
 def Font.lineMetrics (f : Font) (instance_ : Array Int := #[]) (choice : Metrics.LineChoice := .openType) : Read Metrics.LineMetrics := do
   if choice = .freeType then if ← f.hasBitmapsAlone then return ⟨0, 0, 0⟩
   let os2? ← f.os2?
@@ -279,7 +306,8 @@ private def typo? (f : Font) : Read (Option (Os2 × Os2Typo)) := return (← f.o
 private def sizes? (f : Font) : Read (Option Os2OpticalSizes) := return (← f.os2?).bind (·.opticalSizes?)
 private def subscripts? (f : Font) : Read (Option Os2Base) := os2? f
 
-/-- What `OS/2` asks of a font. -/
+/-- What `OS/2` asks of a font.
+[`os2/fsSelection/12`, `os2/fsType/2`] -/
 def ofOs2 : List Rule := [
   needs "os2#/1" (has · "head") ["OS/2"],
   .about os2? "os2#os2-table-formats/2" (fun _ t => return t.version ≥ 4) .should,
@@ -325,7 +353,8 @@ def isSymbolFont (f : Font) : Read Bool := do
   let some h ← cmap? f | return false
   return (← list h.encodingRecords).any fun r => (r.platformID, r.encodingID) = (3, 0)
 
-/-- What the recommendations ask of a font (`recom`). -/
+/-- What the recommendations ask of a font (`recom`).
+[`name#windows-encoding-ids/2`, `recom#name-strings/18,19`] -/
 def ofRecom : List Rule :=
   [.about (fun f => return some f.tables.toList) "recom#table-alignment/4" fun _ all => return all.all (·.offset % 4 = 0),
    .about (fun f => do

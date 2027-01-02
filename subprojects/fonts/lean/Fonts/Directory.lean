@@ -11,13 +11,15 @@ is read; a browser's sanitizer can refuse a font for some of them (spec 064 FR11
 namespace Fonts
 
 /-- The checksum that a directory has for a table. That of `head` is made while `checksumAdjustment`, its third `uint32`, is 0, whatever
-the font has there (`otff#calculating-checksums/14`). -/
+the font has there (`otff#calculating-checksums/14`).
+[`otff#calculating-checksums/7,9,10`] -/
 def tableChecksum (tag : Tag) (b : Bytes) : Nat :=
   let adjustment := if tag = .of "head" then (b.u32 8).toOption.getD 0 else 0
   (checksum b + 0x100000000 - adjustment) % 0x100000000
 
 /-- What `checksumAdjustment` is for a font that has 0 there: 0xB1B0AFBA less the checksum of the whole font
-(`otff#calculating-checksums`). With it the font adds up to that constant. -/
+(`otff#calculating-checksums`). With it the font adds up to that constant.
+[`head/table/4`, `otff#calculating-checksums/11-13`] -/
 def checksumAdjustment (font : Bytes) : Nat := (0xB1B0AFBA + 0x100000000 - checksum font) % 0x100000000
 
 /-- "Optimized Table Ordering" (OpenType 1.9.1, `recom`): the tables of a font in the order in which Windows loads them fastest, one for fonts with TrueType outlines and one for those with `CFF `. The
@@ -37,13 +39,15 @@ def optimizedPlace (hasCff : Bool) (tag : Tag) : Nat :=
 /-- The tags of a list. -/
 def tagsOf (tables : List Values) : List Tag := tables.flatMap fun list => list.rows.map fun (code, _, _) => ⟨code.toNat⟩
 
-/-- The tables that the standard has, from its lists of them (`otff#font-tables`). A font can have others, which are none of its business. -/
+/-- The tables that the standard has, from its lists of them (`otff#font-tables`). A font can have others, which are none of its business.
+[`otff#table-directory/34`] -/
 def standardTables : List Tag :=
   [RequiredTables.tables, TrueTypeTables.tables, CffTables.tables, SvgTables.tables, BitmapTables.tables, LayoutTables.tables,
     VariationTables.tables, ColorTables.tables, OtherTables.tables].flatMap tagsOf
 
 /-- What the standard asks of every font (`otff#required-tables/1`), with `STAT` of one that has variations
-(`otff#other-opentype-tables/1`), and this one does not have. Such a font is read all the same, and what needs one of these tables says so. -/
+(`otff#other-opentype-tables/1`), and this one does not have. Such a font is read all the same, and what needs one of these tables says so.
+[`otff/Tables used for OpenType Font Variations/1`] -/
 def Font.missingTables (f : Font) : List Tag :=
   let has (tag : Tag) : Bool := f.tables.any (·.tableTag = tag)
   (tagsOf RequiredTables.tables ++ if has VariationTables.fvar then [VariationTables.STAT] else []).filter (!has ·)
@@ -96,12 +100,14 @@ structure Collection where
   /-- The directories of its fonts, any of which can be between tables. -/
   directories : List Range
 
-/-- The signature of a collection, a table that is in no directory (`otff#ttc-header`). -/
+/-- The signature of a collection, a table that is in no directory (`otff#ttc-header`).
+[`otff/TTCHeader Version 2.0/4-6`] -/
 def Collection.signature (c : Collection) : Option Range := do
   guard (c.header.dsigTag = some (Tag.of "DSIG").code)
   return (← c.header.dsigOffset, ← c.header.dsigLength)
 
-/-- The rules that the directory of a font breaks, which is alone in its file or in a collection. -/
+/-- The rules that the directory of a font breaks, which is alone in its file or in a collection.
+[`otff#calculating-checksums/16`, `otff#table-directory/35,40`, `otff#ttc-header/2`] -/
 def Font.brokenRules (f : Font) (directory : TableDirectory) (collection : Option Collection := none) : List DirectoryRule :=
   let tables := f.tables.toList
   -- the places of all tables of the file

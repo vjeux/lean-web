@@ -17,7 +17,9 @@ namespace Fonts
 abbrev Coordinates := Array Int
 
 /-- The instance for some values of axes, each in 1/65536; an axis without a value has its default. A font that is not
-variable has only the default. -/
+variable has only the default.
+[`fvar#variation-instance-selection/1,3`, `fvar#variationaxisrecord/15-17`, `otvarcommonformats#overview/4`, `otvaroverview#introduction/43-46`, `otvaroverview#terminology/20`,
+`otvaroverview#variation-space-default-instances-and-adjustment-deltas/12,13,15`] -/
 def Font.instance (f : Font) (values : List (Tag × Int)) : Read Coordinates := do
   match ← f.variationSpace? with
   | none => return #[]
@@ -63,7 +65,7 @@ def Font.lineOfEngine (f : Font) (instance_ : Coordinates) (rounding : Rounding)
 /-- The outlines of a font at an instance. A font can have several kinds; its version says which one counts: 'OTTO' is that of fonts with
 `CFF ` or `CFF2` (`otff#table-directory/7`), and one that has only the other kind is read, too. `mostBits` is how long its numbers can be,
 and `rounding` whose numbers they are.
--/
+[`cff2#gvar-table/1`] -/
 def Font.outlines (f : Font) (instance_ : Coordinates := #[]) (mostBits : Nat := Fonts.mostBits) (rounding : Rounding := .exact) : Read Outlines := do
   if let some (tag, page) := notYet.find? fun (tag, _) => f.tables.any (·.tableTag = .of tag) then
     unsupported s!"the table {tag} (boring-expansion-spec, {page})"
@@ -132,7 +134,8 @@ def Outlines.painting (o : Outlines) (glyph : Nat) : Read Cff.Table.Painting := 
 
 /-- The path of a glyph at a size in pixels per em: in pixels, x to the right and y down, with the glyph's origin at (0, 0). The nonzero
 rule says what is inside of it, for every kind of outline (`docs/open-points.md` says why). Every size is taken: 0 draws all of a glyph in
-one point, and a size below 0 turns it over. There is none for a glyph whose outline is stroked: `Font.outline` has that, and `Outlines.painting` how wide the line is. -/
+one point, and a size below 0 turns it over. There is none for a glyph whose outline is stroked: `Font.outline` has that, and `Outlines.painting` how wide the line is.
+[`cff2#paths/27,29,30,32-35`, `glyphformatcomparison#other-cff2-versus-cff-differences/9`, `ttch01#outlines/15`] -/
 def Font.path (f : Font) (instance_ : Coordinates) (glyph : Nat) (pixelsPerEm : Rat) (options : OutlineOptions := {}) : Read Raster.Path := do
   let options := { options with size? := some (options.size?.getD (pixelsPerEm, pixelsPerEm)) }
   let outlines ← f.outlines instance_ options.mostBits options.rounding

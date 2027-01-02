@@ -13,7 +13,8 @@ namespace Fonts
 
 /-! ## Packed numbers -/
 
-/-- Numbers of points: a count, then runs of differences. `none` stands for all points. Gives the offset after them. -/
+/-- Numbers of points: a count, then runs of differences. `none` stands for all points. Gives the offset after them.
+[`otvarcommonformats#packed-point-numbers/11,12,14-20,22-27,29-33`] -/
 def readPackedPoints (b : Bytes) (offset : Nat) : Read (Option (Array Nat) × Nat) := do
   let first ← b.u8 offset
   if first = 0 then return (none, offset + 1)
@@ -33,7 +34,8 @@ def readPackedPoints (b : Bytes) (offset : Nat) : Read (Option (Array Nat) × Na
       points := points.push last
   return (some points, offset)
 
-/-- `count` deltas, in runs, and the offset after them. -/
+/-- `count` deltas, in runs, and the offset after them.
+[`otvarcommonformats#packed-deltas/7,11-14,16`] -/
 def readPackedDeltas (b : Bytes) (offset count : Nat) : Read (Array Int × Nat) := do
   let mut deltas := Array.emptyWithCapacity count
   let mut offset := offset
@@ -51,7 +53,8 @@ def readPackedDeltas (b : Bytes) (offset count : Nat) : Read (Array Int × Nat) 
         offset := offset + if words then 2 else 1
   return (deltas, offset)
 
-/-- spec 064 FR3: the standard's own example of packed deltas. -/
+/-- spec 064 FR3: the standard's own example of packed deltas.
+[`otvarcommonformats#packed-deltas/18-24`] -/
 theorem packed_deltas_of_the_standard :
     (readPackedDeltas (.ofFile ⟨#[0x03, 0x0A, 0x97, 0x00, 0xC6, 0x87, 0x41, 0x10, 0x22, 0xFB, 0x34]⟩) 0 14).toOption =
       some (#[10, -105, 0, -58, 0, 0, 0, 0, 0, 0, 0, 0, 4130, -1228], 11) := by
@@ -70,7 +73,8 @@ structure TupleVariation where
   shared : Option (Option (Array Nat))
 deriving Inhabited
 
-/-- The region, axis by axis. -/
+/-- The region, axis by axis.
+[`gvar#glyph-variations-table-format/3`, `gvar#processing-the-gvar-table/2`] -/
 def TupleVariation.region (v : TupleVariation) : Read (Array RegionAxisCoordinates) := do
   let peak ← v.peak.coordinates.toArray
   match v.ends? with
@@ -81,7 +85,10 @@ def TupleVariation.region (v : TupleVariation) : Read (Array RegionAxisCoordinat
   | none => return peak.map .ofPeak
 
 /-- The variations of a store: its headers, and where its serialized data is. The numbers of points that several share
-come first in the data, if there are any. -/
+come first in the data, if there are any.
+[`gvar#glyph-variations-table-format/5`, `gvar#the-glyphvariationdata-table-array/7,8,11,12`, `otvarcommonformats#differences-between-gvar-and-cvar-tables/3`,
+`otvarcommonformats#serialized-data/1-5,7,8,17`, `otvarcommonformats#tuple-records/1`, `otvarcommonformats#tuple-variation-store/2,3,5,6,10-12`,
+`otvarcommonformats#tuple-variation-store-header/5`, `otvarcommonformats#tuplevariationheader/5,6,11,21,22`] -/
 def readTupleVariations (b : Bytes) (count dataOffset : Nat) (headers : Array TupleVariationHeader)
     (sharedTuples : Elems Tuple) : Read (Array TupleVariation) := do
   let mut offset := dataOffset
@@ -102,7 +109,10 @@ def readTupleVariations (b : Bytes) (count dataOffset : Nat) (headers : Array Tu
 namespace TupleVariation
 
 /-- The points of a variation, `none` for all of them, and its deltas: `lists` lists, the second one after the first (x and y in `gvar`).
-They are one sequence, twice as many numbers as there are points, so a run can go on from one list to the next. -/
+They are one sequence, twice as many numbers as there are points, so a run can go on from one list to the next.
+[`gvar#inferred-deltas-for-un-referenced-point-numbers/1,2`, `gvar#processing-the-gvar-table/7`, `gvar#the-glyphvariationdata-table-array/9`,
+`otvarcommonformats#differences-between-gvar-and-cvar-tables/9,18`, `otvarcommonformats#packed-deltas/1,4,5,8-10`, `otvarcommonformats#packed-point-numbers/1,5`,
+`otvarcommonformats#processing-tuple-variation-store-data/11`, `otvarcommonformats#serialized-data/9-11,13,15`] -/
 def deltas (v : TupleVariation) (pointCount lists : Nat) : Read (Option (Array Nat) × Array (Array Int)) := do
   let (points, offset) ← match v.shared with
     | some points => pure (points, 0)
@@ -122,7 +132,8 @@ structure GlyphVariations where
   sharedTuples : Elems Tuple
 deriving Inhabited
 
-/-- The table `gvar`, if the font has one. -/
+/-- The table `gvar`, if the font has one.
+[`gvar#/3`, `gvar#glyph-variations-table-format/1`, `gvar#introduction/1`, `gvar#shared-tuples-array/1`, `otvaroverview#variation-data-tables-and-miscellaneous-requirements/22`] -/
 def Font.glyphVariations? (f : Font) : Read (Option GlyphVariations) := do
   let some (bytes, header, axisCount) ← f.variationTable? (.of "gvar") Gvar.read | return none
   sameAxes axisCount header.axisCount
@@ -131,7 +142,8 @@ def Font.glyphVariations? (f : Font) : Read (Option GlyphVariations) := do
   let sharedTuples ← if header.sharedTupleCount = 0 then pure default else SharedTuples.sharedTuples <$> header.sharedTuplesOffset.get
   return some { bytes, header, sharedTuples }
 
-/-- The bytes that a glyph has. -/
+/-- The bytes that a glyph has.
+[`gvar#glyph-variations-table-format/8,9,11,12,14,15`, `gvar#introduction/2`, `gvar#the-glyphvariationdata-table-array/2`] -/
 def GlyphVariations.data (v : GlyphVariations) (glyph : Nat) : Read Bytes := do
   let first := (← v.header.glyphVariationDataOffsets.get glyph).offset
   let last := (← v.header.glyphVariationDataOffsets.get (glyph + 1)).offset
@@ -139,7 +151,8 @@ def GlyphVariations.data (v : GlyphVariations) (glyph : Nat) : Read Bytes := do
   if last = first then return .empty
   v.bytes.sub (v.header.glyphVariationDataArrayOffset.offset + first) (last - first)
 
-/-- The variations that such bytes describe. A glyph without bytes has none. -/
+/-- The variations that such bytes describe. A glyph without bytes has none.
+[`gvar#glyph-variations-table-format/2`, `gvar#introduction/3`, `gvar#the-glyphvariationdata-table-array/3,4,6`, `otvarcommonformats#processing-tuple-variation-store-data/3`] -/
 def GlyphVariations.read (v : GlyphVariations) (b : Bytes) : Read (Array TupleVariation) := do
   if b.size = 0 then return #[]
   let data ← GlyphVariationData.read v.header.axisCount b

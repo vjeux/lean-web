@@ -9,14 +9,17 @@ features `size` and `ss01` to `ss20`, which the pages of tags describe in prose.
 namespace Fonts.Common
 
 /-- By how many pixels the size `startSize + k` is corrected: a number of 2, 4 or 8 bits with a sign. The first ones are in the highest bits
-of each `uint16`. -/
+of each `uint16`.
+[`chapter2#device-and-variationindex-tables/14,26`, `chapter2#example-9-device-table/3`, `chapter2/DeltaFormat values/1-3`] -/
 def Device.correction (d : Device) (k : Nat) : Read Int := do
   let bits := 2 ^ d.deltaFormat
   let perWord := 16 / bits
   let word ← d.deltaValue.get (k / perWord)
   return Bytes.signed bits (word >>> (16 - bits * (k % perWord + 1)) % 2 ^ bits)
 
-/-- By how many pixels a value is corrected at a size; the sizes with a correction are those from `startSize` to `endSize`. -/
+/-- By how many pixels a value is corrected at a size; the sizes with a correction are those from `startSize` to `endSize`.
+[`base#example-7-basecoordformat3-table/4,5`, `chapter2#device-and-variationindex-tables/12,29,30`, `chapter2#example-9-device-table/2`, `gdef#example-6-caretvalueformat3-table/2`,
+`gpos#example-14-valueformat-and-valuerecord/4`, `gpos#example-17-anchorformat3-table/3`, `math#mathvaluerecord/5`] -/
 def Device.delta (d : Device) (size : Nat) : Read Int := do
   if size < d.startSize ∨ d.endSize < size then return 0
   d.correction (size - d.startSize)
@@ -28,7 +31,9 @@ def Device.fullTree (d : Device) : Tree := match d.tree with
   | tree => tree
 
 /-- A correction of a value: the third field says which of the two tables it is, and what the first two are
-(`chapter2#device-and-variationindex-tables/40`). -/
+(`chapter2#device-and-variationindex-tables/40`).
+[`base#base-table-and-opentype-font-variations/26,27`, `chapter2#device-and-variationindex-tables/3,21-24,36,37`, `chapter2#opentype-layout-and-font-variations/10`,
+`chapter2#table-organization/22,24`, `gdef#overview/62`, `gpos#gpos-table-and-opentype-font-variations/21`, `otvarcommonformats#associating-target-items-to-variation-data/10`] -/
 inductive DeviceTable where
   | device (table : Device)
   | variationIndex (table : VariationIndex)
@@ -63,12 +68,14 @@ deriving Inhabited
 def SizeParams.read (b : Bytes) (offset : Nat := 0) : Read SizeParams :=
   return ⟨← b.u16 offset, ← b.u16 (offset + 2), ← b.u16 (offset + 4), ← b.u16 (offset + 6), ← b.u16 (offset + 8)⟩
 
-/-- What a feature `ss01` to `ss20` says of itself, two numbers ("Tag: 'ss01' - 'ss20'"): a version, and the name for menus. -/
+/-- What a feature `ss01` to `ss20` says of itself, two numbers ("Tag: 'ss01' - 'ss20'"): a version, and the name for menus.
+[`features_pt#tag-ss01---ss20/17`] -/
 structure StylisticSetParams where
   version : Nat
   uiLabelNameID : Nat
 deriving Inhabited
 
+/-- [`features_pt#tag-ss01---ss20/14,15`] -/
 def StylisticSetParams.read (b : Bytes) (offset : Nat := 0) : Read StylisticSetParams :=
   return ⟨← b.u16 offset, ← b.u16 (offset + 2)⟩
 

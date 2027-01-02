@@ -15,7 +15,8 @@ namespace Fonts.TrueType
 /-! ## Deltas -/
 
 /-- The delta that a point without one gets in one direction, from the nearest points before and after it that have one, each with its
-coordinate and its delta (`gvar#inferred-deltas-for-un-referenced-point-numbers`). -/
+coordinate and its delta (`gvar#inferred-deltas-for-un-referenced-point-numbers`).
+[`gvar#inferred-deltas-for-un-referenced-point-numbers/26-28,32-34,36,37,45-49`] -/
 def inferredDelta (before after : Int × Int) (coord : Int) : Rat :=
   if before.1 = after.1 then if before.2 = after.2 then before.2 else 0
   else
@@ -36,7 +37,8 @@ def inferredDelta16 (before after : Int × Rat) (coord : Int) : Rat :=
       low.1 + low.2 + nearest16 ((coord - low.1 : Int) * steep) - coord
 
 /-- The deltas of all points in one direction: `explicit` for those that have one, and what follows from them for the
-others of their contour, by `infer`. `ends` are the last points of the contours. -/
+others of their contour, by `infer`. `ends` are the last points of the contours.
+[`gvar#inferred-deltas-for-un-referenced-point-numbers/3,18-21,23,24,29`, `gvar#processing-the-gvar-table/14`] -/
 def inferDeltasBy {α : Type} [Inhabited α] (infer : Int × α → Int × α → Int → Rat) (value : Option α → Rat) (ends : Array Nat) (coords : Array Int) (explicit : Array (Option α)) :
     Array Rat := Id.run do
   let mut deltas : Array Rat := explicit.map value
@@ -61,7 +63,11 @@ def inferDeltas (ends : Array Nat) (coords : Array Int) (explicit : Array (Optio
 /-- What the variations of a glyph move its points by at an instance: `xs` and `ys` are the coordinates of the points,
 the phantom points last. Points without deltas follow the others of their contour in a simple glyph, whose contours
 end at `ends`; the components of a composite glyph do not, which has no such ends. It takes some `work`, and gives what is left of
-it: each region is looked at for each axis, and has something for each point. -/
+it: each region is looked at for each axis, and has something for each point.
+[`gvar#inferred-deltas-for-un-referenced-point-numbers/4,6-10,15,22,25,66`, `gvar#point-numbers-and-processing-for-composite-glyphs/11`, `gvar#processing-the-gvar-table/3-5,8,13`, `hvar#/7`,
+`otvarcommonformats#differences-between-gvar-and-cvar-tables/10,12,14,15,17`, `otvarcommonformats#packed-point-numbers/2,6,35,36`,
+`otvarcommonformats#processing-tuple-variation-store-data/5-8`, `otvarcommonformats#tuple-variation-store-header/6`, `otvaroverview#algorithm-for-interpolation-of-instance-values/6`,
+`vvar#/8`] -/
 def glyphDeltas (variations : Array TupleVariation) (instance_ : Array Int) (ends : Array Nat) (xs ys : Array Int) (work : Nat)
     (mostBits : Nat := mostBits) (rounding : Rounding := .exact) : Read (Array (Rat × Rat) × Nat) := do
   let mut work := work
@@ -117,7 +123,8 @@ structure ExactGlyph where
   moved : Array (Rat × Rat) := phantoms
 deriving Inhabited
 
-/-- A point of a glyph by its number: the phantom points come after the others. -/
+/-- A point of a glyph by its number: the phantom points come after the others.
+[`glyf#composite-glyph-description/44`, `glyf#simple-glyph-description/6`] -/
 def ExactGlyph.point? (g : ExactGlyph) (k : Nat) : Option (Rat × Rat) :=
   match g.outline.points[k]? with
   | some p => some (p.x, p.y)
@@ -126,7 +133,9 @@ def ExactGlyph.point? (g : ExactGlyph) (k : Nat) : Option (Rat × Rat) :=
 namespace Source
 
 /-- The phantom points of a glyph as its metrics give them. Without vertical metrics the vertical ones are at 0: what
-they are then, the standard leaves open. Engines take the ascender and descender of the font (`Font.outlines`). -/
+they are then, the standard leaves open. Engines take the ascender and descender of the font (`Font.outlines`).
+[`glyf#glyph-headers/14`, `gvar#introduction/14`, `head#/22,23`, `hmtx#/30,34,35`, `hvar#/5`, `otvaroverview#variation-data-tables-and-miscellaneous-requirements/33,37,38`,
+`tt_instructing_glyphs#phantom-points/1,3,4`, `ttch01#funits-and-the-grid/17,18`, `vvar#/6`] -/
 def phantoms (s : Source) (glyph : Nat) (xMin yMax : Int) : Read (Array (Int × Int)) := do
   let h ← s.horizontal.get glyph
   let x := xMin - h.bearing
@@ -147,7 +156,8 @@ def phantoms (s : Source) (glyph : Nat) (xMin yMax : Int) : Read (Array (Int × 
       pure #[(middle, s.line.1 + more), (middle, s.line.2 + more)]
   return #[(x, 0), (x + h.advance, 0)] ++ vertical
 
-/-- Points of a glyph and its phantom points, at the instance, and what is left of `work`. -/
+/-- Points of a glyph and its phantom points, at the instance, and what is left of `work`.
+[`gvar#point-numbers-and-processing-for-composite-glyphs/30`, `gvar#processing-the-gvar-table/1`] -/
 def vary (s : Source) (glyph : Nat) (ends : Array Nat) (points : Array (Int × Int)) (work : Nat) :
     Read (Array (Rat × Rat) × Nat) := do
   let plain : Array (Rat × Rat) := points.map fun (x, y) => (x, y)
@@ -186,19 +196,22 @@ def scaledOffset16 (c : Component) (rounding : Rounding) (own : Int × Int) (off
     else (scaled own.1 c.xscale c.scale10 + (offset.1 - own.1), scaled own.2 c.yscale c.scale01 + (offset.2 - own.2))
   else (scaled offset.1 c.xscale c.scale10, scaled offset.2 c.yscale c.scale01)
 
-/-- A point of a component, or its offset, through its matrix. -/
+/-- A point of a component, or its offset, through its matrix.
+[`glyf#composite-glyph-description/23,57-59`, `gvar#point-numbers-and-processing-for-composite-glyphs/19`] -/
 def turn (c : Component) (p : Rat × Rat) : Rat × Rat :=
   let unit (x : Int) : Rat := mkRat x 0x4000
   (unit c.xscale * p.1 + unit c.scale10 * p.2, unit c.scale01 * p.1 + unit c.yscale * p.2)
 
 /-- The offset of a component in the glyph that it is in: `own` is that of the font, and `offset` that of the instance. With both flags it is as with none, which is not to scale
-(`glyf#composite-glyph-description/75`, `:7`). -/
+(`glyf#composite-glyph-description/75`, `:7`).
+[`glyf#composite-glyph-description/24,41,54,71-75`, `glyf/Component Glyph flags/17,18`, `gvar#point-numbers-and-processing-for-composite-glyphs/43`] -/
 def offsetOf (c : Component) (rounding : Rounding) (own : Int × Int) (offset : Rat × Rat) : Rat × Rat := match rounding with
   | .exact => if c.scaledComponentOffset ∧ !c.unscaledComponentOffset then turn c offset else offset
   | .freeType | .skrifa => scaledOffset16 c rounding own offset
 
 /-- A component where the composite glyph wants it: `whole` is that glyph so far, and `offset` is where the instance has the
-component, if the font gives an offset. -/
+component, if the font gives an offset.
+[`glyf#composite-glyph-description/20,36,39,43,45,46,48,53`, `gvar#point-numbers-and-processing-for-composite-glyphs/10,16,20,37-42`] -/
 def place (c : Component) (offset : Rat × Rat) (whole part : ExactGlyph) (mostBits : Nat := Fonts.mostBits) (rounding : Rounding := .exact) : Read (Outline Rat) := do
   let (dx, dy) ← match c.placement with
     | .offset x y => pure (offsetOf c rounding (x, y) offset)
@@ -213,12 +226,16 @@ def place (c : Component) (offset : Rat × Rat) (whole part : ExactGlyph) (mostB
     return { p with x := ← bounded mostBits (x + dx), y := ← bounded mostBits (y + dy) }
   return { part.outline with points }
 
-/-- Whether a component is turned: the x axis does not stay where it is, or both axes point the other way. -/
+/-- Whether a component is turned: the x axis does not stay where it is, or both axes point the other way.
+[`glyf#composite-glyph-description/70`] -/
 def isTurned (c : Component) : Bool := c.scale01 ≠ 0 ∨ c.xscale < 0 ∧ c.yscale < 0
 
 /-- The glyph, and what is left of `work`, which counts numbers that are read and computed: 1 for a glyph and for each point that is read,
 what its variations take, and 8 for each point of a component when it is placed. `nesting` is how many glyphs can still be inside of each
-other, and `parents` are those around this one: none of them is inside of itself (`glyf#composite-glyph-description/8`). -/
+other, and `parents` are those around this one: none of them is inside of itself (`glyf#composite-glyph-description/8`).
+[`glyf#composite-glyph-description/6,7,17,18,40,47,66`, `glyf/Component Glyph flags/11,12`, `gvar#inferred-deltas-for-un-referenced-point-numbers/5`,
+`gvar#point-numbers-and-processing-for-composite-glyphs/3,5,8,12,13,21-24,31-36,44-46`, `gvar#processing-the-gvar-table/10,11`, `gvar#the-glyphvariationdata-table-array/10`,
+`otvarcommonformats#processing-tuple-variation-store-data/1,2`] -/
 def glyph (s : Source) : (nesting : Nat) → (parents : List Nat) → (glyph work : Nat) → Read (ExactGlyph × Nat)
   | 0, _, _, _ => .error (.limit "composite glyphs inside of each other")
   | nesting + 1, parents, glyph, work => do

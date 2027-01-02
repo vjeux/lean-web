@@ -29,13 +29,15 @@ def Font.variationTable? {α : Type} (f : Font) (tag : Tag) (header : Bytes → 
 def sameAxes (axisCount said : Nat) : Read Unit := do
   unless said = axisCount do throw "a table for another number of axes than fvar has"
 
-/-- The axes of a font and its named instances. -/
+/-- The axes of a font and its named instances.
+[`otvaroverview#coordinate-scales-and-normalization/5,6,10`, `otvaroverview#terminology/39,41,43`, `otvaroverview#variation-space-default-instances-and-adjustment-deltas/5,6`] -/
 structure VariationSpace where
   axes : Array VariationAxisRecord
   instances : Elems InstanceRecord
 deriving Inhabited
 
-/-- The table `fvar`, if the font has one with axes. -/
+/-- The table `fvar`, if the font has one with axes.
+[`fvar#fvar-header/2-4,8,9`, `fvar#variationaxisrecord/2,4`] -/
 def Font.variationSpace? (f : Font) : Read (Option VariationSpace) := do
   let some header ← f.fvar? | return none
   if header.axisCount = 0 then return none
@@ -50,7 +52,8 @@ structure NamedInstance where
 deriving Repr, DecidableEq, Inhabited
 
 /-- All named instances of a font: those that have a record, in their order, and before them the default one if none of them is it (`fvar#instancerecord/18,21`). That one has the names of the font
-itself (`fvar#instancerecord/19,20`): 6 for PostScript, and for its style 17, the typographic subfamily, or 2 in a font without that (`name/Name IDs`, 17). -/
+itself (`fvar#instancerecord/19,20`): 6 for PostScript, and for its style 17, the typographic subfamily, or 2 in a font without that (`name/Name IDs`, 17).
+[`fvar#instancerecord/7,10,12,16,17`, `fvar#variation-instance-selection/2`] -/
 def Font.namedInstances (f : Font) : Read (List NamedInstance) := do
   let some s ← f.variationSpace? | return []
   let own ← (← s.instances.toArray).toList.mapM fun r => do
@@ -66,7 +69,8 @@ def Font.namedInstances (f : Font) : Read (List NamedInstance) := do
 def VariationSpace.valueOn? (s : VariationSpace) (tag : String) (value : Rat) : Option Rat :=
   (s.axes.toList.find? (·.axisTag = .of tag)).map fun a => max (a.minValue / 0x10000 : Rat) (min (a.maxValue / 0x10000 : Rat) value)
 
-/-- The table `avar`, if the font has one. -/
+/-- The table `avar`, if the font has one.
+[`avar#/1,5`, `avar#table-formats/1,3`] -/
 def Font.avar? (f : Font) : Read (Option Avar) := do
   let read (b : Bytes) : Read Avar := do
     if (← b.u16 0) = 2 then unsupported "version 2 of avar (boring-expansion-spec, avar2.md)"
@@ -81,7 +85,8 @@ Normalization goes in 16.16 (`otvaroverview#coordinate-scales-and-normalization`
 rounded to 16.16 the standard does not say. It is rounded to the nearest here, halves away from zero, as FreeType does. -/
 
 /-- A number of an application in 16.16 (`otvaroverview#coordinate-scales-and-normalization/45,55`), as it is exactly: the part behind the point
-times 65536, rounded with halves up, and the whole number before it. A fraction that is rounded to 65536 is one more. -/
+times 65536, rounded with halves up, and the whole number before it. A fraction that is rounded to 65536 is one more.
+[`otvaroverview#coordinate-scales-and-normalization/56-58`] -/
 def ofDouble (x : Rat) : Int := x.floor * 0x10000 + ((x - x.floor) * 0x10000 + 1 / 2).floor
 
 /-- A quotient of integers rounded to the nearest one, halves away from zero. -/
@@ -92,7 +97,9 @@ def roundedQuotient (a b : Int) : Int :=
 /-- Into the range from -1 to 1. -/
 def clampNormalized (x : Int) : Int := max (-0x10000) (min 0x10000 x)
 
-/-- The default normalization of a value on an axis. -/
+/-- The default normalization of a value on an axis.
+[`avar#overview/6`, `dvaraxistag_opsz#additional-information/22`, `fvar#variation-instance-selection/4,5`, `fvar#variationaxisrecord/7,9,10`,
+`otvaroverview#coordinate-scales-and-normalization/1,3,19-26,43,44,46-49`, `otvaroverview#terminology/42,44`, `otvaroverview#variation-data/58-60`] -/
 def VariationAxisRecord.normalize (a : VariationAxisRecord) (userValue : Int) : Int :=
   let userValue := max a.minValue (min a.maxValue userValue)
   if userValue < a.defaultValue then
@@ -101,7 +108,8 @@ def VariationAxisRecord.normalize (a : VariationAxisRecord) (userValue : Int) : 
     clampNormalized (roundedQuotient ((userValue - a.defaultValue) * 0x10000) (a.maxValue - a.defaultValue))
   else 0
 
-/-- The correspondences that count: one that does not begin after those before it, or that goes back, can be ignored, and is. -/
+/-- The correspondences that count: one that does not begin after those before it, or that goes back, can be ignored, and is.
+[`avar#table-formats/10,12,13`] -/
 def inOrder : List AxisValueMap → List AxisValueMap
   | [] => []
   | m :: maps => m :: go m maps
@@ -112,7 +120,8 @@ where
       if last.fromCoordinate < m.fromCoordinate ∧ last.toCoordinate ≤ m.toCoordinate then m :: go m maps else go last maps
 
 /-- What `avar` makes of a normalized value: between two correspondences it goes from one to the other in a straight
-line. -/
+line.
+[`avar#overview/7`, `avar#processing/4,5`, `avar#table-formats/4,7,8`, `otvaroverview#coordinate-scales-and-normalization/28-40`] -/
 def bend (maps : List AxisValueMap) (value : Int) : Int :=
   let of (x : Int) := x * 4  -- from 1/16384 to 1/65536
   let maps := inOrder maps
@@ -321,7 +330,8 @@ theorem bend_keepsSides : KeepsSides bend := by
 theorem bend_out_of_order_is_wrong : ¬ KeepsSides (bend.go (· * 4)) :=
   fun h => absurd (h [⟨-0x4000, -0x4000⟩, ⟨0, 0x2000⟩, ⟨0, 0⟩, ⟨0x4000, 0x4000⟩]).2.1 (by decide +kernel)
 
-/-- From 16.16 to 2.14: 2 more, and a shift to the right by 2 that keeps the sign. -/
+/-- From 16.16 to 2.14: 2 more, and a shift to the right by 2 that keeps the sign.
+[`otvaroverview#coordinate-scales-and-normalization/51,52,63`] -/
 def toF2Dot14 (x : Int) : Int := (x + 2) / 4
 
 /-- The normalized coordinates of an instance, in 1/16384. `value` is what is asked for on each axis, by its place among
@@ -335,7 +345,8 @@ def normalizeEach (space : VariationSpace) (avar? : Option Avar) (value : Nat �
     | none => return toF2Dot14 value
 
 /-- The normalized coordinates of an instance, for values by the tags of axes. The last value for a tag counts, and it is
-for every axis that has the tag. -/
+for every axis that has the tag.
+[`avar#/2,3`, `avar#overview/3-5`, `avar#processing/1-3,6`, `otvaroverview#coordinate-scales-and-normalization/16,17,27,50`, `otvaroverview#terminology/45,46`] -/
 def normalize (space : VariationSpace) (avar? : Option Avar) (values : List (Tag × Int)) : Read (Array Int) :=
   normalizeEach space avar? fun i => (values.reverse.find? (·.1 = space.axes[i]!.axisTag)).map (·.2)
 
@@ -348,7 +359,8 @@ def exampleMaps : List AxisValueMap :=
   [⟨-0x4000, -0x4000⟩, ⟨-0x3000, -0x2000⟩, ⟨0, 0⟩, ⟨6553, 6553⟩, ⟨9830, 14745⟩, ⟨0x4000, 0x4000⟩]
 
 /-- spec 064 FR3: the standard's example. 250 is halfway from the default 400 to the lowest value 100, `avar` makes that
-a third, and the ends and the default stay where they are. -/
+a third, and the ends and the default stay where they are.
+[`otvaroverview#avar-normalization-example/2-16`] -/
 theorem avar_example_of_the_standard :
     exampleAxis.normalize (250 * 0x10000) = -0x8000 ∧ bend exampleMaps (-0x8000) = -21845 ∧
     toF2Dot14 (bend exampleMaps (-0x8000)) = -5461 ∧

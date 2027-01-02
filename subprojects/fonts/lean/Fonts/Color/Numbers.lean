@@ -65,7 +65,8 @@ def Color.clear : Color := {}
 def Color.map (c : Color) (f : Rat → Rat) : Color := ⟨f c.red, f c.green, f c.blue, f c.alpha⟩
 def Color.with (a b : Color) (f : Rat → Rat → Rat) : Color := ⟨f a.red b.red, f a.green b.green, f a.blue b.blue, f a.alpha b.alpha⟩
 
-/-- A component of sRGB as light: the inverse of its transfer function (CSS Color 4, "sRGB"). -/
+/-- A component of sRGB as light: the inverse of its transfer function (CSS Color 4, "sRGB").
+[`cpal#interpolation-of-colors/14`] -/
 def light (x : Rat) : Rat :=
   if x ≤ 4045 / 100000 then x * 25 / 323
   else
@@ -74,7 +75,9 @@ def light (x : Rat) : Rat :=
 
 /-- An entry of `CPAL` with an alpha of the paint, multiplied with its own (`cpal#interpolation-of-colors`,
 `colr#color-references-colorstop-and-colorline`). An alpha that is not from 0 to 1 is cut
-(`colr#color-references-colorstop-and-colorline/7`). -/
+(`colr#color-references-colorstop-and-colorline/7`).
+[`colr#color-references-colorstop-and-colorline/6,8`, `cpal#interpolation-of-colors/23,24`, `cpal#palette-entries-and-color-records/8,9`,
+`otvarcommonformats#item-variation-store-header-and-item-variation-data-subtables/32,33`] -/
 def Color.of (red green blue alpha : Nat) (more : Rat := 1) : Color :=
   let a : Rat := (alpha : Rat) / 255 * max 0 (min 1 more)
   { red := light ((red : Rat) / 255) * a, green := light ((green : Rat) / 255) * a, blue := light ((blue : Rat) / 255) * a, alpha := a }
@@ -83,7 +86,8 @@ def Color.of (red green blue alpha : Nat) (more : Rat := 1) : Color :=
 def Color.times (c : Color) (part : Rat) : Color := c.map (· * part)
 
 /-- What is between two colors, for `t` from 0 to 1: each component by itself, on light and with alpha multiplied into it
-(`cpal#interpolation-of-colors/20,22`). -/
+(`cpal#interpolation-of-colors/20,22`).
+[`cpal#interpolation-of-colors/6,25,26`] -/
 def mix (a b : Color) (t : Rat) : Color := a.with b fun x y => x + (y - x) * t
 
 /-- A palette of a font, and the color of the text around it. -/
@@ -93,12 +97,14 @@ structure Palette where
 deriving Inhabited
 
 /-- The color with a number, or that of the text for 0xFFFF (`colr#colors-and-solid-color-fills`, `colr#colors-and-solid-color-fills/3`). A
-number that the palette does not have is none. -/
+number that the palette does not have is none.
+[`colr#baseglyph-and-layer-records/16`, `colr#color-references-colorstop-and-colorline/1-4,9`, `colr#colors-and-solid-color-fills/1,2,4-6,8,9`, `cpal#colr-and-cpal/2`] -/
 def Palette.color? (p : Palette) (index : Nat) (alpha : Rat := 1) : Option Color :=
   if index = 0xFFFF then some (p.foreground.times (max 0 (min 1 alpha)))
   else p.entries[index]?.map fun (red, green, blue, own) => .of red green blue own alpha
 
-/-- The palette with a number (`cpal#palette-entries-and-color-records`): so many records from the first one that it has. -/
+/-- The palette with a number (`cpal#palette-entries-and-color-records`): so many records from the first one that it has.
+[`cpal#/1,3,7-13,17,18`, `cpal#palette-entries-and-color-records/1-4`, `cpal#palette-table-header/1`, `svg#color-palettes/3`] -/
 def _root_.Fonts.Cpal.Header.palette? (h : Cpal.Header) (k : Nat) : Read (Option (Array (Nat × Nat × Nat × Nat))) := do
   if k ≥ h.numPalettes then return none
   let first ← h.colorRecordIndices.get k

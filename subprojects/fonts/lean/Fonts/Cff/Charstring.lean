@@ -96,12 +96,14 @@ structure Env where
   mostMasks : Nat := mostOperators
 
 /-- The parts of a charstring, in their order (§3.1; CFF2, "CharString organization"): horizontal stems, vertical ones,
-counters, masks, and the path, in which there can be more masks. -/
+counters, masks, and the path, in which there can be more masks.
+[`cff2#charstring-organization/2,4-8`] -/
 inductive Part where
   | horizontal | vertical | counters | masks | path
 deriving DecidableEq, Inhabited
 
-/-- The state of the interpreter. -/
+/-- The state of the interpreter.
+[`cff2#paths/9`] -/
 structure State where
   /-- The argument stack, its bottom first. -/
   stack : Array Rat := #[]
@@ -138,7 +140,8 @@ namespace State
 
 /-! ### The stack -/
 
-/-- The top of the stack, and the state without it. -/
+/-- The top of the stack, and the state without it.
+[`cff2#decoding-dict-and-charstring-data-using-a-stack/7`, `cff2#organization-of-the-cff2-table/36`] -/
 def pop (s : State) : Read (Rat × State) :=
   match s.stack.back? with
   | some v => .ok (v, { s with stack := s.stack.pop })
@@ -150,13 +153,15 @@ def popInt (s : State) : Read (Int × State) := do
   if v.den ≠ 1 then throw "a number that has to be an integer"
   return (v.num, s)
 
-/-- No operator puts more on the stack than fits (Appendix B; `cff2#stack-based-cff2-decoding`). -/
+/-- No operator puts more on the stack than fits (Appendix B; `cff2#stack-based-cff2-decoding`).
+[`cff2#stack-based-cff2-decoding/11`, `glyphformatcomparison#other-cff2-versus-cff-differences/11`] -/
 def push (env : Env) (s : State) (v : Rat) : Read State :=
   if s.stack.size ≥ (if env.cff2 then 513 else Limit.stack) then throw "too many numbers on the stack"
   else return { s with stack := s.stack.push (← bounded env.mostBits v) }
 
 /-- The numbers of an operator that takes all of the stack, if it can have so many: `takes` says how many. The width
-comes before those of the first such operator (§4.1, Note 4). -/
+comes before those of the first such operator (§4.1, Note 4).
+[`cff2#stack-notation/1,12-16,18-20`] -/
 def take (env : Env) (s : State) (takes : Nat → Bool) : Read (Array Rat × State) := do
   let n := s.stack.size
   let rest := { s with stack := #[], widthDone := true }
@@ -169,19 +174,22 @@ def take (env : Env) (s : State) (takes : Nat → Bool) : Read (Array Rat × Sta
 
 def add (s : State) (step : Step) : State := { s with steps := s.steps.push step }
 
-/-- Begin a contour. -/
+/-- Begin a contour.
+[`cff2#paths/4`] -/
 def move (s : State) (dx dy : Rat) : State :=
   let x := s.x + dx
   let y := s.y + dy
   { s with x, y, part := .path, steps := s.steps.push (.moveTo x y) }
 
-/-- Draw a line by a vector. -/
+/-- Draw a line by a vector.
+[`cff2#paths/5,10`] -/
 def line (s : State) (dx dy : Rat) : State :=
   let x := s.x + dx
   let y := s.y + dy
   { s with x, y, steps := s.steps.push (.lineTo x y) }
 
-/-- Draw a curve: each vector is from the point before it. -/
+/-- Draw a curve: each vector is from the point before it.
+[`cff2#paths/6,11,12`] -/
 def curve (s : State) (dxa dya dxb dyb dxc dyc : Rat) : State :=
   let x1 := s.x + dxa
   let y1 := s.y + dya
@@ -191,12 +199,14 @@ def curve (s : State) (dxa dya dxb dyb dxc dyc : Rat) : State :=
   let y3 := y2 + dyc
   { s with x := x3, y := y3, steps := s.steps.push (.curveTo x1 y1 x2 y2 x3 y3) }
 
-/-- A contour begins with a move (§4.1). -/
+/-- A contour begins with a move (§4.1).
+[`cff2#charstring-organization/9`] -/
 def takePath (env : Env) (s : State) (takes : Nat → Bool) : Read (Array Rat × State) := do
   if s.part ≠ .path then throw "a path that does not begin with a move"
   s.take env takes
 
-/-- Lines from numbers of any count: pairs from `first` on. -/
+/-- Lines from numbers of any count: pairs from `first` on.
+[`cff2#paths/7`] -/
 def lines (s : State) (a : Array Rat) (first count : Nat) : State :=
   (List.range count).foldl (init := s) fun s k => s.line a[first + 2 * k]! a[first + 2 * k + 1]!
 
@@ -208,7 +218,8 @@ def curves (s : State) (a : Array Rat) (first count : Nat) : State :=
 
 /-! ### Hints -/
 
-/-- Declare the stems of some pairs of numbers, each relative to the one before it (§4.3, hstem). -/
+/-- Declare the stems of some pairs of numbers, each relative to the one before it (§4.3, hstem).
+[`cff2#blended-stem-and-edge-hints/12`, `cff2#charstring-hint-operators/3,4,6,7,10-12,14-16,45,51,70-72`, `cff2#charstringindex/9`, `cff2#hints/4,6,7,23,25-27,29,30,32,43,56,60,62`] -/
 def declare (env : Env) (s : State) (operator : Nat) (isHorizontal : Bool) (a : Array Rat) : Read State := do
   let (steps, _) := (List.range (a.size / 2)).foldl (init := (s.steps, (0 : Rat))) fun (steps, edge) k =>
     let low := edge + a[2 * k]!
@@ -229,7 +240,8 @@ def stems (env : Env) (s : State) (operator : Nat) (isHorizontal : Bool) : Read 
 
 /-- `hintmask` and `cntrmask`, before the bits. Numbers before the first of them are vertical stems whose operator was left out, which a
 charstring with horizontal stems can do (§4.3, hintmask). Fonts leave it out without horizontal stems too, and the numbers can be nothing
-else then. -/
+else then.
+[`cff2#charstring-hint-operators/52,53`, `cff2#hints/66`] -/
 def beginMask (env : Env) (s : State) (isHint : Bool) : Read State := do
   let (a, s) ← s.take env (· % 2 = 0)
   let s ← if a.isEmpty then pure s else
@@ -242,7 +254,8 @@ def beginMask (env : Env) (s : State) (isHint : Bool) : Read State := do
   return { s with part := .counters }
 
 /-- The bits of a mask, one for each stem, the highest bit of the first byte first, and whether one of those that are left is set: they have to be 0 (§4.3), and mean nothing when
-they are not. -/
+they are not.
+[`cff2#blended-stem-and-edge-hints/13`, `cff2#charstring-hint-operators/19,20,22,24-31,36,46,49,50,55-58,60,62-64,73,75,76,78,79,81,82`, `cff2#hints/5,11,17`, `errata#/14`] -/
 def readMask (b : Bytes) (offset stems : Nat) : Read (Array Bool × Bool) := do
   let bits ← (List.range ((stems + 7) / 8 * 8)).mapM fun k => return (← b.u8 (offset + k / 8)).testBit (7 - k % 8)
   return ((bits.take stems).toArray, (bits.drop stems).any id)
@@ -260,18 +273,21 @@ inductive Next where
   /-- The glyph is done. -/
   | done (s : State)
 
-/-- What is added to the number of a subroutine (§4.7; #5176 §16). Charstrings of type 1 have the numbers themselves, and `glyphSteps` refuses these. -/
+/-- What is added to the number of a subroutine (§4.7; #5176 §16). Charstrings of type 1 have the numbers themselves, and `glyphSteps` refuses these.
+[`cff2#subroutines/24-27`] -/
 def bias (count : Nat) : Int :=
   if count < 1240 then 107 else if count < 33900 then 1131 else 32768
 
 /-- The subroutine that a number means. What a number means that names none is not defined (§4.7). Appendix B allows `Limit.subroutines`
-of them, and no INDEX of `CFF ` can have more (`Index.read_keepsTheLimit`). -/
+of them, and no INDEX of `CFF ` can have more (`Index.read_keepsTheLimit`).
+[`cff2#charstring-subroutine-operators/2-4,7-9`, `cff2#organization-of-the-cff2-table/19-21`, `cff2#overview-1/14`, `cff2#subroutines/10-12,22,23`] -/
 def subroutine (subrs : Index) (n : Int) : Read Bytes := do
   let k := n + bias subrs.count
   if k < 0 then throw "no subroutine with this number"
   subrs.get k.toNat
 
-/-- `vvcurveto`, `hhcurveto` (§4.1): curves that start and end along one axis, the first one perhaps not. -/
+/-- `vvcurveto`, `hhcurveto` (§4.1): curves that start and end along one axis, the first one perhaps not.
+[`cff2#path-operators-that-draw-curves/9-13,15-19`] -/
 def alongCurves (s : State) (isHorizontal : Bool) (a : Array Rat) : State :=
   let first := a.size % 4
   (List.range (a.size / 4)).foldl (init := s) fun s k =>
@@ -280,7 +296,8 @@ def alongCurves (s : State) (isHorizontal : Bool) (a : Array Rat) : State :=
     if isHorizontal then s.curve (n 0) across (n 1) (n 2) (n 3) 0 else s.curve across (n 0) (n 1) (n 2) 0 (n 3)
 
 /-- `hvcurveto`, `vhcurveto` (§4.1): curves that start along one axis and end along the other, by turns. The last one can
-end off the axis. -/
+end off the axis.
+[`cff2#path-operators-that-draw-curves/21-27,29-35`] -/
 def turningCurves (s : State) (isHorizontal : Bool) (a : Array Rat) : State :=
   let count := a.size / 4
   (List.range count).foldl (init := s) fun s k =>
@@ -295,7 +312,8 @@ def endchar (env : Env) (s : State) : Read State := do
   unless [a[2]!, a[3]!].all fun code => code.den = 1 ∧ 0 ≤ code.num ∧ code.num < 256 do throw "no character with this code"
   return { s with ended := true, accent? := some (a[0]!, a[1]!, a[2]!.num.toNat, a[3]!.num.toNat) }
 
-/-- The four operators for two curves that can be drawn as a line. -/
+/-- The four operators for two curves that can be drawn as a line.
+[`cff2#path-operators-that-draw-curves/54,58-61,64-66,68-72,74-76,78-82,84-87,89-92`, `cff2#paths/39`] -/
 def flex (env : Env) (s : State) (operator : Nat) : Read State := do
   match operator with
   | CharString.hflex =>  -- dx1 dx2 dy2 dx3 dx4 dx5 dx6
@@ -370,14 +388,21 @@ def compute (env : Env) (s : State) (operator : Nat) : Read State := do
   -- what an operator does that nobody knows is left open (§3.3)
   | _ => throw "an operator that is not defined"
 
-/-- `vsindex`, which a charstring has once at most, and before its first `blend` (`cff2#variation-operators/14`). -/
+/-- `vsindex`, which a charstring has once at most, and before its first `blend` (`cff2#variation-operators/14`).
+[`cff2#charstring-organization/12`, `cff2#charstring-variation-operators/2,4,6`, `cff2#overview-2/10,14`, `cff2#privatedict-variation-operators/11`, `cff2#variation-operators/6,8,9,11,12`,
+`cff2#variationstore/19`] -/
 def pickRegions (env : Env) (s : State) : Read State := do
   if !s.canPick then throw "vsindex after blend, or a second time"
   let (a, s) ← s.take env (· = 1)
   unless a[0]!.den = 1 ∧ a[0]! ≥ 0 do throw "a vsindex that is no natural number"
   return { s with vsindex := a[0]!.num.toNat, canPick := false }
 
-/-- One operator or number, from an offset inside of the bytes. -/
+/-- One operator or number, from an offset inside of the bytes.
+[`cff2#charstring-organization/10,11`, `cff2#charstring-path-operators/1`, `cff2#charstring-subroutine-operators/11`, `cff2#charstring-variation-operators/8,16`,
+`cff2#decoding-dict-and-charstring-data-using-a-stack/2,3`, `cff2#encoded-number-formats/2,4,6,8-12,16-18,20`, `cff2#introduction/3`,
+`cff2#operators-that-move-the-current-point-and-start-a-new-contour/2,3,5,6,8,9`, `cff2#overview-1/4`, `cff2#path-operators-that-draw-curves/2-7,37-41,43-47`,
+`cff2#path-operators-that-draw-line-segments/2-5,7-11,14-16`, `cff2#stack-based-cff2-decoding/3,5-10,13,21,22,24-29`, `cff2#subroutines/21,30,31`,
+`glyphformatcomparison#other-cff2-versus-cff-differences/12,13`] -/
 def step (env : Env) (b : Bytes) (offset : Nat) (s : State) : Read Next := do
   let b0 ← b.u8 offset
   let number (v : Rat) (bytes : Nat) : Read Next := return .go bytes (← s.push env v)
@@ -457,7 +482,8 @@ def step (env : Env) (b : Bytes) (offset : Nat) (s : State) : Read Next := do
 
 /-- Run the bytes from an offset on, for at most `fuel` operators. `callers` are the places that subroutines go back to, the innermost
 first. In CFF2 the end of the bytes is the end of the charstring, or of the subroutine; in `CFF ` a charstring ends with `endchar`, and a
-subroutine with that or with `return` (§3, §2.3). -/
+subroutine with that or with `return` (§3, §2.3).
+[`cff2#charstring-organization/14`, `cff2#charstring-subroutine-operators/12`, `cff2#subroutines/5,13,14,33-38`] -/
 def run (env : Env) : (fuel : Nat) → (callers : List (Bytes × Nat)) → Bytes → (offset : Nat) → State → Read State
   | 0, _, _, _, _ => .error (.limit "operators of a charstring")
   | fuel + 1, callers, b, offset, s => do
@@ -490,7 +516,8 @@ structure GlyphSteps where
 deriving Inhabited
 
 /-- Run the charstring of a glyph for at most so many operators and numbers, and as many bytes of masks. `random?` are the numbers
-that `random` gives; without them they come from the seed in the Private DICT of the glyph (#5176, Table 23, initialRandomSeed). -/
+that `random` gives; without them they come from the seed in the Private DICT of the glyph (#5176, Table 23, initialRandomSeed).
+[`cff2#gvar-table/2`, `cff2#overview-1/6,7`] -/
 def glyphSteps (t : Table) (glyph : Nat) (mostOperators : Nat) (random? : Option (Nat → Fraction) := none)
     (mostBits : Nat := mostBits) : Read GlyphSteps := do
   -- OpenType has charstrings of type 2 only (`cff#/12`)
@@ -547,7 +574,8 @@ structure Pen where
 namespace Pen
 
 /-- End a contour. The next move closes it (§4.1), with a line, so a last point that is the first one is left out. A contour of one point
-draws nothing. -/
+draws nothing.
+[`cff2#paths/16-19,21`] -/
 def close (p : Pen) : Pen :=
   let { outline := { points, ends }, first, start } := p
   let isBack := points.size > first + 1 ∧ (points.back?.any fun q => q.kind = .on ∧ (q.x, q.y) = start) = true
@@ -569,14 +597,16 @@ end Pen
 /-- Whether two curves are drawn as a line, on a device that takes charstrings to pixels by `device`: when the depth of the flex is less
 than a hundredth of `fd` in pixels (`cff2#path-operators-that-draw-curves/62`). The depth is how far the point where they join is from the
 last one, up or down when the curves are more horizontal than vertical, and across when not. Which one they are says how far the last
-control point is from where they start (§4.1, flex and flex1 with Figure 3). -/
+control point is from where they start (§4.1, flex and flex1 with Figure 3).
+[`cff2#path-operators-that-draw-curves/49,50,52,67,77,88`] -/
 def isShallow (device : FontMatrix) (fd : Rat) (first join control last : Rat × Rat) : Bool :=
   let isHorizontal := (control.1 - first.1).abs > (control.2 - first.2).abs
   let (x, y) := if isHorizontal then (0, join.2 - last.2) else (join.1 - last.1, 0)
   let (x, y) := (device.a * x + device.c * y, device.b * x + device.d * y)
   decide (0 < fd ∧ x * x + y * y < fd / 100 * (fd / 100))
 
-/-- The outline that steps draw, with every contour closed. On a device a flex that is not deep is a line. -/
+/-- The outline that steps draw, with every contour closed. On a device a flex that is not deep is a line.
+[`cff2#paths/1`] -/
 def outlineOf (device? : Option FontMatrix) (steps : Array Step) : Outline Rat := Id.run do
   let mut pen : Pen := {}
   let mut here : Rat × Rat := (0, 0)

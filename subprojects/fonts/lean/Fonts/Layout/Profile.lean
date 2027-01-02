@@ -43,7 +43,8 @@ structure MarkOrder where
   arabicList : Database → Nat → Bool := Database.isModifierCombiningMark
 deriving Inhabited
 
-/-- The stages in which an engine applies the features of `GSUB` for one model, and how each of them goes over a text. -/
+/-- The stages in which an engine applies the features of `GSUB` for one model, and how each of them goes over a text.
+[`chapter2#overview-1/13`] -/
 structure Staging where
   /-- The stages, with as many orders among them as the model of the script has. A feature that no stage names is not applied; what a user asks for comes with `Stage.rest`. -/
   stages : List Fonts.Script.Stage := []
@@ -395,7 +396,8 @@ def spaceWidth? (unitsPerEm : Nat) (own : Rat) (widthOf? : Nat → Option Rat) (
   | _ => none
 
 /-- Which characters of a text are digits of a fraction, or its slash: the digits right before and right behind each `U+2044`, or another one of `slashes`. The digits between two slashes are of the first fraction, and the second
-slash has nothing before it then, or with `sharesDigits` they are of both. -/
+slash has nothing before it then, or with `sharesDigits` they are of both.
+[`features_ae#tag-dnom/4,6`, `features_fj#tag-frac/7,8`, `features_ko#tag-numr/4,7`] -/
 def fractionParts (isDigit : Nat → Bool) (text : Array Nat) (slashes : List Nat := [0x2044]) (sharesDigits : Bool := false) : Array (List String) := Id.run do
   let mut out := Array.replicate text.size []
   let mut stop := 0

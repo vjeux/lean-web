@@ -14,13 +14,16 @@ open Layout Pattern
 /-- The first part of a vowel sign that has another one behind or above the base (`script-khmer#notation`). -/
 def firstPart : Nat := 0x17C1
 
-/-- Vowel signs in two parts: one above the base, and four behind it. -/
+/-- Vowel signs in two parts: one above the base, and four behind it.
+[`features_ae#tag-abvf/5`] -/
 def splitAbove : List Nat := [0x17BE]
+/-- [`script-khmer#glossary/32`] -/
 def splitAfter : List Nat := [0x17BF, 0x17C0, 0x17C4, 0x17C5]
 
 /-- The classes of the notation of the page (`script-khmer#notation`) by those of its table (`script-khmer#invalid-combining-marks`): numbers
 are a base like consonants (`script-khmer#analyze-syllables-and-reorder-characters`), and the signs above the base with the vowel signs that
-have none of their own. -/
+have none of their own.
+[`script-khmer#glossary/31`, `script-khmer#notation/2-14`] -/
 def classesOf (c : Nat) : List String :=
   let own := Scripts.Khmer.classes.of c
   let has (name : String) : Bool := own.any (name.isPrefixOf ·)
@@ -48,10 +51,12 @@ def classesOf (c : Nat) : List String :=
 times. The sign Robat, which the notation does not have, stands with the signs above, and `U+200C` can stand on either side of a register
 shifter: the words of `script-khmer#regshift-case` have it behind, and an example there before (`docs/open-points.md`). Syllables that begin
 with an independent vowel or a number are built in the same way (`script-khmer#analyze-syllables-and-reorder-characters`), and so is a sign
-on a space, which "render[s] a sign standalone" (`script-khmer#invalid-combining-marks/3`). -/
+on a space, which "render[s] a sign standalone" (`script-khmer#invalid-combining-marks/3`).
+[`script-khmer#analyze-syllables-and-reorder-characters/1`, `script-khmer#glossary/12,19,20,27`, `script-khmer#regshift-case/10`, `script-khmer#syllables-beginning-with-consonants/1,2`] -/
 def syllable : String :=
   "<Cons | IndV | Number | Space> + [Robat] + {COENG + (Cons | IndV)} + [PreV | BlwV] + [ZWNJ] + [RegShift] + [ZWNJ] + [AbvV] + {<AbvS | Robat>} + [PstV] + [PstS]"
 
+/-- [`script-khmer#notation/15`] -/
 def kinds : List (String × Pattern) := [("syllable", pattern syllable { braces := .orNot 2, parentheses := .once })]
 
 /-- The kind of subscript that a letter becomes behind `COENG`: below the base, around it from the left, or around it from the right. The
@@ -65,6 +70,7 @@ deriving DecidableEq, Repr, Inhabited
 
 def ro : Nat := 0x179A
 
+/-- [`script-khmer#glossary/26`] -/
 def subscriptOf (c : Nat) : Subscript :=
   let own := Scripts.Khmer.classes.of c
   if c = ro then .left
@@ -84,11 +90,13 @@ where
 def isClass (x : Item) (class_ : String) : Bool := x.classes.contains class_
 
 /-- Vowel signs by the page's four types. "A Khmer syllable is permitted to have only one vowel" (`script-khmer#glossary`), also where the
-notation has room for several. -/
+notation has room for several.
+[`script-khmer#glossary/30`] -/
 def isVowel (c : Nat) : Bool := (classesOf c).any ["PreV", "BlwV", "AbvV", "PstV"].contains
 
 /-- How many characters of a syllable belong together: a subscript that breaks the order begins a new one, and so does a second vowel sign
-(`script-khmer#invalid-combining-marks`, `script-khmer#canonical-ordering/1`). -/
+(`script-khmer#invalid-combining-marks`, `script-khmer#canonical-ordering/1`).
+[`script-khmer#canonical-ordering/6`, `script-khmer#glossary/29`, `script-khmer#invalid-combining-marks/8`] -/
 def fitting (characters : List Nat) : Nat := go [] false 0 characters
 where
   go (there : List Subscript) (hasVowel : Bool) (k : Nat) : List Nat → Nat
@@ -111,7 +119,9 @@ where
 4. The first part of a vowel above the base goes to the start of the syllable, and the rest has `abvf`.
 5. The first part of a vowel behind the base does, too, and the rest has `pstf`.
 
-With `hasAllForms` every glyph behind the base has `blwf`, `abvf` and `pstf`, whatever it is, and a vowel before the base, too. -/
+With `hasAllForms` every glyph behind the base has `blwf`, `abvf` and `pstf`, whatever it is, and a vowel before the base, too.
+[`features_ae#tag-abvf/6`, `features_ae#tag-cfar/7,13`, `script-khmer#above-base-form/2,3`, `script-khmer#below-base-form/2`, `script-khmer#glossary/3,5,23,33`,
+`script-khmer#post-base-form/2`, `script-khmer#pre-base-form/2`, `script-khmer#regshift-case/1-5,11-20`] -/
 def shape (glyphOf : Nat → Option Nat) (hasAllForms isLastFirst hasOneRo : Bool) (part : List Item) : List Item :=
   let plain (x : Item) : Item := ["pref", "blwf", "abvf", "pstf", "cfar"].foldl (·.set · 0) x
   let part := part.map plain
@@ -163,7 +173,8 @@ def shape (glyphOf : Nat → Option Nat) (hasAllForms isLastFirst hasOneRo : Boo
     ahead.map withForms ++ others.zipIdx.map fun (x, k) => if k = 0 then ["blwf", "abvf", "pstf", "cfar"].foldl (·.set · 0) x else withForms x
 
 /-- What is on a dotted circle when no syllable begins at a place: a sign, or a `COENG` with the letter behind it, for the two are "always handled as a unit" (`script-khmer#glossary`), and so with all that a
-syllable has behind such a letter. -/
+syllable has behind such a letter.
+[`script-khmer#glossary/6`] -/
 def broken (names : Array (List String)) (circle : List String) (characters : Array Nat) (k : Nat) : Nat :=
   let isPair := (names.getD k []).contains "COENG" && ["Cons", "IndV"].any (names.getD (k + 1) []).contains
   if !isPair then 1
@@ -171,7 +182,8 @@ def broken (names : Array (List String)) (circle : List String) (characters : Ar
     let (size, _) := Cutting.byKinds kinds names circle k (some 0)
     max 2 (min size (fitting (characters.extract k (k + size)).toList))
 
-/-- The syllables of a text: one that breaks the order of subscripts, and signs without a base, begin clusters of their own. -/
+/-- The syllables of a text: one that breaks the order of subscripts, and signs without a base, begin clusters of their own.
+[`script-khmer#invalid-combining-marks/1`] -/
 def cutting (circles : Circles) (characters : Array Nat) : Cutting :=
   let names := characters.map (circles.classesOf classesOf)
   let circle := circles.classesOf classesOf dottedCircle
@@ -186,7 +198,9 @@ def cutting (circles : Circles) (characters : Array Nat) : Cutting :=
 
 /-- Khmer (`script-khmer#shaping-engine`, `script-khmer#shape-glyphs-with-otls`, `script-khmer#shaping-features`,
 `script-khmer#position-glyphs-with-otls`): the features that make the parts of letters one by one, `ccmp` and `locl` before them, and then the
-others together, all inside of a syllable (`script-khmer#conjuncts-and-typographical-forms/13`, `script-khmer#features`). -/
+others together, all inside of a syllable (`script-khmer#conjuncts-and-typographical-forms/13`, `script-khmer#features`).
+[`features_ae#tag-abvf/8`, `script-khmer#conjuncts-and-typographical-forms/7,8`, `script-khmer#features/2`, `script-khmer#glossary/17`, `script-khmer#shape-glyphs-with-otls/1-3,5,7`,
+`script-khmer#shaping-engine/9`] -/
 def model (glyphOf : Nat → Option Nat) (hasAllForms isLastFirst hasOneRo : Bool := false) : Model where
   prepare circles _ b := .ok { b with items := numbered (cutting circles (b.items.map (·.char))) circles (b.items.map fun x => { x with classes := classesOf x.char }) }
   stages := .order :: .apply early true :: each ["pref", "blwf", "abvf", "pstf", "cfar"] true ++ [.rest ["pres", "blws", "abvs", "psts", "clig"] true]

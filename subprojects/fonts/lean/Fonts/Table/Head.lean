@@ -24,18 +24,22 @@ deriving Inhabited
 
 namespace Metrics
 
-/-- `hmtx`, in a font whose first `numberOfHMetrics` glyphs have an advance of their own. -/
+/-- `hmtx`, in a font whose first `numberOfHMetrics` glyphs have an advance of their own.
+[`hmtx#/22,28`] -/
 def ofHmtx (b : Bytes) (numGlyphs numberOfHMetrics : Nat) : Read Metrics := do
   let t ← Hmtx.read numGlyphs numberOfHMetrics b
   return ⟨t.hMetrics.map fun r => ⟨r.advanceWidth, r.lsb⟩, t.leftSideBearings⟩
 
-/-- `vmtx`, the same for heights. -/
+/-- `vmtx`, the same for heights.
+[`vmtx#overview/8`, `vmtx#table-formats/1,4-6,8,10-12,14,15`] -/
 def ofVmtx (b : Bytes) (numGlyphs numOfLongVerMetrics : Nat) : Read Metrics := do
   let long ← Elems.of LongVerMetric.shape b 0 numOfLongVerMetrics
   let rest ← TopSideBearings.read (numGlyphs - numOfLongVerMetrics) b (numOfLongVerMetrics * LongVerMetric.shape.size)
   return ⟨long.map fun r => ⟨r.advanceHeight, r.topSideBearing⟩, rest.topSideBearing⟩
 
-/-- The metrics of a glyph. -/
+/-- The metrics of a glyph.
+[`cff2#hmtx-and-hvar-tables/1`, `cff2#overview-1/16`, `cff2#vmtx-and-vvar-tables/1`, `hmtx#/23,24,27`, `hmtx/Horizontal Metrics Table/1-3`, `sbix#table-dependencies/2`,
+`vmtx#table-formats/7,13`] -/
 def get (m : Metrics) (glyph : Nat) : Read Metric := do
   if glyph < m.long.count then m.long.get glyph
   else if m.long.count = 0 then throw "metrics without an advance"
@@ -70,17 +74,20 @@ def maxp (f : Font) : Read (MaxpBase × Option MaxpTrueType) := do
   let (base, offset) ← MaxpBase.readThen b
   if base.version < 0x00010000 then return (base, none) else return (base, some (← MaxpTrueType.read b offset))
 
-/-- How many glyphs the font has. -/
+/-- How many glyphs the font has.
+[`glyf#table-organization/3`] -/
 def numGlyphs (f : Font) : Read Nat := do return (← MaxpBase.read (← f.table (.of "maxp"))).numGlyphs
 
 def hhea (f : Font) : Read Hhea := do Hhea.read (← f.table (.of "hhea"))
 
+/-- [`hmtx#/3,26`] -/
 def horizontalMetrics (f : Font) : Read Metrics := do
   Metrics.ofHmtx (← f.table (.of "hmtx")) (← f.numGlyphs) (← f.hhea).numberOfHMetrics
 
 def vhea? (f : Font) : Read (Option Vhea) := return (← f.known? (.of "vhea") Vhea.read).map (·.2)
 
-/-- The vertical metrics, if the font has `vhea` and `vmtx`. -/
+/-- The vertical metrics, if the font has `vhea` and `vmtx`.
+[`vorg#/6`] -/
 def verticalMetrics? (f : Font) : Read (Option Metrics) := do
   let some header ← f.vhea? | return none
   let some b ← f.table? (.of "vmtx") | return none

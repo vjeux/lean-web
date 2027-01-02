@@ -33,7 +33,8 @@ def macintoshNames : Array String := #[
   "onesuperior", "twosuperior", "threesuperior", "onehalf", "onequarter", "threequarters", "franc", "Gbreve", "gbreve", "Idotaccent", "Scedilla",
   "scedilla", "Cacute", "cacute", "Ccaron", "ccaron", "dcroat"]
 
-/-- The strings behind the numbers of a `post` table of version 2, each with its length in front of it, until one doesn't fit (`post#version-20`). -/
+/-- The strings behind the numbers of a `post` table of version 2, each with its length in front of it, until one doesn't fit (`post#version-20`).
+[`post#version-20/12-14`] -/
 def pascalStrings (b : ByteArray) : Array String := go b.size 0 #[]
 where
   go : (fuel at_ : Nat) → Array String → Array String
@@ -47,7 +48,8 @@ where
 
 namespace Post
 
-/-- The names that a `post` table has for the glyphs, or none if it has no names (version 3) or a version that nobody knows. -/
+/-- The names that a `post` table has for the glyphs, or none if it has no names (version 3) or a version that nobody knows.
+[`post#header/11`, `post#version-10/2`, `post#version-20/1-3,5-11,19`, `post#version-25/1-6`, `post#version-30/2-4`] -/
 def namesOf (b : Bytes) (header : PostHeader) (behind : Nat) : Read (Option (Nat → Option String)) := do
   match header.version with
   | 0x00010000 => return some fun glyph => macintoshNames[glyph]?

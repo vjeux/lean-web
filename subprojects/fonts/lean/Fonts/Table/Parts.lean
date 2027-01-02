@@ -20,7 +20,8 @@ deriving Inhabited
 namespace DeltaSet
 
 /-- How a row is stored: `wordDeltaCount` has the number of the longer deltas, and in its highest bit whether both
-kinds are twice as long. -/
+kinds are twice as long.
+[`otvarcommonformats#item-variation-store-header-and-item-variation-data-subtables/8,10-12,19-25`, `otvarcommonformats/DeltaSet record/1`] -/
 def shape (wordDeltaCount regionIndexCount : Nat) : Shape DeltaSet :=
   let long := has wordDeltaCount WordDeltaCount.LONG_WORDS
   let words := wordDeltaCount &&& WordDeltaCount.WORD_DELTA_COUNT_MASK
@@ -51,7 +52,8 @@ structure GlyphVariationOffset where
   long : Bool
 deriving Inhabited
 
-/-- How such an offset is stored: bit 0 of the flags says that it is long. -/
+/-- How such an offset is stored: bit 0 of the flags says that it is long.
+[`gvar#gvar-header/2,3`] -/
 def GlyphVariationOffset.shape (flags : Nat) : Shape GlyphVariationOffset :=
   if flags % 2 = 1 then Offset32.map (⟨·, true⟩) else Offset16.map (⟨2 * ·, false⟩)
 
@@ -63,7 +65,8 @@ end Fonts
 
 namespace Fonts.Common
 
-/-- How many `uint16` a `Device` table has after its first fields: as many as the bits of a number for each size need. -/
+/-- How many `uint16` a `Device` table has after its first fields: as many as the bits of a number for each size need.
+[`chapter2#device-and-variationindex-tables/31,32`] -/
 def deltaWords (startSize endSize deltaFormat : Nat) : Nat :=
   if 1 ≤ deltaFormat ∧ deltaFormat ≤ 3 then ((endSize + 1 - startSize) * 2 ^ deltaFormat + 15) / 16 else 0
 

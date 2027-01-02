@@ -27,11 +27,14 @@ def pay (cost : Nat) : Run Unit := do
 /-- Whether an engine runs the program. The stack is the same for it, but for its end: it has place for so many numbers, and one that takes more than there are gets 0. -/
 def isEngine : Run Bool := return (← read).numbers ≠ .exact
 
+/-- [`tt_instructions#anatomy-of-a-truetype-instruction/30,32`, `tt_instructions#arithmetic-and-math-instructions/3`, `tt_instructions#the-stack/1,8`, `ttch01#the-storage-area/8`,
+`ttch01#the-truetype-interpreter/23,29`] -/
 def push (x : Int) : Run Unit := do
   if (← isEngine) && (← get).height ≥ (← read).allowed.stack then stop "more on the stack than there is place for"
   let x := wrap x (← read).bits
   modify fun m => { m with stack := x :: m.stack, height := m.height + 1 }
 
+/-- [`tt_instructions#anatomy-of-a-truetype-instruction/29`, `ttch01#the-truetype-interpreter/20,26-28`] -/
 def pop : Run Int := do
   match (← get).stack with
   | [] => if ← isEngine then return 0 else stop "an instruction needs more than the stack has"
@@ -48,42 +51,51 @@ def popNat : Run Nat := do
 /-! ## The grid -/
 
 def graphics : Run Graphics := return (← get).graphics
+/-- [`ttch01#the-truetype-interpreter/32`] -/
 def setGraphics (f : Graphics → Graphics) : Run Unit := modify fun m => { m with graphics := f m.graphics }
 
 /-- Whether old fonts get what they were made for: ClearType is on, and the font has not said that it knows it (`cleartype#backwards-compatible-cleartype`,
-`cleartype#instctrl`). -/
+`cleartype#instctrl`).
+[`cleartype#backwards-compatible-cleartype/5`, `cleartype#instctrl/10`, `tt_instructions#instruction-execution-control/20,24,25`] -/
 def isOldClearType : Run Bool := return (← read).rendering.isClearType && !(← graphics).isNativeClearType
 
-/-- Whether a vector is not straight across the finer grid of ClearType. -/
+/-- Whether a vector is not straight across the finer grid of ClearType.
+[`cleartype#cleartype-asymmetric-super-sampling/11,12`] -/
 def isAlongClearType (v : Vector) : Run Bool := do
   let r := (← read).rendering
   return r.isClearType && (if r.isVertical then v.2 ≠ 0 else v.1 ≠ 0)
 
 /-- How many lines of the grid there are in a pixel in the direction of the projection vector: 16 with ClearType, and 1 otherwise
-(`cleartype#cleartype-asymmetric-super-sampling`). For an old font there is one in the control value program (`cleartype#round-in-preprogram`). -/
+(`cleartype#cleartype-asymmetric-super-sampling`). For an old font there is one in the control value program (`cleartype#round-in-preprogram`).
+[`cleartype#cleartype-asymmetric-super-sampling/2-4,9`, `cleartype#round-in-preprogram/2`] -/
 def gridLines : Run Nat := do
   if !(← isAlongClearType (← graphics).projection) then return 1
   if (← isOldClearType) && (← read).program = .controlValue then return 1
   return 16
 
 /-- The cut-in for control values and the smallest distance: along the finer grid a sixteenth of the first and half of the second. While the function of diagonal
-strokes runs for an old font the cut-in is another one (`cleartype#diagonal-stroke-function`), for which the page has no number (`docs/open-points.md`). -/
+strokes runs for an old font the cut-in is another one (`cleartype#diagonal-stroke-function`), for which the page has no number (`docs/open-points.md`).
+[`cleartype#cleartype-asymmetric-super-sampling/5`, `cleartype#diagonal-stroke-function/2`] -/
 def controlValueCutIn : Run Int := do
   if (← get).calls.any (·.known? = some .diagonal) then return 0
   let own := (← graphics).controlValueCutIn
   return if ← isAlongClearType (← graphics).projection then nearest own 16 else own
+/-- [`cleartype#cleartype-asymmetric-super-sampling/6`] -/
 def minimumDistance : Run Int := do
   let own := (← graphics).minimumDistance
   return if ← isAlongClearType (← graphics).projection then nearest own 2 else own
 
 /-- What the device changes a distance by: black ones get shorter and white ones longer, and grey ones stay
-(`tt_instructing_glyphs#determining-distances`). The fourth type, which no font is to use, is grey here (`tt_instructing_glyphs#determining-distances/26`). -/
+(`tt_instructing_glyphs#determining-distances`). The fourth type, which no font is to use, is grey here (`tt_instructing_glyphs#determining-distances/26`).
+[`tt_instructing_glyphs#determining-distances/10,12,16-25`, `tt_instructions#move-direct-relative-point/21-23`, `tt_instructions#move-indirect-relative-point/20,21`,
+`tt_instructions#no-rounding-of-value/4,5`, `tt_instructions#round-value/4,5`] -/
 def compensation (type_ : Nat) : Run Int := do
   let own := (← read).compensation
   return if type_ = 1 then -own else if type_ = 2 then own else 0
 
 /-- A value with the compensation, and rounded by the state (`tt_instructions#super-round`, `tt_instructions#round-off`). Rounding down goes to whole
-pixels for an old font whose vector is that of a line (`cleartype#rdtg`). -/
+pixels for an old font whose vector is that of a line (`cleartype#rdtg`).
+[`cleartype#rdtg/2,10`, `tt_instructing_glyphs#controlling-rounding/1-3,8,9`, `tt_instructing_glyphs#moving-points/23`, `tt_instructions#move-direct-relative-point/16-18`] -/
 def round (value : Int) (type_ : Nat := 0) (isRounded : Bool := true) : Run Int := do
   let added ← compensation type_
   match (← graphics).rounding?, isRounded with
@@ -94,7 +106,8 @@ def round (value : Int) (type_ : Nat := 0) (isRounded : Bool := true) : Run Int 
 
 /-! ## Scale -/
 
-/-- Pixels for an em along a vector (`tt_instructions#measure-pixels-per-em`). -/
+/-- Pixels for an em along a vector (`tt_instructions#measure-pixels-per-em`).
+[`tt_instructions#measure-pixels-per-em/3,4`] -/
 def ppemAlong (v : Vector) : Run Rat := do
   let env ← read
   if env.ppemX = env.ppemY ∨ v.2 = 0 then return env.ppemX
@@ -124,6 +137,7 @@ def setControlValue (n : Nat) (x : Int) : Run Unit := do
 
 /-! ## Points -/
 
+/-- [`tt_instructing_glyphs#zones/2,3`] -/
 def zone (k : Nat) : Run Zone := do
   match k with
   | 0 => return (← get).twilight
@@ -143,15 +157,18 @@ def current (k p : Nat) : Run Vector := do
 def minus (a b : Vector) : Vector := (a.1 - b.1, a.2 - b.2)
 
 /-- The place of a point on the projection vector: in the grid-fitted outline, or in the original one, where the vector of a line of that outline
-counts if there is one (`tt_instructions#set-dual-projection_vector-to-line`). -/
+counts if there is one (`tt_instructions#set-dual-projection_vector-to-line`).
+[`tt_instructing_glyphs#determining-distances/5,6,27`] -/
 def projected (v : Vector) : Run Int := return along (← graphics).projection v
+/-- [`tt_instructions#set-dual-projection_vector-to-line/6,7`] -/
 def projectedOriginal (v : Vector) : Run Int := do
   let g ← graphics
   return along (g.dual?.getD g.projection) v
 
 /-- A point put somewhere, touched in the directions of the freedom vector (`tt_instructing_glyphs#interpolating-points`). In text that stands between pixels
 nothing moves the point of the advance, the second of the four behind the outline: "any hints on the right side-bearing point are ignored"
-(`tt_instructions#get-information`). -/
+(`tt_instructions#get-information`).
+[`tt_instructing_glyphs#interpolating-points/4,5`, `tt_instructions#get-information/47`, `tt_instructions#untouch-point/3`, `ttch01#what-are-instructions/6,7`] -/
 def put (k p : Nat) (v : Vector) : Run Unit := do
   let z ← zone k
   if p ≥ z.current.size then stop "a point that is not there"
@@ -160,7 +177,8 @@ def put (k p : Nat) (v : Vector) : Run Unit := do
   setZone k { z with current := z.current.set! p (wrap v.1, wrap v.2), touched := z.touched.modify p fun (x, y) => (x || f.1 ≠ 0, y || f.2 ≠ 0) }
 
 /-- A place moved along the freedom vector so that it goes on by a distance on the projection vector (`tt_instructing_glyphs#determining-distances`). When both
-vectors are at a right angle nothing can do that, which the page calls not valid (`tt_instructing_glyphs#moving-points`); it moves by the distance itself then. -/
+vectors are at a right angle nothing can do that, which the page calls not valid (`tt_instructing_glyphs#moving-points`); it moves by the distance itself then.
+[`tt_instructing_glyphs#controlling-movement/1-4`, `tt_instructing_glyphs#moving-points/1,9,10`] -/
 def movedBy (own : Vector) (distance : Int) : Run Vector := do
   let g ← graphics
   let (f, v) := (g.freedom, g.projection)
@@ -168,12 +186,14 @@ def movedBy (own : Vector) (distance : Int) : Run Vector := do
   let part (x : Int) : Int := if dot = 0 then nearest (distance * x) 0x4000 else nearestOf ((distance * x * 0x4000 : Int) / (dot : Rat))
   return (own.1 + part f.1, own.2 + part f.2)
 
-/-- A point moved by a distance on the projection vector. -/
+/-- A point moved by a distance on the projection vector.
+[`tt_instructing_glyphs#determining-distances/28`, `tt_instructing_glyphs#zones/8`] -/
 def move (k p : Nat) (distance : Int) : Run Unit := do
   pay 1
   put k p (← movedBy (← current k p) distance)
 
-/-- Every point of an instruction that is repeated: as many as the loop says, which is 1 again afterwards (`tt_instructions#set-loop-variable`). -/
+/-- Every point of an instruction that is repeated: as many as the loop says, which is 1 again afterwards (`tt_instructions#set-loop-variable`).
+[`tt_instructions#set-loop-variable/4-6`] -/
 def forLoop (f : Nat → Run Unit) : Run Unit := do
   let n := (← graphics).loop
   setGraphics ({ · with loop := 1 })
@@ -184,14 +204,16 @@ def forLoop (f : Nat → Run Unit) : Run Unit := do
 /-! ## Untouched points (`tt_instructions#interpolate-untouched-points-through-the-outline`) -/
 
 /-- Where a point goes between two that are touched, each with its place before and after: in the same proportion between them, and with the
-nearer one if it was not between them. -/
+nearer one if it was not between them.
+[`tt_instructions#interpolate-untouched-points-through-the-outline/3,10`] -/
 def between (one other : Int × Int) (x : Int) : Int :=
   let (low, high) := if one.1 ≤ other.1 then (one, other) else (other, one)
   if x ≤ low.1 then x + (low.2 - low.1)
   else if x ≥ high.1 then x + (high.2 - high.1)
   else low.2 + nearest ((x - low.1) * (high.2 - low.2)) (high.1 - low.1).toNat
 
-/-- The places of all points in one direction, where `placed` has one between two others. A contour without a touched point stays, and the last point before the first is the one before it. -/
+/-- The places of all points in one direction, where `placed` has one between two others. A contour without a touched point stays, and the last point before the first is the one before it.
+[`tt_instructing_glyphs#interpolating-points/3`, `tt_instructions#interpolate-untouched-points-through-the-outline/2`] -/
 def interpolate (ends : Array Nat) (after : Array Int) (touched : Array Bool) (placed : (one other p : Nat) → Int) : Array Int := Id.run do
   let mut result := after
   let mut first := 0

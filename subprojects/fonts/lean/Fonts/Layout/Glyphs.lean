@@ -19,13 +19,15 @@ one. -/
 abbrev Ranges := List (Nat × Nat × Nat)
 
 /-- What a Coverage table lists (`chapter2#coverage-format-1`, `chapter2#coverage-format-2`): the glyphs of a list have the indexes 0, 1,
-2 and so on. -/
+2 and so on.
+[`chapter2#coverage-format-1/3`, `chapter2#coverage-table/4-8`] -/
 def Coverage.ranges : Coverage → Read Ranges
   | .format1 t => do return (← t.glyphArray.toArray).toList.zipIdx.map fun (glyph, index) => (glyph, glyph, index)
   | .format2 t => do return (← t.rangeRecords.toArray).toList.map fun r => (r.startGlyphID, r.endGlyphID, r.startCoverageIndex)
 
 /-- The Coverage Index of a glyph, by the first range that has it: as far from the first index of the range as the glyph is from its first
-one. -/
+one.
+[`chapter2#coverage-format-2/4,7`, `chapter2#coverage-table/9,11,12`, `chapter2#example-6-coverageformat2-table-glyph-id-ranges/3,4`] -/
 def coverageIndex (ranges : Ranges) (glyph : Nat) : Option Nat :=
   (ranges.find? fun (first, last, _) => first ≤ glyph ∧ glyph ≤ last).map fun (first, _, index) => index + (glyph - first)
 
@@ -50,7 +52,8 @@ def glyphsOf (ranges : Ranges) : List Nat :=
   ranges.flatMap fun (first, last, _) => (List.range (last - first + 1)).map (first + ·)
 
 /-- What is asked of an index: it is the place of the glyph among all glyphs of a table in order, from 0 on, and there is none for a glyph
-that is not there. No index is left out, and none is there twice. -/
+that is not there. No index is left out, and none is there twice.
+[`chapter2#coverage-table/10`] -/
 def IsIndex (index : Ranges → Nat → Option Nat) : Prop :=
   ∀ ranges, InOrder ranges → ∀ glyph, index ranges glyph = (glyphsOf ranges).idxOf? glyph
 
@@ -122,12 +125,15 @@ theorem index_from_one_is_wrong : ¬ IsIndex fun ranges glyph => (coverageIndex 
 Every glyph of a font has one class: the one that the table gives it, or class 0. -/
 
 /-- What a class definition table assigns: the first glyph and the last one of a range, and their class (`chapter2#class-definition-format-1`,
-`chapter2#class-definition-format-2`). -/
+`chapter2#class-definition-format-2`).
+[`chapter2#class-definition-format-1/4,5`, `chapter2#class-definition-table/9`, `merg#table-formats/12`] -/
 def ClassDef.ranges : ClassDef → Read Ranges
   | .format1 t => do return (← t.classValues.toArray).toList.zipIdx.map fun (class_, k) => (t.startGlyphID + k, t.startGlyphID + k, class_)
   | .format2 t => do return (← t.classRangeRecords.toArray).toList.map fun r => (r.startGlyphID, r.endGlyphID, r.class_)
 
-/-- The class of a glyph, by the first range that has it. A glyph that is in none has class 0, in both formats. -/
+/-- The class of a glyph, by the first range that has it. A glyph that is in none has class 0, in both formats.
+[`chapter2#class-definition-format-1/6`, `chapter2#class-definition-format-2/6`, `chapter2#class-definition-table/7,8`, `chapter2#example-8-classdefformat2-table-class-ranges/2`,
+`gdef#glyph-class-definition-table/3`, `merg#table-formats/15`] -/
 def classOf (ranges : Ranges) (glyph : Nat) : Nat :=
   ((ranges.find? fun (first, last, _) => first ≤ glyph ∧ glyph ≤ last).map (·.2.2)).getD 0
 

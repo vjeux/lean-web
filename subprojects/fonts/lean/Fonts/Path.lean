@@ -45,7 +45,8 @@ def mixed {β : Type} : Read β := throw "a quadratic curve and a cubic one with
 
 def alone {β : Type} : Read β := throw "a cubic curve with one control point"
 
-/-- What the next point does: the segment that ends there, if one does, and what is open then. -/
+/-- What the next point does: the segment that ends there, if one does, and what is open then.
+[`ttch01#outlines/8-10,12`] -/
 def next : Open α → OutlinePoint α → Read (Option Raster.Segment × Open α)
   | .none, p => match p.kind with
     | .on => .ok (some (.line (d.at_ p)), .none)
@@ -78,7 +79,8 @@ def segments (start : Raster.Point) (opened : Open α) (done : List Raster.Segme
     segments start opened (segment?.toList ++ done) rest
 
 /-- The closed contour through some points. It begins with the first one, or with the last one, if only that is on the curve; and if neither
-is, where the curve goes from the last one to the first one. -/
+is, where the curve goes from the last one to the first one.
+[`ttch01#outlines/11`] -/
 def contour (points : List (OutlinePoint α)) : Read Raster.Contour := match points, points.getLast? with
   | first :: rest, some last =>
     if first.kind = .on then return { start := d.at_ first, segments := ← d.segments (d.at_ first) .none [] rest }

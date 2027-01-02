@@ -11,7 +11,8 @@ namespace Fonts.Merg
 /-! ## Classes -/
 
 /-- Whether the glyphs of the class definitions come one after the other, in the order in which the definitions are read (`merg#table-formats/17`). `ranges` has the first and the last glyph of each
-range, and its class. -/
+range, and its class.
+[`merg#table-formats/18`] -/
 def areInOrder : (ranges : List (Nat × Nat × Nat)) → Bool
   | a :: b :: rest => a.1 ≤ a.2.1 && a.2.1 < b.1 && areInOrder (b :: rest)
   | [a] => a.1 ≤ a.2.1
@@ -19,7 +20,8 @@ def areInOrder : (ranges : List (Nat × Nat × Nat)) → Bool
 
 /-! ## Processing -/
 
-/-- Glyphs of a run that are handled as one (`merg#processing`). -/
+/-- Glyphs of a run that are handled as one (`merg#processing`).
+[`merg#processing/4-6`] -/
 structure MergeGroup where
   /-- How many glyphs it has. -/
   size : Nat
@@ -28,12 +30,14 @@ structure MergeGroup where
   mergeClass : Nat
 deriving Repr, DecidableEq
 
-/-- What a merge entry says of one direction, as the steps ask for it. -/
+/-- What a merge entry says of one direction, as the steps ask for it.
+[`merg#grouping-of-glyphs/13`] -/
 structure Asked where
   merge : Bool
   group : Bool
   secondIsSubordinate : Bool
 
+/-- [`merg#/15`, `merg#processing/3`] -/
 def Asked.of (entry : Nat) (isRightToLeft : Bool) : Asked :=
   if isRightToLeft then
     ⟨has entry MergeEntryFlag.MERGE_RTL, has entry MergeEntryFlag.GROUP_RTL, has entry MergeEntryFlag.SECOND_IS_SUBORDINATE_RTL⟩
@@ -41,7 +45,8 @@ def Asked.of (entry : Nat) (isRightToLeft : Bool) : Asked :=
 
 /-- The groups of a run whose glyphs have these merge classes, in logical order (OpenType, "MERG", "Processing", whose steps the numbers
 are). `asked` gives what the merge entry of two classes says of the direction of the run. An entry with flags for the other direction
-alone is not zero, and no step is about it: it says nothing of this direction, so it counts as zero. -/
+alone is not zero, and no step is about it: it says nothing of this direction, so it counts as zero.
+[`merg#/10,14`, `merg#grouping-of-glyphs/8,14,15`, `merg#processing/1,7-28,30`, `merg#table-formats/6-9,22,28,30`] -/
 def mergeGroups (mergeClassCount : Nat) (asked : Nat → Nat → Asked) : List Nat → List MergeGroup
   | [] => []
   -- 1 and 2

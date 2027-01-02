@@ -22,7 +22,10 @@ namespace Base
 Format 2 has it where a point of a glyph is after hinting, and otherwise the same as format 1 (`base#basecoord-format-1`,
 `base#basecoord-format-2`); format 3 adds the correction for a size or an instance (`base#basecoord-format-3`,
 `base#basecoord-format-3/4`). The variations are those of `BASE` (`base#itemvariationstore-table`,
-`base#base-table-and-opentype-font-variations/5`), so `s` has them in the place of those of `GDEF`. -/
+`base#base-table-and-opentype-font-variations/5`), so `s` has them in the place of those of `GDEF`.
+[`base#base-header/6`, `base#base-table-and-opentype-font-variations/6-8,19`, `base#base-table-organization/4,6`, `base#basecoord-format-2/3,4`, `base#basecoord-format-3/1,5,7`,
+`base#basecoord-tables/1,3,4,8,9`, `base#basevalues-table/16`, `base#example-6-basecoordformat2-table/3`, `base#example-7-basecoordformat3-table/3`, `base#itemvariationstore-table/5`,
+`base#minmax-extents/11`, `base#the-minmax-table-and-featminmax-record/4`] -/
 def place (s : Setting) (isVertical : Bool) : BaseCoord → Read Rat
   | .format1 c => return c.coordinate
   | .format2 c => do
@@ -30,7 +33,8 @@ def place (s : Setting) (isVertical : Bool) : BaseCoord → Read Rat
     return (point.map fun (x, y) => if isVertical then x else y).getD c.coordinate
   | .format3 c => return c.coordinate + (← s.correction (if isVertical then s.xPpem? else s.yPpem?) c.deviceOffset)
 
-/-- What `BASE` has for a script. -/
+/-- What `BASE` has for a script.
+[`base#basescriptlist-table/2`] -/
 def BaseScriptList.find (l : BaseScriptList) (scripts : List Tag) : Read (Option BaseScript) := do
   let records := (← l.baseScriptRecords.toArray).toList
   let some r := (scripts ++ [Tag.of "DFLT"]).findSome? fun tag => records.find? (·.baseScriptTag = tag) | return none
@@ -43,6 +47,7 @@ structure Baselines where
   places : List (Tag × Rat) := []
 deriving Repr, Inhabited
 
+/-- [`base#axis-table/5`, `base#basescript-table/3,20`, `base#basevalues-table/1,2,5,14,21,22`] -/
 def Axis.baselines (a : Axis) (s : Setting) (isVertical : Bool) (scripts : List Tag) : Read Baselines := do
   let some tags ← a.baseTagListOffset.get? | return {}
   let some list ← a.baseScriptListOffset.get? | return {}
@@ -70,7 +75,9 @@ deriving Repr, DecidableEq, Inhabited
 /-- How far the glyphs of a language with some features reach, by the steps of the page (`base#minmax-extents`,
 `base#the-minmax-table-and-featminmax-record/15`): the values of the language, or else those of the script; and for each of the features that
 has values of its own these in their place, the furthest of all (`base#minmax-extent-values`,
-`base#the-minmax-table-and-featminmax-record/12`). -/
+`base#the-minmax-table-and-featminmax-record/12`).
+[`base#basescript-table/6,8,15,16,22`, `base#example-4b-minmax-extents-for-cyrillic-script-and-russian-language-feature/1`, `base#minmax-extent-values/1,4,5,7`, `base#minmax-extents/4-6`,
+`base#the-minmax-table-and-featminmax-record/7-10,16-19`] -/
 def Axis.extent (a : Axis) (s : Setting) (isVertical : Bool) (scripts languages features : List Tag) : Read Extent := do
   let some list ← a.baseScriptListOffset.get? | return {}
   let some script ← list.find scripts | return {}
@@ -98,7 +105,9 @@ def verticalOrigin (hasTrueType : Bool) (vorg? : Option (Int × List (Nat × Int
   | _, _ => yMax + topSideBearing
 
 /-- `BASE` for text in one direction (`base#base-table-organization`, `base#text-direction`, `base#axis-table`), with the variations that its
-values have. -/
+values have.
+[`base#base-header/8,9`, `base#base-table-and-opentype-font-variations/13`, `base#base-table-organization/3,5`, `chapter2#device-and-variationindex-tables/17`,
+`chapter2#opentype-layout-and-font-variations/8`] -/
 def Font.baseAxis? (f : Font) (isVertical : Bool) : Read (Option (Base.Axis × Option ItemVariations)) := do
   let some (b, h) ← f.known? (.of "BASE") Base.Header.read | return none
   let some axis ← (if isVertical then h.vertAxisOffset else h.horizAxisOffset).get? | return none

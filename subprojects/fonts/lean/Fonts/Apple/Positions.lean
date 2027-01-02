@@ -101,7 +101,8 @@ def Subkern.isIdle (s : Subkern) (t : Track) : Read Bool := match s.kerning with
   | .contextual machine list _ => machine.isIdle (·.flags &&& pushes ≠ 0) (fun e => (list e).isSome) t.glyphs.toList
   | .points machine _ => machine.isIdle (·.flags &&& pushes ≠ 0) (·.others.any (· ≠ 0xFFFF)) t.glyphs.toList
 
-/-- A line behind the pairs of a subtable: each adds its value, or takes the place of what is there, or sets the least that it is (`kern#/10`). -/
+/-- A line behind the pairs of a subtable: each adds its value, or takes the place of what is there, or sets the least that it is (`kern#/10`).
+[`kern#/8,9`, `kern/KernPair record/4,5`] -/
 def Line.pairs (l : Line) (s : Subkern) (value : (left right : Nat) → Read Rat) (t : Track) : Line := (t.letters.zip (t.letters.drop 1)).foldl (init := l) fun l (i, j) =>
   let (left, right) := (t.glyphs.getD i 0, t.glyphs.getD j 0)
   if !(t.isOn i && t.isOn j) then l
@@ -166,7 +167,8 @@ def Line.points (l : Line) (s : Subkern) (machine : Machine) (point? : (action m
     return { state := { p with line, mark? := if e.flags &&& pushes ≠ 0 && place < count then some k else p.mark? }, next := if e.flags &&& staysAt ≠ 0 then place else place + 1 }
   return (← machine.run t.ends (fun _ k => glyphs[k]?) (fun _ _ => false) act t.work { line := l }).1.line
 
-/-- A line behind a subtable. The first one across the line lets each glyph hang on the one before it, so that it moves with that (`kern#`, `apple/kern#1`). -/
+/-- A line behind a subtable. The first one across the line lets each glyph hang on the one before it, so that it moves with that (`kern#`, `apple/kern#1`).
+[`kern/table (values)/4-9`] -/
 def Subkern.apply (s : Subkern) (t : Track) (l : Line) : Read Line := do
   if t.how.skipsIdle then
     if (s.isIdle t).toOption.getD false then return l

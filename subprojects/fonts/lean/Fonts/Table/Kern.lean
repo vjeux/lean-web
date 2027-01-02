@@ -8,7 +8,8 @@ How the table is stored (OpenType, "kern — Kerning"). Apple's version and its 
 
 namespace Fonts.Kern
 
-/-- What the bits of `KernSubtableHeader.coverage` say (`kern#`). -/
+/-- What the bits of `KernSubtableHeader.coverage` say (`kern#`).
+[`kern#/6,7`, `kern/table (values)/1-3`] -/
 structure KernCoverage where
   horizontal : Bool
   minimum : Bool
@@ -18,12 +19,14 @@ structure KernCoverage where
   format : Nat
 deriving DecidableEq, Inhabited
 
+/-- [`kern/table (values)/12`] -/
 def KernCoverage.of (coverage : Nat) : KernCoverage :=
   let bit := coverage.testBit
   { horizontal := bit CoverageBit.horizontal, minimum := bit CoverageBit.minimum, crossStream := bit CoverageBit.crossStream,
     override := bit CoverageBit.override, format := coverage / 2 ^ CoverageBit.format.1 }
 
-/-- The class values that follow a `KernClassTable`: a `uint16` for each of its glyphs. -/
+/-- The class values that follow a `KernClassTable`: a `uint16` for each of its glyphs.
+[`kern#format-2/12`] -/
 def KernClassTable.values (t : KernClassTable) (b : Bytes) : Read (Elems Nat) := Elems.of uint16 b 4 t.nGlyphs
 
 /-- A subtable: what it is for, and the value that it has for two glyphs, 0 for a pair that it does not have. -/
@@ -32,7 +35,8 @@ structure KernSubtable where
   value : (left right : Nat) → Read Int
 
 /-- The class of a glyph in format 2 (`kern#format-2`, `kern#format-2/13`), which is an offset into the array: a glyph that the table does not have is
-in the first row or column, where there are only zeros. -/
+in the first row or column, where there are only zeros.
+[`kern#format-2/6`] -/
 def classOf (first : Nat) (values : Array Nat) (glyph : Nat) : Nat := if glyph < first then 0 else (values[glyph - first]?).getD 0
 
 /-- The subtables of `kern`, in their order (`kern#`). One in a format that is not defined says nothing.
@@ -40,7 +44,8 @@ def classOf (first : Nat) (values : Array Nat) (glyph : Nat) : Nat := if glyph <
 - A subtable of format 0 is sorted by both glyphs together, so that a pair is found by halving.
 - In format 2 the two classes are added to the address of the array.
 - The last subtable goes to the end of the table whatever its length says: 10,920 pairs are the most whose length its 16 bits can say, and fonts
-  have more (`docs/open-points.md`). -/
+  have more (`docs/open-points.md`).
+[`kern#/5,12,16,17`, `kern#format-2/1,2,5,7,9,14,15`, `kern/table (values)/13,14`] -/
 def subtables (b : Bytes) : Read (List KernSubtable) := do
   let (header, start) ← KernHeader.readThen b
   let mut offset := start

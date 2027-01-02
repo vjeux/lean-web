@@ -18,6 +18,8 @@ structure Os2 where
   heights? : Option Os2Heights
   opticalSizes? : Option Os2OpticalSizes
 
+/-- [`os2#os2-table-formats/1`, `os2#scapheight/7-9`, `os2#sxheight/6-8`, `os2#ulcodepagerange/15`, `os2#usbreakchar/6-8`, `os2#usdefaultchar/5-7`, `os2#usloweropticalpointsize/14-16`,
+`os2#usmaxcontext/7-9`, `os2#usupperopticalpointsize/15-17`, `os2#version-0/3,4`, `os2#version-1/2`, `os2#version-2/2,3`, `os2#version-3/2,4`, `os2#version-4/2`, `os2#version-5/1`] -/
 def Os2.read (b : Bytes) : Read Os2 := do
   let (base, offset) ← Os2Base.readThen b
   if base.version = 0 ∧ b.size < offset + 10 then return ⟨base, none, none, none, none⟩

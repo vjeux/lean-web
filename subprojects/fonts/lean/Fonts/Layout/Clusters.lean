@@ -13,7 +13,8 @@ namespace Fonts.Layout
 
 open Unicode
 
-/-- How glyphs tell their characters. -/
+/-- How glyphs tell their characters.
+[`ttochap1#text-processing-with-opentype-layout/10`] -/
 structure Clusters where
   /-- What a reader sees as one character has one number: a letter with its marks, a flag, a family of emoji. -/
   isByGrapheme : Bool := false

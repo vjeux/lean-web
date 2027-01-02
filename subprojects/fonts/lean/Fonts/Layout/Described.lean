@@ -12,7 +12,8 @@ namespace Fonts.Layout
 
 open Common
 
-/-- What one feature says of itself. -/
+/-- What one feature says of itself.
+[`features_ae#tag-cv01--cv99/25,27,29,32`] -/
 inductive Described where
   | size (range : SizeRange)
   /-- A stylistic set and its name. -/
@@ -21,7 +22,8 @@ inductive Described where
   | character (name explanation sample : Nat) (forms : List Nat) (characters : List Nat)
 deriving Repr, DecidableEq, Inhabited
 
-/-- The parameters of the feature with a tag, at their place in the font. Those of a version that is not known, and of a size that makes no sense, say nothing. -/
+/-- The parameters of the feature with a tag, at their place in the font. Those of a version that is not known, and of a size that makes no sense, say nothing.
+[`chapter2#feature-table/5,7-10`, `features_ae#tag-cv01--cv99/22,26,28,31,33,34,37,54`, `features_pt#tag-size/38`] -/
 def Described.read (tag : String) (b : Bytes) : Read (Option Described) := do
   if tag = "size" then
     let s ← SizeParams.read b
@@ -37,7 +39,8 @@ def Described.read (tag : String) (b : Bytes) : Read (Option Described) := do
 where
   ofRow (tag : String) : Bool := (registered? tag).any (·.tags.length = 2)
 
-/-- What a table says of the features of a text, each once: those of its script and its language. -/
+/-- What a table says of the features of a text, each once: those of its script and its language.
+[`features_ae#tag-cv01--cv99/53`, `features_pt#tag-ss01---ss20/25`] -/
 def Choices.described (c : Choices) (l : Language) : Read (List (String × Described)) := do
   let all ← l.features.filterMapM fun k => do
     let some (tag, feature) ← c.feature? [] k | return none

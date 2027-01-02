@@ -19,12 +19,14 @@ inductive Direction where
 deriving DecidableEq, Repr, Inhabited
 
 def Direction.isHorizontal (d : Direction) : Bool := d = .leftToRight ∨ d = .rightToLeft
-/-- Whether the pen goes towards smaller coordinates: to the left, or down. -/
+/-- Whether the pen goes towards smaller coordinates: to the left, or down.
+[`gpos#overview/31-33`] -/
 def Direction.isBackward (d : Direction) : Bool := d = .rightToLeft ∨ d = .topToBottom
 /-- Whether the text ends where the line begins: at the left, or at the top. -/
 def Direction.isReversed (d : Direction) : Bool := d = .rightToLeft ∨ d = .bottomToTop
 
-/-- Where a glyph is put. -/
+/-- Where a glyph is put.
+[`gpos#overview/13,28,29`] -/
 structure Spot where
   xPlacement : Rat := 0
   yPlacement : Rat := 0
@@ -61,7 +63,10 @@ structure Setting where
   pointOf : (glyph point : Nat) → Read (Option (Rat × Rat)) := fun _ _ => return none
 
 /-- A correction for a size, in font units, or what a value changes by in the instance (`chapter2#device-and-variationindex-tables/6`,
-`gpos#gpos-table-and-opentype-font-variations/6`). -/
+`gpos#gpos-table-and-opentype-font-variations/6`).
+[`base#base-table-and-opentype-font-variations/24`, `base#itemvariationstore-table/4`, `chapter2#device-and-variationindex-tables/1`, `chapter2#opentype-layout-and-font-variations/6,7`,
+`gdef#item-variation-store-table/4`, `gdef#ligature-caret-list-table/27`, `gdef#overview/37,65`, `gpos#anchor-table/22,25`, `gpos#gpos-table-and-opentype-font-variations/8,9,20,24`,
+`jstf#jstf-table-and-opentype-font-variations/15,16`, `ttochap1#opentype-layout-and-font-variations/6`] -/
 def Setting.correction (s : Setting) (ppem? : Option Nat) (l : Link DeviceTable) : Read Rat := do
   match ← l.get? with
   | none => return 0
@@ -78,7 +83,10 @@ def Setting.correction (s : Setting) (ppem? : Option Nat) (l : Link DeviceTable)
 
 /-- What a value record adds to where a glyph is. Every field can be missing, by the flags that say which ones are there
 (`gpos#value-record/5,10`), and an advance counts only along its own axis. So `kern` moves a glyph without the pen, across the line, too, and changes the advance by other numbers for single sizes
-(`script-standard#kerning/4`, `script-thaana#kerning/4`, `script-lao#kerning/4`). -/
+(`script-standard#kerning/4`, `script-thaana#kerning/4`, `script-lao#kerning/4`).
+[`features_ae#tag-apkn/10`, `features_ae#tag-cpsp/15`, `features_ae#tag-dist/13`, `features_uz#tag-vapk/9`, `gpos#example-2-singleposformat1-subtable/3`, `gpos#gpos-table-organization/34`,
+`gpos#lookup-type-2-subtable-pair-adjustment-positioning/3`, `gpos#overview/26,34,35`, `gpos#value-record/2-4,15`, `script-arabic#kerning/2,4`, `script-hebrew#kerning/2,4`,
+`script-syriac#kerning/2,4`, `script-thai#kerning/2,4`] -/
 def Setting.adjust (s : Setting) (p : Spot) (r : ValueRecord) : Read Spot := do
   let of (value : Option Int) (device : Option (Link DeviceTable)) (ppem? : Option Nat) : Read Rat := do
     return ((value.getD 0 : Int) : Rat) + (← (device.mapM (s.correction ppem?))).getD 0
@@ -88,13 +96,15 @@ def Setting.adjust (s : Setting) (p : Spot) (r : ValueRecord) : Read Spot := do
   else return { p with yAdvance := p.yAdvance + (← of r.yAdvance r.yAdvDeviceOffset s.yPpem?) }
 
 /-- Where an anchor is (`gpos#anchor-table`): its coordinates, or with a point of the outline where that is after hinting, or with
-corrections. -/
+corrections.
+[`gpos#anchor-table/3-5,12,14,18-20,24`, `gpos#example-16-anchorformat2-table/2`, `gpos#example-17-anchorformat3-table/2`] -/
 def Setting.anchor (s : Setting) (glyph : Nat) : Anchor → Read (Rat × Rat)
   | .format1 a => return (a.xCoordinate, a.yCoordinate)
   | .format2 a => return (← s.pointOf glyph a.anchorPoint).getD (a.xCoordinate, a.yCoordinate)
   | .format3 a => return (a.xCoordinate + (← s.correction s.xPpem? a.xDeviceOffset), a.yCoordinate + (← s.correction s.yPpem? a.yDeviceOffset))
 
-/-- The record of one glyph in `SinglePos` (`gpos#lookup-type-1-subtable-single-adjustment-positioning`): the same for all, or one for each. -/
+/-- The record of one glyph in `SinglePos` (`gpos#lookup-type-1-subtable-single-adjustment-positioning`): the same for all, or one for each.
+[`gpos#lookup-type-1-subtable-single-adjustment-positioning/1,3,5,8,12,25`] -/
 def singleValue (glyph : Nat) : SinglePos → Read (Option ValueRecord)
   | .format1 t => do return (coverageIndex (← (← t.coverageOffset.get).ranges) glyph).map fun _ => t.valueRecord
   | .format2 t => do
@@ -104,7 +114,8 @@ def singleValue (glyph : Nat) : SinglePos → Read (Option ValueRecord)
 /-- The records of a pair, and whether the second glyph has one: if not, it is the next glyph for the lookup
 (`gpos#lookup-type-2-subtable-pair-adjustment-positioning/12,15`). By classes there is a record for each pair of them, class 0 included
 (`gpos#lookup-type-2-subtable-pair-adjustment-positioning/53,57`), and the two tables of classes can be one
-(`gpos#lookup-type-2-subtable-pair-adjustment-positioning/45`). -/
+(`gpos#lookup-type-2-subtable-pair-adjustment-positioning/45`).
+[`gpos#lookup-type-2-subtable-pair-adjustment-positioning/1,4,6,19,27,30,32,37,41,42,50`] -/
 def pairValues (first second : Nat) : PairPos → Read (Option (ValueRecord × ValueRecord × Bool))
   | .format1 t => do
     let some k := coverageIndex (← (← t.coverageOffset.get).ranges) first | return none
@@ -119,13 +130,16 @@ def pairValues (first second : Nat) : PairPos → Read (Option (ValueRecord × V
     let p ← (← t.class1Records.get one).class2Records.get two
     return some (p.valueRecord1, p.valueRecord2, t.valueFormat2 ≠ 0)
 
-/-- Where a glyph is joined to the one before it and to the one after it (`gpos#lookup-type-3-subtable-cursive-attachment-positioning`). -/
+/-- Where a glyph is joined to the one before it and to the one after it (`gpos#lookup-type-3-subtable-cursive-attachment-positioning`).
+[`gpos#lookup-type-3-subtable-cursive-attachment-positioning/13`] -/
 def joints (glyph : Nat) : CursivePos → Read (Option EntryExit)
   | .format1 t => do
     let some k := coverageIndex (← (← t.coverageOffset.get).ranges) glyph | return none
     if k < t.entryExitCount then some <$> t.entryExitRecords.get k else return none
 
-/-- The class of a mark and its anchor. The record says the class, also when it is 0 (`gpos#mark-array-table/5`). -/
+/-- The class of a mark and its anchor. The record says the class, also when it is 0 (`gpos#mark-array-table/5`).
+[`gpos#lookup-type-4-subtable-mark-to-base-attachment-positioning/3,12-14,20`, `gpos#lookup-type-5-subtable-mark-to-ligature-attachment-positioning/9,10,24`,
+`gpos#lookup-type-6-subtable-mark-to-mark-attachment-positioning/4,5,19`, `gpos#mark-array-table/1,6`] -/
 def markOf (coverage : Link Coverage) (marks : Link MarkArray) (glyph : Nat) : Read (Option (Nat × Anchor)) := do
   let some k := coverageIndex (← (← coverage.get).ranges) glyph | return none
   let marks ← marks.get
@@ -172,7 +186,11 @@ where
 
 /-- A mark at the anchor of another glyph: of a letter or a ligature (`script-standard#mark-to-base-positioning/2`, `script-thaana#mark-to-base-positioning/2`, `script-lao#mark-to-base-positioning/2`), or of another mark
 (`script-standard#mark-to-mark-positioning/2`, `script-lao#mark-to-mark-positioning/2`). Its own advance and what the other one has do not change. What is between the two pens is taken
-away at the end (`Page.settle`). -/
+away at the end (`Page.settle`).
+[`gpos#anchor-table/1`, `gpos#gpos-table-organization/35`, `gpos#lookup-type-4-subtable-mark-to-base-attachment-positioning/1,5,6,27`,
+`gpos#lookup-type-5-subtable-mark-to-ligature-attachment-positioning/1,17-19`, `gpos#lookup-type-6-subtable-mark-to-mark-attachment-positioning/11,12`, `gpos/GposLookupType enumeration/1`,
+`script-arabic#mark-to-base-positioning/2`, `script-arabic#mark-to-mark-positioning/2`, `script-hebrew#mark-to-base-positioning/2`, `script-khmer#mark-to-mark-positioning/2`,
+`script-syriac#mark-to-base-positioning/2`, `script-syriac#mark-to-mark-positioning/2`, `script-thai#mark-to-base-positioning/2`, `script-thai#mark-to-mark-positioning/2`] -/
 def attach (s : Setting) (p : Page) (k other : Nat) (mark base : Anchor) : Read Page := do
   let (some x, some y) := (p.items[k]?, p.items[other]?) | return p
   let (mx, my) ← s.anchor x.glyph mark
@@ -206,7 +224,8 @@ where
 /-- Two glyphs joined at the exit of the first one and the entry of the second one. Along the line the advance of the first one changes "so that the anchors are aligned", and
 across it one of them moves: the second one, or with `RIGHT_TO_LEFT` the first one
 (`gpos#lookup-type-3-subtable-cursive-attachment-positioning`), so the last glyph of a chain stays on the baseline
-(`chapter2#lookup-table`). -/
+(`chapter2#lookup-table`).
+[`gpos#lookup-type-3-subtable-cursive-attachment-positioning/2,5-9,16`, `script-arabic#cursive-positioning/2`] -/
 def connect (s : Setting) (p : Page) (i j : Nat) (isRightToLeft : Bool) (exit entry : Anchor) : Read Page := do
   let (some x, some y) := (p.items[i]?, p.items[j]?) | return p
   -- the one that moves hangs on the other one from now on, and that one not on it
@@ -278,7 +297,8 @@ where
 /-- The subtable that an extension leads to, in the place of the extension (`gpos#lookup-type-9-subtable-positioning-subtable-extension/9`), and
 never one more extension (`gpos#lookup-type-9-subtable-positioning-subtable-extension/6`). All of a lookup have one type
 (`gpos#gpos-table-organization/22`, `gpos#lookup-type-9-subtable-positioning-subtable-extension/7`): one with another type than the first is left
-out. -/
+out.
+[`chapter2#lookup-table/6,11`, `gpos#gpos-table-organization/25`, `gpos#lookup-type-9-subtable-positioning-subtable-extension/1,8,10,11`, `gpos#overview/65`] -/
 def positionSubtables (l : Lookup) : Read (List Gpos.LookupSubtable) := do
   let mut found := []
   let mut type? := none
@@ -298,7 +318,16 @@ def positionSteps (lookups : Elems (Link Lookup)) : Read (Array (Step Gpos.Looku
     let some l ← l.get? | return ⟨{}, []⟩
     return ⟨⟨l.lookupFlag, l.markFilteringSet⟩, ← positionSubtables l⟩
 
-/-- A lookup of `GPOS` at one glyph, by the first subtable that fits: the places after it, and the next glyph if there was one that did. -/
+/-- A lookup of `GPOS` at one glyph, by the first subtable that fits: the places after it, and the next glyph if there was one that did.
+[`chapter2#chained-sequence-context-format-1-simple-glyph-contexts/27-29`, `chapter2#chained-sequence-context-format-2-class-based-glyph-contexts/25-27`,
+`chapter2#chained-sequence-context-format-3-coverage-based-glyph-contexts/6-8`, `chapter2#common-formats-for-contextual-lookup-subtables/23`, `chapter2#coverage-table/3`,
+`chapter2#lookup-table/25,26,28,30-33,44,51,74,79,81-83`, `chapter2#overview-1/23`, `chapter2#sequence-context-format-1-simple-glyph-contexts/23-25`,
+`chapter2#sequence-context-format-2-class-based-glyph-contexts/28-30`, `chapter2#sequence-context-format-3-coverage-based-glyph-contexts/5-7`, `features_ae#tag-chws/14-16`,
+`features_ko#tag-kern/20-22`, `features_uz#tag-vchw/14-16`, `features_uz#tag-vkrn/19-21`, `gpos#gpos-table-organization/39-41`,
+`gpos#lookup-type-2-subtable-pair-adjustment-positioning/7,8,40`, `gpos#lookup-type-3-subtable-cursive-attachment-positioning/17`,
+`gpos#lookup-type-4-subtable-mark-to-base-attachment-positioning/24,25,30,32`, `gpos#lookup-type-5-subtable-mark-to-ligature-attachment-positioning/5,28,30-32,35,36`,
+`gpos#lookup-type-6-subtable-mark-to-mark-attachment-positioning/9,10,23,26`, `gpos#lookup-type-7-subtable-contextual-positioning/4,7`,
+`gpos#lookup-type-8-subtable-chained-contexts-positioning/4`, `gpos#mark-array-table/7`, `gpos/GposLookupType enumeration/2`] -/
 def position (s : Setting) (all : Array (Step Gpos.LookupSubtable)) (isOn : Item → Bool) (manner : Manner := {}) :
     (nesting : Nat) → (lookup k : Nat) → Page → Read (Page × Option Nat)
   | 0, _, _, _ => .error (.limit "lookups inside of each other")
@@ -389,7 +418,8 @@ def position (s : Setting) (all : Array (Step Gpos.LookupSubtable)) (isOn : Item
         | none => first rest p
     first step.subtables p
 
-/-- A lookup over a whole text. -/
+/-- A lookup over a whole text.
+[`chapter2#lookup-table/15-18,23,24,27,53`, `gpos#gpos-table-organization/33,36-38`, `gpos#lookup-type-6-subtable-mark-to-mark-attachment-positioning/13,14`] -/
 def positionAll (s : Setting) (all : Array (Step Gpos.LookupSubtable)) (isOn : Item → Bool) (lookup : Nat) (p : Page) (manner : Manner := {}) : Read Page := do
   let some step := all[lookup]? | return p
   go (fun x => isOn x && !step.flags.skips s.definitions x) p.work 0 { p with found? := none }
@@ -449,13 +479,16 @@ where
           let spots := go left spots j
           spots.modify k fun _ => { p.beside d k j q (spots[j]?.getD {}) with on? := none }
 
-/-- The places of all glyphs when every lookup is done. -/
+/-- The places of all glyphs when every lookup is done.
+[`gpos#lookup-type-4-subtable-mark-to-base-attachment-positioning/10`] -/
 def Page.settle (p : Page) (d : Direction) (most? : Option Nat := none) : Array Spot := match most? with
   | some most => p.settledWithin d most
   | none => (Array.range p.spots.size).map fun k => p.settled d p.spots.size k
 
 /-- Where a caret can stand inside of a ligature (`gdef#ligature-caret-list-table`): one place less than it has components, in the order of the
-coordinates, each in design units, by a point of the outline, or with corrections. The coordinate is along the line. -/
+coordinates, each in design units, by a point of the outline, or with corrections. The coordinate is along the line.
+[`gdef#example-5-caretvalueformat2-table/2`, `gdef#example-6-caretvalueformat3-table/1`, `gdef#item-variation-store-table/5`, `gdef#ligature-caret-list-table/3,10-13,17,19,22,26`,
+`gdef#overview/30,33,35`] -/
 def carets (s : Setting) (list : Gdef.LigCaretList) (glyph : Nat) : Read (List Rat) := do
   let some k := coverageIndex (← (← list.coverageOffset.get).ranges) glyph | return []
   let some g ← list.ligGlyphOffsets.linked? k | return []

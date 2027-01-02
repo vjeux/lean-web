@@ -17,7 +17,9 @@ deriving Inhabited
 
 namespace ItemVariations
 
-/-- Read a store of a font with so many axes. In `CFF2` the rows are not there, since the deltas are in the charstrings. -/
+/-- Read a store of a font with so many axes. In `CFF2` the rows are not there, since the deltas are in the charstrings.
+[`cff2#variationstore/6-9,16,30`, `otvarcommonformats#item-variation-store/3,5,9`, `otvarcommonformats#item-variation-store-header-and-item-variation-data-subtables/2-6`,
+`otvarcommonformats#overview/40`, `otvarcommonformats#variation-data/1-3`, `otvarcommonformats#variation-regions/5`] -/
 def read (b : Bytes) (axisCount : Nat) : Read ItemVariations := do
   let header ← ItemVariationStore.read b
   if header.format ≠ 1 then throw "an unknown format of an item variation store"
@@ -27,7 +29,8 @@ def read (b : Bytes) (axisCount : Nat) : Read ItemVariations := do
   let data ← (← header.itemVariationDataOffsets.toArray).mapM (·.get?)
   return { regions, data }
 
-/-- The regions of one part, by its number. -/
+/-- The regions of one part, by its number.
+[`cff2#variationstore/10-14`] -/
 def regionsOf (v : ItemVariations) (outer : Nat) : Read (Elems Nat) := do
   let some (some part) := v.data[outer]? | throw "no such part of an item variation store"
   return part.regionIndexes
@@ -45,7 +48,12 @@ def region (v : ItemVariations) (k : Nat) : Read (Array RegionAxisCoordinates) :
   (← v.regions.variationRegions.get k).regionAxes.toArray
 
 /-- What an item changes by at an instance: the sum of its deltas, each by the scalar of its region. A row can name a region many
-times, so its deltas are added up first, and each region is looked at once. -/
+times, so its deltas are added up first, and each region is looked at once.
+[`hvar#processing/7,9`, `mvar#/12,13`, `mvar#processing/6`, `otvarcommonformats#associating-target-items-to-variation-data/3`,
+`otvarcommonformats#item-variation-store-header-and-item-variation-data-subtables/7,16-18`, `otvarcommonformats#overview/5,8-17,43`,
+`otvarcommonformats#processing-item-variation-store-data/1-7`, `otvarcommonformats#processing-tuple-variation-store-data/4`, `otvarcommonformats#variation-data/4,5,24-26`,
+`otvaroverview#algorithm-for-interpolation-of-instance-values/2,4,5,23,38-40,42-49,51-55`, `otvaroverview#coordinate-scales-and-normalization/53,54`, `otvaroverview#terminology/60,61,63`,
+`otvaroverview#variation-data/1,3-5,25-27,74-76`, `otvaroverview#variation-space-default-instances-and-adjustment-deltas/16,20,36`] -/
 def delta (v : ItemVariations) (outer inner : Nat) (instance_ : Array Int) (mostBits : Nat := mostBits) (rounding : Rounding := .exact) : Read Rat := do
   let sums ← (← v.row outer inner).foldlM (init := Array.replicate v.regions.regionCount (0 : Int)) fun sums (k, d) =>
     if k < sums.size then .ok (sums.modify k (· + d)) else throw "no such region in an item variation store"
@@ -141,7 +149,8 @@ def entries : DeltaSetIndexMap → Nat × Nat × Elems Nat
   | format0 m => (m.entryFormat, m.mapCount, m.mapData)
   | format1 m => (m.entryFormat, m.mapCount, m.mapData)
 
-/-- The two numbers of the row that a value uses. An index beyond the end uses the last entry. -/
+/-- The two numbers of the row that a value uses. An index beyond the end uses the last entry.
+[`hvar#processing/5`, `hvar#table-formats/4`, `otvarcommonformats#associating-target-items-to-variation-data/2,11,12,17-23,25,27,29,31`, `vvar#table-formats/4`] -/
 def get (m : DeltaSetIndexMap) (index : Nat) : Read (Nat × Nat) := do
   let (entryFormat, mapCount, mapData) := m.entries
   if mapCount = 0 then throw "an empty delta-set index map"

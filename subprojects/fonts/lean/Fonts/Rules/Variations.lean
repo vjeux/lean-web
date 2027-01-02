@@ -10,7 +10,8 @@ namespace Fonts.Rules
 
 private def variableWith (tag : String) (f : Font) : Bool := isVariable f && has f tag
 
-/-- The values that a registered axis can have, in 1/65536: more than one number and less than another, or with these. -/
+/-- The values that a registered axis can have, in 1/65536: more than one number and less than another, or with these.
+[`fvar#variationaxisrecord/5,6`] -/
 def ranges : List (String × Int × Int × String) := [
   ("ital", 0, 0x10000, "dvaraxistag_ital#axis-definition/4"), ("opsz", 1, 0x7FFFFFFF, "dvaraxistag_opsz#axis-definition/4"),
   ("slnt", -90 * 0x10000 + 1, 90 * 0x10000 - 1, "dvaraxistag_slnt#axis-definition/4"),
@@ -109,7 +110,8 @@ def axes (h : Stat.Header) : Read (List Stat.AxisRecord) := do
   | some t => list t.designAxes
   | none => return []
 
-/-- The labels of a font. A table whose format is not known is passed over (`stat#axis-value-tables`). -/
+/-- The labels of a font. A table whose format is not known is passed over (`stat#axis-value-tables`).
+[`stat#axis-value-tables/1,31,34,35`] -/
 def labels (h : Stat.Header) : Read (List AxisLabel) := do
   let some t ← h.offsetToAxisValueOffsets.get? | return []
   (← list t.axisValueOffsets).filterMapM fun l => do
@@ -125,6 +127,7 @@ def labels (h : Stat.Header) : Read (List AxisLabel) := do
 
 private def pairs {α : Type} (l : List α) : List (α × α) := l.zipIdx.flatMap fun (a, k) => (l.drop (k + 1)).map (a, ·)
 
+/-- [`fvar#/17`, `stat#axis-value-tables/6`, `stat#flags/16,17`] -/
 def ofStat : List Rule :=
   let labels? (f : Font) : Read (Option (List AxisLabel)) := do (← stat? f).mapM labels
   let axes? (f : Font) : Read (Option (List Stat.AxisRecord)) := do (← stat? f).mapM axes
@@ -181,7 +184,8 @@ def ofStat : List Rule :=
 
 /-! ## The tables of variations -/
 
-/-- The item variation stores of a font, each with the table that has it. -/
+/-- The item variation stores of a font, each with the table that has it.
+[`otvaroverview#variation-data-tables-and-miscellaneous-requirements/2-10,46,47,52`] -/
 def stores (f : Font) : Read (List (String × ItemVariations)) := do
   let axisCount ← f.axisCount
   let read (tag : String) (place? : Option Place) : Read (List (String × ItemVariations)) := do
@@ -226,7 +230,9 @@ def ofStores : List Rule := [
   .about (α := ValueVariations) Font.mvar? "mvar#value-tags/11" fun _ v => pure <| v.records.toList.all fun r =>
       (Registry.metrics.any fun (tag, _, _) => Tag.of tag = r.valueTag) || isPrivateTag r.valueTag]
 
-/-- Which tables go together in a variable font. -/
+/-- Which tables go together in a variable font.
+[`gvar#introduction/19`, `hvar#/12`, `hvar#related-and-co-requisite-tables/1`, `otvaroverview#variation-data-tables-and-miscellaneous-requirements/19,20,40,41`, `vvar#/13`,
+`vvar#related-and-co-requisite-tables/1`] -/
 def together : List Rule := [
   needs "fvar#/16" isVariable ["fvar", "STAT"], needs "mvar#/17" (has · "MVAR") ["fvar"],
   needs "cvar#/10" (has · "cvar") ["fvar", "cvt ", "glyf"],

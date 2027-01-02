@@ -126,7 +126,8 @@ def Elems.readThen {α : Type} (shape : Shape α) (count : Nat) (bytes : Bytes) 
   return (← Elems.of shape bytes offset count, offset + count * shape.size)
 
 /-- A field with the major version of a structure, and the offset after it. A structure is not read when its major version is not known
-(`otff#table-version-numbers/28`): nobody could say what its bytes mean. A `Version16Dot16` has it in its upper half. -/
+(`otff#table-version-numbers/28`): nobody could say what its bytes mean. A `Version16Dot16` has it in its upper half.
+[`otff#table-version-numbers/14,20-22`] -/
 def readKnown (name : String) (isPacked : Bool) (known : List Nat) (read : Bytes → Nat → Read (Nat × Nat)) (bytes : Bytes)
     (offset : Nat) : Read (Nat × Nat) := do
   let (version, offset) ← read bytes offset
