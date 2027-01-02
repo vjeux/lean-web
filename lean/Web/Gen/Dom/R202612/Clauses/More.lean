@@ -18,6 +18,22 @@ def «TheObjectOfAnEvent» : Alg :=
           [.return_ 0x0100 (.var n%"eventInterface")] [],
         .return_ 0x02 (.call n%"NewObject" [.var n%"eventInterface", .var n%"realm"])] }
 
+def «TheMomentOfTheOccurrence» : Alg :=
+  { id := n%"TheMomentOfTheOccurrence",
+    clause := n%"inner-event-creation-steps",
+    params := [{ name := n%"realm" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"realm") (.lit .null))
+          [.set 0x0100 (.var n%"realm") (.prim .currentRealm [])] [],
+        .return_ 0x02
+          (.call n%"CoarsenedSharedCurrentTime"
+            [
+              .apply
+                (.field (.field (.var n%"realm") n%"HostDefined")
+                  n%"cross-origin isolated capability") []])] }
+
 def «DefaultEventInit» : Alg :=
   { id := n%"DefaultEventInit",
     clause := n%"concept-event-create#2",

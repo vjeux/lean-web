@@ -478,8 +478,8 @@ def algs : NameMap Alg :=
                   (.node n%"CreateAnElementInternal" «CreateAnElementInternal»
                     (.node n%"CreateADocumentFragment" «CreateADocumentFragment» .leaf .leaf) .leaf)
                   (.node n%"Document.createTextNode" «Document.createTextNode» .leaf .leaf))))))
-        (.node n%"IsAValidElementLocalName" «IsAValidElementLocalName»
-          (.node n%"get AbortSignal.aborted" «get AbortSignal.aborted»
+        (.node n%"MutationObserver.observe" «MutationObserver.observe»
+          (.node n%"get DOMTokenList.length" «get DOMTokenList.length»
             (.node n%"NotifyMutationObservers" «NotifyMutationObservers»
               (.node n%"IsAPotentialEventTarget" «IsAPotentialEventTarget»
                 (.node n%"FindFlattenedSlottables" «FindFlattenedSlottables»
@@ -496,41 +496,41 @@ def algs : NameMap Alg :=
                   (.node n%"RemoveAnAttributeByName" «RemoveAnAttributeByName»
                     (.node n%"RemoveAllEventListeners" «RemoveAllEventListeners» .leaf .leaf) .leaf)
                   (.node n%"TheActivationBehaviorOf" «TheActivationBehaviorOf» .leaf .leaf))
-                (.node n%"UnsafeSharedCurrentTime" «UnsafeSharedCurrentTime»
+                (.node n%"WhenADOMTokenListObject" «WhenADOMTokenListObject»
                   (.node n%"TreeWalker.previousNode" «TreeWalker.previousNode»
                     (.node n%"TheNodeOfABoundaryPoint" «TheNodeOfABoundaryPoint» .leaf .leaf) .leaf)
-                  (.node n%"WhenADOMTokenListObject" «WhenADOMTokenListObject» .leaf .leaf))))
-            (.node n%"AssignSlottablesForATree" «AssignSlottablesForATree»
-              (.node n%"get NodeIterator.filter" «get NodeIterator.filter»
-                (.node n%"get Event.currentTarget" «get Event.currentTarget»
-                  (.node n%"get Document.compatMode" «get Document.compatMode»
-                    (.node n%"get DOMTokenList.length" «get DOMTokenList.length» .leaf .leaf) .leaf)
-                  (.node n%"get NamedNodeMap.length" «get NamedNodeMap.length»
-                    (.node n%"get MutationRecord.type" «get MutationRecord.type» .leaf .leaf) .leaf))
-                (.node n%"the first lists of Node" «the first lists of Node»
-                  (.node n%"get ShadowRoot.clonable" «get ShadowRoot.clonable»
-                    (.node n%"get ParentNode.children" «get ParentNode.children» .leaf .leaf) .leaf)
-                  (.node n%"the first path of Event" «the first path of Event» .leaf .leaf)))
-              (.node n%"Document.createElementNS" «Document.createElementNS»
-                (.node n%"CharacterData.insertData" «CharacterData.insertData»
-                  (.node n%"CharacterData.deleteData" «CharacterData.deleteData»
-                    (.node n%"CharacterData.appendData" «CharacterData.appendData» .leaf .leaf)
+                  (.node n%"get AbortSignal.aborted" «get AbortSignal.aborted» .leaf .leaf))))
+            (.node n%"CharacterData.appendData" «CharacterData.appendData»
+              (.node n%"get ParentNode.children" «get ParentNode.children»
+                (.node n%"get MutationRecord.type" «get MutationRecord.type»
+                  (.node n%"get Event.currentTarget" «get Event.currentTarget»
+                    (.node n%"get Document.compatMode" «get Document.compatMode» .leaf .leaf) .leaf)
+                  (.node n%"get NodeIterator.filter" «get NodeIterator.filter»
+                    (.node n%"get NamedNodeMap.length" «get NamedNodeMap.length» .leaf .leaf) .leaf))
+                (.node n%"the first path of Event" «the first path of Event»
+                  (.node n%"the first lists of Node" «the first lists of Node»
+                    (.node n%"get ShadowRoot.clonable" «get ShadowRoot.clonable» .leaf .leaf) .leaf)
+                  (.node n%"AssignSlottablesForATree" «AssignSlottablesForATree» .leaf .leaf)))
+              (.node n%"Element.getAttributeNode" «Element.getAttributeNode»
+                (.node n%"Document.createAttribute" «Document.createAttribute»
+                  (.node n%"CharacterData.insertData" «CharacterData.insertData»
+                    (.node n%"CharacterData.deleteData" «CharacterData.deleteData» .leaf .leaf)
                     .leaf)
-                  (.node n%"Document.createAttribute" «Document.createAttribute» .leaf .leaf))
-                (.node n%"FirstElementWithIDOrName" «FirstElementWithIDOrName»
-                  (.node n%"Element.setAttributeNode" «Element.setAttributeNode»
-                    (.node n%"Element.getAttributeNode" «Element.getAttributeNode» .leaf .leaf)
+                  (.node n%"Document.createElementNS" «Document.createElementNS» .leaf .leaf))
+                (.node n%"HTMLCollection.namedItem" «HTMLCollection.namedItem»
+                  (.node n%"FirstElementWithIDOrName" «FirstElementWithIDOrName»
+                    (.node n%"Element.setAttributeNode" «Element.setAttributeNode» .leaf .leaf)
                     .leaf)
-                  (.node n%"HTMLCollection.namedItem" «HTMLCollection.namedItem» .leaf .leaf)))))
+                  (.node n%"IsAValidElementLocalName" «IsAValidElementLocalName» .leaf .leaf)))))
           (.node n%"GetTheParentOfAShadowRoot" «GetTheParentOfAShadowRoot»
             (.node n%"get Document.documentURI" «get Document.documentURI»
-              (.node n%"TheListWithQualifiedName" «TheListWithQualifiedName»
-                (.node n%"PositionOfABoundaryPoint" «PositionOfABoundaryPoint»
-                  (.node n%"ParentNode.querySelector" «ParentNode.querySelector»
-                    (.node n%"MutationObserver.observe" «MutationObserver.observe» .leaf .leaf)
+              (.node n%"TheMomentOfTheOccurrence" «TheMomentOfTheOccurrence»
+                (.node n%"QueueATreeMutationRecord" «QueueATreeMutationRecord»
+                  (.node n%"PositionOfABoundaryPoint" «PositionOfABoundaryPoint»
+                    (.node n%"ParentNode.querySelector" «ParentNode.querySelector» .leaf .leaf)
                     .leaf)
-                  (.node n%"Range.selectNodeContents" «Range.selectNodeContents»
-                    (.node n%"QueueATreeMutationRecord" «QueueATreeMutationRecord» .leaf .leaf)
+                  (.node n%"TheListWithQualifiedName" «TheListWithQualifiedName»
+                    (.node n%"Range.selectNodeContents" «Range.selectNodeContents» .leaf .leaf)
                     .leaf))
                 (.node n%"get CharacterData.length" «get CharacterData.length»
                   (.node n%"UpdateDataFromAttributes" «UpdateDataFromAttributes»

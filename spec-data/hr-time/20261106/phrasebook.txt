@@ -1,0 +1,53 @@
+# What the sentences of High Resolution Time say, one by one.
+
+[host]
+monotonic-clock-unsafe-current-time: host operation UnsafeSharedCurrentTime()
+
+[definitions]
+dfn-moment: thing moment
+unsafe-moment: thing moment
+dfn-duration: kind duration
+dfn-unix-epoch: value 0
+wall-clock-unsafe-current-time: operation TheWallClocksUnsafeCurrentTime()
+monotonic-clock-unsafe-current-time: operation UnsafeSharedCurrentTime()
+dfn-unsafe-shared-current-time: operation UnsafeSharedCurrentTime()
+dfn-duration-from: operation DurationFrom(a, b)
+implicitly-convert-a-duration-to-a-timestamp: operation ImplicitlyConvertADurationToATimestamp(d)
+environment-settings-object-current-relative-timestamp: operation CurrentRelativeTimestamp(settingsObject)
+dfn-current-monotonic-time: operation CurrentMonotonicTime(settingsObject)
+dfn-current-wall-time: operation CurrentCoarsenedWallTime()
+dfn-eso-current-wall-time: operation CurrentWallTime(settingsObject)
+estimated-monotonic-time-of-the-unix-epoch: operation TheEstimatedMonotonicTimeOfTheUnixEpoch()
+get-time-origin-timestamp: operation GetTimeOriginTimestamp(global)
+dfn-coarsen-time: operation CoarsenTime(timestamp, optional crossOriginIsolatedCapability = false)
+dfn-relative-high-resolution-time: operation RelativeHighResolutionTime(time, global)
+dfn-relative-high-resolution-coarse-time: operation RelativeHighResolutionCoarseTime(coarseTime, global)
+dfn-current-high-resolution-time: operation CurrentHighResolutionTime(currentGlobal)
+dfn-coarsened-shared-current-time: operation CoarsenedSharedCurrentTime(optional crossOriginIsolatedCapability = false)
+windoworworkerglobalscope-performance-object: operation ThePerformanceObjectOf(global)
+
+[line]
+let timeOrigin = global.[[Realm]].[[HostDefined]].[[time origin]].()
+  Let _timeOrigin_ be _global_'s relevant settings object's time origin.
+assert "a was created by the same clock as b"
+  Assert: _a_ was created by the same clock as _b_.
+assert IsACoarsenedMoment(a) is true and IsACoarsenedMoment(b) is true
+  Assert: Both _a_ and _b_ are coarsened moments.
+return b - a
+  Return the amount of time from _a_ to _b_ as a duration. If _b_ came before _a_, this will be a negative duration.
+let $a = UnsafeSharedCurrentTime()
+  Let _$a_ be the monotonic clock's unsafe current time.
+let $a = TheWallClocksUnsafeCurrentTime()
+  Let _$a_ be the wall clock's unsafe current time.
+let epochTime = monotonicTime - (wallTime - 0)
+  Let _epochTime_ be _monotonicTime_ - (_wallTime_ - `Unix epoch`).
+set #agentRecord().[[estimated monotonic time of the Unix epoch]] = CoarsenTime(epochTime, false)
+  Initialize the estimated monotonic time of the Unix epoch to the result of calling coarsen time with _epochTime_.
+let timeResolution = TheTimeResolutionOfTheImplementation(false)
+  Let _timeResolution_ be 100 microseconds, or a higher implementation-defined value.
+if crossOriginIsolatedCapability is true then set timeResolution = TheTimeResolutionOfTheImplementation(true)
+  If _crossOriginIsolatedCapability_ is true, set _timeResolution_ to be 5 microseconds, or a higher implementation-defined value.
+set timestamp = CoarsenedToTheResolution(timestamp, timeResolution)
+  In an implementation-defined manner, coarsen and potentially jitter _timestamp_ such that its resolution will not exceed _timeResolution_.
+return timestamp
+  Return _timestamp_ as a moment.

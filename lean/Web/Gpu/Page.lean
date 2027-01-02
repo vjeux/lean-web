@@ -4,6 +4,7 @@ import Ecma.Machine.Run
 import EcmaEngine.Model
 import EcmaParse.Es2026.Parser
 import Web.Gen.Html.R202607.Program
+import Web.Gen.HrTime.R20261106.Program
 import Web.Gen.Infra.R202607.Program
 import Web.Gen.Webgpu.R20261116.Program
 import Web.Gen.Webidl.R202609.Program
@@ -306,11 +307,11 @@ def main (script : List Line) (results : List String) : Alg := alg n%"Main" [] (
         [.set 6 (v result) (.prim .bytesAt [.field (v result) n%"ArrayBufferData", .lit (.math 0 1), .field (v result) n%"ArrayBufferByteLength"])]] []) ++
     [.return_ 9 (.list (results.map v))])
 
-/-- ECMA-262, Infra, Web IDL, HTML and WebGPU, with what this page has in place of its host. A Number of a dictionary stands beside a mathematical value in WebGPU's steps (`Notation.Alg.quantities`). -/
+/-- ECMA-262, Infra, Web IDL, HTML, High Resolution Time and WebGPU, with what this page has in place of its host. A Number of a dictionary stands beside a mathematical value in WebGPU's steps (`Notation.Alg.quantities`). -/
 def notationOf (script : List Line) (results : List String) : Notation.Program :=
   let es := Ecma.Gen.Es2026.program
   let webgpu := Gen.Webgpu.R20261116.program
-  let others := [Gen.Webidl.R202609.program, Gen.Infra.R202607.program, Gen.Html.R202607.program, webgpu]
+  let others := [Gen.Webidl.R202609.program, Gen.Infra.R202607.program, Gen.Html.R202607.program, Gen.HrTime.R20261106.program, webgpu]
   let own := main script results :: own { webgpu with members := .ofEntries (webgpu.members.toList ++ Gen.Webidl.R202609.program.members.toList) }
   let all := es.algs.toList ++ (others.flatMap (·.algs.toList)).map fun (id, a) => (id, { a with quantities := true })
   { es with

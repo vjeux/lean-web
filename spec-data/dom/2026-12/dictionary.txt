@@ -549,15 +549,16 @@ TheListWithNamespaceAndLocalName($c, $a, $b)
   the ⟦list of elements with namespace $a and local name $b⟧(#concept-getelementsbytagnamens) for $c
 TheListWithQualifiedName($b, $a)
   the ⟦list of elements with qualified name $a⟧(#concept-getelementsbytagname) for $b
+TheMomentOfTheOccurrence(null)
+  now
+TheMomentOfTheOccurrence(realm)
+  the time of the occurrence that the event is signaling
 TheObjectOfAnEvent($a, $b)
   the result of creating a new object using $a. If $b is non-null, then use that realm; otherwise, use the default behavior defined in Web IDL
 TheSerializeSteps(thisObject)
   the result of running ⟦this⟧(webidl#this)'s ⟦serialize steps⟧(#concept-dtl-serialize)
 URLSerializer($a)
   $a, ⟦serialized⟧(url#concept-url-serializer)
-UnsafeSharedCurrentTime()
-  now
-  the time of the occurrence that the event is signaling
 event listener { [[type]]: $a, [[callback]]: $b, [[capture]]: $c, [[passive]]: $d, [[once]]: $e, [[signal]]: $f, [[removed]]: false }
   an ⟦event listener⟧(#concept-event-listener) whose ⟦type⟧(#event-listener-type) is $a, ⟦callback⟧(#event-listener-callback) is $b, ⟦capture⟧(#event-listener-capture) is $c, ⟦passive⟧(#event-listener-passive) is $d, ⟦once⟧(#event-listener-once) is $e, and ⟦signal⟧(#event-listener-signal) is $f
 false

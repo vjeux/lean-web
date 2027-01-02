@@ -28,10 +28,4 @@ def «StartRecordingTaskTime» : Alg :=
     quantities := true,
     body := .hostDefined }
 
-def «UnsafeSharedCurrentTime» : Alg :=
-  { id := n%"UnsafeSharedCurrentTime",
-    clause := n%"concept-event-create",
-    quantities := true,
-    body := .hostDefined }
-
 end Web.Gen.Dom.R202612

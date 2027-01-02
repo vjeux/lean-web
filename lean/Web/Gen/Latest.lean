@@ -11,6 +11,7 @@ import Web.Gen.Mimesniff.R202607.Program
 import Web.Gen.Storage.R202602.Program
 import Web.Gen.Uievents.R20260221.Program
 import Web.Gen.Pointerevents.R20261217.Program
+import Web.Gen.HrTime.R20261106.Program
 import Web.Gen.ReferrerPolicy.R20170126.Program
 import Web.Gen.CssSyntax3.R20261001.Program
 import Web.Gen.CssValues4.R20240312.Program
@@ -171,6 +172,7 @@ import Web.Gen.Streams.R202608.Declared
 import Web.Gen.Storage.R202602.Declared
 import Web.Gen.Uievents.R20260221.Declared
 import Web.Gen.Pointerevents.R20261217.Declared
+import Web.Gen.HrTime.R20261106.Declared
 import Web.Gen.ReferrerPolicy.R20170126.Declared
 import Web.Gen.Cssom1.R20210826.Declared
 import Web.Gen.CssCascade5.R20220113.Declared
@@ -218,6 +220,7 @@ def programs : List Program :=
     Web.Gen.Storage.R202602.program,
     Web.Gen.Uievents.R20260221.program,
     Web.Gen.Pointerevents.R20261217.program,
+    Web.Gen.HrTime.R20261106.program,
     Web.Gen.ReferrerPolicy.R20170126.program,
     Web.Gen.CssSyntax3.R20261001.program,
     Web.Gen.CssValues4.R20240312.program,
@@ -382,6 +385,7 @@ def declared : List (List Web.Idl.Definition) :=
     Web.Gen.Storage.R202602.Declared.declarations,
     Web.Gen.Uievents.R20260221.Declared.declarations,
     Web.Gen.Pointerevents.R20261217.Declared.declarations,
+    Web.Gen.HrTime.R20261106.Declared.declarations,
     Web.Gen.ReferrerPolicy.R20170126.Declared.declarations,
     Web.Gen.Cssom1.R20210826.Declared.declarations,
     Web.Gen.CssCascade5.R20220113.Declared.declarations,
@@ -421,6 +425,7 @@ def otherNames : List (List (Name × Name)) :=
     Web.Gen.Storage.R202602.Declared.otherNames,
     Web.Gen.Uievents.R20260221.Declared.otherNames,
     Web.Gen.Pointerevents.R20261217.Declared.otherNames,
+    Web.Gen.HrTime.R20261106.Declared.otherNames,
     Web.Gen.ReferrerPolicy.R20170126.Declared.otherNames,
     Web.Gen.Cssom1.R20210826.Declared.otherNames,
     Web.Gen.CssCascade5.R20220113.Declared.otherNames,
@@ -460,6 +465,7 @@ def firstStates : List (List (Name × Name × List Name)) :=
     Web.Gen.Storage.R202602.Declared.firstStates,
     Web.Gen.Uievents.R20260221.Declared.firstStates,
     Web.Gen.Pointerevents.R20261217.Declared.firstStates,
+    Web.Gen.HrTime.R20261106.Declared.firstStates,
     Web.Gen.ReferrerPolicy.R20170126.Declared.firstStates,
     Web.Gen.Cssom1.R20210826.Declared.firstStates,
     Web.Gen.CssCascade5.R20220113.Declared.firstStates,

@@ -3,10 +3,8 @@
 # operation stops and names it. `notation web lists` writes this list, and `gen --check` compares it.
 
 [operations]
-CurrentHighResolutionTime: Document.createEvent
 GetTrustedTypeCompliantAttributeValue: Element.setAttribute, Element.setAttributeNS, SetAnAttribute, SetAnExistingAttributeValue
 IsAValidCustomElementName: AttachAShadowRoot, CreateAnElement, IsAValidShadowHostName
 IsTheTypeOfAServiceWorkerEvent: AddAnEventListener
 RecordTimingInfoForEventListener: InnerInvoke
-RelativeHighResolutionCoarseTime: InnerEventCreationSteps
 ReportAWarningToTheConsole: AddAnEventListener, RemoveAnEventListener

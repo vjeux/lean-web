@@ -175,8 +175,9 @@ GetTrustedTypeCompliantAttributeValue($a, $b, $c, $d)
   this interface
 InnerEventCreationSteps($i, $r, $t, $d)
   the result of running the inner event creation steps with $i, $r, $t, and $d
-UnsafeSharedCurrentTime()
+TheMomentOfTheOccurrence(null)
   now
+TheMomentOfTheOccurrence(realm)
   the time of the occurrence that the event is signaling {occurrence}
 TheObjectOfAnEvent($i, $r)
   the result of creating a new object using $i. If $r is non-null, then use that realm; otherwise, use the default behavior defined in Web IDL
@@ -694,7 +695,6 @@ concept-node-insert-ext: host operation TheAlgorithmsOfAllTexts(purpose)
 # Which of two objects is older, for nodes that are in no tree together, and whether somebody wants the times of tasks: “start recording task time if needed” is in the editor's draft of Long Animation Frames alone.
 dom-node-comparedocumentposition: host operation WasCreatedBefore(a, b)
 concept-event-fire: host operation StartRecordingTaskTime(settingsObject)
-concept-event-create: host operation UnsafeSharedCurrentTime()
 
 [definitions]
 slot-name: field slot name

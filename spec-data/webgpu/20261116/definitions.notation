@@ -437,7 +437,7 @@ prose abstract-opdef-current-queue-timestamp: To get the current queue timestamp
 
   operation CurrentQueueTimestamp()
     let fineTimestamp = TheCurrentTimestampOfTheQueueTimeline()
-    return CoarsenTime(fineTimestamp, false)
+    return CoarsenedNanoseconds(fineTimestamp, false)
 
 # Canvases (§21.3, §21.4).
 

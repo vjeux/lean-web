@@ -8,6 +8,7 @@ import Run.InterfacesTest
 import Run.ReflectingTest
 import Run.StreamsTest
 import Run.StructuredTest
+import Run.TimeTest
 import Run.TimersTest
 import Run.WindowTest
 
@@ -93,12 +94,12 @@ def answer (R : Ready) (request : Request) (kept : Kept) : IO (Json × Kept) := 
   | .error over => return (over.json, kept)
   | .ok gives => return (.obj (("gives", .str gives) :: declares), kept)
 
-/-- A request `{"held"}` names something of `Run.InterfacesTest`, `Run.FetchTest`, `Run.ReflectingTest`, `Run.StreamsTest`, `Run.StructuredTest`, `Run.HandlersTest`, `Run.WindowTest`, `Run.TimersTest`, `Run.MessagesTest`, `Run.ClicksTest` or `Run.FocusTest`, and the answer is whether it `holds`. -/
+/-- A request `{"held"}` names something of `Run.InterfacesTest`, `Run.FetchTest`, `Run.ReflectingTest`, `Run.StreamsTest`, `Run.StructuredTest`, `Run.HandlersTest`, `Run.WindowTest`, `Run.TimersTest`, `Run.MessagesTest`, `Run.ClicksTest`, `Run.FocusTest` or `Run.TimeTest`, and the answer is whether it `holds`. -/
 def held? (R : Ready) (j : Json) : Except String (Option Json) := do
   if (j.field? "held").isNone then return none
   j.only ["held"]
   let name ← j.get "held" Json.str?
-  let some holds := (InterfacesTest.all ++ FetchTest.all ++ ReflectingTest.all ++ StreamsTest.all ++ StructuredTest.all ++ HandlersTest.all ++ WindowTest.all ++ TimersTest.all ++ MessagesTest.all ++ ClicksTest.all ++ FocusTest.all).lookup name | throw s!"nothing is held under the name `{name}`"
+  let some holds := (InterfacesTest.all ++ FetchTest.all ++ ReflectingTest.all ++ StreamsTest.all ++ StructuredTest.all ++ HandlersTest.all ++ WindowTest.all ++ TimersTest.all ++ MessagesTest.all ++ ClicksTest.all ++ FocusTest.all ++ TimeTest.all).lookup name | throw s!"nothing is held under the name `{name}`"
   return some (.obj [("holds", .bool (holds R))])
 
 def main (args : List String) : IO UInt32 := do

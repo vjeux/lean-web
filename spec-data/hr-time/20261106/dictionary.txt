@@ -1,0 +1,50 @@
+# What the words of this text's steps mean here: under each meaning the wordings that say it, with a place for each part ($a) and
+# with the links of the words. The steps are printed back with them, and what is printed is the published text (docs/notation.md,
+# "The dictionary of a text"). `notation web lists` writes this file, and `gen --check` compares it.
+#
+# In a web standard these words of the notation call what the Infra Standard defines (spec-data/infra/): x[i] is ItemAt, set x[i] = v is
+# SetItemAt, x contains i is IsAnItemOf, #isEmpty(x) is HasNoItems, #listLength(x) is SizeOf, #copy(x) is CloneOf, #remove(i, x) is
+# RemoveItem, and for each (k, v) in x goes through PairsOf(x).
+
+[expr]
+$a.[[Realm]].[[HostDefined]]
+  $a's ⟦relevant settings object⟧(html#relevant-settings-object)
+$a.[[cross-origin isolated capability]].()
+  $a's ⟦cross-origin isolated capability⟧(html#concept-settings-object-cross-origin-isolated-capability)
+CoarsenTime($a, $b)
+  the result of calling ⟦coarsen time⟧(#dfn-coarsen-time) with $a and $b
+DurationFrom($a, $b)
+  the ⟦duration from⟧(#dfn-duration-from) $a to $b
+RelativeHighResolutionCoarseTime($a, $b)
+  the ⟦relative high resolution coarse time⟧(#dfn-relative-high-resolution-coarse-time) for $a and $b
+TheEstimatedMonotonicTimeOfTheUnixEpoch()
+  the ⟦estimated monotonic time of the Unix epoch⟧(#estimated-monotonic-time-of-the-unix-epoch)
+
+[line]
+assert "a was created by the same clock as b"
+  Assert: _a_ was created by the same ⟦clock⟧(#clock) as _b_.
+assert IsACoarsenedMoment($a) is true and IsACoarsenedMoment($b) is true
+  Assert: Both $a and $b are ⟦coarsened moments⟧(#dfn-moment).
+if $a is true then set $b = TheTimeResolutionOfTheImplementation(true)
+  If $a is true, set $b to be 5 microseconds, or a higher ⟦implementation-defined⟧(infra#implementation-defined) value.
+let $a = TheTimeResolutionOfTheImplementation(false)
+  Let _$a_ be 100 microseconds, or a higher ⟦implementation-defined⟧(infra#implementation-defined) value.
+let $a = TheWallClocksUnsafeCurrentTime()
+  Let _$a_ be the ⟦wall clock⟧(#dfn-wall-clock)'s ⟦unsafe current time⟧(#wall-clock-unsafe-current-time).
+let $a = UnsafeSharedCurrentTime()
+  Let _$a_ be the ⟦monotonic clock⟧(#dfn-monotonic-clock)'s ⟦unsafe current time⟧(#monotonic-clock-unsafe-current-time).
+let $b = $a
+  Let _$b_ be $a.
+let $b = $a.[[Realm]].[[HostDefined]].[[time origin]].()
+  Let _$b_ be $a's ⟦relevant settings object⟧(html#relevant-settings-object)'s ⟦time origin⟧(html#concept-settings-object-time-origin).
+let $c = $a - ($b - 0)
+  Let _$c_ be $a - ($b - ⟦`Unix epoch`⟧(#dfn-unix-epoch))
+return $a
+  Return $a as a ⟦moment⟧(#dfn-moment).
+  Return $a.
+return $b - $a
+  Return the amount of time from $a to $b as a ⟦duration⟧(#dfn-duration). If $b came before $a, this will be a negative ⟦duration⟧(#dfn-duration).
+set #agentRecord().[[estimated monotonic time of the Unix epoch]] = CoarsenTime($a, false)
+  Initialize the ⟦estimated monotonic time of the Unix epoch⟧(#estimated-monotonic-time-of-the-unix-epoch) to the result of calling ⟦coarsen time⟧(#dfn-coarsen-time) with $a.
+set $a = CoarsenedToTheResolution($a, $b)
+  In an ⟦implementation-defined⟧(infra#implementation-defined) manner, coarsen and potentially jitter $a such that its resolution will not exceed $b.

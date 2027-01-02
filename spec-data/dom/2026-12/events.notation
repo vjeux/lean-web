@@ -162,7 +162,7 @@ clause dom-window-event: The `event` getter steps are to
 clause concept-event-constructor: When a constructor of the `Event` interface, or of an interface that inherits from the `Event` interface, is invoked, these steps must be run, given the arguments _type_ and _eventInitDict_:
 
   operation ConstructEvent(thisInterface, type, eventInitDict)
-    let event = InnerEventCreationSteps(thisInterface, null, UnsafeSharedCurrentTime(), eventInitDict)
+    let event = InnerEventCreationSteps(thisInterface, null, TheMomentOfTheOccurrence(null), eventInitDict)
     set event.[[type]] = type
     return event
 
@@ -177,7 +177,7 @@ clause concept-event-create: To create an event given _eventInterface_ (`Event` 
   operation CreateAnEvent(eventInterface, optional realm)
     if realm is not present then set realm = null
     let dictionary = DefaultEventInit(eventInterface)
-    let event = InnerEventCreationSteps(eventInterface, realm, UnsafeSharedCurrentTime(), dictionary)
+    let event = InnerEventCreationSteps(eventInterface, realm, TheMomentOfTheOccurrence(realm), dictionary)
     set event.[[isTrusted]] = true
     return event
 

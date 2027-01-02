@@ -691,19 +691,21 @@ def «TheCurrentTimestampOfTheQueueTimeline» : Alg :=
     quantities := true,
     body := .steps [.return_ 0x01 (.prim .currentTimeInNanoseconds [])] }
 
-def «CoarsenTime» : Alg :=
-  { id := n%"CoarsenTime",
+def «CoarsenedNanoseconds» : Alg :=
+  { id := n%"CoarsenedNanoseconds",
     clause := n%"abstract-opdef-current-queue-timestamp",
     params := [{ name := n%"timestamp" }, { name := n%"crossOriginIsolatedCapability" }],
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.var n%"crossOriginIsolatedCapability") (.lit (.bool true)))
-          [.let_ 0x0100 n%"grain" (.lit (.math 5000 1))]
-          [.let_ 0x0100 n%"grain" (.lit (.math 100000 1))],
-        .return_ 0x02
+        .return_ 0x01
           (.prim .mul
-            [.prim .floor [.prim .div [.var n%"timestamp", .var n%"grain"]], .var n%"grain"])] }
+            [
+              .call n%"CoarsenTime"
+                [
+                  .prim .div [.var n%"timestamp", .lit (.math 1000000 1)],
+                  .var n%"crossOriginIsolatedCapability"],
+              .lit (.math 1000000 1)])] }
 
 def «CreateAComputePipelineCapturingErrors» : Alg :=
   { id := n%"CreateAComputePipelineCapturingErrors",

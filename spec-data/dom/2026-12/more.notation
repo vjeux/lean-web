@@ -8,6 +8,12 @@ helper inner-event-creation-steps: “If _realm_ is non-null, then use that real
     if eventInterface is an Object then return eventInterface
     return NewObject(eventInterface, realm)
 
+helper inner-event-creation-steps: “the relative high resolution coarse time given _time_”: that takes a moment that has been coarsened (High Resolution Time §4), and “now” is none by itself, nor is “the time of the occurrence” (docs/spec-issues/the-time-of-an-event.md). It is coarsened as the realm of the event asks for
+
+  operation TheMomentOfTheOccurrence(realm)
+    if realm is null then set realm = #currentRealm()
+    return CoarsenedSharedCurrentTime(realm.[[HostDefined]].[[cross-origin isolated capability]].())
+
 prose concept-event-create#2: Let _dictionary_ be the result of converting the JavaScript value undefined to the dictionary type accepted by _eventInterface_'s constructor. (This dictionary type will either be `EventInit` or a dictionary that inherits from it.)
 
   operation DefaultEventInit(interface)

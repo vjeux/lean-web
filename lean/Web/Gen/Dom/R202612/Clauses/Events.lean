@@ -381,7 +381,7 @@ def «ConstructEvent» : Alg :=
             [
               .var n%"thisInterface",
               .lit .null,
-              .call n%"UnsafeSharedCurrentTime" [],
+              .call n%"TheMomentOfTheOccurrence" [.lit .null],
               .var n%"eventInitDict"]),
         .set 0x02 (.field (.var n%"event") n%"type") (.var n%"type"),
         .return_ 0x03 (.var n%"event")] }
@@ -415,7 +415,7 @@ def «CreateAnEvent» : Alg :=
             [
               .var n%"eventInterface",
               .var n%"realm",
-              .call n%"UnsafeSharedCurrentTime" [],
+              .call n%"TheMomentOfTheOccurrence" [.var n%"realm"],
               .var n%"dictionary"]),
         .set 0x04 (.field (.var n%"event") n%"isTrusted") (.lit (.bool true)),
         .return_ 0x05 (.var n%"event")] }

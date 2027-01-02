@@ -1,0 +1,48 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+clock reader
+  #6774e9d6ae344352
+unsafe-current-time reader
+  #6774e9d6ae344352
+dfn-wall-clock steps helper:TheWallClocksUnsafeCurrentTime
+  #613e43baa9d8b0a8
+sec-clocks/prose-1 steps helper:TheWallClocksUnsafeCurrentTime
+  #640e85c292921908
+dfn-monotonic-clock Web.unsafeSharedCurrentTime
+  #d6da4216e7191cd8
+sec-clocks/prose-2 Web.reading_the_clock
+  #b5f54e251927d028
+unsafe-moment reader
+  #bc7797f7e66c1a8a
+dfn-moment reader
+  #bc7797f7e66c1a8a
+dfn-duration reader
+  #b4bc834dbcf5a068
+sec-tools/prose-1 reader
+  #40f81ec096ed9f54
+sec-tools/prose-2 out it says how standards are to be written
+  #40c05e770478d243
+sec-tools/prose-3 reader
+  #5822c9c08cc95852
+sec-tools/prose-4 out it says how standards are to be written
+  #967829eeab6b4872
+sec-time-origin/prose-2 reader
+  #d59f195c0f7ef298
+dom-domhighrestimestamp reader
+  #12c4556d8aa89d9c
+sec-domhighrestimestamp/requirement-1 steps implicitly-convert-a-duration-to-a-timestamp
+  #c038098db331311d
+sec-domhighrestimestamp/requirement-2 steps dfn-coarsen-time
+  #7e0944e7a776b7dd
+sec-epochtimestamp/prose-1 reader
+  #ff61ba765cf4c3ca
+now-method/requirement-1 Web.reading_the_clock
+  #9052adc62f2e048e
+timeorigin-attribute/requirement-1 steps get-time-origin-timestamp, estimated-monotonic-time-of-the-unix-epoch
+  #4c9d7f3595b6eaec
+tojson text webidl#default-tojson-steps
+  #0ad80660a6b5b564
+w3c-conformant-algorithms/requirement-1 out it says how standards are to be written
+  #76295f4a71246808
+w3c-conformant-algorithms/prose-1 out it says how standards are to be written
+  #140e261debbcf716

@@ -35,14 +35,6 @@ fail: it gives "undefined", and "function" in every browser
 fail: it gives "undefined,undefined,function", and "function,function,function" in every browser
   expressions/windows/36
 
-fail: it gives throws ReferenceError, and "number" in every browser
-  expressions/windows/28
-
-fail: it gives throws ReferenceError, and true in every browser
-  expressions/windows/29
-  expressions/windows/30
-  expressions/windows/31
-
 fail: it gives throws TypeError, and "1" in every browser
   expressions/controls/21
 
@@ -116,7 +108,7 @@ skip: no text here declares `attributeStyleMap`, `oncontentvisibilityautostatech
   window/MathMLElement
   window/SVGElement
 
-skip: no text here declares `caches`, `crypto`, `fonts`, `indexedDB`, `performance`, `trustedTypes`
+skip: no text here declares `caches`, `crypto`, `fonts`, `indexedDB`, `trustedTypes`
   worker/WorkerGlobalScope
 
 skip: no text here declares `cancelVideoFrameCallback`, `getVideoPlaybackQuality`, `requestVideoFrameCallback`
@@ -124,6 +116,12 @@ skip: no text here declares `cancelVideoFrameCallback`, `getVideoPlaybackQuality
 
 skip: no text here declares `captureStream`
   window/HTMLCanvasElement
+
+skip: no text here declares `clearMarks`, `clearMeasures`, `clearResourceTimings`, `eventCounts`, `getEntries`, `getEntriesByName`, `getEntriesByType`, `interactionCount` and 6 more
+  window/Performance
+
+skip: no text here declares `clearMarks`, `clearMeasures`, `clearResourceTimings`, `getEntries`, `getEntriesByName`, `getEntriesByType`, `mark`, `measure` and 2 more
+  worker/Performance
 
 skip: no text here declares `clipboard`, `geolocation`, `getGamepads`, `locks`, `mediaCapabilities`, `mediaDevices`, `mediaSession`, `permissions` and 5 more
   window/Navigator
@@ -502,7 +500,6 @@ skip: no text here declares it yet
   window/PaymentRequest
   window/PaymentRequestUpdateEvent
   window/PaymentResponse
-  window/Performance
   window/PerformanceElementTiming
   window/PerformanceEntry
   window/PerformanceEventTiming
@@ -866,7 +863,6 @@ skip: no text here declares it yet
   worker/NetworkInformation
   worker/Notification
   worker/Observable
-  worker/Performance
   worker/PerformanceEntry
   worker/PerformanceMark
   worker/PerformanceMeasure

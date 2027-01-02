@@ -12045,7 +12045,7 @@ def «CurrentQueueTimestamp» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"fineTimestamp" (.call n%"TheCurrentTimestampOfTheQueueTimeline" []),
-        .return_ 0x02 (.call n%"CoarsenTime" [.var n%"fineTimestamp", .lit (.bool false)])] }
+        .return_ 0x02 (.call n%"CoarsenedNanoseconds" [.var n%"fineTimestamp", .lit (.bool false)])] }
 
 def «IsASupportedContextFormat» : Alg :=
   { id := n%"IsASupportedContextFormat",

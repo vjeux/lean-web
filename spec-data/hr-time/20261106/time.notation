@@ -1,0 +1,162 @@
+# High Resolution Time: clocks and moments (§2, §3), times by a global object (§4), and `performance` (§7 to §10).
+#
+# A moment is the number of milliseconds since its clock began, a mathematical value that nothing has rounded: “Implementations will usually represent a moment as a duration from some other fixed point in time” (§2.2). The monotonic clock begins
+# when the run does. The wall clock counts from the Unix epoch, which is 0 there. Each reading of either is a choice of the run. A duration is a mathematical value, too, and becomes a Number once, where it is used as a `DOMHighResTimeStamp`.
+
+# Clocks and moments (§2).
+
+helper wall-clock-unsafe-current-time: “The web platform shares a wall clock with [ECMA-262] time”: what `Date` reads, in nanoseconds since the Unix epoch
+
+  operation TheWallClocksUnsafeCurrentTime()
+    return #currentTimeInNanoseconds() / 1000000
+
+clause dfn-duration-from: The duration from _a_ to _b_ is the result of the following algorithm:
+
+  operation DurationFrom(a, b)
+    assert "a was created by the same clock as b"
+    assert IsACoarsenedMoment(a) is true and IsACoarsenedMoment(b) is true
+    return b - a
+
+helper dfn-moment: “coarsened moments or just moments”: nothing jitters here, so what was coarsened is a multiple of the finest resolution that there is
+
+  operation IsACoarsenedMoment(moment)
+    let resolution = TheTimeResolutionOfTheImplementation(true)
+    if moment = #floor(moment / resolution) * resolution then return true else return false
+
+prose implicitly-convert-a-duration-to-a-timestamp: Durations can be used implicitly as `DOMHighResTimeStamp`s. To implicitly convert a duration to a timestamp, given a duration _d_, return the number of milliseconds in _d_.
+
+  operation ImplicitlyConvertADurationToATimestamp(d)
+    return #toNumber(d)
+
+# Times of an environment (§3).
+
+prose environment-settings-object-current-relative-timestamp: For measuring time within a single page (within the context of a single environment settings object), use the _settingsObject_'s current relative timestamp, defined as the duration from _settingsObject_'s time origin to the _settingsObject_'s current monotonic time.
+
+  operation CurrentRelativeTimestamp(settingsObject)
+    return DurationFrom(settingsObject.[[time origin]].(), CurrentMonotonicTime(settingsObject))
+
+clause dfn-current-monotonic-time: For measuring time within a single UA execution when an environment settings object's time origin isn't an appropriate base for comparison, create moments using an environment settings object's current monotonic time. An environment settings object _settingsObject_'s current monotonic time is the result of the following steps:
+
+  operation CurrentMonotonicTime(settingsObject)
+    let unsafeMonotonicTime = UnsafeSharedCurrentTime()
+    return CoarsenTime(unsafeMonotonicTime, settingsObject.[[cross-origin isolated capability]].())
+
+prose dfn-current-wall-time: The current coarsened wall time is the result of calling coarsen time with the wall clock's unsafe current time.
+
+  operation CurrentCoarsenedWallTime()
+    return CoarsenTime(TheWallClocksUnsafeCurrentTime(), false)
+
+clause dfn-eso-current-wall-time: An environment settings object _settingsObject_'s current wall time is the result of the following steps:
+
+  operation CurrentWallTime(settingsObject)
+    let unsafeWallTime = TheWallClocksUnsafeCurrentTime()
+    return CoarsenTime(unsafeWallTime, settingsObject.[[cross-origin isolated capability]].())
+
+# The time origin (§4).
+
+clause estimated-monotonic-time-of-the-unix-epoch: Each group of environment settings objects that could possibly communicate in any way has an estimated monotonic time of the Unix epoch, a moment on the monotonic clock, whose value is initialized by the following steps:
+
+  operation InitializeTheEstimatedMonotonicTimeOfTheUnixEpoch()
+    let wallTime = TheWallClocksUnsafeCurrentTime()
+    let monotonicTime = UnsafeSharedCurrentTime()
+    let epochTime = monotonicTime - (wallTime - 0)
+    set #agentRecord().[[estimated monotonic time of the Unix epoch]] = CoarsenTime(epochTime, false)
+
+helper estimated-monotonic-time-of-the-unix-epoch: the one of the group that the running code is in, which is the agent here. It is initialized when it is first asked for
+
+  operation TheEstimatedMonotonicTimeOfTheUnixEpoch()
+    if #agentRecord() has no field [[estimated monotonic time of the Unix epoch]] then perform InitializeTheEstimatedMonotonicTimeOfTheUnixEpoch()
+    return #agentRecord().[[estimated monotonic time of the Unix epoch]]
+
+clause get-time-origin-timestamp: To get time origin timestamp, given a global object _global_, run the following steps, which return a duration:
+
+  operation GetTimeOriginTimestamp(global)
+    let timeOrigin = global.[[Realm]].[[HostDefined]].[[time origin]].()
+    return DurationFrom(TheEstimatedMonotonicTimeOfTheUnixEpoch(), timeOrigin)
+
+clause dfn-coarsen-time: The coarsen time algorithm, given an unsafe moment _timestamp_ on some clock and an optional boolean _crossOriginIsolatedCapability_ (default false), runs the following steps:
+
+  operation CoarsenTime(timestamp, optional crossOriginIsolatedCapability = false)
+    let timeResolution = TheTimeResolutionOfTheImplementation(false)
+    if crossOriginIsolatedCapability is true then set timeResolution = TheTimeResolutionOfTheImplementation(true)
+    set timestamp = CoarsenedToTheResolution(timestamp, timeResolution)
+    return timestamp
+
+open dfn-coarsen-time#1: Let _timeResolution_ be 100 microseconds, or a higher implementation-defined value.
+  chosen: 100 microseconds, as in Chromium, and the 5 of step 2 for an isolated context
+
+  operation TheTimeResolutionOfTheImplementation(isIsolated)
+    if isIsolated is true then return 1 / 200 else return 1 / 10
+
+open dfn-coarsen-time#3: In an implementation-defined manner, coarsen and potentially jitter _timestamp_ such that its resolution will not exceed _timeResolution_.
+  chosen: the last multiple of the resolution that isn't behind the moment, without jitter
+
+  operation CoarsenedToTheResolution(timestamp, timeResolution)
+    return #floor(timestamp / timeResolution) * timeResolution
+
+clause dfn-relative-high-resolution-time: The relative high resolution time given an unsafe moment from the monotonic clock _time_ and a global object _global_, is the duration returned from the following steps:
+
+  operation RelativeHighResolutionTime(time, global)
+    let coarseTime = CoarsenTime(time, global.[[Realm]].[[HostDefined]].[[cross-origin isolated capability]].())
+    return RelativeHighResolutionCoarseTime(coarseTime, global)
+
+prose dfn-relative-high-resolution-coarse-time: The relative high resolution coarse time given a moment from the monotonic clock _coarseTime_ and a global object _global_, is the duration from _global_'s relevant settings object's time origin to _coarseTime_.
+
+  operation RelativeHighResolutionCoarseTime(coarseTime, global)
+    note "Every text that asks for it uses it as a `DOMHighResTimeStamp`."
+    return ImplicitlyConvertADurationToATimestamp(DurationFrom(global.[[Realm]].[[HostDefined]].[[time origin]].(), coarseTime))
+
+prose dfn-current-high-resolution-time: The current high resolution time given a global object _currentGlobal_ must return the result of relative high resolution time given unsafe shared current time and _currentGlobal_.
+
+  operation CurrentHighResolutionTime(currentGlobal)
+    return RelativeHighResolutionTime(UnsafeSharedCurrentTime(), currentGlobal)
+
+prose dfn-coarsened-shared-current-time: The coarsened shared current time given an optional boolean _crossOriginIsolatedCapability_ (default false), must return the result of calling coarsen time with the unsafe shared current time and _crossOriginIsolatedCapability_.
+
+  operation CoarsenedSharedCurrentTime(optional crossOriginIsolatedCapability = false)
+    return CoarsenTime(UnsafeSharedCurrentTime(), crossOriginIsolatedCapability)
+
+# `performance` (§7 to §10).
+
+prose dom-performance-now: The `now()` method MUST return the number of milliseconds in the current high resolution time given this's relevant global object (a duration).
+
+  operation Performance.now(thisObject)
+    where also("WorkletPerformance")
+    return CurrentHighResolutionTime(thisObject.[[Realm]].[[GlobalObject]])
+
+prose dom-performance-timeorigin: The `timeOrigin` attribute MUST return the number of milliseconds in the duration returned by get time origin timestamp for the relevant global object of this.
+
+  operation get Performance.timeOrigin(thisObject)
+    return ImplicitlyConvertADurationToATimestamp(GetTimeOriginTimestamp(thisObject.[[Realm]].[[GlobalObject]]))
+
+prose windoworworkerglobalscope-performance-object: Each object implementing the `WindowOrWorkerGlobalScope` mixin has an associated performance object, which is a `Performance` object. Upon creation of such an object, its performance object must be set to a new `Performance` object created in that object's relevant realm.
+
+  operation ThePerformanceObjectOf(global)
+    if global.[[performance object]] is null then set global.[[performance object]] = ! CreateAPlatformObject(TheInterface("Performance"), global.[[Realm]], undefined)
+    return global.[[performance object]]
+
+helper windoworworkerglobalscope-performance-object: it is made when it is first asked for, which no program can tell from one that was there
+
+  fields WindowOrWorkerGlobalScope
+    [[performance object]]: (null | Object with slot [[Performance]]) default null
+
+prose the-performance-attr: The `performance` getter steps are to return this's performance object.
+
+  operation get WindowOrWorkerGlobalScope.performance(thisObject)
+    return ThePerformanceObjectOf(thisObject)
+
+prose audioworkletglobalscope-performance-object: Each `AudioWorkletGlobalScope` has an associated performance object, which is a `WorkletPerformance` object. Upon creation of the `AudioWorkletGlobalScope` object, its performance object must be set to a new `WorkletPerformance` object created in the `AudioWorkletGlobalScope` object's relevant realm.
+
+  operation ThePerformanceObjectOfAWorklet(global)
+    if global.[[performance object]] is null then set global.[[performance object]] = ! CreateAPlatformObject(TheInterface("WorkletPerformance"), global.[[Realm]], undefined)
+    return global.[[performance object]]
+
+helper audioworkletglobalscope-performance-object: made when it is first asked for
+
+  fields AudioWorkletGlobalScope
+    [[performance object]]: (null | Object with slot [[WorkletPerformance]]) default null
+
+prose the-audioworklet-performance-attr: The `performance` getter steps are to return this's performance object.
+
+  operation get AudioWorkletGlobalScope.performance(thisObject)
+    return ThePerformanceObjectOfAWorklet(thisObject)

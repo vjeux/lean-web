@@ -1075,8 +1075,8 @@ inductive Ended where
   | stopped (why : Stop) (frames : List (Ecma.Frame M.toSorts))
 deriving Inhabited
 
-/-- What the clock of a case says whenever it is asked, in nanoseconds: Jan 1 2027, 12:00 UTC. A case that lets time pass sets the time of its animations itself. -/
-def noon : Host.Choice := .now 1798804800000000000
+/-- What the clock of a case says whenever it is asked: noon of Jan 1 2027 (`Run.Interfaces.noon`). A case that lets time pass sets the time of its animations itself. -/
+def noon : Host.Choice := .now Interfaces.noon
 
 /-- Runs to the end, or to the end of the budget, and counts each activation. A question for the time of day is answered with `noon`, one for the monotonic clock with the time that it shows (`Run.Interfaces.still`), and every
 other choice stops the run. -/

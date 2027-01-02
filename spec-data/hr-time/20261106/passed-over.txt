@@ -1,0 +1,4 @@
+# Why a meaning here does not call what a link in its words leads to (spec 020 FR1): each reason stands before the meanings that it is true of.
+
+TheEstimatedMonotonicTimeOfTheUnixEpoch: this is the step that gives it its value, which that operation reads
+  set #agentRecord().[[estimated monotonic time of the Unix epoch]] = CoarsenTime($a, false)

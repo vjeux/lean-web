@@ -61,15 +61,16 @@ def gives (e : Expr) (captures : List Name := []) : Expr := .closure false [] ca
 
 /-- The environment settings object of a realm here, as far as steps ask for it (HTML §8.1.3.1, §8.1.3.4). It is that of a page of `http://localhost/`: a secure context without isolation, whose objects every realm of
 the shell may use, since all have this origin. Its realm execution context is the one in which the realm was made, and its module map that of the global object's document, or of the global object itself. What HTML gives as
-an algorithm is a closure here, and what an environment has by itself is a value. -/
+an algorithm is a closure here, and what an environment has by itself is a value. Its time origin is what the monotonic clock shows when the realm is made, for its document begins then. -/
 def newSettings : Expr :=
   .record n%"environment settings object"
-    [n%"realm execution context", n%"module map", n%"API base URL", n%"origin", n%"has cross-site ancestor", n%"policy container", n%"cross-origin isolated capability", n%"creation URL", n%"top-level creation URL", n%"top-level origin"]
+    [n%"realm execution context", n%"module map", n%"API base URL", n%"origin", n%"has cross-site ancestor", n%"policy container", n%"cross-origin isolated capability", n%"time origin", n%"creation URL", n%"top-level creation URL",
+      n%"top-level origin"]
     [gives (var n%"context") [n%"context"], .closure false [] [n%"realm"] [
         .let_ 1 n%"global" (.field (var n%"realm") n%"GlobalObject"),
         .if_ 2 (.hasSlot (var n%"global") n%"associated Document") [.return_ 0x0201 (.field (.field (var n%"global") n%"associated Document") n%"module map")] [],
         .return_ 3 (.field (var n%"global") n%"module map")],
-      gives address, gives origin, gives (.lit (.bool false)), gives (var n%"policies") [n%"policies"], .lit (.algorithm n%"Idl.IsNotIsolated"), address, address, origin]
+      gives address, gives origin, gives (.lit (.bool false)), gives (var n%"policies") [n%"policies"], .lit (.algorithm n%"Idl.IsNotIsolated"), gives (var n%"begun") [n%"begun"], address, address, origin]
 
 def isNotIsolated : Alg := operation n%"Idl.IsNotIsolated" [] [.return_ 1 (.lit (.bool false))]
 
@@ -83,6 +84,7 @@ its intrinsics. The steps for that ask which interfaces are exposed in the realm
 def createGlobalObject : Alg := operation n%"HostCreateGlobalObject" [n%"realm"] [
   .let_ 1 n%"context" running,
   .let_ 2 n%"policies" (.call n%"a new policy container" [.record n%"Record" [] []]),
+  .let_ 0x0201 n%"begun" (.call n%"CoarsenTime" [.call n%"UnsafeSharedCurrentTime" [], .lit (.bool false)]),
   .set 3 (.field (var n%"realm") n%"HostDefined") newSettings,
   .if_ 0x0301 (.hasField Host.Test.agentRecord settingsField) [] [.set 0x030101 settingsObjects (.list [])],
   .act 0x0302 .append [.field (var n%"realm") n%"HostDefined", settingsObjects],
@@ -308,8 +310,7 @@ def slotsOfTheShell : NameMap (List Member) := .ofEntries [
     { name := n%"about-to-be-notified rejected promises list", steps := some n%"the first about-to-be-notified rejected promises list of WorkletGlobalScope" },
     { name := n%"outstanding rejected promises weak set", steps := some n%"the first outstanding rejected promises weak set of WorkletGlobalScope" }])]
 
-/-- What no program of a text declares yet, and the host of a page does: the queue of microtasks. High Resolution Time (§4), which nobody has written yet: here everything happens at the
-time origin. Secure Contexts (§3.2): `localhost` is potentially trustworthy, and nothing else is asked about here. And Web Cryptography's random UUIDs (§10.1.2), of which Fetch gives one to each request for
+/-- What no program of a text declares yet, and the host of a page does: the queue of microtasks and the monotonic clock (High Resolution Time §2.1). Secure Contexts (§3.2): `localhost` is potentially trustworthy, and nothing else is asked about here. And Web Cryptography's random UUIDs (§10.1.2), of which Fetch gives one to each request for
 WebDriver, which nobody drives the shell by: they only differ from each other. -/
 def ofLater : List Alg := [
   newPolicyContainer,
@@ -324,8 +325,6 @@ def ofLater : List Alg := [
   -- Content Security Policy §4.5.1: a page without a policy may make code of a String.
   { operation n%"EnsureCSPDoesNotBlockStringCompilation" [n%"realm", n%"parameterStrings", n%"bodyString", n%"codeString", n%"compilationType", n%"parameterArgs", n%"bodyArg"]
       [.return_ 1 (.call n%"NormalCompletion" [unused])] with completion := true },
-  operation n%"RelativeHighResolutionCoarseTime" [n%"time", n%"global"] [.return_ 1 (.prim .toNumber [var n%"time"])],
-  operation n%"CurrentHighResolutionTime" [n%"global"] [.return_ 1 (.lit (.number (.rational 0 1)))],
   operation n%"IsUrlPotentiallyTrustworthy" [n%"url"] [.return_ 1 (text u%"Potentially Trustworthy")]]
 
 /-- The operations that the shell itself does. -/
@@ -486,8 +485,13 @@ structure Over where
 /-- How a run answers what it asks for besides its next work: what it needs and the page as it is then, and the choice, if there is one. -/
 abbrev Answers := Web.Need → Web.State M → Option Host.Choice
 
-/-- The clock stands still while a task runs, and goes on from one timer's time to the next: one of the bounds of these runs (spec 014 FR14). Nothing else is answered. -/
-def still : Answers := fun need s => need.still s
+/-- What the wall clock of a run shows when its monotonic clock begins, in nanoseconds since the Unix epoch: noon of Jan 1 2027 (UTC). -/
+def noon : Nat := 1798804800000000000
+
+/-- Both clocks stand still while a task runs, and go on from one timer's time to the next, the wall clock with the other one: one of the bounds of these runs (spec 014 FR14). Nothing else is answered. -/
+def still : Answers := fun need s => match need with
+  | .time => some (.now (noon + s.clock))
+  | _ => need.still s
 
 /-- `Machine.run` of at most `budget` steps in all, where what the choices don't answer is asked of `answers`. `pieces` bounds how often that can be, and each time takes a step. `held` are the values of the program that the
 runner has itself: what neither they nor the page nor the run refers to is let go of on the way, which changes nothing (`Run.LettingGo.runLettingGo_eq`). -/
@@ -534,14 +538,19 @@ def ofAnAgent : List Name :=
   let isFirst (name : String) := name.startsWith "a new agent of " || name.startsWith "a new similar-origin window agent of "
   webs.flatMap fun p => p.algs.toList.filterMap fun (id, _) => if isFirst (Name.toString id) then some id else none
 
+/-- How long it is here from the beginning of a page to its first script, in nanoseconds: one millisecond. It takes some time in a browser, too, so `performance.now()` is greater than 0 in each script. -/
+def beforeTheFirstScript : Nat := 1000000
+
 /-- A new realm with a global object of an interface, in an agent of its own, where WebAssembly has these proposals. -/
 def Live.new (R : Ready) (global : String) (features : Wasm.Features := {}) : Except Over Live := do
   let (agent, σ) := createAgent R.program M 0 none M.empty
   let start : State := { global := .ofString global, page := { page := {}, events := [], server := [], assembly := { features } } }
   let (σ, state) ← ofAnAgent.foldlM (fun (σ, state) first => (·.2) <$> call R agent first [.record agent] σ state) (σ, start)
-  match ← call R agent n%"Idl.NewRealm" [] σ state with
-  | (.completion t context _, store, state) => if Nat.beq t n%"normal" then .ok { agent, context, store, state } else .error { why := "no realm: an error" }
-  | (context, store, state) => .ok { agent, context, store, state }
+  let (context, store, state) ← call R agent n%"Idl.NewRealm" [] σ state
+  let state := { state with page := { state.page with clock := state.page.clock + beforeTheFirstScript } }
+  match context with
+  | .completion t context _ => if Nat.beq t n%"normal" then .ok { agent, context, store, state } else .error { why := "no realm: an error" }
+  | context => .ok { agent, context, store, state }
 
 /-- What a page does next when nobody says otherwise: of the tasks that wait and of what runs in parallel and may go on, the one that was begun first, whatever its queue. When there is none, the clock moves to the next timer's
 time. Which queue goes next is “chosen in an implementation-defined manner” (HTML §8.1.7.3), and this is one of the orders that are allowed (`Web.State.offers`). -/

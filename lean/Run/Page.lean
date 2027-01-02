@@ -152,7 +152,7 @@ def missingRoutes (s : Web.State M) : List Web.Route :=
 /-- The choices of a run that nobody else makes: what goes next is `theNext`, the clock begins at noon of Jan 1 2027 (UTC), stands still while a task runs (`Interfaces.still`) and goes on when a timer's time comes, and each random number is another one. Nothing is collected. -/
 def first (live : Web.State M) (drawn : Nat) : Web.Need → Option Host.Choice
   | .work => theNext live
-  | .time => some (.now (1798804800000000000 + live.clock))
+  | .time => still .time live
   | .clock => still .clock live
   | .random => some (.random (UInt64.ofNat (drawn * 0x9E3779B97F4A7C15 % 2 ^ 64)))
   | .garbage _ => some (.collect [])

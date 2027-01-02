@@ -280,11 +280,10 @@ helper abstract-opdef-current-queue-timestamp: “the current timestamp value of
   operation TheCurrentTimestampOfTheQueueTimeline()
     return #currentTimeInNanoseconds()
 
-helper abstract-opdef-current-queue-timestamp: “calling coarsen time on _fineTimestamp_ with crossOriginIsolatedCapability set to false”: to 100 microseconds, as High Resolution Time says for a context that is not isolated (§5)
+helper abstract-opdef-current-queue-timestamp: “calling coarsen time on _fineTimestamp_ with crossOriginIsolatedCapability set to false” (High Resolution Time §4), whose moments are in milliseconds
 
-  operation CoarsenTime(timestamp, crossOriginIsolatedCapability)
-    if crossOriginIsolatedCapability is true then let grain = 5000 else let grain = 100000
-    return #floor(timestamp / grain) * grain
+  operation CoarsenedNanoseconds(timestamp, crossOriginIsolatedCapability)
+    return CoarsenTime(timestamp / 1000000, crossOriginIsolatedCapability) * 1000000
 
 # Capturing errors (§10.2.1, §10.3.1).
 
