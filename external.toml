@@ -1306,7 +1306,7 @@ license = "Unicode-3.0 (https://www.unicode.org/license.txt)"
 
 [unicode-tests]
 title = "Unicode's test files: bidirectional text, breaks, domains, emoji and collation"
-used-by = ["conformance unicode/bidi", "conformance unicode/breaks", "conformance unicode/idna", "conformance unicode/emoji", "conformance unicode/collation"]
+used-by = ["conformance unicode/bidi", "conformance unicode/breaks", "conformance unicode/clusters", "conformance unicode/idna", "conformance unicode/emoji", "conformance unicode/collation"]
 latest = { page = "https://www.unicode.org/Public/UCD/latest/ReadMe.txt", pattern = "for version {version} of the" }
 
 [unicode-tests.versions."17.0.0"]

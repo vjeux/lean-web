@@ -39,6 +39,16 @@ inputs = ["unicode", "cldr"]
 runner = "lean-web-unicode"
 inputs = ["unicode"]
 
+# Where a grapheme cluster begins (UAX #29 §3.1.1), by the file of each version.
+[package.metadata.suites.clusters]
+runner = "lean-web-unicode"
+inputs = ["unicode-tests"]
+
+# What the sentences of the annexes ask for (spec 006 FR17).
+[package.metadata.suites.unicode-examples]
+runner = "lean-web-unicode"
+examples = ["uax29"]
+
 [dependencies]
 anyhow.workspace = true
 conformance.workspace = true
