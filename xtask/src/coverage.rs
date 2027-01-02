@@ -1521,11 +1521,13 @@ pub fn check(repo: &Repo, base: &str) -> Result<Verdict> {
     findings.extend(wrong);
     // What waits for nothing but its second reader again is written as before, and is read on `main`.
     let put_back = counted.with(&said.all_undone(&opened), &before.done).as_written();
-    findings.extend(fewer(&before.done, &Tally { done: put_back.done(&known.versions)?, ..now.clone() }));
+    let put_back = put_back.done(&known.versions)?;
+    let not_closed = not_closed(&before.done, &put_back);
+    findings.extend(fewer(&before.done, &Tally { done: put_back, ..now.clone() }));
     let verdict = tree::report("coverage --check", &mut findings);
     // What is shown is what the base has by itself, whatever a commit says of it.
     let before = at_base;
-    for line in says.into_iter().chain(counted.open_again(&before.done)) {
+    for line in says.into_iter().chain(counted.open_again(&before.done)).chain(not_closed) {
         println!("{line}");
     }
     for line in counted.given_up(&before.done).into_iter().chain(newer_ones(&before, &now.done)) {
@@ -1585,7 +1587,7 @@ fn fewer(before: &AllDone, now: &Tally) -> Vec<Finding> {
             let of = |old: &BTreeSet<String>, new: &BTreeSet<String>| old.difference(new).count();
             let (transcribed, closed) =
                 (of(&old.transcribed, &new.transcribed), of(&old.closed, &new.closed));
-            if transcribed + closed > 0 {
+            if transcribed > 0 {
                 find(format!(
                     "it is in another version now, in which {} units are not transcribed that were, and {} not closed. What is done stays \
                      done, unless a commit says `Recounted: {}: {}: <why>`, or names each as `Undone:` (spec 004 FR25)",
@@ -1598,21 +1600,11 @@ fn fewer(before: &AllDone, now: &Tally) -> Vec<Finding> {
             continue;
         }
         let new = now.done.get(name).unwrap_or(&nothing);
-        let lost = |old: &BTreeSet<String>, new: &BTreeSet<String>| {
-            let lost: Vec<&str> = old.difference(new).map(String::as_str).collect();
-            let some = lost[..lost.len().min(5)].join(", ");
-            let more = if lost.len() > 5 { ", …" } else { "" };
-            (!lost.is_empty()).then(|| (grouped(lost.len()), format!("{some}{more}")))
-        };
-        for (what, old, new) in
-            [("transcribed", &old.transcribed, &new.transcribed), ("closed", &old.closed, &new.closed)]
-        {
-            if let Some((count, some)) = lost(old, new) {
-                find(format!(
-                    "{count} units are not {what} any more: {some}. What is done stays done, unless a commit says {} (spec 004 FR25)",
-                    Undone::FORM
-                ));
-            }
+        if let Some((count, some)) = lost(&old.transcribed, &new.transcribed) {
+            find(format!(
+                "{count} units are not transcribed any more: {some}. What is done stays done, unless a commit says {} (spec 004 FR25)",
+                Undone::FORM
+            ));
         }
         // A sentence that is data now has another kind in its name, `a/requirement-1` in the place of `a/prose-1`: a section with as many sentences as before has lost none.
         let (before, after) = (sentences(&old.units), sentences(&new.units));
@@ -1630,6 +1622,29 @@ fn fewer(before: &AllDone, now: &Tally) -> Vec<Finding> {
         }
     }
     findings
+}
+
+/// What is in one set and not in another one: how many, and some of them.
+fn lost(old: &BTreeSet<String>, new: &BTreeSet<String>) -> Option<(String, String)> {
+    let lost: Vec<&str> = old.difference(new).map(String::as_str).collect();
+    let some = lost[..lost.len().min(5)].join(", ");
+    let more = if lost.len() > 5 { ", …" } else { "" };
+    (!lost.is_empty()).then(|| (grouped(lost.len()), format!("{some}{more}")))
+}
+
+/// The units that are written as before and call something now, however indirectly, that nobody has written: a definition that had no meaning here has one, or a step was put right. More is known of them then than at the base, and nothing that was done is lost: it is said, and holds
+/// nothing up. (On Jan 2 2027 the focusable areas of HTML had steps for the first time, and a closed unit that names them was not closed any more since something below them asks for the File API: a whole section had to wait.)
+fn not_closed(before: &AllDone, now: &AllDone) -> Vec<String> {
+    let of = |(name, old): (&String, &Done)| {
+        let new = now.get(name)?;
+        let as_before = old.closed.intersection(&new.transcribed).cloned().collect();
+        let (count, some) = lost(&as_before, &new.closed)?;
+        let text = text_of(name);
+        Some(format!(
+            "{text}: {count} units are written as before, and call something now that is to be written: {some}"
+        ))
+    };
+    before.iter().filter_map(of).collect()
 }
 
 /// How many sentences each section has: `a/prose-1` and `a/requirement-2` are two of `a`.
@@ -4457,7 +4472,7 @@ mod tests {
         // Nothing of the part has gone, or something beside it has.
         assert_eq!(of(&three, &format!("Undone: one:4.*: 1 unit: {why}")).1.len(), 1);
         let (_, wrong, less) = of(&["3.1", "3.2", "3.3", "5"], &format!("Undone: one:3.*: 3 units: {why}"));
-        assert_eq!((wrong, less), (vec![], 2));
+        assert_eq!((wrong, less), (vec![], 1));
         // Several commits of one landing: their lines count together, and so does one for a unit by its name, which nobody has to have read.
         for lines in [
             format!("Undone: one:3.*: 2 units: {why}\nUndone: one:3.3: {why}"),
@@ -4497,8 +4512,8 @@ mod tests {
         }
     }
 
-    /// spec 004 FR25, spec 002 FR18: a landing with fewer units transcribed or closed in a text than at the base is refused, also when another
-    /// text has more, but for a unit that a commit calls undone, with those that call it, and for one that a decision gives up.
+    /// spec 004 FR25, spec 002 FR18: a landing with fewer units transcribed in a text than at the base is refused, also when another
+    /// text has more, but for a unit that a commit calls undone, and for one that a decision gives up. One that is written as before and calls something that is open now is only named.
     #[test]
     fn coverage_check_refuses_fewer_done_units() {
         let (counted, versions) = changed(&[]);
@@ -4507,7 +4522,7 @@ mod tests {
         assert_eq!(before["one 1"].closed, ["4.1", "5"].map(str::to_string).into());
         let refused = |now: &AllDone| fewer(&before, &Tally { done: now.clone(), ..Tally::default() }).len();
         assert_eq!(refused(&before), 0);
-        // One that waits again, which closes nothing that calls it: both counts fall.
+        // One that waits again, which closes nothing that calls it.
         let waits = (
             r#""unit":"4.1","kind":"production","waits":[]"#,
             r#""unit":"4.1","kind":"production","waits":["a table"]"#,
@@ -4518,24 +4533,27 @@ mod tests {
         );
         let (counted, _) = changed(&[waits, more]);
         let now = counted.done(&versions).unwrap();
-        assert_eq!(refused(&now), 2);
+        assert_eq!(refused(&now), 1);
+        let calls_it = "one: 1 units are written as before, and call something now that is to be written: 5";
+        assert_eq!(super::not_closed(&before, &now), [calls_it]);
         // One that only waits for its second reader again, since what it names has changed, is written as before, and so is what calls it: that is said, and nothing is refused (spec 006 DEC-23).
         let again = (
             r#""unit":"4.1","kind":"production","waits":[]"#,
             r#""unit":"4.1","kind":"production","waits":["a second reader"]"#,
         );
         let (opened, _) = changed(&[again]);
-        assert_eq!(refused(&opened.done(&versions).unwrap()), 2);
-        assert_eq!(refused(&opened.as_written().done(&versions).unwrap()), 0);
+        assert_eq!(refused(&opened.done(&versions).unwrap()), 1);
+        let written = opened.as_written().done(&versions).unwrap();
+        assert_eq!((refused(&written), super::not_closed(&before, &written)), (0, vec![]));
         assert_eq!(
             opened.open_again(&before),
             ["one: 1 units that somebody had read wait for a second reader again: 4.1"]
         );
-        assert_eq!(refused(&counted.as_written().done(&versions).unwrap()), 2);
+        assert_eq!(refused(&counted.as_written().done(&versions).unwrap()), 1);
         assert!(counted.open_again(&before).is_empty());
         // Another unit of the same text that is done now makes up for nothing.
         let done_now = (r#""waits":["a second reader"]"#, r#""waits":[]"#);
-        assert_eq!(refused(&changed(&[waits, done_now]).0.done(&versions).unwrap()), 2);
+        assert_eq!(refused(&changed(&[waits, done_now]).0.done(&versions).unwrap()), 1);
         assert_eq!(refused(&changed(&[done_now]).0.done(&versions).unwrap()), 0);
         let with = |counted: &Counted, undone: &BTreeMap<_, _>| {
             counted.with(undone, &before).done(&versions).unwrap()
@@ -4550,18 +4568,10 @@ mod tests {
             said("Undone: one:3.3: it is wrong").unwrap().wrong(&before, &now, &Opened::default()).len(),
             1
         );
-        // One that was corrected, and calls something open now: it is transcribed as before, and not closed.
+        // One that was corrected, and calls something open now: it is transcribed as before, and not closed. No commit has to say so.
         let (corrected, _) = changed(&[(r#""uses":["4.1"]"#, r#""uses":["4.1","3.3"]"#)]);
         let calls = corrected.done(&versions).unwrap();
-        assert_eq!(refused(&calls), 1);
-        let undone = said("Undone: one:5: it calls 3.3 too").unwrap();
-        assert_eq!(
-            (
-                refused(&with(&corrected, &undone.undone)),
-                undone.wrong(&before, &calls, &Opened::default()).len()
-            ),
-            (0, 0)
-        );
+        assert_eq!((refused(&calls), super::not_closed(&before, &calls)), (0, vec![calls_it.to_string()]));
         for wrong in [
             "Undone: one:4.1",
             "Undone: one: it is wrong",
@@ -4572,25 +4582,26 @@ mod tests {
         }
         // A decision gives a unit up, and is named; what the text says of itself is no decision. `6` is given up at the base already, and makes
         // up for nothing.
-        for (why, expected) in [("spec 001 DEC-9", 0), ("its section is informative", 2)] {
+        for (why, expected) in [("spec 001 DEC-9", 0), ("its section is informative", 1)] {
             let left_out =
                 format!("\"unit\":\"4.1\",\"excluded\":\"{why}\",\"kind\":\"production\",\"waits\":[]");
             let (counted, _) = changed(&[(r#""unit":"4.1","kind":"production","waits":[]"#, &left_out)]);
             assert_eq!(refused(&with(&counted, &BTreeMap::new())), expected, "{why}");
             let given_up = ["done, and given up by spec 001 DEC-9: one:4.1".to_string()];
-            assert_eq!(counted.given_up(&before), given_up[..1 - expected / 2], "{why}");
+            assert_eq!(counted.given_up(&before), given_up[..1 - expected], "{why}");
         }
         // A line that leaves out a whole text names a decision that may say nothing of it: what was done there has to be named.
         let left_out = [("one".to_string(), "spec 001 DEC-9 gives it up".to_string())].into();
         let whose = Whose { left_out, ..Whose::default() };
         let texts = [text("one", "Shapes"), text("two", "Words")];
         let all = Counted::new(rows(), units(LINES), &texts, &whose).unwrap();
-        assert_eq!((refused(&with(&all, &BTreeMap::new())), all.given_up(&before).len()), (2, 0));
+        assert_eq!((refused(&with(&all, &BTreeMap::new())), all.given_up(&before).len()), (1, 0));
         let undone = ["3.1", "3.2", "4.1", "5"].map(|unit| format!("Undone: one:{unit}: it was wrong\n"));
         assert_eq!(refused(&with(&all, &said(&undone.concat()).unwrap().undone)), 0);
-        // `5` calls `6` now, which was given up long ago and never done: that is no reason for `5` to count as closed.
+        // `5` calls `6` now, which was given up long ago and never done: that is no reason for `5` to count as closed, and it is named.
         let (calls, _) = changed(&[(r#""uses":["4.1"]"#, r#""uses":["4.1","6"]"#)]);
-        assert_eq!(refused(&with(&calls, &BTreeMap::new())), 1);
+        let calls = with(&calls, &BTreeMap::new());
+        assert_eq!((refused(&calls), super::not_closed(&before, &calls)), (0, vec![calls_it.to_string()]));
         // A reader finds the units that it found, by their names, though none was done; a text without one has none that can be lost.
         let (mut less, _) = changed(&[]);
         less.units.retain(|(_, unit)| unit.unit != "c");
@@ -4651,7 +4662,7 @@ mod tests {
             names.iter().map(own).collect()
         };
         // One that nobody has pinned any more is gone with what was done; one that is only not on this machine is not.
-        assert_eq!(fewer(&before.done, &now(&of(&["two 1"]))).len(), 3);
+        assert_eq!(fewer(&before.done, &now(&of(&["two 1"]))).len(), 2);
         let absent = Tally { done: of(&["two 1"]), gone: ["one 1".to_string()].into(), ..Tally::default() };
         assert_eq!((fewer(&before.done, &absent).len(), not_known(&before, &absent).len()), (0, 0));
         // At the base the files of `one` were not there: what was done of it is not known, which has to be said.
