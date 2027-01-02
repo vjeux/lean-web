@@ -1,0 +1,285 @@
+# What ICC.1:2022 asks of a profile, by the sentences whose Lean did not hold on Jan 2 2027 (spec 006 FR17, DEC-27). `crates/raster-tests/src/examples.rs` says how a profile is written here. Every answer is
+# the text's own: that a profile keeps to it, or what its numbers come to.
+
+# An infinity, no number, and one that is not normalized are none of a profile's numbers, in a matrix, a table or a curve.
+4.3/1
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000003c 'matf' 00*4 0003 0003 f1.0 f0.0*3 f1.0 f0.0*3 f1.0 f0.0*3"}}}
+    text {"right":true}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000003c 'matf' 00*4 0003 0003 00000000 f0.0*3 f1.0 f0.0*3 f1.0 f0.0*3"}}}
+    text {"right":true}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000003c 'matf' 00*4 0003 0003 00800000 f0.0*3 f1.0 f0.0*3 f1.0 f0.0*3"}}}
+    text {"right":true}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000003c 'matf' 00*4 0003 0003 00000001 f0.0*3 f1.0 f0.0*3 f1.0 f0.0*3"}}}
+    text {"right":false}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000003c 'matf' 00*4 0003 0003 807fffff f0.0*3 f1.0 f0.0*3 f1.0 f0.0*3"}}}
+    text {"right":false}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000003c 'matf' 00*4 0003 0003 7f800000 f0.0*3 f1.0 f0.0*3 f1.0 f0.0*3"}}}
+    text {"right":false}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000003c 'matf' 00*4 0003 0003 7fc00000 f0.0*3 f1.0 f0.0*3 f1.0 f0.0*3"}}}
+    text {"right":false}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000007c 'clut' 00*4 0003 0003 02*3 00*13 f0.5 f0.5*23"}}}
+    text {"right":true}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000007c 'clut' 00*4 0003 0003 02*3 00*13 ff800000 f0.5*23"}}}
+    text {"right":false}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 00000084 'cvst' 00*4 0003 0003 0000002400000060*3 'curf' 00*4 0003 0000 f0.0 f1.0 'parf' 00*4 0000 0000 f1.0 f1.0 f0.0 f0.0 'samf' 00*4 00000002 f0.5 f1.0 'parf' 00*4 0000 0000 f1.0 f1.0 f0.0 f0.0"}}}
+    text {"right":true}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 00000084 'cvst' 00*4 0003 0003 0000002400000060*3 'curf' 00*4 0003 0000 f0.0 f1.0 'parf' 00*4 0000 0000 f1.0 f1.0 f0.0 f0.0 'samf' 00*4 00000002 00000001 f1.0 'parf' 00*4 0000 0000 f1.0 f1.0 f0.0 f0.0"}}}
+    text {"right":false}
+
+# L* ends at 100, which is FF00h in the older 16 bits: a color that is brighter than white has the number of white.
+6.4/2
+  {"icc":{"space":"GRAY","connection":"Lab ","tags":{"B2A0":"'mft2' 00*4 03 01 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*4 ffff*4 0000ffff*1"}},"from":true,"colors":[[9642,10000,8249]]}
+    text {"colors":[[9961]]}
+  {"icc":{"space":"GRAY","connection":"Lab ","tags":{"B2A0":"'mft2' 00*4 03 01 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*4 ffff*4 0000ffff*1"}},"from":true,"colors":[[12000,12000,12000]]}
+    text {"colors":[[9961]]}
+  {"icc":{"space":"GRAY","connection":"Lab ","tags":{"B2A0":"'mft2' 00*4 03 01 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*4 ffff*4 0000ffff*1"}},"from":true,"colors":[[0,0,0]]}
+    text {"colors":[[0]]}
+10.10/90
+  {"icc":{"space":"GRAY","connection":"Lab ","tags":{"B2A0":"'mft2' 00*4 03 01 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*4 ffff*4 0000ffff*1"}},"from":true,"colors":[[9642,10000,8249]]}
+    text {"colors":[[9961]]}
+  {"icc":{"space":"GRAY","connection":"Lab ","tags":{"B2A0":"'mft2' 00*4 03 01 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*4 ffff*4 0000ffff*1"}},"from":true,"colors":[[12000,12000,12000]]}
+    text {"colors":[[9961]]}
+  {"icc":{"space":"GRAY","connection":"Lab ","tags":{"B2A0":"'mft2' 00*4 03 01 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*4 ffff*4 0000ffff*1"}},"from":true,"colors":[[0,0,0]]}
+    text {"colors":[[0]]}
+
+# Each half of a byte is a decimal digit.
+7.2.4/1
+  {"icc":{"version":"04400000"}}
+    text {"right":true}
+  {"icc":{"version":"04290000"}}
+    text {"right":true}
+  {"icc":{"version":"044a0000"}}
+    text {"right":false}
+  {"icc":{"version":"04a00000"}}
+    text {"right":false}
+
+# The number of a profile.
+7.2.18/1 none: who makes the profile works it out, and who reads it takes any
+7.2.18/2 none: who makes the profile works it out, and who reads it takes any
+
+# A profile keeps to the clause when it has all tags of one of its kinds. One component can have tables, too.
+8.3.2/1
+  {"icc":{"class":"scnr","space":"GRAY","tags":{"A2B0":"'mft2' 00*4 01 03 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*1 0000*6 0000ffff*3"}}}
+    text {"right":true}
+  {"icc":{"class":"scnr","space":"GRAY","tags":{}}}
+    text {"right":false}
+  {"icc":{"class":"scnr","space":"CMYK"}}
+    text {"right":false}
+  {"icc":{"class":"scnr","connection":"Lab "}}
+    text {"right":false}
+8.3.3/1
+  {"icc":{"class":"scnr"}}
+    text {"right":true}
+  {"icc":{"class":"scnr","without":["gXYZ"]}}
+    text {"right":false}
+  {"icc":{"class":"scnr","space":"2CLR"}}
+    text {"right":false}
+  {"icc":{"class":"scnr","with":{"A2B0":"'mAB ' 00*4 03 03 0000 00000020 00*16 'curv' 00*8 'curv' 00*8 'curv' 00*8"}}}
+    text {"right":true}
+8.4.3/1
+  {"icc":{}}
+    text {"right":true}
+  {"icc":{"with":{"A2B0":"'mAB ' 00*4 03 03 0000 00000020 00*16 'curv' 00*8 'curv' 00*8 'curv' 00*8"}}}
+    text {"right":true}
+  {"icc":{"with":{"A2B0":"'mAB ' 00*4 03 03 0000 00000020 00*16 'curv' 00*8 'curv' 00*8 'curv' 00*8"},"without":["gTRC"]}}
+    text {"right":false}
+  {"icc":{"tags":{"A2B0":"'mAB ' 00*4 03 03 0000 00000020 00*16 'curv' 00*8 'curv' 00*8 'curv' 00*8","B2A0":"'mBA ' 00*4 03 03 0000 00000020 00*16 'curv' 00*8 'curv' 00*8 'curv' 00*8"}}}
+    text {"right":true}
+  {"icc":{"space":"4CLR"}}
+    text {"right":false}
+8.5.2/1
+  {"icc":{"class":"prtr","space":"GRAY","tags":{"A2B0":"'mft2' 00*4 01 03 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*1 0000*6 0000ffff*3","A2B1":"'mft2' 00*4 01 03 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*1 0000*6 0000ffff*3","A2B2":"'mft2' 00*4 01 03 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*1 0000*6 0000ffff*3","B2A0":"'mft2' 00*4 03 01 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*8 0000ffff*1","B2A1":"'mft2' 00*4 03 01 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*8 0000ffff*1","B2A2":"'mft2' 00*4 03 01 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*8 0000ffff*1","gamt":"'mft2' 00*4 03 01 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*8 0000ffff*1"}}}
+    text {"right":true}
+  {"icc":{"class":"prtr","space":"GRAY","tags":{"A2B0":"'mft2' 00*4 01 03 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*1 0000*6 0000ffff*3","A2B1":"'mft2' 00*4 01 03 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*1 0000*6 0000ffff*3","A2B2":"'mft2' 00*4 01 03 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*1 0000*6 0000ffff*3","B2A0":"'mft2' 00*4 03 01 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*8 0000ffff*1","B2A1":"'mft2' 00*4 03 01 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*8 0000ffff*1","B2A2":"'mft2' 00*4 03 01 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*8 0000ffff*1"}}}
+    text {"right":false}
+
+# An abstract profile goes from the connection space to itself: what goes in is X, Y and Z under D50, and so is what comes out.
+8.8/4
+  {"icc":{"class":"abst","space":"XYZ ","connection":"XYZ ","tags":{"A2B0":"'mAB ' 00*4 03 03 0000 00000020 00*16 'curv' 00*8 'curv' 00*8 'curv' 00*8"}},"colors":[[5000,4000,3000]]}
+    text {"colors":[[5000,4000,3000]]}
+  {"icc":{"class":"abst","space":"Lab ","connection":"Lab ","tags":{"A2B0":"'mAB ' 00*4 03 03 0000 00000020 00*16 'curv' 00*8 'curv' 00*8 'curv' 00*8"}},"colors":[[5000,4000,3000]]}
+    text {"colors":[[5000,4000,3000]]}
+  {"icc":{"class":"abst","space":"XYZ ","connection":"Lab ","tags":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000003c 'matf' 00*4 0003 0003 f0.0*9 f100.0 f0.0*2"}},"colors":[[5000,4000,3000]]}
+    text {"colors":[[9642,10000,8249]]}
+  {"icc":{"class":"abst","space":"Lab ","connection":"Lab ","tags":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000003c 'matf' 00*4 0003 0003 f0.5 f0.0*3 f1.0 f0.0*3 f1.0 f0.0*3"}},"colors":[[9642,10000,8249]]}
+    text {"colors":[[1776,1842,1519]]}
+  {"icc":{"class":"abst","space":"XYZ ","tags":{"A2B0":"'mft2' 00*4 03 03 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*24 0000ffff*3"}}}
+    text {"right":true}
+  {"icc":{"class":"abst","space":"Lab ","tags":{"A2B0":"'mft2' 00*4 03 03 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*24 0000ffff*3"}}}
+    text {"right":true}
+  {"icc":{"class":"abst","space":"RGB ","tags":{"A2B0":"'mft2' 00*4 03 03 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*24 0000ffff*3"}}}
+    text {"right":false}
+
+# The matrix is for X, Y and Z that go in: a preview has what the connection space has.
+10.10/45
+  {"icc":{"with":{"pre0":"'mft2' 00*4 03 03 02 00 00*4 s1 00*4 00*8 s1 s1 00*8 0002 0002 0000ffff*3 0000*24 0000ffff*3"}}}
+    text {"right":true}
+  {"icc":{"class":"scnr","connection":"Lab ","tags":{"A2B0":"'mft2' 00*4 03 03 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*24 0000ffff*3","pre0":"'mft2' 00*4 03 03 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*24 0000ffff*3"}}}
+    text {"right":true}
+  {"icc":{"class":"scnr","connection":"Lab ","tags":{"A2B0":"'mft2' 00*4 03 03 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*24 0000ffff*3","pre0":"'mft2' 00*4 03 03 02 00 00*4 s1 00*4 00*8 s1 s1 00*8 0002 0002 0000ffff*3 0000*24 0000ffff*3"}}}
+    text {"right":false}
+  {"icc":{"with":{"A2B0":"'mft2' 00*4 03 03 02 00 00*4 s1 00*4 00*8 s1 s1 00*8 0002 0002 0000ffff*3 0000*24 0000ffff*3"},"class":"scnr"}}
+    text {"right":false}
+10.11/48
+  {"icc":{"with":{"pre0":"'mft1' 00*4 03 03 02 00 00*4 s1 00*4 00*8 s1 s1 00*8 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff*3 00*24 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff*3"}}}
+    text {"right":true}
+  {"icc":{"class":"scnr","connection":"Lab ","tags":{"A2B0":"'mft1' 00*4 03 03 02 00 s1 00*12 s1 00*12 s1 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff*3 00*24 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff*3","pre0":"'mft1' 00*4 03 03 02 00 s1 00*12 s1 00*12 s1 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff*3 00*24 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff*3"}}}
+    text {"right":true}
+  {"icc":{"class":"scnr","connection":"Lab ","tags":{"A2B0":"'mft1' 00*4 03 03 02 00 s1 00*12 s1 00*12 s1 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff*3 00*24 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff*3","pre0":"'mft1' 00*4 03 03 02 00 00*4 s1 00*4 00*8 s1 s1 00*8 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff*3 00*24 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff*3"}}}
+    text {"right":false}
+  {"icc":{"with":{"A2B0":"'mft1' 00*4 03 03 02 00 00*4 s1 00*4 00*8 s1 s1 00*8 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff*3 00*24 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff*3"},"class":"scnr"}}
+    text {"right":false}
+
+# Both sides of an abstract profile have the encoding of the connection space, with the older 16 bits for L*, a* and b* on both.
+10.10/80
+  {"icc":{"class":"abst","space":"Lab ","connection":"Lab ","tags":{"A2B0":"'mft2' 00*4 03 03 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 000080008000*4 ffff80008000*4 0000ffff*3"}},"colors":[[9642,10000,8249],[5000,4000,3000],[0,0,0]]}
+    text {"colors":[[9642,10000,8249],[3857,4000,3300],[0,0,0]]}
+  {"icc":{"class":"abst","space":"Lab ","connection":"XYZ ","tags":{"A2B0":"'mft2' 00*4 03 03 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*12 8000*12 0000ffff*3"}},"colors":[[9642,10000,8249]]}
+    text {"colors":[[9961,9961,9961]]}
+  {"icc":{"class":"abst","space":"XYZ ","connection":"XYZ ","tags":{"A2B0":"'mft2' 00*4 03 03 02 00 00*4 s1 00*4 00*8 s1 s1 00*8 0002 0002 0000ffff*3 0000*3 0000 0000 ffff 0000 ffff 0000 0000 ffff*2 ffff 0000*2 ffff 0000 ffff ffff*2 0000 ffff*3 0000ffff*3"}},"colors":[[5000,4000,3000]]}
+    text {"colors":[[4000,3000,5000]]}
+10.10/84
+  {"icc":{"class":"abst","space":"Lab ","connection":"Lab ","tags":{"A2B0":"'mft2' 00*4 03 03 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 000080008000*4 ffff80008000*4 0000ffff*3"}},"colors":[[9642,10000,8249],[5000,4000,3000],[0,0,0]]}
+    text {"colors":[[9642,10000,8249],[3857,4000,3300],[0,0,0]]}
+  {"icc":{"class":"abst","space":"Lab ","connection":"XYZ ","tags":{"A2B0":"'mft2' 00*4 03 03 02 00 s1 00*12 s1 00*12 s1 0002 0002 0000ffff*3 0000*12 8000*12 0000ffff*3"}},"colors":[[9642,10000,8249]]}
+    text {"colors":[[9961,9961,9961]]}
+  {"icc":{"class":"abst","space":"XYZ ","connection":"XYZ ","tags":{"A2B0":"'mft2' 00*4 03 03 02 00 00*4 s1 00*4 00*8 s1 s1 00*8 0002 0002 0000ffff*3 0000*3 0000 0000 ffff 0000 ffff 0000 0000 ffff*2 ffff 0000*2 ffff 0000 ffff ffff*2 0000 ffff*3 0000ffff*3"}},"colors":[[5000,4000,3000]]}
+    text {"colors":[[4000,3000,5000]]}
+10.11/34
+  {"icc":{"class":"abst","space":"Lab ","connection":"Lab ","tags":{"A2B0":"'mft1' 00*4 03 03 02 00 s1 00*12 s1 00*12 s1 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff*3 008080*4 ff8080*4 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff*3"}},"colors":[[9642,10000,8249],[0,0,0]]}
+    text {"colors":[[9642,10000,8249],[0,0,0]]}
+  {"icc":{"class":"abst","space":"Lab ","connection":"Lab ","tags":{"A2B0":"'mft1' 00*4 03 03 02 00 s1 00*12 s1 00*12 s1 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff*3 008080*4 ff8080*4 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff*3"}},"colors":[[5000,4000,3000]]}
+    text {"colors":[[3857,4000,3300]]}
+10.11/38
+  {"icc":{"class":"abst","space":"Lab ","connection":"Lab ","tags":{"A2B0":"'mft1' 00*4 03 03 02 00 s1 00*12 s1 00*12 s1 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff*3 008080*4 ff8080*4 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff*3"}},"colors":[[9642,10000,8249],[0,0,0]]}
+    text {"colors":[[9642,10000,8249],[0,0,0]]}
+  {"icc":{"class":"abst","space":"Lab ","connection":"Lab ","tags":{"A2B0":"'mft1' 00*4 03 03 02 00 s1 00*12 s1 00*12 s1 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff*3 008080*4 ff8080*4 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff*3"}},"colors":[[5000,4000,3000]]}
+    text {"colors":[[3857,4000,3300]]}
+
+# A curve of 14 bytes has two of value 0 behind it.
+10.12.1/30
+  {"icc":{"with":{"A2B0":"'mAB ' 00*4 03 03 0000 00000020 00*16 'curv' 00*4 00000001 0100 0000 'curv' 00*4 00000001 0100 0000 'curv' 00*4 00000001 0100 0000"}}}
+    text {"right":true}
+  {"icc":{"with":{"A2B0":"'mAB ' 00*4 03 03 0000 00000020 00*16 'curv' 00*4 00000001 0100 0001 'curv' 00*4 00000001 0100 0000 'curv' 00*4 00000001 0100 0000"}}}
+    text {"right":false}
+  {"icc":{"with":{"A2B0":"'mAB ' 00*4 03 03 0000 00000020 00*16 'curv' 00*4 00000001 0100 0000 'curv' 00*4 00000001 0100 0000 'curv' 00*4 00000001 0100 0100"}}}
+    text {"right":false}
+10.13.1/29
+  {"icc":{"with":{"B2A0":"'mBA ' 00*4 03 03 0000 00000020 00*16 'curv' 00*4 00000001 0100 0000 'curv' 00*4 00000001 0100 0000 'curv' 00*4 00000001 0100 0000"}}}
+    text {"right":true}
+  {"icc":{"with":{"B2A0":"'mBA ' 00*4 03 03 0000 00000020 00*16 'curv' 00*4 00000001 0100 0001 'curv' 00*4 00000001 0100 0000 'curv' 00*4 00000001 0100 0000"}}}
+    text {"right":false}
+  {"icc":{"with":{"B2A0":"'mBA ' 00*4 03 03 0000 00000020 00*16 'curv' 00*4 00000001 0100 0000 'curv' 00*4 00000001 0100 0000 'curv' 00*4 00000001 0100 0100"}}}
+    text {"right":false}
+
+# A link between two devices has no connection space that `lutBToAType` could begin with.
+10.13.1/35
+  {"icc":{"class":"link","connection":"RGB ","tags":{"pseq":"'pseq' 00*8","A2B0":"'mAB ' 00*4 03 03 0000 00000020 00*16 'curv' 00*8 'curv' 00*8 'curv' 00*8"}}}
+    text {"right":true}
+  {"icc":{"class":"link","connection":"Lab ","tags":{"pseq":"'pseq' 00*8","A2B0":"'mAB ' 00*4 03 03 0000 00000020 00*16 'curv' 00*8 'curv' 00*8 'curv' 00*8","B2A0":"'mBA ' 00*4 03 03 0000 00000020 00*16 'curv' 00*8 'curv' 00*8 'curv' 00*8"}}}
+    text {"right":true}
+  {"icc":{"class":"link","connection":"RGB ","tags":{"pseq":"'pseq' 00*8","A2B0":"'mAB ' 00*4 03 03 0000 00000020 00*16 'curv' 00*8 'curv' 00*8 'curv' 00*8","B2A0":"'mBA ' 00*4 03 03 0000 00000020 00*16 'curv' 00*8 'curv' 00*8 'curv' 00*8"}}}
+    text {"right":false}
+
+# The elements of `multiProcessElementsType`: bytes that are 0, and places.
+10.16.2.1/12
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000003c 'matf' 00*4 0003 0003 f1.0 f0.0*3 f1.0 f0.0*3 f1.0 f0.0*3"}}}
+    text {"right":true}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000003c 'matf' 00000001 0003 0003 f1.0 f0.0*3 f1.0 f0.0*3 f1.0 f0.0*3"}}}
+    text {"right":false}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000003c 'matf' 01000000 0003 0003 f1.0 f0.0*3 f1.0 f0.0*3 f1.0 f0.0*3"}}}
+    text {"right":false}
+10.16.2.3/7
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000003c 'matf' 00*4 0003 0003 f1.0 f0.0*3 f1.0 f0.0*3 f1.0 f0.0*3"}}}
+    text {"right":true}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000003c 'matf' 00000001 0003 0003 f1.0 f0.0*3 f1.0 f0.0*3 f1.0 f0.0*3"}}}
+    text {"right":false}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000003c 'matf' 01000000 0003 0003 f1.0 f0.0*3 f1.0 f0.0*3 f1.0 f0.0*3"}}}
+    text {"right":false}
+10.16.2.2/5
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000004c 'cvst' 00*4 0003 0003 0000002400000028*3 'curf' 00*4 0001 0000 'parf' 00*4 0000 0000 f1.0 f1.0 f0.0 f0.0"}}}
+    text {"right":true}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000004c 'cvst' 00000001 0003 0003 0000002400000028*3 'curf' 00*4 0001 0000 'parf' 00*4 0000 0000 f1.0 f1.0 f0.0 f0.0"}}}
+    text {"right":false}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000004c 'cvst' 00*4 0003 0003 0000002400000024*3 'curf' 00*4 0001 0000 'parf' 00*4 0000 0000 f1.0 f1.0 f0.0 f0.0"}}}
+    text {"right":false}
+10.16.2.2/14
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000004c 'cvst' 00*4 0003 0003 0000002400000028*3 'curf' 00*4 0001 0000 'parf' 00*4 0000 0000 f1.0 f1.0 f0.0 f0.0"}}}
+    text {"right":true}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 00000050 'cvst' 00*4 0003 0003 0000002800000028*3 00*4 'curf' 00*4 0001 0000 'parf' 00*4 0000 0000 f1.0 f1.0 f0.0 f0.0"}}}
+    text {"right":false}
+10.16.2.2/27
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000004c 'cvst' 00*4 0003 0003 0000002400000028*3 'curf' 00*4 0001 0000 'parf' 00*4 0000 0000 f1.0 f1.0 f0.0 f0.0"}}}
+    text {"right":true}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000004c 'cvst' 00*4 0003 0003 0000002400000028*3 'curf' 00000001 0001 0000 'parf' 00*4 0000 0000 f1.0 f1.0 f0.0 f0.0"}}}
+    text {"right":false}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000004c 'cvst' 00*4 0003 0003 0000002400000028*3 'curf' 00*4 0001 0001 'parf' 00*4 0000 0000 f1.0 f1.0 f0.0 f0.0"}}}
+    text {"right":false}
+10.16.2.2/33
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000004c 'cvst' 00*4 0003 0003 0000002400000028*3 'curf' 00*4 0001 0000 'parf' 00*4 0000 0000 f1.0 f1.0 f0.0 f0.0"}}}
+    text {"right":true}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000004c 'cvst' 00*4 0003 0003 0000002400000028*3 'curf' 00*4 0001 0000 'parf' 00000001 0000 0000 f1.0 f1.0 f0.0 f0.0"}}}
+    text {"right":false}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000004c 'cvst' 00*4 0003 0003 0000002400000028*3 'curf' 00*4 0001 0000 'parf' 00*4 0000 0001 f1.0 f1.0 f0.0 f0.0"}}}
+    text {"right":false}
+10.16.2.2/44
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 00000084 'cvst' 00*4 0003 0003 0000002400000060*3 'curf' 00*4 0003 0000 f0.0 f1.0 'parf' 00*4 0000 0000 f1.0 f1.0 f0.0 f0.0 'samf' 00*4 00000002 f0.5 f1.0 'parf' 00*4 0000 0000 f1.0 f1.0 f0.0 f0.0"}}}
+    text {"right":true}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 00000084 'cvst' 00*4 0003 0003 0000002400000060*3 'curf' 00*4 0003 0000 f0.0 f1.0 'parf' 00*4 0000 0000 f1.0 f1.0 f0.0 f0.0 'samf' 00000001 00000002 f0.5 f1.0 'parf' 00*4 0000 0000 f1.0 f1.0 f0.0 f0.0"}}}
+    text {"right":false}
+10.16.2.4/10
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000007c 'clut' 00*4 0003 0003 02*3 00*13 f0.5*24"}}}
+    text {"right":true}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000007c 'clut' 00000001 0003 0003 02*3 00*13 f0.5*24"}}}
+    text {"right":false}
+10.16.2.4/13
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000007c 'clut' 00*4 0003 0003 02*3 00*13 f0.5 f0.5*23"}}}
+    text {"right":true}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000007c 'clut' 00*4 0003 0003 02*3 01 00*12 f0.5 f0.5*23"}}}
+    text {"right":false}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000001 00000018 0000007c 'clut' 00*4 0003 0003 02*3 00*12 02 f0.5 f0.5*23"}}}
+    text {"right":false}
+10.16.2.5/4
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000002 00000020 00000010 00000030 0000003c 'bACS' 00*4 0003 0003 'abcd' 'matf' 00*4 0003 0003 f1.0 f0.0*3 f1.0 f0.0*3 f1.0 f0.0*3"}}}
+    text {"right":true}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000002 00000020 00000010 00000030 0000003c 'bACS' 00000001 0003 0003 'abcd' 'matf' 00*4 0003 0003 f1.0 f0.0*3 f1.0 f0.0*3 f1.0 f0.0*3"}}}
+    text {"right":false}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000002 00000020 0000000c 0000002c 0000003c 'bACS' 00*4 0003 0003 'matf' 00*4 0003 0003 f1.0 f0.0*3 f1.0 f0.0*3 f1.0 f0.0*3"}}}
+    text {"right":false}
+10.16.2.5/5
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000002 00000020 00000010 00000030 0000003c 'eACS' 00*4 0003 0003 'abcd' 'matf' 00*4 0003 0003 f1.0 f0.0*3 f1.0 f0.0*3 f1.0 f0.0*3"}}}
+    text {"right":true}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000002 00000020 00000010 00000030 0000003c 'eACS' 00000001 0003 0003 'abcd' 'matf' 00*4 0003 0003 f1.0 f0.0*3 f1.0 f0.0*3 f1.0 f0.0*3"}}}
+    text {"right":false}
+  {"icc":{"with":{"D2B0":"'mpet' 00*4 0003 0003 00000002 00000020 0000000c 0000002c 0000003c 'eACS' 00*4 0003 0003 'matf' 00*4 0003 0003 f1.0 f0.0*3 f1.0 f0.0*3 f1.0 f0.0*3"}}}
+    text {"right":false}
+
+# The names of colors end with a zero inside of their 32 bytes, and have the characters of ASCII.
+10.17/9
+  {"icc":{"class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 41*31 00 4000*3 8000*3"}}}
+    text {"right":true}
+  {"icc":{"class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 41*32 4000*3 8000*3"}}}
+    text {"right":false}
+  {"icc":{"class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 72 e9 64 00*29 4000*3 8000*3"}}}
+    text {"right":false}
+10.17/22
+  {"icc":{"class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 41*31 00 4000*3 8000*3"}}}
+    text {"right":true}
+  {"icc":{"class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 41*32 4000*3 8000*3"}}}
+    text {"right":false}
+  {"icc":{"class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 00*32 72 e9 64 00*29 4000*3 8000*3"}}}
+    text {"right":false}
+10.17/20
+  {"icc":{"class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 'ICC ' 00*28 00*32 'red' 00*29 4000*3 8000*3"}}}
+    text {"right":true}
+  {"icc":{"class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 41*32 00*32 'red' 00*29 4000*3 8000*3"}}}
+    text {"right":false}
+  {"icc":{"class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 c9 00*31 00*32 'red' 00*29 4000*3 8000*3"}}}
+    text {"right":false}
+10.17/21
+  {"icc":{"class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 ' C' 00*30 'red' 00*29 4000*3 8000*3"}}}
+    text {"right":true}
+  {"icc":{"class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 41*32 'red' 00*29 4000*3 8000*3"}}}
+    text {"right":false}
+  {"icc":{"class":"nmcl","tags":{"ncl2":"'ncl2' 00*8 00000001 00000003 00*32 c9 00*31 'red' 00*29 4000*3 8000*3"}}}
+    text {"right":false}
