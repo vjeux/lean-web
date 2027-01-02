@@ -840,14 +840,6 @@ What clients make of a server that says alerts as nobody does, in Chromium 159.0
 | `rfc5246/an-alert-of-level-0` | an alert is “warning or fatal” (§7.2), and nothing is said of any other level | Chromium and Node end the connection with `illegal_parameter`. Firefox and WebKit take it for a warning | |
 | `rfc5246/no-renegotiation-before-a-handshake` | `no_renegotiation` answers somebody who wants another handshake, and “is always a warning” (§7.2.2). Nothing is said of one before the first handshake | Chromium and Firefox go on. Node ends the connection with `handshake_failure`. WebKit sends another ClientHello, also where the server speaks TLS 1.3 | `webkit` |
 
-## RFC 9325, recommendations for TLS
-
-The same four, on the same day.
-
-| Case | What the text says | What they do | Not yet here |
-|---|---|---|---|
-| `rfc9325/a-mac-that-goes-first-in-browsers` | a suite in CBC mode “SHOULD NOT be used unless the encrypt_then_mac extension [RFC7366] is also successfully negotiated” (§4.2) | the browsers offer such suites and don't ask for the extension, and Node asks for it. All four take a server without it | |
-
 ## RFC 9846, TLS 1.3
 
 The same four, on the same day.

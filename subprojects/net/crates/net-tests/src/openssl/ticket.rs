@@ -31,7 +31,7 @@ impl Ticket {
         theirs: &mut Side,
     ) -> Result<Vec<String>, E> {
         let keys = self.0.served(theirs)?["keys"].clone();
-        let mut served = self.0.server(&keys, &[], &json!({ "renegotiates": true, "takesMacFirst": true }));
+        let mut served = self.0.server(&keys, &[], &json!({ "renegotiates": true }));
         served["tickets"] = json!({ "isOlder": true });
         let mut ours = |mut request: Value| -> Result<Value, E> {
             request["over"] = json!("served");

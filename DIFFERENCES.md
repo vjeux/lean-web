@@ -2107,6 +2107,15 @@ The references are the RFCs and drafts of spec 069. Each difference with a page 
 - **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
 - **Tests**: `Net.Test.Alerts.alerts_in_their_records`, `Net.Test.Tls12Server.ends_of_a_server`, `tests/profiles/rfc5246/an-alert-in-two-records.case`.
 
+### A suite in CBC mode is used also where the other end does not know `encrypt_then_mac` (RFC 9325 §4.2)
+
+- **The reference**: “A cipher suite that operates in CBC (cipher block chaining) mode (e.g., TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256) SHOULD NOT be used unless the encrypt_then_mac extension [RFC7366] is also successfully negotiated. This requirement applies to both client and server implementations.”
+- **Here**: a client asks for this extension where it offers such a suite, and a server answers it. Where the other end does not have it, and there is no better suite, both go on, and the MAC is encrypted with the content as in RFC 5246 §6.2.3.2. Once a connection has the extension it keeps it (RFC 7366 §3.1). A program can hold either end to the text (`takesMacFirst` of `Net.Tls12.Choices` and `Net.Tls12.Choices.OfServer`): then a client says `handshake_failure` and a server `insufficient_security`.
+- **Why**: a page of a server that has only such suites loads in every browser. No browser asks for the extension, so a server that wanted it would turn all of them away. The text says SHOULD NOT.
+- **Who does so**: Chromium 159.0.8154.112, Firefox 162.0.2, WebKit 2413 and both ends of Node 26.15.1, on Jan 2 2027. The browsers offer such suites behind all others and never ask for the extension. Node asks for it.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `Net.Test.EncryptThenMac.connections_with_an_older_end`, `Net.Test.EncryptThenMac.hellos_about_the_mac`, `Net.Test.Tls12Rules.whole_connections`, `tests/profiles/rfc9325/a-mac-that-goes-first-in-browsers.case`, `tests/profiles/rfc9325/a-mac-that-goes-first.case`.
+
 ### A warning before the ServerHello ends no connection, also where only TLS 1.3 was offered (RFC 9846 §6)
 
 - **The reference**: an error alert is one “regardless of the AlertLevel in the message”, so that it ends the connection.
@@ -3965,12 +3974,7 @@ Those about the network were seen with Node 26.15.1 (llhttp 9.5.0, nghttp2 1.71.
 - **Node** takes a prime of 1,024 bits for a program that names suites with `@SECLEVEL=1`. At its own level, 2, it refuses that too, with the error `ERR_SSL_DH_KEY_TOO_SMALL` and the alert `handshake_failure`.
 - **Tests**: `tests/profiles/rfc9325/a-prime-of-1024-bits.case`.
 
-### A suite in CBC mode is used only with `encrypt_then_mac` (RFC 9325 §4.2)
 
-- **The standard**: “A cipher suite that operates in CBC (cipher block chaining) mode (e.g., TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256) SHOULD NOT be used unless the encrypt_then_mac extension [RFC7366] is also successfully negotiated. This requirement applies to both client and server implementations.”
-- **Here** a client asks for this extension where it offers such a suite, and a server answers it. Where the other end does not have it, and there is no other suite, a client ends the handshake with `handshake_failure` and a server with `insufficient_security`. A program can take such a suite all the same (`takesMacFirst` of `Net.Tls12.Choices` and `Net.Tls12.Choices.OfServer`).
-- **Node** has the extension on both sides, and goes on without it.
-- **Tests**: `tests/profiles/rfc9325/a-mac-that-goes-first.case`.
 
 ### A ticket is sealed as strongly as the connection (RFC 9325 §3.4)
 

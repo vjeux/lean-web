@@ -157,7 +157,7 @@ def readOlder (r : Json) : Except String Tls12.Choices.OfServer := do
     renegotiatesUnbound := ← flag more "renegotiatesUnbound", takesOtherCertificate := ← flag more "takesOtherCertificate" own.takesOtherCertificate
     signsWithSha1 := ← flag more "signsWithSha1", hidesVersion := ← flag more "hidesVersion", assumesCurves := ← flag more "assumesCurves"
     fields := fields.elim own.fields (·.map NamedGroup.mk), groupsFirst := ← flag more "groupsFirst" own.groupsFirst
-    encryptsFirst := ← flag more "encryptsFirst" own.encryptsFirst, takesMacFirst := ← flag more "takesMacFirst"
+    encryptsFirst := ← flag more "encryptsFirst" own.encryptsFirst, takesMacFirst := ← flag more "takesMacFirst" own.takesMacFirst
     upgradesMac := ← flag more "upgradesMac", moreBlocks := ← more.getD "moreBlocks" Json.nat? own.moreBlocks
     takesAbsentParameters := ← flag more "takesAbsentParameters" own.takesAbsentParameters }
 

@@ -1,3 +1,4 @@
+import Net.Profile.Browsers
 import Net.Test.Tls12ServerConnections
 
 /-!
@@ -128,12 +129,14 @@ def isFirst (own : Option Both) : Option Bool := do
   all.head?.join
 
 /-- spec 069 FR10: both hellos have to say it, each for its stack (RFC 7366, 2): a client with a suite in CBC mode asks for it, and the server answers only with such a suite (RFC 7366, 3), also
-where a session goes on. Where one of them does not, a suite in CBC mode is used only if both stacks take the older way, or else the client says `handshake_failure` and the server
-`insufficient_security`, unless there is another suite (RFC 9325, 4.2). -/
+where a session goes on. Where one of them does not, the MAC goes first, as with all browsers and Node. With a stack that follows RFC 9325, 4.2 there the client says `handshake_failure` and
+the server `insufficient_security`, unless there is another suite. -/
 def hellos_about_the_mac : Bool :=
-  let first : Choices := { takesMacFirst := true, encryptsFirst := false }
+  let first : Choices := { encryptsFirst := false }
+  let strict : Choices := { takesMacFirst := false }
+  let strictly : Choices.OfServer := { takesMacFirst := false }
   let run (suites : List Tls.CipherSuite) (theirs : Choices.OfServer := {}) (ours : Choices := {}) := meet (offering suites) service {} theirs (ours := ours)
-  let older : Choices.OfServer := { takesMacFirst := true, encryptsFirst := false }
+  let older : Choices.OfServer := { encryptsFirst := false }
   let last (own : Option Both) : Option String × Option String := ((shown own).1.getLast?, (shown own).2.getLast?)
   let said (suites : List Tls.CipherSuite) : Option (Option Bytes) := do
     let own ← run suites
@@ -141,20 +144,28 @@ def hellos_about_the_mac : Bool :=
     return extension? .encrypt_then_mac extensions
   isFirst (run [cbc]) == some true && isFirst (run [.TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384]) == some true && isFirst (run [gcm, cbc]) == some false &&
     said [cbc] == some (some .empty) && said [gcm, cbc] == some none &&
-    isFirst (run [cbc] { takesMacFirst := true } first) == some false && isFirst (run [cbc] older { takesMacFirst := true }) == some false &&
-    isFirst (run [cbc] { takesMacFirst := true } { takesMacFirst := true }) == some true &&
-  last (run [cbc] older) == (some "failed ours 40", some "failed theirs 40") && last (run [cbc] {} first) == (some "failed theirs 71", some "failed ours 71") &&
-    last (run [cbc] { encryptsFirst := false }) == (some "failed theirs 71", some "failed ours 71") && isFirst (run [cbc, gcm] {} first) == some false &&
-    Tls12Server.suiteOf (run [cbc, gcm] {} first) == some gcm &&
+    isFirst (run [cbc] {} first) == some false && isFirst (run [cbc] older) == some false && isFirst (run [cbc] strictly strict) == some true &&
+  last (run [cbc] older strict) == (some "failed ours 40", some "failed theirs 40") && last (run [cbc] strictly first) == (some "failed theirs 71", some "failed ours 71") &&
+    last (run [cbc] { strictly with encryptsFirst := false }) == (some "failed theirs 71", some "failed ours 71") && isFirst (run [cbc, gcm] strictly first) == some false &&
+    Tls12Server.suiteOf (run [cbc, gcm] strictly first) == some gcm &&
   -- A ClientHello in which it is not empty, with any suite.
   [cbc, gcm].all (fun suite => (shown (meet { offering [suite] with others := [ext .encrypt_then_mac (hex "00")] })).2.getLast? == some "failed ours 50") &&
   (do let (ours, theirs) ← Tls12Server.sessionsOf (run [cbc])
       let cache := Tls12Server.withCache [← theirs]
-      let again (wants : Choices) := meet (offering [cbc]) service cache { takesMacFirst := true } (some ours) false (ours := wants)
+      let again (wants : Choices) := meet (offering [cbc]) service cache {} (some ours) false (ours := wants)
       return [(again {}), (again first)].map fun own => (isFirst own, (shown own).2)) ==
     some [(some true, ["greeted", "accepted h2 again", "complete"]), (some false, ["greeted", "accepted h2 again", "complete"])]
 
 #guard hellos_about_the_mac
+
+/-- spec 069 FR10, FR19: a client meets a server that has only suites in CBC mode and has never heard of `encrypt_then_mac`, and a server with such suites alone meets clients that don't ask for it, as no browser does: both connections are whole, with the MAC in
+what is encrypted (RFC 5246, 6.2.3.2), and data go both ways. RFC 9325, 4.2 has such connections as ones that should not be. -/
+def connections_with_an_older_end : Bool :=
+  let run (theirs : Choices.OfServer) (ours : Choices) : Option Both := meet (offering [cbc]) { service with suites := [cbc] } {} theirs (ours := ours)
+  let isWhole (own : Option Both) : Bool := isFirst own == some false && agree own && shown own == (["accepted h2", "certificate 1", "complete", "session"], ["greeted", "accepted h2", "complete", "session"])
+  isWhole (run { encryptsFirst := false } {}) && [Net.Profile.chromium, Net.Profile.firefox, Net.Profile.webkit].all fun browser => isWhole (run {} browser.older)
+
+#guard connections_with_an_older_end
 
 /-- spec 069 FR10: the ClientHello asks for it where it offers TLS 1.2 with a suite in CBC mode, and nowhere else (RFC 7366, 3); what an offer says of it itself stays in its place. -/
 def offers_about_the_mac : Bool :=
@@ -183,8 +194,8 @@ def again (own : Option Both) (suites : List Tls.CipherSuite) (change : Connecti
 is the newer one from the message behind the ChangeCipherSpec on; and the newer one always, also behind an AEAD: a client that had it asks for it again, whatever its stack wants; a server takes no
 suite in CBC mode from one that does not any more, and a client ends the connection with a server that forgets it. -/
 def other_handshakes_and_the_mac : Bool :=
-  let lets : Choices.OfServer := { renegotiates := true, takesMacFirst := true }
-  let both : Choices := { takesMacFirst := true }
+  let lets : Choices.OfServer := { renegotiates := true }
+  let both : Choices := {}
   let start (suites : List Tls.CipherSuite) (ours : Choices := both) (theirs : Choices.OfServer := lets) := meet (offering suites) service {} theirs (ours := ours)
   -- What the stack of the client wants from now on, and a client that has forgotten what was before.
   let wanting (encryptsFirst : Bool) (upgradesMac : Bool := false) (own : Connection) : Connection :=

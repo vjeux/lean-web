@@ -1,8 +1,6 @@
-# A suite in CBC mode is used only with encrypt_then_mac (RFC 9325 §4.2). This server does not know that extension.
+# A suite in CBC mode should be used only with encrypt_then_mac (RFC 9325 §4.2). This server does not know that extension.
 
 client c013 ECDHE-RSA-AES128-SHA mac-first
 
-standard:
-the client ends the connection with the alert 40
-chromium, firefox, node, webkit:
+standard, chromium, firefox, node, webkit:
 the client goes on

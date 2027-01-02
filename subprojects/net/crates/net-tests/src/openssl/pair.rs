@@ -66,13 +66,13 @@ impl Suite {
         if self.is_new() { vec![NEW, OLD] } else { vec![OLD] }
     }
 
-    /// What both ends have, here and there. Each takes the older way of the MAC in CBC mode too, where nobody asks for a profile, so that nothing but what was before stands against it.
+    /// What both ends have, here and there.
     fn client(&self, keys: &Value, profile: Option<&str>) -> Value {
         let shares: &[u16] = if self.is_new() { &[X25519] } else { &[] };
         json!({
             "ask": "connect", "seed": "00", "versions": self.versions(), "suites": [self.number], "groups": [X25519], "shares": shares, "schemes": SCHEMES, "protocols": [],
             "name": "localhost", "takesTickets": true, "renegotiates": profile.is_none(), "keys": keys, "exports": { "label": LABEL, "size": 32 },
-            "profile": profile.unwrap_or(""), "choices": if profile.is_none() { json!({ "takesMacFirst": true }) } else { json!({}) },
+            "profile": profile.unwrap_or(""),
         })
     }
 
@@ -102,7 +102,7 @@ impl Suite {
 
 /// What a strange server chooses of TLS 1.2.
 pub fn choices_of(strange: &Strange) -> Value {
-    json!({ "renegotiates": true, "takesMacFirst": true, "encryptsFirst": !strange.is_mac_first })
+    json!({ "renegotiates": true, "encryptsFirst": !strange.is_mac_first })
 }
 
 impl<'a, 'b, E: From<anyhow::Error>> Pair<'a, 'b, E> {
@@ -120,7 +120,7 @@ impl<'a, 'b, E: From<anyhow::Error>> Pair<'a, 'b, E> {
         if server == End::Asked && is_there {
             own.say(server, json!({ "ask": "accept", "exports": { "label": LABEL, "size": 32 } }))?;
         } else {
-            own.welcome(server, &json!({ "renegotiates": true, "takesMacFirst": true }))?;
+            own.welcome(server, &json!({ "renegotiates": true }))?;
         }
         let hello = if client == End::Asked && is_there {
             suite.client_there()

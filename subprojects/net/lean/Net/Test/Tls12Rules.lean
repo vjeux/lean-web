@@ -668,8 +668,8 @@ def shown (events : List Event) : List String := events.map fun
 
 /-- spec 069 FR10: a whole handshake with each way of protection and both ways to a master secret (RFC 5246, 7.3 and 8.1; RFC
 7627, 4): the client's messages are the ones that the text has, in this order, its Finished is right, and data go both ways,
-also in several records (RFC 5246, 10). In CBC mode the MAC stands behind the encryption (RFC 7366, 3), and in it only where the stack
-takes that (RFC 9325, 4.2). -/
+also in several records (RFC 5246, 10). In CBC mode the MAC stands behind the encryption (RFC 7366, 3), or in it for a server that doesn't
+know the extension, unless the stack follows RFC 9325, 4.2 there. -/
 def whole_connections : Bool :=
   let of (hello : Hello) (choices : Choices := {}) : Option (Bool × List String × Nat × List (Tls.ContentType × Bytes)) := do
     let own ← connected hello choices
@@ -685,8 +685,8 @@ def whole_connections : Bool :=
   of { id := hex "0102" } == expected true &&
     of { id := hex "0102", extensions := [ext .renegotiation_info (hex "00")] } == expected false &&
     blocks.all fun suite =>
-      of { suite, id := hex "0102", extensions := usualFirst } == expected true && of { suite, id := hex "0102" } { takesMacFirst := true } == expected true &&
-        of { suite, id := hex "0102" } == none
+      of { suite, id := hex "0102", extensions := usualFirst } == expected true && of { suite, id := hex "0102" } == expected true &&
+        of { suite, id := hex "0102" } { takesMacFirst := false } == none
 
 #guard whole_connections
 

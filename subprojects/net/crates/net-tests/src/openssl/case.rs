@@ -321,9 +321,9 @@ impl Case {
         Case { seed: random.next(), client, server, connections, steps, change, served, mac_first, turns }
     }
 
-    /// What the end here chooses about the MAC in CBC mode. OpenSSL uses such a suite also where the MAC goes first, which RFC 9325, 4.2 has against it, so that the end here does then too.
+    /// What the end here chooses about the MAC in CBC mode.
     pub fn choices(&self) -> Value {
-        json!({ "encryptsFirst": self.mac_first != Some(End::Here), "takesMacFirst": self.mac_first.is_some() })
+        json!({ "encryptsFirst": self.mac_first != Some(End::Here) })
     }
 
     /// Whether Node's end leaves out `encrypt_then_mac`.

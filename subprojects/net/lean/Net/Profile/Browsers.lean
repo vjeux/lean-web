@@ -21,8 +21,8 @@ structure Browser where
   records : RecordChoices := {}
   older : Choices := {}
 
-/-- None of them asks for `encrypt_then_mac`, and each takes a suite in CBC mode without it, which RFC 9325, 4.2 has against it. -/
-def older : Choices := { encryptsFirst := false, takesMacFirst := true }
+/-- None of them asks for `encrypt_then_mac`. -/
+def older : Choices := { encryptsFirst := false }
 
 /-- Chromium takes one alert in a record, of a level that there is, and in TLS 1.3 it answers a warning that is an error. It does not answer a `close_notify` in TLS 1.2. -/
 def chromiumHears (known : Known) (content : Bytes) : List Heard :=

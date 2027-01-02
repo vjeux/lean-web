@@ -52,8 +52,8 @@ structure Choices.OfServer where
   encryptsFirst : Bool := true
   /-- Whether a suite in CBC mode is used also where the other side doesn't say `encrypt_then_mac`, and the MAC goes first. It "SHOULD NOT be used unless
   the encrypt_then_mac extension [RFC7366] is also successfully negotiated. This requirement applies to both client and server implementations" (RFC 9325,
-  4.2). Browsers use it all the same, and OpenSSL does. A stack without `encryptsFirst` has such suites only with this. -/
-  takesMacFirst : Bool := false
+  4.2). No browser asks for it, so that none of them would get through to a server that has only such suites, and Node's takes them; without this a server follows the text. -/
+  takesMacFirst : Bool := true
   /-- Whether another handshake of a connection can go from a MAC that goes first to encryption that goes first (`staysFirst`). -/
   upgradesMac : Bool := false
   /-- How many blocks of padding a record has beyond those that it needs (`Channel.moreBlocks`). -/
