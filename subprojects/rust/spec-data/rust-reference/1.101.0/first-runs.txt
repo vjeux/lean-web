@@ -515,3 +515,14 @@ fa59987b34324248: 0 of 5 passed
   macro.invocation.pattern/1/5 fail: "unsupported macro.invocation.intro: cfg!" in place of "ok"
   macro.invocation.pattern/1/6 fail: "unsupported macro.invocation.intro: cfg!" in place of ["type.bool.expr.intro","types-and-traits.fls_dhksyjrvx9a","patterns.literal.intro"]
   macro.invocation.pattern/1/7 fail: "unsupported macro.invocation.intro: assert!" in place of "macro.invocation.pattern"
+
+5203d443081d0228: 4 of 12 passed
+  attributes.safety/3/1 attributes.safety/3/2 attributes.safety/3/3 items.impl.inherent.coherence/2/1
+  attributes.safety/3/4 fail: "ok" in place of "attributes.safety"
+  attributes.safety/3/5 fail: "ok" in place of "attributes.safety"
+  items.impl.inherent.coherence/2/2 fail: "ok" in place of "items.impl.inherent.coherence"
+  items.impl.inherent.coherence/2/3 fail: "ok" in place of "items.impl.inherent.coherence"
+  items.impl.inherent.coherence/2/4 fail: "ok" in place of "items.impl.inherent.coherence"
+  items.impl.inherent.coherence/2/5 fail: "ok" in place of "items.impl.inherent.coherence"
+  items.impl.inherent.coherence/2/6 fail: "ok" in place of "items.impl.inherent.coherence"
+  items.impl.inherent.coherence/2/7 fail: "ok" in place of "items.impl.inherent.coherence"

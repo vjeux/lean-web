@@ -197,3 +197,8 @@ d47e7f70454e6450: 0 of 58 passed
   implementations.fls_797etpdk5dyb/1/2 fail: "ok" in place of ["implementations.fls_797etpdk5dyb","items.impl.inherent.coherence"]
   implementations.fls_797etpdk5dyb/1/3 fail: "ok" in place of ["implementations.fls_797etpdk5dyb","items.impl.inherent.coherence"]
   implementations.fls_eIHc8Y9fBtr0/1/2 fail: "ok" in place of "types-and-traits.fls_dhksyjrvx9a"
+
+864b22c2fcfbe3dc: 2 of 4 passed
+  macros.fls_78400zh02sdq/1/1 macros.fls_eyesmvuwpjn1/1/1
+  macros.fls_78400zh02sdq/1/2 fail: "ok" in place of ["macros.fls_78400zh02sdq","attributes.safety"]
+  macros.fls_eyesmvuwpjn1/1/2 fail: "ok" in place of ["macros.fls_eyesmvuwpjn1","attributes.safety"]
