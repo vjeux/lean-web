@@ -1,8 +1,7 @@
-//! `unicode/clusters`: where a grapheme cluster begins by UAX #29 §3.1.1, against `GraphemeBreakTest.txt` of each version (spec 061 FR4, FR17). `unicode-examples`: what the sentences of the annexes ask for, `spec-data/<text>/<version>/examples.txt`
-//! (spec 006 FR17).
+//! `unicode/clusters`: where a grapheme cluster begins by UAX #29 §3.1.1, against `GraphemeBreakTest.txt` of each version (spec 061 FR4, FR17).
 
 use anyhow::{Context as _, Result, bail, ensure};
-use conformance::{Case, Inputs, Suite, Verdict, examples, excerpt};
+use conformance::{Case, Inputs, Suite, Verdict, excerpt};
 use serde_json::{Value, json};
 
 use crate::files::number;
@@ -62,7 +61,7 @@ impl Suite for Clusters {
 }
 
 /// The first text whose answer is another one.
-fn judge(case: &Case, answer: &Value) -> Verdict {
+pub fn judge(case: &Case, answer: &Value) -> Verdict {
     let all = |of: &Value| of["texts"].as_array().cloned();
     let (Some(right), Some(ours)) = (all(&case.expected), all(answer)) else {
         return Verdict::fail(format!("no answer for each text: {}", excerpt(&answer.to_string())));
@@ -79,22 +78,6 @@ fn judge(case: &Case, answer: &Value) -> Verdict {
         at(&ours),
         at(&right)
     )))
-}
-
-pub struct Examples;
-
-impl Suite for Examples {
-    fn name(&self) -> &str {
-        "unicode-examples"
-    }
-
-    fn cases(&self, inputs: &Inputs) -> Result<Vec<Case>> {
-        examples::of_texts(&inputs.own().join("../../../spec-data"), inputs.texts())
-    }
-
-    fn judge(&self, case: &Case, answer: &Value) -> Verdict {
-        judge(case, answer)
-    }
 }
 
 #[cfg(test)]

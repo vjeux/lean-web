@@ -9,6 +9,7 @@ mod collation;
 mod database;
 mod emoji;
 mod emoji_codes;
+mod examples;
 mod files;
 mod forms;
 mod idna;
@@ -24,7 +25,7 @@ fn main() -> ExitCode {
         &normalization::Normalization,
         &casing::Casing,
         &clusters::Clusters,
-        &clusters::Examples,
+        &examples::Examples,
         &collation::Collation,
         &idna::Idna,
         &emoji::Emoji,

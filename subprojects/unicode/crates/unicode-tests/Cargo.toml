@@ -47,7 +47,8 @@ inputs = ["unicode-tests"]
 # What the sentences of the annexes ask for (spec 006 FR17).
 [package.metadata.suites.unicode-examples]
 runner = "lean-web-unicode"
-examples = ["uax29"]
+inputs = ["unicode"]
+examples = ["uax14", "uax29"]
 
 [dependencies]
 anyhow.workspace = true

@@ -1,0 +1,1553 @@
+# Lines of text: what stands at each place, from the start of a text to its end, is said by the first rule that decides there: `×` no line ends there, `÷` one can, `!` one has to. A text is written as its characters, or as their numbers where JSON can't have one.
+
+# What a break is (§2). `lines` divides a text whose characters are all 1 wide into lines for which there is room.
+2/prose-3
+  {"ask":"lines","room":2,"text":"aa bb"}
+    text {"lines":["aa ","bb"]}
+  {"ask":"lines","room":5,"text":"aa bb"}
+    text {"lines":["aa bb"]}
+2/prose-4
+  {"ask":"breaks","of":"lines","text":"a b"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"ab"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+2/prose-6
+  {"ask":"lines","room":5,"text":"aa bb cc"}
+    text {"lines":["aa bb ","cc"]}
+  {"ask":"lines","room":4,"text":"aa bb cc"}
+    text {"lines":["aa ","bb ","cc"]}
+  {"ask":"lines","room":9,"text":"aa\u000Abb cc"}
+    text {"lines":["aa\u000A","bb cc"]}
+2/requirement-2
+  {"ask":"breaks","of":"lines","text":"a\u2028b"}
+    text {"breaks":["× LB2","× LB6","! LB4","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a b"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","! LB3"]}
+2/prose-11
+  {"ask":"breaks","of":"lines","text":"\u2028一"}
+    text {"breaks":["× LB2","! LB4","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u200B一"}
+    text {"breaks":["× LB2","÷ LB8","! LB3"]}
+2/prose-12
+  {"ask":"pair","text":"一一"}
+    text {"pair":"direct"}
+  {"ask":"pair","text":"a一"}
+    text {"pair":"direct"}
+  {"ask":"pair","text":"ab"}
+    text {"pair":"indirect"}
+2/prose-13
+  {"ask":"breaks","of":"lines","text":"一一"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一 一"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一  一"}
+    text {"breaks":["× LB2","× LB7","× LB7","÷ LB18","! LB3"]}
+2/prose-14
+  {"ask":"pair","text":"ab"}
+    text {"pair":"indirect"}
+  {"ask":"pair","text":"一\""}
+    text {"pair":"indirect"}
+  {"ask":"pair","text":"一a"}
+    text {"pair":"direct"}
+2/prose-15
+  {"ask":"breaks","of":"lines","text":"ab"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a b"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","! LB3"]}
+2/prose-16
+  {"ask":"breaks","of":"lines","text":"ab"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a  b"}
+    text {"breaks":["× LB2","× LB7","× LB7","÷ LB18","! LB3"]}
+2/prose-17
+  {"ask":"pair","text":"(a"}
+    text {"pair":"prohibited"}
+  {"ask":"pair","text":"a)"}
+    text {"pair":"prohibited"}
+  {"ask":"pair","text":"ab"}
+    text {"pair":"indirect"}
+  {"ask":"pair","text":"——"}
+    text {"pair":"prohibited"}
+2/prose-18
+  {"ask":"breaks","of":"lines","text":"——"}
+    text {"breaks":["× LB2","× LB17","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"—  —"}
+    text {"breaks":["× LB2","× LB7","× LB7","× LB17","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"— a"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","! LB3"]}
+2/prose-20
+  {"ask":"breaks","of":"lines","text":"a\u00ADb"}
+    text {"breaks":["× LB2","× LB21","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"ab"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+
+# The symbols and how the rules are read (§6).
+6/prose-6
+  {"ask":"pair","text":"一\""}
+    text {"pair":"indirect"}
+  {"ask":"pair","text":"12"}
+    text {"pair":"indirect"}
+  {"ask":"pair","text":"一)"}
+    text {"pair":"prohibited"}
+6/prose-3
+  {"ask":"breaks","of":"lines","text":"\u000Aa"}
+    text {"breaks":["× LB2","! LB5","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"aa"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+6/prose-4
+  {"ask":"breaks","of":"lines","text":"aa"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u000Aa"}
+    text {"breaks":["× LB2","! LB5","! LB3"]}
+6/prose-5
+  {"ask":"breaks","of":"lines","text":" a"}
+    text {"breaks":["× LB2","÷ LB18","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a "}
+    text {"breaks":["× LB2","× LB7","! LB3"]}
+6/requirement-1
+  {"ask":"breaks","of":"lines","text":"一“一"}
+    text {"breaks":["× LB2","÷ LB31","× LB19","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一”一"}
+    text {"breaks":["× LB2","× LB19","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a（"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a｢"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a「"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a("}
+    text {"breaks":["× LB2","× LB30","! LB3"]}
+6/requirement-2
+  {"ask":"breaks","of":"lines","text":"( a"}
+    text {"breaks":["× LB2","× LB7","× LB14","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u200B a"}
+    text {"breaks":["× LB2","× LB7","÷ LB8","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" \u2060"}
+    text {"breaks":["× LB2","× LB11","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" a"}
+    text {"breaks":["× LB2","÷ LB18","! LB3"]}
+
+# LB1.
+6.1/prose-2
+  {"ask":"breaks","of":"lines","text":"aa"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a一"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.1/prose-3
+  {"ask":"breaks","of":"lines","text":"ก\u0E31ข"}
+    text {"breaks":["× LB2","× LB9","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"キャ"}
+    text {"breaks":["× LB2","× LB21","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"キユ"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.1/table-1
+  {"ask":"breaks","of":"lines","text":"a⓪"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":[97,55296,97]}
+    text {"breaks":["× LB2","× LB28","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a\uE000a"}
+    text {"breaks":["× LB2","× LB28","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u0378a"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一ก\u0E31"}
+    text {"breaks":["× LB2","÷ LB31","× LB9","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一\u1A55"}
+    text {"breaks":["× LB2","× LB9","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一\u1039"}
+    text {"breaks":["× LB2","× LB9","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"ก\u1A55"}
+    text {"breaks":["× LB2","× LB9","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一ぁ"}
+    text {"breaks":["× LB2","× LB21","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一あ"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+
+# What no tailoring changes: `example` has one of §8.2.
+6.1/requirement-1
+  {"ask":"breaks","of":"lines","example":3,"text":"一\u000A一一"}
+    text {"breaks":["× LB2","× LB6","! LB5","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","example":3,"text":"一一\u200B一"}
+    text {"breaks":["× LB2","× LB28","× LB7","÷ LB8","! LB3"]}
+  {"ask":"breaks","of":"lines","example":5,"text":"ぁぁ\u2060ぁ"}
+    text {"breaks":["× LB2","÷ LB31","× LB11","× LB11","! LB3"]}
+  {"ask":"breaks","of":"lines","example":4,"text":"aa\u0308a\u00A0a"}
+    text {"breaks":["× LB2","÷ LB31","× LB9","÷ LB31","× LB12a","× LB12","! LB3"]}
+
+# The ends of a text, LB2 and LB3.
+6.1/prose-5
+  {"ask":"breaks","of":"lines","text":""}
+    text {"breaks":["× LB2"]}
+  {"ask":"breaks","of":"lines","text":"a"}
+    text {"breaks":["× LB2","! LB3"]}
+6.1/prose-6
+  {"ask":"breaks","of":"lines","text":"\u000A"}
+    text {"breaks":["× LB2","! LB3"]}
+  {"ask":"breaks","of":"lines","text":""}
+    text {"breaks":["× LB2"]}
+6.1/prose-7
+  {"ask":"breaks","of":"lines","text":""}
+    text {"breaks":["× LB2"]}
+  {"ask":"breaks","of":"lines","text":"一一"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.1/prose-8
+  {"ask":"breaks","of":"lines","text":"a"}
+    text {"breaks":["× LB2","! LB3"]}
+  {"ask":"breaks","of":"lines","text":""}
+    text {"breaks":["× LB2"]}
+  {"ask":"breaks","of":"lines","text":"( "}
+    text {"breaks":["× LB2","× LB7","! LB3"]}
+6.1/prose-9
+  {"ask":"breaks","of":"lines","text":"\u000A"}
+    text {"breaks":["× LB2","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u000A\u000A"}
+    text {"breaks":["× LB2","! LB5","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a\u00A0"}
+    text {"breaks":["× LB2","× LB12a","! LB3"]}
+6.1/prose-10
+  {"ask":"lines","room":3,"text":"aaaa b"}
+    text {"lines":["aaaa ","b"]}
+  {"ask":"lines","room":3,"emergency":true,"text":"aaaa b"}
+    text {"lines":["aaa","a b"]}
+  {"ask":"lines","room":3,"emergency":true,"text":"aa aaaa"}
+    text {"lines":["aa ","aaa","a"]}
+
+# Ends of lines, LB4 to LB6.
+6.1/prose-13
+  {"ask":"breaks","of":"lines","text":"\u2028a"}
+    text {"breaks":["× LB2","! LB4","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u2029a"}
+    text {"breaks":["× LB2","! LB4","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u000Ba"}
+    text {"breaks":["× LB2","! LB4","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u000C\u000A"}
+    text {"breaks":["× LB2","! LB4","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"aa"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+6.1/prose-14
+  {"ask":"breaks","of":"lines","text":"\u2028\u2028"}
+    text {"breaks":["× LB2","! LB4","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u2028 "}
+    text {"breaks":["× LB2","! LB4","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u2028\u0308"}
+    text {"breaks":["× LB2","! LB4","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" \u0308"}
+    text {"breaks":["× LB2","÷ LB18","! LB3"]}
+6.1/prose-15
+  {"ask":"breaks","of":"lines","text":"\u000D\u000Aa"}
+    text {"breaks":["× LB2","× LB5","! LB5","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u000D\u000D\u2028"}
+    text {"breaks":["× LB2","! LB5","! LB5","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u000A\u000D"}
+    text {"breaks":["× LB2","! LB5","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u0085a"}
+    text {"breaks":["× LB2","! LB5","! LB3"]}
+6.1/prose-16
+  {"ask":"breaks","of":"lines","text":"\u000D\u000A"}
+    text {"breaks":["× LB2","× LB5","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u000D\u0085"}
+    text {"breaks":["× LB2","! LB5","! LB3"]}
+6.1/prose-17
+  {"ask":"breaks","of":"lines","text":"\u000Da"}
+    text {"breaks":["× LB2","! LB5","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u000D\u000A"}
+    text {"breaks":["× LB2","× LB5","! LB3"]}
+6.1/prose-18
+  {"ask":"breaks","of":"lines","text":"\u000Aa"}
+    text {"breaks":["× LB2","! LB5","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a\u000A"}
+    text {"breaks":["× LB2","× LB6","! LB3"]}
+6.1/prose-19
+  {"ask":"breaks","of":"lines","text":"\u0085a"}
+    text {"breaks":["× LB2","! LB5","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a\u0085"}
+    text {"breaks":["× LB2","× LB6","! LB3"]}
+6.1/prose-20
+  {"ask":"breaks","of":"lines","text":"(\u000A"}
+    text {"breaks":["× LB2","× LB6","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" \u000A"}
+    text {"breaks":["× LB2","× LB6","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u200B\u000A"}
+    text {"breaks":["× LB2","× LB6","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u200Ba"}
+    text {"breaks":["× LB2","÷ LB8","! LB3"]}
+6.1/prose-21
+  {"ask":"breaks","of":"lines","text":"a\u2028"}
+    text {"breaks":["× LB2","× LB6","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a\u000D"}
+    text {"breaks":["× LB2","× LB6","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a\u000A"}
+    text {"breaks":["× LB2","× LB6","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a\u0085"}
+    text {"breaks":["× LB2","× LB6","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一a"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+
+# Spaces and ZWSP, LB7 to LB8a.
+6.1/prose-23
+  {"ask":"breaks","of":"lines","text":"一 "}
+    text {"breaks":["× LB2","× LB7","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一\u200B"}
+    text {"breaks":["× LB2","× LB7","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一a"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.1/prose-24
+  {"ask":"breaks","of":"lines","text":"a "}
+    text {"breaks":["× LB2","× LB7","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u200B "}
+    text {"breaks":["× LB2","× LB7","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u000A "}
+    text {"breaks":["× LB2","! LB5","! LB3"]}
+6.1/prose-25
+  {"ask":"breaks","of":"lines","text":"a\u200B"}
+    text {"breaks":["× LB2","× LB7","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" \u200B"}
+    text {"breaks":["× LB2","× LB7","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u200B\u200B"}
+    text {"breaks":["× LB2","× LB7","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u000A\u200B"}
+    text {"breaks":["× LB2","! LB5","! LB3"]}
+6.1/prose-26
+  {"ask":"breaks","of":"lines","text":"\u200Ba"}
+    text {"breaks":["× LB2","÷ LB8","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u200B  )"}
+    text {"breaks":["× LB2","× LB7","× LB7","÷ LB8","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a )"}
+    text {"breaks":["× LB2","× LB7","× LB13","! LB3"]}
+6.1/prose-27
+  {"ask":"breaks","of":"lines","text":"a\u200Ba"}
+    text {"breaks":["× LB2","× LB7","÷ LB8","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"(\u200B a"}
+    text {"breaks":["× LB2","× LB7","× LB7","÷ LB8","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"( a"}
+    text {"breaks":["× LB2","× LB7","× LB14","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u200B\u2060"}
+    text {"breaks":["× LB2","÷ LB8","! LB3"]}
+6.1/prose-28
+  {"ask":"breaks","of":"lines","text":"一\u200D一"}
+    text {"breaks":["× LB2","× LB9","× LB8a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一一"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.1/prose-29
+  {"ask":"breaks","of":"lines","text":"\u200D一"}
+    text {"breaks":["× LB2","× LB8a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u200D\uFFFC"}
+    text {"breaks":["× LB2","× LB8a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u200C一"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u200D 一"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","! LB3"]}
+
+# Marks, LB9 and LB10.
+6.1/prose-33
+  {"ask":"breaks","of":"lines","text":"一\u0308一"}
+    text {"breaks":["× LB2","× LB9","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a\u0308a"}
+    text {"breaks":["× LB2","× LB9","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一\u200D"}
+    text {"breaks":["× LB2","× LB9","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"(\u0308 a"}
+    text {"breaks":["× LB2","× LB9","× LB7","× LB14","! LB3"]}
+6.1/prose-34
+  {"ask":"breaks","of":"lines","text":"a\u0308\u0308\u200D\u0308a"}
+    text {"breaks":["× LB2","× LB9","× LB9","× LB9","× LB8a","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"$\u03081\u0308%"}
+    text {"breaks":["× LB2","× LB9","× LB25","× LB9","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一\u0308\u0308a"}
+    text {"breaks":["× LB2","× LB9","× LB9","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"🇦\u0308🇧\u0308🇨"}
+    text {"breaks":["× LB2","× LB9","× LB30a","× LB9","÷ LB31","! LB3"]}
+6.1/prose-35
+  {"ask":"breaks","of":"lines","text":"\u2028\u0308"}
+    text {"breaks":["× LB2","! LB4","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u000D\u0308"}
+    text {"breaks":["× LB2","! LB5","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u000A\u0308"}
+    text {"breaks":["× LB2","! LB5","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u0085\u0308"}
+    text {"breaks":["× LB2","! LB5","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" \u0308"}
+    text {"breaks":["× LB2","÷ LB18","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u200B\u0308"}
+    text {"breaks":["× LB2","÷ LB8","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\uFFFC\u0308"}
+    text {"breaks":["× LB2","× LB9","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u2060\u0308"}
+    text {"breaks":["× LB2","× LB9","! LB3"]}
+6.1/prose-36
+  {"ask":"breaks","of":"lines","text":"a\u0001a"}
+    text {"breaks":["× LB2","× LB9","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一\u0001一"}
+    text {"breaks":["× LB2","× LB9","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一\u202A一"}
+    text {"breaks":["× LB2","× LB9","÷ LB31","! LB3"]}
+6.1/prose-37
+  {"ask":"breaks","of":"lines","text":"\u0308a"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u200D\u0308a"}
+    text {"breaks":["× LB2","× LB8a","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u0308一"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.1/prose-38
+  {"ask":"breaks","of":"lines","text":"\u302A“一"}
+    text {"breaks":["× LB2","× LB19a","× LB19","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一“一"}
+    text {"breaks":["× LB2","÷ LB31","× LB19","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一 \u0308a"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u302A\u302A("}
+    text {"breaks":["× LB2","× LB9","× LB30","! LB3"]}
+
+# WJ and GL, LB11 to LB12a.
+6.1/prose-41
+  {"ask":"breaks","of":"lines","text":"一\u2060一"}
+    text {"breaks":["× LB2","× LB11","× LB11","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一\uFEFF一"}
+    text {"breaks":["× LB2","× LB11","× LB11","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一一"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.1/prose-42
+  {"ask":"breaks","of":"lines","text":"一\u2060"}
+    text {"breaks":["× LB2","× LB11","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" \u2060"}
+    text {"breaks":["× LB2","× LB11","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" \u00A0"}
+    text {"breaks":["× LB2","÷ LB18","! LB3"]}
+6.1/prose-43
+  {"ask":"breaks","of":"lines","text":"\u2060一"}
+    text {"breaks":["× LB2","× LB11","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u2060\uFFFC"}
+    text {"breaks":["× LB2","× LB11","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u2060 一"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","! LB3"]}
+6.1/prose-45
+  {"ask":"breaks","of":"lines","text":"\u00A0一"}
+    text {"breaks":["× LB2","× LB12","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u00A0 一"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","! LB3"]}
+6.1/prose-46
+  {"ask":"breaks","of":"lines","text":"\u00A0\uFFFC"}
+    text {"breaks":["× LB2","× LB12","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\uFFFC\u00A0a"}
+    text {"breaks":["× LB2","× LB12a","× LB12","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\uFFFCa"}
+    text {"breaks":["× LB2","÷ LB20","! LB3"]}
+6.2/prose-2
+  {"ask":"breaks","of":"lines","text":"一\u00A0"}
+    text {"breaks":["× LB2","× LB12a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" \u00A0"}
+    text {"breaks":["× LB2","÷ LB18","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"-\u00A0"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"‐\u00A0"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-3
+  {"ask":"breaks","of":"lines","text":"–\u00A0"}
+    text {"breaks":["× LB2","× LB12a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\uFFFC\u00A0"}
+    text {"breaks":["× LB2","× LB12a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"-\u00A0"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" \u00A0"}
+    text {"breaks":["× LB2","÷ LB18","! LB3"]}
+6.2/prose-4
+  {"ask":"breaks","of":"lines","text":"a\u00A0"}
+    text {"breaks":["× LB2","× LB12a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a \u00A0"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a-\u00A0"}
+    text {"breaks":["× LB2","× LB21","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a‐\u00A0"}
+    text {"breaks":["× LB2","× LB21","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a \u2060"}
+    text {"breaks":["× LB2","× LB7","× LB11","! LB3"]}
+
+# What opens and closes, LB13 to LB15d.
+6.2/prose-7
+  {"ask":"breaks","of":"lines","text":"一 )"}
+    text {"breaks":["× LB2","× LB7","× LB13","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一 !"}
+    text {"breaks":["× LB2","× LB7","× LB13","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一 /"}
+    text {"breaks":["× LB2","× LB7","× LB13","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一 ("}
+    text {"breaks":["× LB2","× LB7","÷ LB18","! LB3"]}
+6.2/prose-8
+  {"ask":"breaks","of":"lines","text":"一}"}
+    text {"breaks":["× LB2","× LB13","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一 }"}
+    text {"breaks":["× LB2","× LB7","× LB13","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一{"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-9
+  {"ask":"breaks","of":"lines","text":"一)"}
+    text {"breaks":["× LB2","× LB13","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一 )"}
+    text {"breaks":["× LB2","× LB7","× LB13","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一("}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-10
+  {"ask":"breaks","of":"lines","text":"一!"}
+    text {"breaks":["× LB2","× LB13","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一 !"}
+    text {"breaks":["× LB2","× LB7","× LB13","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一a"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-11
+  {"ask":"breaks","of":"lines","text":"一/"}
+    text {"breaks":["× LB2","× LB13","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一 /"}
+    text {"breaks":["× LB2","× LB7","× LB13","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一a"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-12
+  {"ask":"breaks","of":"lines","text":"[一"}
+    text {"breaks":["× LB2","× LB14","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"[ 一"}
+    text {"breaks":["× LB2","× LB7","× LB14","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"] 一"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","! LB3"]}
+6.2/prose-13
+  {"ask":"breaks","of":"lines","text":"(一"}
+    text {"breaks":["× LB2","× LB14","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"(  一"}
+    text {"breaks":["× LB2","× LB7","× LB7","× LB14","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"( ("}
+    text {"breaks":["× LB2","× LB7","× LB14","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a 一"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","! LB3"]}
+6.2/prose-14
+  {"ask":"breaks","of":"lines","text":"« 一"}
+    text {"breaks":["× LB2","× LB7","× LB15a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"(« 一"}
+    text {"breaks":["× LB2","× LB14","× LB7","× LB15a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\"« 一"}
+    text {"breaks":["× LB2","× LB19","× LB7","× LB15a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a« 一"}
+    text {"breaks":["× LB2","× LB19a","× LB7","÷ LB18","! LB3"]}
+6.2/prose-15
+  {"ask":"breaks","of":"lines","text":"«一"}
+    text {"breaks":["× LB2","× LB15a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u2028« 一"}
+    text {"breaks":["× LB2","! LB4","× LB7","× LB15a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u000D« 一"}
+    text {"breaks":["× LB2","! LB5","× LB7","× LB15a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u000A« 一"}
+    text {"breaks":["× LB2","! LB5","× LB7","× LB15a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u0085« 一"}
+    text {"breaks":["× LB2","! LB5","× LB7","× LB15a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u00A0« 一"}
+    text {"breaks":["× LB2","× LB12","× LB7","× LB15a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" «  一"}
+    text {"breaks":["× LB2","÷ LB18","× LB7","× LB7","× LB15a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u200B« 一"}
+    text {"breaks":["× LB2","÷ LB8","× LB7","× LB15a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一« 一"}
+    text {"breaks":["× LB2","× LB19a","× LB7","÷ LB18","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"» 一"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","! LB3"]}
+6.2/prose-16
+  {"ask":"breaks","of":"lines","text":"一 »"}
+    text {"breaks":["× LB2","× LB7","× LB15b","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一 » 一"}
+    text {"breaks":["× LB2","× LB7","× LB15b","× LB7","÷ LB18","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一 »\""}
+    text {"breaks":["× LB2","× LB7","× LB15b","× LB19","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一 »一"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","× LB19a","! LB3"]}
+6.2/prose-17
+  {"ask":"breaks","of":"lines","text":" »\u00A0"}
+    text {"breaks":["× LB2","× LB15b","× LB12a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" »\u2060"}
+    text {"breaks":["× LB2","× LB15b","× LB11","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" »}"}
+    text {"breaks":["× LB2","× LB15b","× LB13","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" »)"}
+    text {"breaks":["× LB2","× LB15b","× LB13","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" »!"}
+    text {"breaks":["× LB2","× LB15b","× LB13","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" »,"}
+    text {"breaks":["× LB2","× LB15b","× LB15d","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" »/"}
+    text {"breaks":["× LB2","× LB15b","× LB13","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" »\u2028"}
+    text {"breaks":["× LB2","× LB15b","× LB6","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" »\u000D"}
+    text {"breaks":["× LB2","× LB15b","× LB6","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" »\u000A"}
+    text {"breaks":["× LB2","× LB15b","× LB6","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" »\u0085"}
+    text {"breaks":["× LB2","× LB15b","× LB6","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" »\u200B"}
+    text {"breaks":["× LB2","× LB15b","× LB7","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" »("}
+    text {"breaks":["× LB2","÷ LB18","× LB19a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" «"}
+    text {"breaks":["× LB2","÷ LB18","! LB3"]}
+6.2/prose-18
+  {"ask":"breaks","of":"lines","text":"a .5"}
+    text {"breaks":["× LB2","× LB7","÷ LB15c","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a.5"}
+    text {"breaks":["× LB2","× LB15d","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a .b"}
+    text {"breaks":["× LB2","× LB7","× LB15d","× LB29","! LB3"]}
+6.2/prose-19
+  {"ask":"breaks","of":"lines","text":" .5"}
+    text {"breaks":["× LB2","÷ LB15c","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" ,5"}
+    text {"breaks":["× LB2","÷ LB15c","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" .一"}
+    text {"breaks":["× LB2","× LB15d","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" ..5"}
+    text {"breaks":["× LB2","× LB15d","× LB15d","× LB25","! LB3"]}
+6.2/prose-20
+  {"ask":"breaks","of":"lines","text":"一;"}
+    text {"breaks":["× LB2","× LB15d","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一 ,"}
+    text {"breaks":["× LB2","× LB7","× LB15d","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一 ."}
+    text {"breaks":["× LB2","× LB7","× LB15d","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一 a"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","! LB3"]}
+6.2/prose-21
+  {"ask":"breaks","of":"lines","text":"一."}
+    text {"breaks":["× LB2","× LB15d","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一 ."}
+    text {"breaks":["× LB2","× LB7","× LB15d","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一 .1"}
+    text {"breaks":["× LB2","× LB7","÷ LB15c","× LB25","! LB3"]}
+6.2/prose-22
+  {"ask":"breaks","of":"lines","text":"} 々"}
+    text {"breaks":["× LB2","× LB7","× LB16","! LB3"]}
+  {"ask":"breaks","of":"lines","text":") 々"}
+    text {"breaks":["× LB2","× LB7","× LB16","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a 々"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","! LB3"]}
+6.2/prose-23
+  {"ask":"breaks","of":"lines","text":"}々"}
+    text {"breaks":["× LB2","× LB16","! LB3"]}
+  {"ask":"breaks","of":"lines","text":")  ぁ"}
+    text {"breaks":["× LB2","× LB7","× LB7","× LB16","! LB3"]}
+  {"ask":"breaks","of":"lines","text":") あ"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"! 々"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","! LB3"]}
+6.2/prose-24
+  {"ask":"breaks","of":"lines","text":"——"}
+    text {"breaks":["× LB2","× LB17","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"— —"}
+    text {"breaks":["× LB2","× LB7","× LB17","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"— –"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","! LB3"]}
+6.2/prose-25
+  {"ask":"breaks","of":"lines","text":"—  —"}
+    text {"breaks":["× LB2","× LB7","× LB7","× LB17","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"—a"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a—"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+
+# Spaces and quotation marks, LB18 to LB19a.
+6.2/prose-27
+  {"ask":"breaks","of":"lines","text":"a a"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a  a"}
+    text {"breaks":["× LB2","× LB7","× LB7","÷ LB18","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"aa"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+6.2/prose-28
+  {"ask":"breaks","of":"lines","text":" \uFFFC"}
+    text {"breaks":["× LB2","÷ LB18","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" 々"}
+    text {"breaks":["× LB2","÷ LB18","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" )"}
+    text {"breaks":["× LB2","× LB13","! LB3"]}
+6.2/prose-30
+  {"ask":"breaks","of":"lines","text":"一”一"}
+    text {"breaks":["× LB2","× LB19","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一“一"}
+    text {"breaks":["× LB2","÷ LB31","× LB19","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一\"一"}
+    text {"breaks":["× LB2","× LB19","× LB19","! LB3"]}
+6.2/prose-31
+  {"ask":"breaks","of":"lines","text":"一\""}
+    text {"breaks":["× LB2","× LB19","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一”一"}
+    text {"breaks":["× LB2","× LB19","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一“一"}
+    text {"breaks":["× LB2","÷ LB31","× LB19","! LB3"]}
+6.2/prose-32
+  {"ask":"breaks","of":"lines","text":"一\"一"}
+    text {"breaks":["× LB2","× LB19","× LB19","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一“一"}
+    text {"breaks":["× LB2","÷ LB31","× LB19","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一”一"}
+    text {"breaks":["× LB2","× LB19","÷ LB31","! LB3"]}
+6.2/prose-33
+  {"ask":"breaks","of":"lines","text":"a“一"}
+    text {"breaks":["× LB2","× LB19a","× LB19","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一”a"}
+    text {"breaks":["× LB2","× LB19","× LB19a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一“一”一"}
+    text {"breaks":["× LB2","÷ LB31","× LB19","× LB19","÷ LB31","! LB3"]}
+6.2/prose-34
+  {"ask":"breaks","of":"lines","text":"a“一"}
+    text {"breaks":["× LB2","× LB19a","× LB19","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一“一"}
+    text {"breaks":["× LB2","÷ LB31","× LB19","! LB3"]}
+6.2/prose-35
+  {"ask":"breaks","of":"lines","text":"一“a"}
+    text {"breaks":["× LB2","× LB19a","× LB19","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一“"}
+    text {"breaks":["× LB2","× LB19a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一“「"}
+    text {"breaks":["× LB2","÷ LB31","× LB19","! LB3"]}
+6.2/prose-36
+  {"ask":"breaks","of":"lines","text":"一”a"}
+    text {"breaks":["× LB2","× LB19","× LB19a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一”一"}
+    text {"breaks":["× LB2","× LB19","÷ LB31","! LB3"]}
+6.2/prose-37
+  {"ask":"breaks","of":"lines","text":"”一"}
+    text {"breaks":["× LB2","× LB19a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a”一"}
+    text {"breaks":["× LB2","× LB19","× LB19a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一”一"}
+    text {"breaks":["× LB2","× LB19","÷ LB31","! LB3"]}
+
+# What stands for something else, and hyphens, LB20 to LB22.
+6.2/prose-38
+  {"ask":"breaks","of":"lines","text":"a\uFFFCa"}
+    text {"breaks":["× LB2","÷ LB20","÷ LB20","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"aa"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+6.2/prose-39
+  {"ask":"breaks","of":"lines","text":"´\uFFFC"}
+    text {"breaks":["× LB2","÷ LB20","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"(\uFFFC"}
+    text {"breaks":["× LB2","× LB14","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\uFFFC\uFFFC"}
+    text {"breaks":["× LB2","÷ LB20","! LB3"]}
+6.2/prose-40
+  {"ask":"breaks","of":"lines","text":"\uFFFC|"}
+    text {"breaks":["× LB2","÷ LB20","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\uFFFC)"}
+    text {"breaks":["× LB2","× LB13","! LB3"]}
+6.2/requirement-2
+  {"ask":"breaks","of":"lines","text":"一\uFFFC一"}
+    text {"breaks":["× LB2","÷ LB20","÷ LB20","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\uFFFC\""}
+    text {"breaks":["× LB2","× LB19","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"aa"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+6.2/prose-41
+  {"ask":"breaks","of":"lines","text":" -a"}
+    text {"breaks":["× LB2","÷ LB18","× LB20a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"-a"}
+    text {"breaks":["× LB2","× LB20a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一-a"}
+    text {"breaks":["× LB2","× LB21","÷ LB31","! LB3"]}
+6.2/prose-42
+  {"ask":"breaks","of":"lines","text":"-\u05D0"}
+    text {"breaks":["× LB2","× LB20a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"‐a"}
+    text {"breaks":["× LB2","× LB20a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u2028-a"}
+    text {"breaks":["× LB2","! LB4","× LB20a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u000D-a"}
+    text {"breaks":["× LB2","! LB5","× LB20a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u000A-a"}
+    text {"breaks":["× LB2","! LB5","× LB20a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u0085-a"}
+    text {"breaks":["× LB2","! LB5","× LB20a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u200B-a"}
+    text {"breaks":["× LB2","÷ LB8","× LB20a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\uFFFC-a"}
+    text {"breaks":["× LB2","÷ LB20","× LB20a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u00A0-a"}
+    text {"breaks":["× LB2","× LB12","× LB20a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"-一"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a-a"}
+    text {"breaks":["× LB2","× LB21","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" --a"}
+    text {"breaks":["× LB2","÷ LB18","× LB21","÷ LB31","! LB3"]}
+6.2/prose-43
+  {"ask":"breaks","of":"lines","text":"一-"}
+    text {"breaks":["× LB2","× LB21","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一\u2003"}
+    text {"breaks":["× LB2","× LB21","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一ぁ"}
+    text {"breaks":["× LB2","× LB21","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"´一"}
+    text {"breaks":["× LB2","× LB21","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一あ"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-44
+  {"ask":"breaks","of":"lines","text":"一|"}
+    text {"breaks":["× LB2","× LB21","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"|一"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-45
+  {"ask":"breaks","of":"lines","text":"一‐"}
+    text {"breaks":["× LB2","× LB21","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一‐一"}
+    text {"breaks":["× LB2","× LB21","÷ LB31","! LB3"]}
+6.2/prose-46
+  {"ask":"breaks","of":"lines","text":"一-"}
+    text {"breaks":["× LB2","× LB21","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"-一"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-47
+  {"ask":"breaks","of":"lines","text":"一々"}
+    text {"breaks":["× LB2","× LB21","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"々一"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-48
+  {"ask":"breaks","of":"lines","text":"´一"}
+    text {"breaks":["× LB2","× LB21","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一´"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-49
+  {"ask":"breaks","of":"lines","text":"\u05D0-a"}
+    text {"breaks":["× LB2","× LB21","× LB21a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u05D0-\u05D0"}
+    text {"breaks":["× LB2","× LB21","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a-a"}
+    text {"breaks":["× LB2","× LB21","÷ LB31","! LB3"]}
+6.2/prose-50
+  {"ask":"breaks","of":"lines","text":"\u05D0‐一"}
+    text {"breaks":["× LB2","× LB21","× LB21a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u05D0-1"}
+    text {"breaks":["× LB2","× LB21","× LB21a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u05D0‐\u05D0"}
+    text {"breaks":["× LB2","× LB21","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u05D0|a"}
+    text {"breaks":["× LB2","× LB21","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一‐一"}
+    text {"breaks":["× LB2","× LB21","÷ LB31","! LB3"]}
+6.2/prose-51
+  {"ask":"breaks","of":"lines","text":"/\u05D0"}
+    text {"breaks":["× LB2","× LB21b","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"/a"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-52
+  {"ask":"breaks","of":"lines","text":"a/\u05D0"}
+    text {"breaks":["× LB2","× LB13","× LB21b","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a/a"}
+    text {"breaks":["× LB2","× LB13","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u05D0/a"}
+    text {"breaks":["× LB2","× LB13","÷ LB31","! LB3"]}
+6.2/prose-53
+  {"ask":"breaks","of":"lines","text":"一…"}
+    text {"breaks":["× LB2","× LB22","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"…一"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-54
+  {"ask":"breaks","of":"lines","text":")…"}
+    text {"breaks":["× LB2","× LB22","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"……"}
+    text {"breaks":["× LB2","× LB22","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"…a"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-55
+  {"ask":"breaks","of":"lines","text":"9…"}
+    text {"breaks":["× LB2","× LB22","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a…"}
+    text {"breaks":["× LB2","× LB22","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一…"}
+    text {"breaks":["× LB2","× LB22","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\uFFFC…"}
+    text {"breaks":["× LB2","÷ LB20","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"9..."}
+    text {"breaks":["× LB2","× LB15d","× LB15d","× LB15d","! LB3"]}
+
+# Numbers, LB23 to LB25.
+6.2/prose-58
+  {"ask":"breaks","of":"lines","text":"a1a"}
+    text {"breaks":["× LB2","× LB23","× LB23","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一1一"}
+    text {"breaks":["× LB2","÷ LB31","÷ LB31","! LB3"]}
+6.2/prose-59
+  {"ask":"breaks","of":"lines","text":"a1"}
+    text {"breaks":["× LB2","× LB23","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u05D01"}
+    text {"breaks":["× LB2","× LB23","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一1"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-60
+  {"ask":"breaks","of":"lines","text":"1a"}
+    text {"breaks":["× LB2","× LB23","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"1\u05D0"}
+    text {"breaks":["× LB2","× LB23","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"1一"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-61
+  {"ask":"breaks","of":"lines","text":"$一%"}
+    text {"breaks":["× LB2","× LB23a","× LB23a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一$"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"%一"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-62
+  {"ask":"breaks","of":"lines","text":"$一"}
+    text {"breaks":["× LB2","× LB23a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"$👦"}
+    text {"breaks":["× LB2","× LB23a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"$🏻"}
+    text {"breaks":["× LB2","× LB23a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"%一"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-63
+  {"ask":"breaks","of":"lines","text":"一%"}
+    text {"breaks":["× LB2","× LB23a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"👦%"}
+    text {"breaks":["× LB2","× LB23a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"🏻%"}
+    text {"breaks":["× LB2","× LB23a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一$"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-64
+  {"ask":"breaks","of":"lines","text":"$a$"}
+    text {"breaks":["× LB2","× LB24","× LB24","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"%a%"}
+    text {"breaks":["× LB2","× LB24","× LB24","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"$$"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-65
+  {"ask":"breaks","of":"lines","text":"$a"}
+    text {"breaks":["× LB2","× LB24","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"%\u05D0"}
+    text {"breaks":["× LB2","× LB24","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"%$"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-66
+  {"ask":"breaks","of":"lines","text":"a$"}
+    text {"breaks":["× LB2","× LB24","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u05D0%"}
+    text {"breaks":["× LB2","× LB24","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"!%"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/requirement-3
+  {"ask":"breaks","of":"lines","text":"%-.1"}
+    text {"breaks":["× LB2","× LB21","× LB15d","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"(.1.2)%"}
+    text {"breaks":["× LB2","× LB14","× LB25","× LB15d","× LB25","× LB13","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"(a)%"}
+    text {"breaks":["× LB2","× LB14","× LB13","÷ LB31","! LB3"]}
+6.2/prose-67
+  {"ask":"breaks","of":"lines","text":"$(.1/2}%"}
+    text {"breaks":["× LB2","× LB25","× LB14","× LB25","× LB13","× LB25","× LB13","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"$-1"}
+    text {"breaks":["× LB2","× LB21","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"$(a}%"}
+    text {"breaks":["× LB2","÷ LB31","× LB14","× LB13","÷ LB31","! LB3"]}
+6.2/prose-68
+  {"ask":"breaks","of":"lines","text":"$(12.35)"}
+    text {"breaks":["× LB2","× LB25","× LB14","× LB25","× LB15d","× LB25","× LB25","× LB13","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"2,1234"}
+    text {"breaks":["× LB2","× LB15d","× LB25","× LB25","× LB25","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"(12)¢"}
+    text {"breaks":["× LB2","× LB14","× LB25","× LB13","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"12.54¢"}
+    text {"breaks":["× LB2","× LB25","× LB15d","× LB25","× LB25","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":".50"}
+    text {"breaks":["× LB2","× LB25","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"₹1,00,000.00"}
+    text {"breaks":["× LB2","× LB25","× LB15d","× LB25","× LB25","× LB15d","× LB25","× LB25","× LB25","× LB15d","× LB25","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"-1/12"}
+    text {"breaks":["× LB2","× LB25","× LB13","× LB25","× LB25","! LB3"]}
+6.2/prose-70
+  {"ask":"breaks","of":"lines","text":"1,2%"}
+    text {"breaks":["× LB2","× LB15d","× LB25","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a,%"}
+    text {"breaks":["× LB2","× LB15d","÷ LB31","! LB3"]}
+6.2/prose-71
+  {"ask":"breaks","of":"lines","text":"1}%"}
+    text {"breaks":["× LB2","× LB13","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"1/,}%"}
+    text {"breaks":["× LB2","× LB13","× LB15d","× LB13","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a}%"}
+    text {"breaks":["× LB2","× LB13","÷ LB31","! LB3"]}
+6.2/prose-72
+  {"ask":"breaks","of":"lines","text":"1)%"}
+    text {"breaks":["× LB2","× LB13","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"1.)%"}
+    text {"breaks":["× LB2","× LB15d","× LB13","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a)%"}
+    text {"breaks":["× LB2","× LB13","÷ LB31","! LB3"]}
+6.2/prose-73
+  {"ask":"breaks","of":"lines","text":"1}$"}
+    text {"breaks":["× LB2","× LB13","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a}$"}
+    text {"breaks":["× LB2","× LB13","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"1}}$"}
+    text {"breaks":["× LB2","× LB13","× LB13","÷ LB31","! LB3"]}
+6.2/prose-74
+  {"ask":"breaks","of":"lines","text":"1)$"}
+    text {"breaks":["× LB2","× LB13","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a)$"}
+    text {"breaks":["× LB2","× LB13","÷ LB31","! LB3"]}
+6.2/prose-75
+  {"ask":"breaks","of":"lines","text":"1%"}
+    text {"breaks":["× LB2","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"1,/%"}
+    text {"breaks":["× LB2","× LB15d","× LB13","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a,%"}
+    text {"breaks":["× LB2","× LB15d","÷ LB31","! LB3"]}
+6.2/prose-76
+  {"ask":"breaks","of":"lines","text":"1$"}
+    text {"breaks":["× LB2","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"1/$"}
+    text {"breaks":["× LB2","× LB13","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a/$"}
+    text {"breaks":["× LB2","× LB13","÷ LB31","! LB3"]}
+6.2/prose-77
+  {"ask":"breaks","of":"lines","text":"%(1"}
+    text {"breaks":["× LB2","× LB25","× LB14","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"%(a"}
+    text {"breaks":["× LB2","÷ LB31","× LB14","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"%( 1"}
+    text {"breaks":["× LB2","÷ LB31","× LB7","× LB14","! LB3"]}
+6.2/prose-78
+  {"ask":"breaks","of":"lines","text":"%(.1"}
+    text {"breaks":["× LB2","× LB25","× LB14","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"%(.a"}
+    text {"breaks":["× LB2","÷ LB31","× LB14","× LB29","! LB3"]}
+6.2/prose-79
+  {"ask":"breaks","of":"lines","text":"%1"}
+    text {"breaks":["× LB2","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一1"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-80
+  {"ask":"breaks","of":"lines","text":"$(1"}
+    text {"breaks":["× LB2","× LB25","× LB14","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"$(a"}
+    text {"breaks":["× LB2","÷ LB31","× LB14","! LB3"]}
+6.2/prose-81
+  {"ask":"breaks","of":"lines","text":"$(.1"}
+    text {"breaks":["× LB2","× LB25","× LB14","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"$(..1"}
+    text {"breaks":["× LB2","÷ LB31","× LB14","× LB15d","× LB25","! LB3"]}
+6.2/prose-82
+  {"ask":"breaks","of":"lines","text":"$1"}
+    text {"breaks":["× LB2","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"$$"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-83
+  {"ask":"breaks","of":"lines","text":"一-1"}
+    text {"breaks":["× LB2","× LB21","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一‐1"}
+    text {"breaks":["× LB2","× LB21","÷ LB31","! LB3"]}
+6.2/prose-84
+  {"ask":"breaks","of":"lines","text":"一.1"}
+    text {"breaks":["× LB2","× LB15d","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一.一"}
+    text {"breaks":["× LB2","× LB15d","÷ LB31","! LB3"]}
+6.2/prose-85
+  {"ask":"breaks","of":"lines","text":"12"}
+    text {"breaks":["× LB2","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"1/2"}
+    text {"breaks":["× LB2","× LB13","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"1//,2"}
+    text {"breaks":["× LB2","× LB13","× LB13","× LB15d","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a/1"}
+    text {"breaks":["× LB2","× LB13","÷ LB31","! LB3"]}
+
+# Korean, LB26 and LB27.
+6.2/prose-87
+  {"ask":"breaks","of":"lines","text":"각"}
+    text {"breaks":["× LB2","× LB26","× LB26","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"각"}
+    text {"breaks":["× LB2","× LB26","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"가가"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-88
+  {"ask":"breaks","of":"lines","text":"ᄀ가ᅡᆨᆨᄀ"}
+    text {"breaks":["× LB2","× LB26","× LB26","× LB26","× LB26","× LB26","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"각가"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-89
+  {"ask":"breaks","of":"lines","text":"ᄀᄀ"}
+    text {"breaks":["× LB2","× LB26","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"가"}
+    text {"breaks":["× LB2","× LB26","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"ᄀ가"}
+    text {"breaks":["× LB2","× LB26","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"ᄀ각"}
+    text {"breaks":["× LB2","× LB26","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"ᄀᆨ"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-90
+  {"ask":"breaks","of":"lines","text":"ᅡᅡ"}
+    text {"breaks":["× LB2","× LB26","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"ᅡᆨ"}
+    text {"breaks":["× LB2","× LB26","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"가ᅡ"}
+    text {"breaks":["× LB2","× LB26","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"각"}
+    text {"breaks":["× LB2","× LB26","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"ᅡᄀ"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"가각"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-91
+  {"ask":"breaks","of":"lines","text":"ᆨᆨ"}
+    text {"breaks":["× LB2","× LB26","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"각ᆨ"}
+    text {"breaks":["× LB2","× LB26","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"각ᅡ"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-92
+  {"ask":"breaks","of":"lines","text":"각ᆨ"}
+    text {"breaks":["× LB2","× LB26","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"가一각"}
+    text {"breaks":["× LB2","÷ LB31","÷ LB31","! LB3"]}
+6.2/prose-93
+  {"ask":"breaks","of":"lines","text":"$가%"}
+    text {"breaks":["× LB2","× LB27","× LB27","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"가$"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"가a"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-94
+  {"ask":"breaks","of":"lines","text":"ᄀ%"}
+    text {"breaks":["× LB2","× LB27","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"ᅡ%"}
+    text {"breaks":["× LB2","× LB27","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"ᆨ%"}
+    text {"breaks":["× LB2","× LB27","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"가%"}
+    text {"breaks":["× LB2","× LB27","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"각%"}
+    text {"breaks":["× LB2","× LB27","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"가$"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-95
+  {"ask":"breaks","of":"lines","text":"$ᄀ"}
+    text {"breaks":["× LB2","× LB27","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"$ᅡ"}
+    text {"breaks":["× LB2","× LB27","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"$ᆨ"}
+    text {"breaks":["× LB2","× LB27","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"$가"}
+    text {"breaks":["× LB2","× LB27","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"$각"}
+    text {"breaks":["× LB2","× LB27","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"%가"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+
+# Letters, LB28 to LB30.
+6.2/prose-98
+  {"ask":"breaks","of":"lines","text":"at"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a一"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-99
+  {"ask":"breaks","of":"lines","text":"a\u05D0"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u05D0a"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u05D0\u05D0"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一\u05D0"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-100
+  {"ask":"breaks","of":"lines","text":"𑼂𑼒\uD807\uDF42𑼒"}
+    text {"breaks":["× LB2","× LB28a","× LB28a","× LB28a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"𑼒𑼒"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-101
+  {"ask":"breaks","of":"lines","text":"𑼂𑼒"}
+    text {"breaks":["× LB2","× LB28a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"𑼂◌"}
+    text {"breaks":["× LB2","× LB28a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"𑼂𑽐"}
+    text {"breaks":["× LB2","× LB28a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"𑼂𑼂"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"𑼂a"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-102
+  {"ask":"breaks","of":"lines","text":"𑼒\uD807\uDF42"}
+    text {"breaks":["× LB2","× LB28a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"◌\uD807\uDF42"}
+    text {"breaks":["× LB2","× LB28a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"ᯀ\u1BF2"}
+    text {"breaks":["× LB2","× LB28a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"𑼂\uD807\uDF42"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a\uD807\uDF42"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-103
+  {"ask":"breaks","of":"lines","text":"𑼒\uD807\uDF42𑼒"}
+    text {"breaks":["× LB2","× LB28a","× LB28a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"𑽐\uD807\uDF42◌"}
+    text {"breaks":["× LB2","× LB28a","× LB28a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"𑼒\uD807\uDF42𑽐"}
+    text {"breaks":["× LB2","× LB28a","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"𑼂\uD807\uDF42𑼒"}
+    text {"breaks":["× LB2","÷ LB31","÷ LB31","! LB3"]}
+6.2/prose-104
+  {"ask":"breaks","of":"lines","text":"ᯀᯀ\u1BF2"}
+    text {"breaks":["× LB2","× LB28a","× LB28a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"𑼒◌\u1BF2"}
+    text {"breaks":["× LB2","× LB28a","× LB28a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"ᯀᯀa"}
+    text {"breaks":["× LB2","÷ LB31","÷ LB31","! LB3"]}
+6.2/prose-105
+  {"ask":"breaks","of":"lines","text":"𑼂◌"}
+    text {"breaks":["× LB2","× LB28a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"𑼂a"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-106
+  {"ask":"breaks","of":"lines","text":"e.g."}
+    text {"breaks":["× LB2","× LB15d","× LB29","× LB15d","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"e.一"}
+    text {"breaks":["× LB2","× LB15d","÷ LB31","! LB3"]}
+6.2/prose-107
+  {"ask":"breaks","of":"lines","text":"一.a"}
+    text {"breaks":["× LB2","× LB15d","× LB29","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一:\u05D0"}
+    text {"breaks":["× LB2","× LB15d","× LB29","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一.一"}
+    text {"breaks":["× LB2","× LB15d","÷ LB31","! LB3"]}
+6.2/prose-108
+  {"ask":"breaks","of":"lines","text":"a(1)a"}
+    text {"breaks":["× LB2","× LB30","× LB14","× LB13","× LB30","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一(1)一"}
+    text {"breaks":["× LB2","÷ LB31","× LB14","× LB13","÷ LB31","! LB3"]}
+6.2/prose-109
+  {"ask":"breaks","of":"lines","text":"a("}
+    text {"breaks":["× LB2","× LB30","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u05D0("}
+    text {"breaks":["× LB2","× LB30","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"1["}
+    text {"breaks":["× LB2","× LB30","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a「"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一("}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-110
+  {"ask":"breaks","of":"lines","text":")a"}
+    text {"breaks":["× LB2","× LB30","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"]\u05D0"}
+    text {"breaks":["× LB2","× LB30","! LB3"]}
+  {"ask":"breaks","of":"lines","text":")1"}
+    text {"breaks":["× LB2","× LB30","! LB3"]}
+  {"ask":"breaks","of":"lines","text":")一"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"}a"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-112
+  {"ask":"breaks","of":"lines","text":"張G「ユ"}
+    text {"breaks":["× LB2","÷ LB31","÷ LB31","× LB14","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"G("}
+    text {"breaks":["× LB2","× LB30","! LB3"]}
+6.2/table-1
+  {"ask":"breaks","of":"lines","text":"張G「ユ"}
+    text {"breaks":["× LB2","÷ LB31","÷ LB31","× LB14","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"張G(ユ"}
+    text {"breaks":["× LB2","÷ LB31","× LB30","× LB14","! LB3"]}
+
+# Flags and emoji, LB30a to LB31.
+6.2/prose-113
+  {"ask":"breaks","of":"lines","text":"🇦🇧🇨🇩"}
+    text {"breaks":["× LB2","× LB30a","÷ LB31","× LB30a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"🇦🇧🇨"}
+    text {"breaks":["× LB2","× LB30a","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a🇦🇧"}
+    text {"breaks":["× LB2","÷ LB31","× LB30a","! LB3"]}
+6.2/prose-114
+  {"ask":"breaks","of":"lines","text":"🇦🇧🇨🇩🇦"}
+    text {"breaks":["× LB2","× LB30a","÷ LB31","× LB30a","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"🇦a"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-115
+  {"ask":"breaks","of":"lines","text":"a🇦🇧🇨🇩"}
+    text {"breaks":["× LB2","÷ LB31","× LB30a","÷ LB31","× LB30a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a🇦 🇧"}
+    text {"breaks":["× LB2","÷ LB31","× LB7","÷ LB18","! LB3"]}
+6.2/prose-116
+  {"ask":"breaks","of":"lines","text":"👦🏻"}
+    text {"breaks":["× LB2","× LB30b","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\uD83E\uDEFB🏻"}
+    text {"breaks":["× LB2","× LB30b","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一🏻"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-117
+  {"ask":"breaks","of":"lines","text":"👦🏻"}
+    text {"breaks":["× LB2","× LB30b","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"👦🏻🏻"}
+    text {"breaks":["× LB2","× LB30b","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"👦👦"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-118
+  {"ask":"breaks","of":"lines","text":"\uD83E\uDEFB🏻"}
+    text {"breaks":["× LB2","× LB30b","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"❤🏻"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\uD87F\uDFFF🏻"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+6.2/prose-119
+  {"ask":"breaks","of":"lines","text":"一a"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"aa"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+6.2/prose-120
+  {"ask":"breaks","of":"lines","text":"!a"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"!!"}
+    text {"breaks":["× LB2","× LB13","! LB3"]}
+6.2/prose-121
+  {"ask":"breaks","of":"lines","text":"a´"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a|"}
+    text {"breaks":["× LB2","× LB21","! LB3"]}
+
+# How classes behave (§5.1).
+heading-16/prose-2
+  {"ask":"breaks","of":"lines","text":"a⓪a"}
+    text {"breaks":["× LB2","× LB28","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一一"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+heading-16/prose-7
+  {"ask":"breaks","of":"lines","text":"一○"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a○"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+heading-24/prose-3
+  {"ask":"breaks","of":"lines","text":"a፡a"}
+    text {"breaks":["× LB2","× LB21","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a ፠፠፠ a"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","× LB28","× LB28","× LB7","÷ LB18","! LB3"]}
+heading-24/prose-6
+  {"ask":"breaks","of":"lines","text":"a–\u00A0"}
+    text {"breaks":["× LB2","× LB21","× LB12a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a-\u00A0"}
+    text {"breaks":["× LB2","× LB21","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" –a"}
+    text {"breaks":["× LB2","÷ LB18","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u05D0–a"}
+    text {"breaks":["× LB2","× LB21","÷ LB31","! LB3"]}
+heading-29/requirement-1
+  {"ask":"breaks","of":"lines","text":"𑼒ꧏ𑼒"}
+    text {"breaks":["× LB2","× LB21","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"ꦄ\uA9C0ꦄꧏ"}
+    text {"breaks":["× LB2","× LB28a","× LB28a","× LB21","! LB3"]}
+heading-30/prose-2
+  {"ask":"breaks","of":"lines","text":"一´一"}
+    text {"breaks":["× LB2","÷ LB31","× LB21","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一一"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+heading-35/requirement-1
+  {"ask":"breaks","of":"lines","text":"(\u000C)"}
+    text {"breaks":["× LB2","× LB6","! LB4","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"()"}
+    text {"breaks":["× LB2","× LB13","! LB3"]}
+heading-36/prose-2
+  {"ask":"breaks","of":"lines","text":"\u0085a"}
+    text {"breaks":["× LB2","! LB5","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u000A\u000D\u000A"}
+    text {"breaks":["× LB2","! LB5","× LB5","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u000Da"}
+    text {"breaks":["× LB2","! LB5","! LB3"]}
+heading-37/prose-2
+  {"ask":"breaks","of":"lines","text":"一\uFFFC一"}
+    text {"breaks":["× LB2","÷ LB20","÷ LB20","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"aa"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+heading-38/prose-7
+  {"ask":"breaks","of":"lines","text":"一ぁ"}
+    text {"breaks":["× LB2","× LB21","! LB3"]}
+  {"ask":"breaks","of":"lines","example":5,"text":"一ぁ"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+heading-38/requirement-1
+  {"ask":"breaks","of":"lines","text":"一ァ"}
+    text {"breaks":["× LB2","× LB21","! LB3"]}
+  {"ask":"breaks","of":"lines","example":5,"text":"一ァ"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+heading-41/prose-1
+  {"ask":"breaks","of":"lines","text":"a\u0308a"}
+    text {"breaks":["× LB2","× LB9","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一\u0308一"}
+    text {"breaks":["× LB2","× LB9","÷ LB31","! LB3"]}
+heading-41/requirement-1
+  {"ask":"breaks","of":"lines","text":"a\u034Fa"}
+    text {"breaks":["× LB2","× LB9","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一\u034F一"}
+    text {"breaks":["× LB2","× LB9","÷ LB31","! LB3"]}
+heading-42/requirement-1
+  {"ask":"breaks","of":"lines","text":"〳\u3035"}
+    text {"breaks":["× LB2","× LB9","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"〳一"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+heading-44/prose-2
+  {"ask":"breaks","of":"lines","text":"\u000Da"}
+    text {"breaks":["× LB2","! LB5","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u000D\u000A"}
+    text {"breaks":["× LB2","× LB5","! LB3"]}
+heading-48/prose-2
+  {"ask":"breaks","of":"lines","text":"一\u00A0一"}
+    text {"breaks":["× LB2","× LB12a","× LB12","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一 \u00A0一"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","× LB12","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"一\u00A0\u200B一"}
+    text {"breaks":["× LB2","× LB12a","× LB7","÷ LB8","! LB3"]}
+heading-54/prose-2
+  {"ask":"breaks","of":"lines","text":"a一一a"}
+    text {"breaks":["× LB2","÷ LB31","÷ LB31","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"aa"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+heading-57/prose-3
+  {"ask":"breaks","of":"lines","text":"\u05D0-a"}
+    text {"breaks":["× LB2","× LB21","× LB21a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u05D0‐a"}
+    text {"breaks":["× LB2","× LB21","× LB21a","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a/\u05D0"}
+    text {"breaks":["× LB2","× LB13","× LB21b","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a-a"}
+    text {"breaks":["× LB2","× LB21","÷ LB31","! LB3"]}
+heading-59/prose-1
+  {"ask":"breaks","of":"lines","text":"․․"}
+    text {"breaks":["× LB2","× LB22","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"…‥"}
+    text {"breaks":["× LB2","× LB22","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"․a"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+heading-60/requirement-1
+  {"ask":"breaks","of":"lines","text":"100.00"}
+    text {"breaks":["× LB2","× LB25","× LB25","× LB15d","× LB25","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"10,000"}
+    text {"breaks":["× LB2","× LB25","× LB15d","× LB25","× LB25","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"12:59"}
+    text {"breaks":["× LB2","× LB25","× LB15d","× LB25","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"1, 2"}
+    text {"breaks":["× LB2","× LB15d","× LB7","÷ LB18","! LB3"]}
+heading-64/prose-2
+  {"ask":"breaks","of":"lines","text":"\u000Aa"}
+    text {"breaks":["× LB2","! LB5","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a\u000A"}
+    text {"breaks":["× LB2","× LB6","! LB3"]}
+heading-65/requirement-1
+  {"ask":"breaks","of":"lines","text":"\u0085)"}
+    text {"breaks":["× LB2","! LB5","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a)"}
+    text {"breaks":["× LB2","× LB13","! LB3"]}
+heading-68/requirement-1
+  {"ask":"breaks","of":"lines","text":"( a"}
+    text {"breaks":["× LB2","× LB7","× LB14","! LB3"]}
+  {"ask":"breaks","of":"lines","text":") a"}
+    text {"breaks":["× LB2","× LB7","÷ LB18","! LB3"]}
+heading-69/requirement-1
+  {"ask":"breaks","of":"lines","text":"(12.00)%"}
+    text {"breaks":["× LB2","× LB14","× LB25","× LB15d","× LB25","× LB25","× LB13","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"(a)%"}
+    text {"breaks":["× LB2","× LB14","× LB13","÷ LB31","! LB3"]}
+heading-70/requirement-1
+  {"ask":"breaks","of":"lines","text":"$(100.00)"}
+    text {"breaks":["× LB2","× LB25","× LB14","× LB25","× LB25","× LB15d","× LB25","× LB25","× LB13","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"$(a"}
+    text {"breaks":["× LB2","÷ LB31","× LB14","! LB3"]}
+heading-72/prose-4
+  {"ask":"breaks","of":"lines","text":"a🇦🇧🇨🇩a"}
+    text {"breaks":["× LB2","÷ LB31","× LB30a","÷ LB31","× LB30a","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"🇦)"}
+    text {"breaks":["× LB2","× LB13","! LB3"]}
+heading-73/requirement-1
+  {"ask":"breaks","of":"lines","text":"กข"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"ก一"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+heading-74/requirement-1
+  {"ask":"breaks","of":"lines","units":[55357,56422,55356,57339]}
+    text {"breaks":["× LB2","× LB30b","! LB3"]}
+  {"ask":"breaks","of":"lines","units":[55357,56422,55357,56422]}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","units":[56422,55357]}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","units":[97,55357,56422]}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+heading-75/prose-2
+  {"ask":"breaks","of":"lines","text":"a   a"}
+    text {"breaks":["× LB2","× LB7","× LB7","× LB7","÷ LB18","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" )"}
+    text {"breaks":["× LB2","× LB13","! LB3"]}
+  {"ask":"lines","room":2,"text":"aa   bb"}
+    text {"lines":["aa   ","bb"]}
+  {"ask":"lines","room":6,"text":"aa   bb"}
+    text {"lines":["aa   ","bb"]}
+  {"ask":"lines","room":7,"text":"aa   bb"}
+    text {"lines":["aa   bb"]}
+heading-76/prose-2
+  {"ask":"breaks","of":"lines","text":"1/2"}
+    text {"breaks":["× LB2","× LB13","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"06/07/99"}
+    text {"breaks":["× LB2","× LB25","× LB13","× LB25","× LB25","× LB13","× LB25","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a/a"}
+    text {"breaks":["× LB2","× LB13","÷ LB31","! LB3"]}
+heading-79/prose-4
+  {"ask":"breaks","of":"lines","text":"a \u2060a"}
+    text {"breaks":["× LB2","× LB7","× LB11","× LB11","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a\u200B\u2060"}
+    text {"breaks":["× LB2","× LB7","÷ LB8","! LB3"]}
+
+# Other ways to break lines, by the numbers of the examples (§8.2).
+8/requirement-1
+  {"ask":"breaks","of":"lines","text":"가一가"}
+    text {"breaks":["× LB2","÷ LB31","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","example":3,"text":"가一가 가"}
+    text {"breaks":["× LB2","× LB28","× LB28","× LB7","÷ LB18","! LB3"]}
+  {"ask":"breaks","of":"lines","example":3,"text":"一一"}
+    text {"breaks":["× LB2","× LB28","! LB3"]}
+8.2/prose-2
+  {"ask":"breaks","of":"lines","text":"가가"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","example":3,"text":"가가 가"}
+    text {"breaks":["× LB2","× LB28","× LB7","÷ LB18","! LB3"]}
+8.2/prose-3
+  {"ask":"breaks","of":"lines","example":4,"text":"a11aa"}
+    text {"breaks":["× LB2","÷ LB31","÷ LB31","÷ LB31","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"a11aa"}
+    text {"breaks":["× LB2","× LB23","× LB25","× LB23","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","example":4,"text":"1,1"}
+    text {"breaks":["× LB2","× LB15d","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","example":4,"text":"$1"}
+    text {"breaks":["× LB2","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","example":4,"text":"\u05D0\u05D0aa"}
+    text {"breaks":["× LB2","× LB28","× LB28","÷ LB31","! LB3"]}
+8.2/prose-4
+  {"ask":"breaks","of":"lines","example":5,"text":"キュ"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"キュ"}
+    text {"breaks":["× LB2","× LB21","! LB3"]}
+8.2/prose-5
+  {"ask":"breaks","of":"lines","example":6,"text":" \u0308a"}
+    text {"breaks":["× LB2","× example 6","÷ LB18","! LB3"]}
+  {"ask":"breaks","of":"lines","text":" \u0308a"}
+    text {"breaks":["× LB2","÷ LB18","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","example":6,"text":"\u000D\u000A\u0308"}
+    text {"breaks":["× LB2","× LB5","! LB5","! LB3"]}
+  {"ask":"breaks","of":"lines","example":6,"text":"\u0600一1"}
+    text {"breaks":["× LB2","× example 6","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"\u0600一1"}
+    text {"breaks":["× LB2","÷ LB31","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","example":6,"text":"一\u200D一"}
+    text {"breaks":["× LB2","× LB9","× LB8a","! LB3"]}
+8.2/prose-6
+  {"ask":"breaks","of":"lines","text":" \u0308"}
+    text {"breaks":["× LB2","÷ LB18","! LB3"]}
+  {"ask":"breaks","of":"lines","example":6,"text":" \u0308"}
+    text {"breaks":["× LB2","× example 6","! LB3"]}
+8.2/requirement-2
+  {"ask":"breaks","of":"lines","example":8,"text":"𑼂𑼒\uD807\uDF42𑼒ᯀ"}
+    text {"breaks":["× LB2","× LB28","× LB9","× LB28","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","example":8,"text":"ᯀ\u1BF2 ᯀ"}
+    text {"breaks":["× LB2","× LB9","× LB7","÷ LB18","! LB3"]}
+  {"ask":"breaks","of":"lines","example":8,"text":"ꦄꧏꦄ"}
+    text {"breaks":["× LB2","× LB28","× LB28","! LB3"]}
+  {"ask":"breaks","of":"lines","example":8,"text":"꧐꧐"}
+    text {"breaks":["× LB2","× LB25","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"𑼒𑼒"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
+  {"ask":"breaks","of":"lines","text":"꧐꧐"}
+    text {"breaks":["× LB2","÷ LB31","! LB3"]}
