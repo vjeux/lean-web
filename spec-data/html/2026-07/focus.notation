@@ -388,15 +388,22 @@ helper focus-update-steps#2.3: “If _entry_ is the last entry in _oldChain_, an
     if #isEmpty(otherChain) or #last(otherChain) is not an Object with slot [[Element]] then return null
     return #last(otherChain)
 
-helper focus-update-steps#2.1: “If _entry_ is an `input` element, and the `change` event applies to the element, and the element does not have a defined activation behavior, and the user has changed the element's value or its list of selected files while the control was focused without committing that change”. Nobody is there who types, so none has changed one
+helper focus-update-steps#2.1: “If _entry_ is an `input` element, and the `change` event applies to the element, and the element does not have a defined activation behavior, and the user has changed the element's value or its list of selected files while the control was focused without committing that change (such that it is different to what it was when the control was first focused)”. A `textarea` does it, too (docs/spec-issues/change-of-a-textarea.md)
 
   operation WaitsForAChangeEvent(entry)
-    if entry is an Object with slot [[HTMLInputElement]] and entry.[[value that the user has not committed]] is not null then return true
-    return false
+    if entry is not an Object with slot [[HTMLInputElement]] and entry is not an Object with slot [[HTMLTextAreaElement]] then return false
+    let isChanged = HasTheUserChangedTheValue(entry)
+    set entry.[[value that the user has not committed]] = null
+    return isChanged
 
-helper focus-update-steps#2.1: what a user has typed and not committed yet, which whoever runs the events of the keyboard says
+helper focus-update-steps#2.1: the value that a control had before the user began to change it, until the change is committed
 
   fields HTMLInputElement
+    [[value that the user has not committed]]: (null | String) default null
+
+helper focus-update-steps#2.1: the same of a `textarea`
+
+  fields HTMLTextAreaElement
     [[value that the user has not committed]]: (null | String) default null
 
 open focus-update-steps#3: Apply any relevant platform-specific conventions for focusing _newFocusTarget_. (For example, some platforms select the contents of a text control when that control is focused.)
@@ -735,8 +742,8 @@ prose activation-triggering-input-event: An activation triggering input event is
   operation IsAnActivationTriggeringInputEvent(event)
     if event.[[isTrusted]] is false then return false
     if event.[[type]] is "keydown" then if event.[[key]] is "Escape" or event.[[is a shortcut of the user agent]] is true then return false else return true
-    if event.[[type]] is "pointerdown" then if event.[[pointerType]] is "mouse" then return true else return false
-    if event.[[type]] is "pointerup" then if event.[[pointerType]] is "mouse" then return false else return true
+    if event is an Object with slot [[PointerEvent]] and event.[[type]] is "pointerdown" and event.[[pointerType]] is "mouse" then return true
+    if event is an Object with slot [[PointerEvent]] and event.[[type]] is "pointerup" and event.[[pointerType]] is not "mouse" then return true
     if event.[[type]] is one of ("mousedown", "touchend") then return true else return false
 
 helper activation-triggering-input-event: “a shortcut key reserved by the user agent”, which whoever makes the event says
@@ -784,14 +791,6 @@ clause focus-processing-model:top-level-traversable: When a key event is to be r
     if IsInert(targetNode) is false then
       let canHandle = Dispatch(event, targetNode)
       if canHandle is true then perform HandleTheKeyEvent(targetArea, event)
-
-helper focus-processing-model:top-level-traversable#5.2: “let _targetArea_ handle the key event. This might include firing a `click` event at _targetNode_”: Enter activates a link, a button or a summary, and the space key a button, a checkbox, a radio button or a summary. What a key does to a text is §6.8's, and to the focus that of `MoveTheFocusSequentially`
-
-  operation HandleTheKeyEvent(targetArea, event)
-    let element = TheElementOf(targetArea)
-    if element is not an Object with slot [[HTMLElement]] then return ~unused~
-    if event.[[type]] is "keydown" and event.[[key]] is "Enter" and IsActivatedByEnter(element) is true then perform FireASyntheticPointerEvent("click", element, false)
-    else if event.[[type]] is "keyup" and event.[[key]] is " " and IsActivatedByTheSpaceKey(element) is true then perform FireASyntheticPointerEvent("click", element, false)
 
 helper activation: “The user agent should allow the user to manually trigger elements that have an activation behavior, for instance using keyboard”: those that Enter triggers
 
@@ -847,7 +846,7 @@ open the-autofocus-attribute:attr-fe-autofocus-5#1: If the user has indicated (f
   chosen: a user who has typed something keeps the focus
 
   operation HasTheUserBegunToType(document)
-    if some one in Descendants(document) satisfies (one is an Object with slot [[HTMLInputElement]] and one.[[value that the user has not committed]] is not null) then return true
+    if some one in Descendants(document) satisfies (HasTextThatCanBeSelected(one) is true and one.[[value that the user has not committed]] is not null) then return true
     return false
 
 helper the-autofocus-attribute:attr-fe-autofocus-5: “When an element with the `autofocus` attribute specified is inserted into a document”

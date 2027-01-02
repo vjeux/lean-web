@@ -821,6 +821,11 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
   · refine good_named ?_ h
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     rintro p (rfl | rfl)
+    · exact .same fun _ _ _ => .inr ⟨_, _, rfl⟩
+    · exact .same fun _ _ _ => .inr ⟨_, _, rfl⟩
+  · refine good_named ?_ h
+    simp only [List.mem_cons, List.not_mem_nil, or_false]
+    rintro p (rfl | rfl)
     · exact good_appendToTaskQueue _ _
     · exact good_startSteps _ _ _
   · refine good_named ?_ h

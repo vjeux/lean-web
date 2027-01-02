@@ -1,0 +1,721 @@
+# What a user does with the keyboard and with an input method: the algorithms that are published beside UI Events (`event-algo.html`, §3, §8 to §11, §16 and §17), its tables (§3.5.2, §7.3) and its orders of events (§3.5.5, §3.6.3 to §3.6.6).
+#
+# A key comes from outside. “native key info” is the Record `native key` here, as the operating system gives it: its [[key]] and its [[code]] by the layout of the keyboard with the modifiers that are down (`TheNativeKey`), and [[is a repeat]]. What a
+# key does besides typing is HTML's (keys.notation there): it submits, activates and moves. One act of a user is one call of “handle native key down” or “handle native key up”, in a task of its own.
+
+# An Event for the other interfaces (§3.2 of the algorithms).
+
+clause initialize-an-event: For reference, see initialize an event, list of event flags.
+
+  operation InitializeAnEventFor(event, eventType, eventTarget)
+    in parts
+      set event.[[type]] = eventType
+      set event.[[target]] = eventTarget
+      set event.[[currentTarget]] = null
+      set event.[[eventPhase]] = 0
+      set event.[[bubbles]] = true
+      set event.[[cancelable]] = true
+      set event.[[canceled flag]] = false
+      set event.[[composed flag]] = false
+      set event.[[isTrusted]] = false
+      set event.[[timeStamp]] = TheTimeOfAnEventMadeNow(event)
+    in parts
+      set event.[[target]] = eventTarget
+      note "Set _event_.cancelBubble = alias for stopPropagation."
+      note "Set _event_.returnValue = alias for !canceled_flag."
+    in parts
+      set event.[[stop propagation flag]] = false
+      set event.[[stop immediate propagation flag]] = false
+      set event.[[canceled flag]] = false
+      set event.[[in passive listener flag]] = false
+      set event.[[composed flag]] = false
+      set event.[[initialized flag]] = false
+      set event.[[dispatch flag]] = false
+    in parts
+      set event.[[due to user interaction flag]] = false
+
+helper initialize-an-event: “Number of milliseconds relative to the time origin”, for an event that is initialized now
+
+  operation TheTimeOfAnEventMadeNow(event)
+    return RelativeHighResolutionCoarseTime(TheMomentOfTheOccurrence(event.[[Realm]]), event.[[Realm]].[[GlobalObject]])
+
+clause initialize-a-uievent-id: initialize a UIEvent, given _event_ (the `UIEvent` to initialize), _eventType_ (a DOMString containing the event type), _eventTarget_ (the `EventTarget` of the event), _bubbles_ (true if this event bubbles), and _cancelable_ (true if this event is cancelable)
+
+  operation InitializeAUIEventWith(event, eventType, eventTarget, bubbles, cancelable)
+    in parts
+      perform InitializeEvent(event, eventType, bubbles, cancelable)
+      set event.[[target]] = eventTarget
+    in parts
+      set event.[[view]] = TheWindowOfAnEventTarget(eventTarget)
+      set event.[[detail]] = 0
+    in parts
+      set event.[[which]] = 0
+
+# The state of the keyboard, which the whole user agent shares (§10.2.1).
+
+prose key-modifier-state: A key modifier state (initially empty) that keeps track of the current state of each modifier key available on the system.
+
+  operation TheKeyModifierState()
+    return #agentRecord().[[pressed modifier keys]]
+
+prose suppress-key-input-events-flag: A suppress key input events flag (initially false) that is used to suppress input events when the initial keydown event is canceled.
+
+  fields agent
+    [[suppress key input events flag]]: Boolean default false
+
+prose keyboard-lock-enable-flag: A keyboard lock enable flag (initially false) that tracks whether Keyboard Lock is currently enabled.
+
+  fields agent
+    [[keyboard lock enable flag]]: Boolean default false
+
+clause keyboard-lock-is-enabled: Keyboard Lock is enabled
+
+  operation IsKeyboardLockEnabled()
+    return #agentRecord().[[keyboard lock enable flag]]
+
+# Making a KeyboardEvent (§10.3 to §10.7).
+
+clause initialize-a-keyboardevent: initialize a KeyboardEvent, given _event_ (the `KeyboardEvent` to initialize), _eventType_ (a DOMString containing the event type), and _eventTarget_ (the `EventTarget` of the event)
+
+  operation InitializeAKeyboardEvent(event, eventType, eventTarget)
+    perform InitializeAUIEvent(event, eventType, eventTarget)
+    in parts
+      set event.[[key]] = ""
+      set event.[[code]] = ""
+      set event.[[location]] = 0
+      set event.[[shiftKey]] = false
+      set event.[[ctrlKey]] = false
+      set event.[[altKey]] = false
+      set event.[[metaKey]] = false
+      set event.[[repeat]] = false
+      set event.[[isComposing]] = false
+    in parts
+      set event.[[keyCode]] = 0
+      set event.[[charCode]] = 0
+    in parts
+      #remove("Shift", event.[[key modifier state]])
+      #remove("Control", event.[[key modifier state]])
+      #remove("Alt", event.[[key modifier state]])
+      #remove("AltGraph", event.[[key modifier state]])
+      #remove("Meta", event.[[key modifier state]])
+      #remove("CapsLock", event.[[key modifier state]])
+      #remove("NumLock", event.[[key modifier state]])
+
+clause create-a-keyboardevent: create a KeyboardEvent, given _eventType_ (a DOMString containing the event type), and _eventTarget_ (the `EventTarget` of the event)
+
+  operation CreateAKeyboardEvent(eventType, eventTarget)
+    let e = CreateAnEvent(TheInterface("KeyboardEvent"), eventTarget.[[Realm]])
+    perform InitializeAKeyboardEvent(e, eventType, eventTarget)
+    return e
+
+helper create-a-keyboardevent: what the tables of the text say of an event that comes from a user (§3.4.3, §3.5.6, §3.6.7, §8.3.1: “Bubbles”, “Cancelable”, “Composed”, “Context (trusted events)”), where “initialize a UIEvent” leaves the same for all. `input`, `compositionupdate` and `compositionend` can't be canceled, and neither can a `beforeinput` of a composition (Input Events Level 2 §6.1.2, “beforeinput cancelable”)
+
+  operation AsItsTableHasIt(event)
+    set event.[[isTrusted]] = true
+    set event.[[bubbles]] = true
+    if event.[[type]] is one of ("input", "compositionupdate", "compositionend") or event.[[type]] is "beforeinput" and event.[[inputType]] is "insertCompositionText" then set event.[[cancelable]] = false else set event.[[cancelable]] = true
+    set event.[[composed flag]] = true
+
+clause set-event-modifiers: set event modifiers, given _event_ (the `KeyboardEvent` or `MouseEvent` to update)
+
+  operation SetEventModifiers(event)
+    perform SetTheModifierFlag(event, "Shift")
+    perform SetTheModifierFlag(event, "Control")
+    perform SetTheModifierFlag(event, "Alt")
+    perform SetTheModifierFlag(event, "AltGraph")
+    perform SetTheModifierFlag(event, "Meta")
+    perform SetTheModifierFlag(event, "CapsLock")
+    perform SetTheModifierFlag(event, "NumLock")
+    set event.[[shiftKey]] = IsTheModifierActive(event, "Shift")
+    set event.[[ctrlKey]] = IsTheModifierActive(event, "Control")
+    if IsTheModifierActive(event, "Alt") is true or IsTheModifierActive(event, "AltGraph") is true then set event.[[altKey]] = true else set event.[[altKey]] = false
+    set event.[[metaKey]] = IsTheModifierActive(event, "Meta")
+
+helper set-event-modifiers#1: “Set _event_'s shift flag if key modifier state includes *"Shift"*, unset it otherwise”, and the same for the others: an event has the names of its flags that are set
+
+  operation SetTheModifierFlag(event, name)
+    #remove(name, event.[[key modifier state]])
+    if TheKeyModifierState() contains name then #append(name, event.[[key modifier state]])
+
+clause set-keyboardevent-attributes: set KeyboardEvent attributes, given _event_ (the `KeyboardEvent` to initialize), and _nativeKey_ (native key info)
+
+  operation SetKeyboardEventAttributes(event, nativeKey)
+    in parts
+      set event.[[key]] = nativeKey.[[key]]
+      set event.[[code]] = nativeKey.[[code]]
+      set event.[[location]] = CalculateKeyLocation(event.[[code]])
+      if nativeKey.[[is a repeat]] is true then
+        set event.[[repeat]] = true
+      perform SetEventModifiers(event)
+    in parts
+      set event.[[keyCode]] = TheKeyCodeFor(event)
+      set event.[[charCode]] = TheCharCodeFor(event)
+      set event.[[which]] = event.[[keyCode]]
+
+clause calculate-key-location: calculate key location, given _code_ (the `code` for the key)
+
+  operation CalculateKeyLocation(code)
+    if code is one of ("AltLeft", "ControlLeft", "MetaLeft", "ShiftLeft") then
+      return 1
+    if code is one of ("AltRight", "ControlRight", "MetaRight", "ShiftRight") then
+      return 2
+    if IsInTheNumpadSection(code) is true then
+      return 3
+    return 0
+
+helper calculate-key-location#3: “any of the values in the numpad section” (UI Events KeyboardEvent code Values §3.4): each begins with the section's name, but for the key that locks it
+
+  operation IsInTheNumpadSection(code)
+    if code is "NumLock" then return true
+    return IsCodeUnitPrefix("Numpad", code)
+
+clause get-modifier-state: get modifier state, given _event_ (the `KeyboardEvent` to initialize), and _modifier_ (a DOMString containing the name of the modifier key)
+
+  operation GetModifierState(event, modifier)
+    if modifier is "Shift" and IsTheModifierActive(event, "Shift") is true then return true
+    if modifier is "Control" and IsTheModifierActive(event, "Control") is true then return true
+    if modifier is "Alt" and IsTheModifierActive(event, "Alt") is true then return true
+    if modifier is "AltGraph" and IsTheModifierActive(event, "AltGraph") is true then return true
+    if modifier is "Meta" and IsTheModifierActive(event, "Meta") is true then return true
+    if modifier is "CapsLock" and IsTheModifierActive(event, "CapsLock") is true then return true
+    if modifier is "NumLock" and IsTheModifierActive(event, "NumLock") is true then return true
+    return false
+
+# The numbers that older programs ask for (§7.3 of the text, informative): one model for all browsers, the conflated one.
+
+prose determine-keydown-keyup-keyCode: If an Input Method Editor is processing key input and the event is `keydown`, return 229.
+
+  operation TheKeyCodeForKeydownOrKeyup(event)
+    if #agentRecord().[[in composition flag]] is true and event.[[type]] is "keydown" then return 229
+    let character = TheCharacterWithoutModifiers(event.[[code]])
+    if character is not "" and IsCodeUnitOf(character, "0123456789abcdefghijklmnopqrstuvwxyz") is true then return #numericValue(#codeUnitAt(AsciiUppercase(character), 0))
+    let quoted = #stringConcat(#stringConcat(<0x0022 QUOTATION MARK>, character), <0x0022 QUOTATION MARK>)
+    if character is not "" and #isInTable(~optionally-fixed-virtual-key-codes/table-1~, 2, quoted) then return TheNumberIn(#tableValue(~optionally-fixed-virtual-key-codes/table-1~, 2, quoted, 3))
+    let name = event.[[key]]
+    if name is " " then set name = "Space"
+    if #isInTable(~fixed-virtual-key-codes/table-1~, 1, name) then return TheNumberIn(#tableValue(~fixed-virtual-key-codes/table-1~, 1, name, 2))
+    return TheVirtualKeyCodeOfTheSystem(event.[[code]])
+
+helper determine-keydown-keyup-keyCode: whether a character is one of some others
+
+  operation IsCodeUnitOf(character, others)
+    if #stringLength(character) = 1 then return ContainsAnyCodeUnitOf(others, « #numericValue(#codeUnitAt(character, 0)) ») else return false
+
+helper determine-keydown-keyup-keyCode: the numbers of a table, which has them as words
+
+  operation TheNumberIn(words)
+    return RulesForParsingNonNegativeIntegers(words)
+
+helper determine-keydown-keyup-keyCode: “Return the virtual key code from the operating system”, for what neither table has (docs/open-points.md): that of Windows, which all browsers have on every system. 91 and 92 are the two keys of the system, 96 to 111 the numeric keypad, 112 and on the function keys
+
+  operation TheVirtualKeyCodeOfTheSystem(code)
+    if code is "MetaLeft" then return 91
+    if code is "MetaRight" then return 92
+    if code is "ContextMenu" then return 93
+    if code is "Insert" then return 45
+    if code is "Pause" then return 19
+    if code is "NumLock" then return 144
+    if code is "ScrollLock" then return 145
+    if code is "NumpadMultiply" then return 106
+    if code is "NumpadAdd" then return 107
+    if code is "NumpadSubtract" then return 109
+    if code is "NumpadDecimal" then return 110
+    if code is "NumpadDivide" then return 111
+    if IsCodeUnitPrefix("Numpad", code) is true and #stringLength(code) = 7 then return 96 + RulesForParsingNonNegativeIntegers(#substringFrom(code, 6))
+    if IsCodeUnitPrefix("F", code) is true and RulesForParsingNonNegativeIntegers(#substringFrom(code, 1)) is not ~error~ then return 111 + RulesForParsingNonNegativeIntegers(#substringFrom(code, 1))
+    return 0
+
+prose determine-keypress-keyCode: If the implementation supports a conflated model, set `keyCode` to the Unicode code point of the character being entered.
+
+  operation TheKeyCodeFor(event)
+    if event.[[type]] is "keypress" then return TheCharacterBeingEntered(event)
+    return TheKeyCodeForKeydownOrKeyup(event)
+
+prose legacy-interface-KeyboardEvent: `charCode` holds a character value, for `keypress` events which generate character input. The value is the Unicode reference number (code point) of that character (e.g. `event.charCode = event.key.charCodeAt(0)` for printable characters). For `keydown` or `keyup` events, the value of `charCode` is `0`.
+
+  operation TheCharCodeFor(event)
+    if event.[[type]] is "keypress" then return TheCharacterBeingEntered(event)
+    return 0
+
+helper determine-keypress-keyCode: “the character being entered”: that of the key, and a carriage return for `Enter`
+
+  operation TheCharacterBeingEntered(event)
+    if event.[[key]] is "Enter" then return 13
+    return #last(StringToCodePoints(event.[[key]]))
+
+# Input events (§8).
+
+clause initialize-an-inputevent: initialize an InputEvent, given _e_ (the `Event` to initialize), _eventType_ (a DOMString containing the event type), and _eventTarget_ (the `EventTarget` of the event)
+
+  operation InitializeAnInputEvent(e, eventType, eventTarget)
+    perform InitializeAUIEvent(e, eventType, eventTarget)
+    in parts
+      set e.[[data]] = null
+      set e.[[isComposing]] = false
+      set e.[[inputType]] = ""
+      set e.[[composed flag]] = true
+    in parts
+      set e.[[dataTransfer]] = null
+      set e.[[target ranges]] = « »
+
+helper initialize-an-inputevent: “the additional editing attributes from [[Input Events]]” (Input Events Level 2 §6.1.2): the rich text that an event brings, and the ranges that it changes. That text's own sentences about them are still to be written
+
+  fields InputEvent
+    [[dataTransfer]]: null default null
+    [[target ranges]]: List default « »
+
+clause create-an-inputevent: create an InputEvent, given _eventType_ (a DOMString containing the event type), and _eventTarget_ (the `EventTarget` of the event)
+
+  operation CreateAnInputEvent(eventType, eventTarget)
+    let e = CreateAnEvent(TheInterface("InputEvent"), eventTarget.[[Realm]])
+    perform InitializeAnInputEvent(e, eventType, eventTarget)
+    return e
+
+clause fire-an-inputevent: fire an InputEvent, given _eventType_ (a DOMString containing the event type), _inputType_ (a DOMString containing the input event type), and _data_ (a DOMString containing event data)
+
+  operation FireAnInputEvent(eventType, inputType, data)
+    let target = TheTargetOfTheEvents()
+    let event = CreateAnInputEvent(eventType, target)
+    set event.[[inputType]] = inputType
+    set event.[[data]] = data
+    return DispatchAsItsTableHasIt(event, target)
+
+helper fire-an-inputevent#5: “dispatch _event_ at _target_”, with what its table says, and with what an event of a composition has: “`true` if the input event occurs as part of a composition session” (§3.4.1)
+
+  operation DispatchAsItsTableHasIt(event, target)
+    perform AsItsTableHasIt(event)
+    if event is an Object with slot [[isComposing]] then set event.[[isComposing]] = #agentRecord().[[in composition flag]]
+    return Dispatch(event, target)
+
+helper fire-key-input-events: which element the events of a text go to, from the one that the key finds with the focus up to the end of what it does there. “The target for input events should consider focus, but should also ensure that the element is editable and being modified.” (the note in §8.4 of the algorithms) Where a listener moves the focus, the text stays where it was going, as in all browsers
+
+  fields agent
+    [[target of input]]: (null | Object with slot [[Element]]) default null
+
+helper fire-an-inputevent#1: “currently focused area of a top-level browsing context”, as what an event goes to. Those of a text go where its first one went
+
+  operation TheTargetOfTheEvents()
+    if #agentRecord().[[target of input]] is not null then return #agentRecord().[[target of input]]
+    return TheTargetOfKeys()
+
+clause fire-key-input-events: fire key input events, given _key_ (a DOMString containing the string corresponding to the key), and _target_ (the `EventTarget` of the event)
+
+  operation FireKeyInputEvents(key, target)
+    if #agentRecord().[[suppress key input events flag]] is true then
+      return ~unused~
+    let inputType = null
+    let data = null
+    if key is "Backspace" then set inputType = "deleteContentBackward"
+    if key is "Delete" then set inputType = "deleteContentForward"
+    else
+      set inputType = TheInputTypeOf(key, target)
+      if inputType is "insertText" then set data = key
+    if inputType is not null then
+      let result = FireAnInputEvent("beforeinput", inputType, data)
+      if result is false then return ~unused~
+      let textInputData = data
+      let shouldFireTextInput = true
+      if inputType is one of ("insertParagraph", "insertLineBreak") then
+        set textInputData = #stringConcat("", <0x000A LINE FEED>)
+        if target is an Object with slot [[HTMLInputElement]] then set shouldFireTextInput = false
+      if inputType is not one of ("insertText", "insertParagraph", "insertLineBreak") then set shouldFireTextInput = false
+      if shouldFireTextInput is true then
+        let result = FireATextEvent("textInput", textInputData)
+        if result is false then return ~unused~
+      perform UpdateTheDOMAndTellOfIt(target, inputType, data)
+
+helper fire-key-input-events#6: “_inputType_ should be *"insertParagraph"* or *"insertLineBreak"* when pressing Enter” (the note in the algorithm): a line in a text control and with Shift, and a paragraph in an editing host. A key that types nothing there has null. Here “Otherwise” stands behind `Delete` alone, so `Backspace` comes here as well, and keeps what the step before gave it
+
+  operation TheInputTypeOf(key, target)
+    if key is "Backspace" then return "deleteContentBackward"
+    if key is "Enter" then
+      if target is an Object with slot [[HTMLInputElement]] or target is an Object with slot [[HTMLTextAreaElement]] or TheKeyModifierState() contains "Shift" then return "insertLineBreak"
+      return "insertParagraph"
+    if IsTheKeyOfACharacter(key) is true then return "insertText" else return null
+
+helper fire-key-input-events: “Perform DOM update here. Insert key into _target_ element” (the note), and “Fire an InputEvent with *"input"*, _inputType_ and _data_” when something has changed: “A user agent MUST dispatch this event immediately after the DOM has been updated.” (§3.4.3.2)
+
+  operation UpdateTheDOMAndTellOfIt(target, inputType, data)
+    if TheUserEdits(target, inputType, data) is true then perform FireAnInputEvent("input", inputType, data)
+
+helper fire-key-input-events: whether a key's name is what it types: a key string, as the keys that print have (UI Events KeyboardEvent key Values §2.1), where the others have a name of several letters
+
+  operation IsTheKeyOfACharacter(key)
+    if #listLength(StringToCodePoints(key)) = 1 then return true else return false
+
+# `textInput` (§16), which is older than `beforeinput`.
+
+clause initialize-a-textevent①: initialize a TextEvent, given _e_ (the `Event` to initialize), _eventType_ (a DOMString containing the event type), and _eventTarget_ (the `EventTarget` of the event)
+
+  operation InitializeATextEvent(e, eventType, eventTarget)
+    perform InitializeAUIEvent(e, eventType, eventTarget)
+    in parts
+      set e.[[data]] = ""
+
+clause create-a-textevent①: create a TextEvent, given _eventType_ (a DOMString containing the event type), and _eventTarget_ (the `EventTarget` of the event)
+
+  operation CreateATextEvent(eventType, eventTarget)
+    let e = CreateAnEvent(TheInterface("TextEvent"), eventTarget.[[Realm]])
+    perform InitializeATextEvent(e, eventType, eventTarget)
+    return e
+
+clause fire-a-textevent①: fire a TextEvent, given _eventType_ (a DOMString containing the event type), and _data_ (a DOMString containing event data, or null)
+
+  operation FireATextEvent(eventType, data)
+    let target = TheTargetOfTheEvents()
+    let event = CreateATextEvent(eventType, target)
+    if data is null then set data = ""
+    set event.[[data]] = data
+    return DispatchAsItsTableHasIt(event, target)
+
+# A key goes down and up (§10.9 to §10.13).
+
+clause handle-pre-browser-key: handle pre browser key, given _key_ (basic info about the key)
+
+  operation HandlePreBrowserKey(key)
+    if IsKeyboardLockEnabled() is true then return false
+    if IsTheShortcutTo(key, "create a new tab") is true then
+      perform CreateANewTab()
+      return true
+    if IsTheShortcutTo(key, "close a window") is true then
+      perform CloseTheCurrentTab()
+      return true
+    return false
+
+helper handle-pre-browser-key#2: “the shortcut to create a new tab” and “the shortcut to close a window”, which a user agent defines (§10.9, the note). This one has none (docs/open-points.md): the page is all that there is, and every key goes to it
+
+  operation IsTheShortcutTo(key, act)
+    if #agentRecord().[[shortcuts of the user agent]] contains Record { [[key]]: key.[[key]], [[act]]: act } then return true else return false
+
+helper handle-pre-browser-key#2: what the user agent itself does with keys
+
+  fields agent
+    [[shortcuts of the user agent]]: List of Record default « »
+
+clause handle-post-browser-key: handle post browser key, given _key_ (basic info about the key)
+
+  operation HandlePostBrowserKey(key)
+    if IsKeyboardLockEnabled() is true then return false
+    if IsAShortcutForTheClipboard(key) is true then
+      if key.[[key]] is one of ("x", "X") then perform HandleNativeCut()
+      if key.[[key]] is one of ("c", "C") then perform HandleNativeCopy()
+      if key.[[key]] is one of ("v", "V") then perform HandleNativePaste()
+      return true
+    return false
+
+helper handle-post-browser-key#2: “The shortcut to cut (e.g., ctrl-x)”, “The shortcut to copy (e.g., ctrl-c)” and “The shortcut to paste (e.g., ctrl-v)”: with Control and without Alt or Meta
+
+  operation IsAShortcutForTheClipboard(key)
+    if TheKeyModifierState() does not contain "Control" or TheKeyModifierState() contains "Alt" or TheKeyModifierState() contains "Meta" then return false
+    if key.[[key]] is one of ("x", "X", "c", "C", "v", "V") then return true else return false
+
+clause handle-native-key-down: handle native key down, given _nativeKey_ (native key info)
+
+  operation HandleNativeKeyDown(nativeKey)
+    note "Update global modifier key state."
+    if nativeKey.[[key]] is "Shift" then perform AddAModifier("Shift")
+    if nativeKey.[[key]] is "Control" then perform AddAModifier("Control")
+    if nativeKey.[[key]] is "Alt" then perform AddAModifier("Alt")
+    if nativeKey.[[key]] is "AltGraph" then perform AddAModifier("AltGraph")
+    if nativeKey.[[key]] is "Meta" then perform AddAModifier("Meta")
+    if HandlePreBrowserKey(nativeKey) is true then
+      return ~unused~
+    let target = TheTargetOfTheEvents()
+    let event = CreateAKeyboardEvent("keydown", target)
+    perform SetKeyboardEventAttributes(event, nativeKey)
+    let result = DispatchAKeyEvent(event, target)
+    if #agentRecord().[[in composition flag]] is true then
+      perform TheInputMethodTakesTheKey(nativeKey); return ~unused~
+    set #agentRecord().[[suppress key input events flag]] = false
+    if result is false then
+      set #agentRecord().[[suppress key input events flag]] = true
+    if DoesTheSystemSendCharactersApart() is true then
+      return ~unused~
+    perform HandleNativeKeyPress(nativeKey)
+
+helper key-modifier-state: the list has each modifier once, also where a key is held, or the other one of two goes down as well
+
+  operation AddAModifier(name)
+    if TheKeyModifierState() does not contain name then #append(name, TheKeyModifierState())
+
+helper handle-native-key-down: “handle composition key and exit”: a key of which an input method makes another candidate string has that with it. What it makes nothing of changes nothing
+
+  operation TheInputMethodTakesTheKey(nativeKey)
+    if nativeKey.[[candidate]] is not null then
+      set #agentRecord().[[composition candidate string]] = nativeKey.[[candidate]]
+      perform HandleCompositionKey()
+
+helper handle-native-key-down: “If native platform has separate CHAR event, then”: what a key types comes with the key here, as on macOS and Linux (docs/open-points.md)
+
+  operation DoesTheSystemSendCharactersApart()
+    return #agentRecord().[[sends characters apart]]
+
+helper handle-native-key-down: whether the system sends an event of its own for what a key types, as Windows does
+
+  fields agent
+    [[sends characters apart]]: Boolean default false
+
+clause handle-native-key-up: handle native key up, given _nativeKey_ (native key info)
+
+  operation HandleNativeKeyUp(nativeKey)
+    in parts
+      if nativeKey.[[key]] is "Shift" then #remove("Shift", TheKeyModifierState())
+      if nativeKey.[[key]] is "Control" then #remove("Control", TheKeyModifierState())
+      if nativeKey.[[key]] is "Alt" then #remove("Alt", TheKeyModifierState())
+      if nativeKey.[[key]] is "AltGraph" then #remove("AltGraph", TheKeyModifierState())
+      if nativeKey.[[key]] is "Meta" then #remove("Meta", TheKeyModifierState())
+    let target = TheTargetOfTheEvents()
+    let event = CreateAKeyboardEvent("keyup", target)
+    perform SetKeyboardEventAttributes(event, nativeKey)
+    perform DispatchAKeyEvent(event, target)
+
+clause handle-native-key-press: handle native key press, given _nativeKey_ (native key info)
+
+  operation HandleNativeKeyPress(nativeKey)
+    if #agentRecord().[[composition mode flag]] is true then
+      perform HandleCompositionKey()
+      return ~unused~
+    if #agentRecord().[[suppress key input events flag]] is false and HandlePostBrowserKey(nativeKey) is true then return ~unused~
+    let target = TheTargetOfTheEvents()
+    let key = nativeKey.[[key]]
+    perform FireKeypressAndKeyInputEvents(nativeKey, key, target)
+
+prose event-type-keypress: If supported by a user agent, this event MUST be dispatched when a key is pressed down, if and only if that key normally produces a character value.
+
+  operation DoesItProduceACharacter(nativeKey)
+    if IsACommandKeyDown() is true then return false
+    if nativeKey.[[key]] is "Enter" then return true
+    return IsTheKeyOfACharacter(nativeKey.[[key]])
+
+helper event-type-keypress: whether a modifier is down with which a key types nothing: Control, Alt or Meta
+
+  operation IsACommandKeyDown()
+    if TheKeyModifierState() contains "Control" or TheKeyModifierState() contains "Alt" or TheKeyModifierState() contains "Meta" then return true else return false
+
+helper handle-native-key-press#5: “Fire key input events with _key_ and _target_”, and in front of them “Handle historical keypress event here. Return if cancelled.” (the note in “fire key input events”). Each event finds its own target: where a listener of `keydown` moves the focus, the character goes to where it is now
+
+  operation FireKeypressAndKeyInputEvents(nativeKey, key, target)
+    if #agentRecord().[[suppress key input events flag]] is true then return ~unused~
+    if DoesItProduceACharacter(nativeKey) is true then
+      let event = CreateAKeyboardEvent("keypress", target)
+      perform SetKeyboardEventAttributes(event, nativeKey)
+      if DispatchAKeyEvent(event, target) is false then return ~unused~
+    else if key is not one of ("Backspace", "Delete") or IsACommandKeyDown() is true then return ~unused~
+    if MayTheUserEdit(target) is false then return ~unused~
+    set #agentRecord().[[target of input]] = target
+    perform FireKeyInputEvents(key, target)
+    set #agentRecord().[[target of input]] = null
+
+# An input method (§11). What it composes comes from outside, like a key.
+
+prose composition-mode-flag: A composition mode flag (initially false) that is set if the native IME is enabled and the next key press will trigger compositionstart.
+
+  fields agent
+    [[composition mode flag]]: Boolean default false
+
+prose in-composition-flag: An in composition flag (initially false) that tracks if the system is currently in the middle of input composition (i.e., after compositionstart but before compositionend).
+
+  fields agent
+    [[in composition flag]]: Boolean default false
+
+clause initialize-a-compositionevent: initialize a CompositionEvent, given _e_ (the `Event` to initialize), _eventType_ (a DOMString containing the event type), and _eventTarget_ (the `EventTarget` of the event)
+
+  operation InitializeACompositionEvent(e, eventType, eventTarget)
+    perform InitializeAUIEvent(e, eventType, eventTarget)
+    in parts
+      set e.[[data]] = ""
+
+clause create-a-compositionevent: create a CompositionEvent, given _eventType_ (a DOMString containing the event type), and _eventTarget_ (the `EventTarget` of the event)
+
+  operation CreateACompositionEvent(eventType, eventTarget)
+    let e = CreateAnEvent(TheInterface("CompositionEvent"), eventTarget.[[Realm]])
+    perform InitializeACompositionEvent(e, eventType, eventTarget)
+    return e
+
+clause fire-a-compositionevent: fire a CompositionEvent, given _eventType_ (a DOMString containing the event type), and _data_ (a DOMString containing event data)
+
+  operation FireACompositionEvent(eventType, data)
+    let target = TheTargetOfTheEvents()
+    let event = CreateACompositionEvent(eventType, target)
+    set event.[[data]] = data
+    return DispatchAsItsTableHasIt(event, target)
+
+clause enter-composition-mode: enter composition mode
+
+  operation EnterCompositionMode()
+    set #agentRecord().[[composition mode flag]] = true
+
+clause exit-composition-mode: exit composition mode
+
+  operation ExitCompositionMode()
+    perform EndComposition()
+    set #agentRecord().[[composition mode flag]] = false
+
+clause handle-composition-key: handle composition key
+
+  operation HandleCompositionKey()
+    if IsItASpecialKeyOfTheInputMethod() is true then
+      note "If arrow, then select new candidate."
+      if #agentRecord().[[accepts the candidate]] is true then
+        perform EndComposition(); return ~unused~
+    let data = #agentRecord().[[composition candidate string]]
+    perform FireACompositionEvent("compositionupdate", data)
+    let result = FireAnInputEvent("beforeinput", "insertCompositionText", data)
+    if result is true then
+      perform TheInputMethodEdits(TheTargetOfTheEvents(), data)
+      perform FireAnInputEvent("input", "insertCompositionText", data)
+
+helper handle-composition-key#1: “special IME key”: one with which the user accepts what is composed. What goes on between the candidates is the input method's, and comes here as another candidate string
+
+  operation IsItASpecialKeyOfTheInputMethod()
+    return #agentRecord().[[accepts the candidate]]
+
+helper handle-composition-key: “the current composition candidate string”, and whether the user accepts it: “This is where the IME handles the UI part to navigate the candidates or accept all or part of the text.” (§11.7, the note) So both come from outside, as an act of the user
+
+  fields agent
+    [[composition candidate string]]: String default ""
+
+helper handle-composition-key: whether the user accepts the candidate string, “all or part of the text”
+
+  fields agent
+    [[accepts the candidate]]: Boolean default false
+
+helper handle-composition-key: the user has done something with an input method: it has another candidate string now, and begins a composition when there is none. All of its events go to the element that had the focus at its beginning
+
+  operation TheInputMethodComposes(text)
+    set #agentRecord().[[composition candidate string]] = text
+    if #agentRecord().[[in composition flag]] is true then perform HandleCompositionKey()
+    else
+      set #agentRecord().[[target of input]] = TheTargetOfKeys()
+      perform EnterCompositionMode()
+      perform BeginComposition()
+
+helper handle-composition-key: the user accepts a string. Where it is another one than the candidate so far, that changes first. Without a composition it comes like one that is over at once
+
+  operation TheInputMethodAccepts(text)
+    if #agentRecord().[[in composition flag]] is false or #agentRecord().[[composition candidate string]] is not text then perform TheInputMethodComposes(text)
+    perform TheCompositionIsOver()
+
+helper end-composition: what was composed is accepted: by the user, or since the focus goes somewhere else (§3.6.7.3, “switched out of focus”)
+
+  operation TheCompositionIsOver()
+    if #agentRecord().[[in composition flag]] is false then return ~unused~
+    set #agentRecord().[[accepts the candidate]] = true
+    perform HandleCompositionKey()
+    perform ExitCompositionMode()
+    set #agentRecord().[[accepts the candidate]] = false
+    set #agentRecord().[[composition range]] = null
+    set #agentRecord().[[target of input]] = null
+
+clause begin-composition: begin composition
+
+  operation BeginComposition()
+    if #agentRecord().[[in composition flag]] is true then return ~unused~
+    let data = TheTextThatIsSelectedIn(TheTargetOfTheEvents())
+    let result = FireACompositionEvent("compositionstart", data)
+    set #agentRecord().[[in composition flag]] = true
+    perform HandleCompositionKey()
+
+clause end-composition: end composition
+
+  operation EndComposition()
+    if #agentRecord().[[in composition flag]] is false then return ~unused~
+    let result = FireATextEvent("textInput", data)
+    if result is false then return ~unused~
+    let data = #agentRecord().[[composition candidate string]]
+    perform FireACompositionEvent("compositionend", data)
+    if #agentRecord().[[user agent]] is "Firefox" then
+      perform FireAnInputEvent("input", "insertCompositionText", data)
+    set #agentRecord().[[in composition flag]] = false
+
+helper end-composition: “If Firefox”: which browser this is, where a text has steps for one of them. It is none of them unless somebody says so
+
+  fields agent
+    [[user agent]]: String default ""
+
+# The clipboard (§17). What is on it, and the events `cut`, `copy` and `paste`, are of the Clipboard API.
+
+clause handle-native-cut: handle native cut
+
+  operation HandleNativeCut()
+    let data = null
+    let result = FireAnInputEvent("beforeinput", "deleteByCut", data)
+    if result is true then
+      perform CopySelectedTextToTheClipboard(TheTargetOfTheEvents())
+      if TheUserEdits(TheTargetOfTheEvents(), "deleteByCut", null) is false then return ~unused~
+      perform FireAnInputEvent("input", "deleteByCut", data)
+
+clause handle-native-copy: handle native copy
+
+  operation HandleNativeCopy()
+    perform CopySelectedTextToTheClipboard(TheTargetOfTheEvents())
+
+clause handle-native-paste: handle native paste
+
+  operation HandleNativePaste()
+    let data = #agentRecord().[[text on the clipboard]]
+    let result = FireAnInputEvent("beforeinput", "insertFromPaste", data)
+    if result is false then return ~unused~
+    let result = FireATextEvent("textInput", data)
+    if result is false then return ~unused~
+    if TheUserEdits(TheTargetOfTheEvents(), "insertFromPaste", data) is false then return ~unused~
+    perform FireAnInputEvent("input", "insertFromPaste", data)
+
+helper handle-native-cut: “Copy selected text to clipboard”
+
+  operation CopySelectedTextToTheClipboard(target)
+    let text = TheTextThatIsSelectedIn(target)
+    if text is not "" then set #agentRecord().[[text on the clipboard]] = text
+
+helper handle-native-paste#1: “the text on the clipboard”
+
+  fields agent
+    [[text on the clipboard]]: String default ""
+
+# The keyboard.
+
+helper set-keyboardevent-attributes#1: the key that somebody presses, by what they call it: the character that it types, its name (UI Events KeyboardEvent key Values), or its place where two have the same name (UI Events KeyboardEvent code Values). The keyboard has the layout of the United States, which the notes of that text's tables have key by key, and WebDriver §15.6.2
+
+  operation TheNativeKey(name, isARepeat)
+    if IsTheKeyOfACharacter(name) is true then return native key { [[key]]: name, [[code]]: TheCodeOfTheKeyThatTypes(name), [[is a repeat]]: isARepeat, [[candidate]]: null }
+    return native key { [[key]]: TheKeyAt(name), [[code]]: ThePlaceOf(name), [[is a repeat]]: isARepeat, [[candidate]]: null }
+
+helper set-keyboardevent-attributes#1: what the key with a name or a place is called, whatever side it is on
+
+  operation TheKeyAt(name)
+    if name is one of ("ShiftLeft", "ShiftRight") then return "Shift"
+    if name is one of ("ControlLeft", "ControlRight") then return "Control"
+    if name is one of ("AltLeft", "AltRight") then return "Alt"
+    if name is one of ("MetaLeft", "MetaRight") then return "Meta"
+    if name is "NumpadEnter" then return "Enter"
+    if name is "NumpadAdd" then return "+"
+    if name is "NumpadSubtract" then return "-"
+    if name is "NumpadMultiply" then return "*"
+    if name is "NumpadDivide" then return "/"
+    if name is "NumpadDecimal" then return "."
+    if IsCodeUnitPrefix("Numpad", name) is true and #stringLength(name) = 7 then return #substringFrom(name, 6)
+    return name
+
+helper set-keyboardevent-attributes#1: where the key with a name is: the left one of two, and for the others the name is the place
+
+  operation ThePlaceOf(name)
+    if name is one of ("Shift", "Control", "Alt", "Meta") then return #stringConcat(name, "Left")
+    return name
+
+helper set-keyboardevent-attributes#1: the place of the key that types a character, with Shift or without
+
+  operation TheCodeOfTheKeyThatTypes(character)
+    for each (code, both) in TheWritingSystemKeys()
+      if IsCodeUnitOf(character, both) is true then return code
+    return ""
+
+helper determine-keydown-keyup-keyCode: what the key at a place would type if it were pressed without modifiers
+
+  operation TheCharacterWithoutModifiers(code)
+    let keys = TheWritingSystemKeys()
+    if MapHas(keys, code) is true then return #substring(MapGet(keys, code), 0, 1) else return ""
+
+helper set-keyboardevent-attributes#1: the writing system keys of a US keyboard, each with what it types without Shift and with it (UI Events KeyboardEvent code Values §3.1.1, the notes of its table)
+
+  operation TheWritingSystemKeys()
+    return MapOf(« "Space", " " », « "Backquote", "`~" », « "Backslash", "\|" », « "BracketLeft", "[{" », « "BracketRight", "]}" », « "Comma", ",<" », « "Digit0", "0)" », « "Digit1", "1!" », « "Digit2", "2@" », « "Digit3", "3#" », « "Digit4", "4$" », « "Digit5", "5%" », « "Digit6", "6^" », « "Digit7", "7&" », « "Digit8", "8*" », « "Digit9", "9(" », « "Equal", "=+" », « "KeyA", "aA" », « "KeyB", "bB" », « "KeyC", "cC" », « "KeyD", "dD" », « "KeyE", "eE" », « "KeyF", "fF" », « "KeyG", "gG" », « "KeyH", "hH" », « "KeyI", "iI" », « "KeyJ", "jJ" », « "KeyK", "kK" », « "KeyL", "lL" », « "KeyM", "mM" », « "KeyN", "nN" », « "KeyO", "oO" », « "KeyP", "pP" », « "KeyQ", "qQ" », « "KeyR", "rR" », « "KeyS", "sS" », « "KeyT", "tT" », « "KeyU", "uU" », « "KeyV", "vV" », « "KeyW", "wW" », « "KeyX", "xX" », « "KeyY", "yY" », « "KeyZ", "zZ" », « "Minus", "-_" », « "Period", ".>" », « "Quote", #stringConcat("'", <0x0022 QUOTATION MARK>) », « "Semicolon", ";:" », « "Slash", "/?" »)

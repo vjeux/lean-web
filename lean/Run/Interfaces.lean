@@ -412,12 +412,23 @@ def sourceOf (algs : NameMap Alg) (more : Web.Idl.Fragments := []) (slots : Name
 
 It is the host of a page (`Web.environment`): what a page has without a document and without a task, and beside it the operations of the interfaces and of the encodings, on the store. -/
 
+/-- What a program calls an act of somebody before the page (`act`, `Run.User`): a key goes down, repeats or goes up, or an input method shows a text or gives the one that the user has accepted. -/
+def _root_.Host.UserEvent.ofAct (act what : String) : Option Host.UserEvent := match act with
+  | "down" => some (.keyDown what)
+  | "repeat" => some (.keyHeld what)
+  | "up" => some (.keyUp what)
+  | "compose" => some (.compose what)
+  | "commit" => some (.commit what)
+  | _ => none
+
 /-- What was printed, what the global object is of, and the state of the page. -/
 structure State where
   printed : List String := []
   global : Utf16
   /-- how many numbers the stand-in for a random UUID has taken -/
   numbers : Nat := 0
+  /-- what a user will do, and when somebody hears that it is done (`Run.User`) -/
+  acts : List (Option Host.UserEvent) := []
   page : Web.State M
 
 def textOf (v : Value M) : String := match v with
@@ -435,6 +446,10 @@ def host (S : Web.Bindings.Source) (agent : Ref) (more : Web.StoreOps M := fun _
     | n%"HostPrint", [text] => .value (.enum n%"unused") σ { s with printed := textOf text :: s.printed }
     | n%"Idl.TheGlobal", [] => .value (.str (M.strLit s.global)) σ s
     | n%"Idl.ANewNumber", [] => .value (.math (.int (.ofNat s.numbers))) σ { s with numbers := s.numbers + 1 }
+    | n%"HostTheUserWill", [.str act, .str what] => match (Host.UserEvent.ofAct (Host.Test.textOf act) (Host.Test.textOf what)) with
+      | some event => .value (.enum n%"unused") σ { s with acts := s.acts ++ [some event] }
+      | none => .stop (.unsupported n%"an act that no user does here")
+    | n%"HostTheUserIsDone", [] => .value (.enum n%"unused") σ { s with acts := s.acts ++ [none] }
     | alg, args => match (Web.environment M (fun alg args => onTheStore S agent alg args <|> more alg args) Web.Assembly.own).op alg args step σ s.page with
       | .value v σ page => .value v σ { s with page }
       | .call alg args σ page => .call alg args σ { s with page }

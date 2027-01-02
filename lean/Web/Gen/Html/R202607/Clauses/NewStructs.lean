@@ -31,9 +31,13 @@ def «a new agent of html» : Alg :=
           [
             .set 0x0200 (.field (.var n%"given") n%"event loop")
               (.call n%"a new event loop" [.record n%"event loop" [] []])] [],
-        .if_ 0x03 (.not (.hasField (.var n%"given") n%"broadcast channels"))
-          [.set 0x0300 (.field (.var n%"given") n%"broadcast channels") (.list [])] [],
-        .return_ 0x04 (.var n%"given")] }
+        .if_ 0x03 (.not (.hasField (.var n%"given") n%"space key went down on"))
+          [.set 0x0300 (.field (.var n%"given") n%"space key went down on") (.lit .null)] [],
+        .if_ 0x04 (.not (.hasField (.var n%"given") n%"composition range"))
+          [.set 0x0400 (.field (.var n%"given") n%"composition range") (.lit .null)] [],
+        .if_ 0x05 (.not (.hasField (.var n%"given") n%"broadcast channels"))
+          [.set 0x0500 (.field (.var n%"given") n%"broadcast channels") (.list [])] [],
+        .return_ 0x06 (.var n%"given")] }
 
 def «a new browsing context» : Alg :=
   { id := n%"a new browsing context",

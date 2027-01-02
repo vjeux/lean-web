@@ -16,7 +16,7 @@ helper dom-input-value: what `value` gives in each of the modes: “return the c
     let mode = TheModeOfTheValueAttribute(TheStateOfAnInput(thisObject))
     if mode is ~value~ then return thisObject.[[value]]
     if mode is ~filename~ then
-      if #isEmpty(thisObject.[[selected files]]) then return "" else return #stringConcat("C:", <U+005C REVERSE SOLIDUS>, "fakepath", <U+005C REVERSE SOLIDUS>, #first(thisObject.[[selected files]]).[[name]])
+      if #isEmpty(thisObject.[[selected files]]) then return "" else return #stringConcat("C:", <0x005C REVERSE SOLIDUS>, "fakepath", <0x005C REVERSE SOLIDUS>, #first(thisObject.[[selected files]]).[[name]])
     if AttributeValue(thisObject, "value") is not null then return AttributeValue(thisObject, "value")
     if mode is ~default/on~ then return "on" else return ""
 

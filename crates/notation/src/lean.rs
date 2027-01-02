@@ -232,6 +232,23 @@ const ON_SYMBOLS: &[&str] = &[
     "parse",
 ];
 
+/// A String of a web standard as it is meant. Between the quotes of the notation a `\` stands in front of a quotation mark and of itself (`web/tables.rs`), and in front of anything else it is itself. ECMA-262's
+/// Strings are as its text has them: the escape sequences of JSON (§25.5.2.3) are written with their backslash.
+fn meant(term: &Term) -> Option<Term> {
+    let Term::Node("string", parts) = term else { return None };
+    let text = parts[0].text();
+    if !text.contains('\\') {
+        return None;
+    }
+    let mut out = String::new();
+    let mut all = text.chars().peekable();
+    while let Some(c) = all.next() {
+        let escaped = all.next_if(|next| c == '\\' && matches!(next, '\\' | '"'));
+        out.push(escaped.unwrap_or(c));
+    }
+    Some(Term::node("string", vec![Term::word(out)]))
+}
+
 /// A value written out, when the term is one.
 pub fn literal(term: &Term) -> Result<Option<Code>> {
     let Term::Node(head, parts) = term else { return Ok(None) };
@@ -535,7 +552,8 @@ impl Writer<'_> {
         if matches!(term, Term::Node("enum", parts) if parts[0].text() == NOT_GIVEN) {
             return Ok(apply(".var", vec![name(NOT_GIVEN)]));
         }
-        if let Some(literal) = literal(term)? {
+        let meant = if self.web { meant(term) } else { None };
+        if let Some(literal) = literal(meant.as_ref().unwrap_or(term))? {
             return Ok(apply(".lit", vec![literal]));
         }
         let Term::Node(head, parts) = term else { bail!("not an expression: {term:?}") };

@@ -235,7 +235,7 @@ The 146 sentences of the WHATWG standards that say "implementation-defined" or "
 | A further wait of a timer, before a scroll to a fragment, before speculation rules, before an `EventSource` reconnects | HTML §8.7, §7.4.6.2, §7.6.3, §9.2.2, §9.2.3 | choice: `timerFires` or `goesOn`, at any time after it is allowed |
 | When a rendering opportunity comes, the refresh rate, the render-blocking timeout | HTML §8.1.7.3, §3.1.6 | choice, `render` |
 | When garbage is collected | HTML §8.1.6.6.2, Test Utils §4 | choice, `collect` |
-| The user's requests: a close request, a download preferred to a navigation, a picker, starting a media element, interest in a link | HTML §6.10.1, §4.6.6, §4.10.5, §4.8.11.5, §7.6.1.3 | choice, `userEvent` or `answer` |
+| The user's requests: a close request, a key that goes down, stays down or goes up, a text that an input method composes or accepts, a download preferred to a navigation, a picker, starting a media element, interest in a link | HTML §6.10.1, §4.6.6, §4.10.5, §4.8.11.5, §7.6.1.3; UI Events §3.5, §3.6 | choice, `userEvent` or `answer` |
 | Address lookup, which connection wins, proxies, how many attempts | Fetch §2.5, §2.6, §4.1 | choice, `response` at Fetch's level; the resolver's and the network's below it (spec 069 FR3) |
 | How the bytes of a body are split into chunks | Fetch §4.4 | choice, `arrival` |
 | A response of the user agent's own instead of the network's | Fetch §4.2 | profile: none |

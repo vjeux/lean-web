@@ -7,43 +7,397 @@
 # RemoveItem, and for each (k, v) in x goes through PairsOf(x).
 
 [expr]
+""
+  the empty string
+$a.[[canceled flag]]
+  $a's ⟦canceled flag⟧(dom#canceled-flag)
+$a.[[composed flag]]
+  $a's ⟦composed flag⟧(dom#composed-flag)
 $a.[[dispatch flag]]
   $a's ⟦dispatch flag⟧(dom#dispatch-flag)
 $a.[[due to user interaction flag]]
   $a's ⟦due to user interaction flag⟧(#uievent-due-to-user-interaction-flag)
+$a.[[in passive listener flag]]
+  $a's ⟦in passive listener flag⟧(dom#in-passive-listener-flag)
+$a.[[initialized flag]]
+  $a's ⟦initialized flag⟧(dom#initialized-flag)
+$a.[[stop immediate propagation flag]]
+  $a's ⟦stop immediate propagation flag⟧(dom#stop-immediate-propagation-flag)
+$a.[[stop propagation flag]]
+  $a's ⟦stop propagation flag⟧(dom#stop-propagation-flag)
+0
+  ⟦`DOM_KEY_LOCATION_STANDARD`⟧(#dom-keyboardevent-dom_key_location_standard)
+1
+  ⟦`DOM_KEY_LOCATION_LEFT`⟧(#dom-keyboardevent-dom_key_location_left)
+2
+  ⟦`DOM_KEY_LOCATION_RIGHT`⟧(#dom-keyboardevent-dom_key_location_right)
+3
+  ⟦`DOM_KEY_LOCATION_NUMPAD`⟧(#dom-keyboardevent-dom_key_location_numpad)
+FireACompositionEvent($a, $b)
+  ⟦fire a CompositionEvent⟧(#fire-a-compositionevent) with $a and $b
+FireAnInputEvent($a, $b, $c)
+  ⟦fire an InputEvent⟧(#fire-an-inputevent) with $a, $b and $c
+false
+  false
+null
+  null
 thisObject
   ⟦this⟧(webidl#this)
+true
+  true
 
 [cond]
+$a is $b
+  $a is $b
+$a is an Object with slot [[HTMLInputElement]]
+  $a is an ⟦`HTMLInputElement`⟧(html#htmlinputelement)
+$a is one of ($b, $c)
+  $a is either $b or $c
 $a is true
   $a is set
 
 [step]
 return ~unused~
   return
+set $a = $b
+  set $a to $b
 
 [line]
+#remove("Alt", $a.[[key modifier state]])
+  Unset $a's ⟦alt flag⟧(#keyboardevent-alt-flag)
+#remove("AltGraph", $a.[[key modifier state]])
+  Unset $a's ⟦altgraph flag⟧(#keyboardevent-altgraph-flag)
+#remove("CapsLock", $a.[[key modifier state]])
+  Unset $a's ⟦capslock flag⟧(#keyboardevent-capslock-flag)
+#remove("Control", $a.[[key modifier state]])
+  Unset $a's ⟦control flag⟧(#keyboardevent-control-flag)
+#remove("Meta", $a.[[key modifier state]])
+  Unset $a's ⟦meta flag⟧(#keyboardevent-meta-flag)
+#remove("NumLock", $a.[[key modifier state]])
+  Unset $a's ⟦numlock flag⟧(#keyboardevent-numlock-flag)
+#remove("Shift", $a.[[key modifier state]])
+  Unset $a's ⟦shift flag⟧(#keyboardevent-shift-flag)
+else
+  Otherwise,
+if #agentRecord().[[accepts the candidate]] is true then
+  If enter, then accept the current candidate, run ⟦end composition⟧(#end-composition) and exit
+if #agentRecord().[[composition mode flag]] is true then
+  If ⟦composition mode flag⟧(#composition-mode-flag) is set, then
+if #agentRecord().[[in composition flag]] is false then return ~unused~
+  If ⟦in composition flag⟧(#in-composition-flag) is not set, then exit
+if #agentRecord().[[in composition flag]] is true then
+  If the ⟦in composition flag⟧(#in-composition-flag) is set, then
+if #agentRecord().[[in composition flag]] is true then return ~unused~
+  If ⟦in composition flag⟧(#in-composition-flag), then exit
+if #agentRecord().[[suppress key input events flag]] is false and HandlePostBrowserKey(nativeKey) is true then return ~unused~
+  If ⟦handle post browser key⟧(#handle-post-browser-key), then exit
+if #agentRecord().[[suppress key input events flag]] is true then
+  If ⟦suppress key input events flag⟧(#suppress-key-input-events-flag) is set, then
+if #agentRecord().[[user agent]] is "Firefox" then
+  If Firefox:
+if $a is $b and IsTheModifierActive($c, $b) is true then return true
+  If $a is $b, then return true if $c's ⟦alt flag⟧(#keyboardevent-alt-flag) is set
+  If $a is $b, then return true if $c's ⟦altgraph flag⟧(#keyboardevent-altgraph-flag) is set
+  If $a is $b, then return true if $c's ⟦capslock flag⟧(#keyboardevent-capslock-flag) is set
+  If $a is $b, then return true if $c's ⟦control flag⟧(#keyboardevent-control-flag) is set
+  If $a is $b, then return true if $c's ⟦meta flag⟧(#keyboardevent-meta-flag) is set
+  If $a is $b, then return true if $c's ⟦numlock flag⟧(#keyboardevent-numlock-flag) is set
+  If $a is $b, then return true if $c's ⟦shift flag⟧(#keyboardevent-shift-flag) is set
+if $a is $b then set $c = $d
+  If $a is $b, then $c = $d
+if $a is false then
+  If $a = false, then
+if $a is not null then
+  If $a is not null, then
+if $a is not one of ($b, $c, $d) then set $e = false
+  If $a is not one of $b, $c or $d, then set $e to false.
+if $a is one of ($b, $c, $d, $e) then
+  If $a is any of [ $b, $c, $d, $e], then
+if $a is true then
+  If $a is true, then
+if $a then
+  If $a, then:
 if $a then $b
+  If $a, $b.
   If $a, then $b.
+if $a.[[is a repeat]] is true then
+  if $a indicates that this is a repeat key event
+if $a.[[key]] is $b then #remove($b, TheKeyModifierState())
+  If $a is AltGraph key, then remove $b to ⟦key modifier state⟧(#key-modifier-state)
+  If $a is left or right Alt key, then remove $b to ⟦key modifier state⟧(#key-modifier-state)
+  If $a is left or right Control key, then remove $b to ⟦key modifier state⟧(#key-modifier-state)
+  If $a is left or right Meta key, then remove $b to ⟦key modifier state⟧(#key-modifier-state)
+  If $a is left or right Shift key, then remove $b to ⟦key modifier state⟧(#key-modifier-state)
+if $a.[[key]] is $b then perform AddAModifier($b)
+  If $a is AltGraph key, then add $b to ⟦key modifier state⟧(#key-modifier-state)
+  If $a is left or right Alt key, then add $b to ⟦key modifier state⟧(#key-modifier-state)
+  If $a is left or right Control key, then add $b to ⟦key modifier state⟧(#key-modifier-state)
+  If $a is left or right Meta key, then add $b to ⟦key modifier state⟧(#key-modifier-state)
+  If $a is left or right Shift key, then add $b to ⟦key modifier state⟧(#key-modifier-state)
+if DoesTheSystemSendCharactersApart() is true then
+  If native platform has separate CHAR event, then
+if HandlePreBrowserKey($a) is true then
+  If ⟦handle pre browser key⟧(#handle-pre-browser-key) with $a, then
+if IsAShortcutForTheClipboard($a) is true then
+  If $a is:
+if IsInTheNumpadSection($a) is true then
+  If $a matches any of the values in the ⟦numpad section⟧(uievents-code#key-numpad-section), then
+if IsItASpecialKeyOfTheInputMethod() is true then
+  If special IME key, then
+if IsKeyboardLockEnabled() is true then return false
+  If ⟦Keyboard Lock is enabled⟧(#keyboard-lock-is-enabled), then return false
+if IsTheModifierActive($a, "Alt") is true or IsTheModifierActive($a, "AltGraph") is true then set $a.[[altKey]] = true else set $a.[[altKey]] = false
+  Set $a.⟦`altKey`⟧(#dom-keyboardevent-altkey) = true if the event's ⟦alt flag⟧(#keyboardevent-alt-flag) or ⟦altgraph flag⟧(#keyboardevent-altgraph-flag) is set, false otherwise
 if IsTheResultOfUserInteraction(event) is true then
   If this event is the result of user interaction, then
+if IsTheShortcutTo($a, "close a window") is true then
+  If $a is the shortcut to close a window, then
+if IsTheShortcutTo($a, "create a new tab") is true then
+  If $a is the shortcut to create a new tab, then
+if TheUserEdits(TheTargetOfTheEvents(), "deleteByCut", null) is false then return ~unused~
+  Remove selected text from DOM target element
+if TheUserEdits(TheTargetOfTheEvents(), "insertFromPaste", data) is false then return ~unused~
+  Paste clipboard contents into DOM target element
+if inputType is "insertText" then set $a = $b
+  $a = $b
+if key.[[key]] is one of ("c", "C") then perform HandleNativeCopy()
+  The shortcut to copy (e.g., ctrl-c), then ⟦Handle native copy⟧(#handle-native-copy)
+if key.[[key]] is one of ("v", "V") then perform HandleNativePaste()
+  The shortcut to paste (e.g., ctrl-v), then ⟦Handle native paste⟧(#handle-native-paste)
+if key.[[key]] is one of ("x", "X") then perform HandleNativeCut()
+  The shortcut to cut (e.g., ctrl-x), then ⟦Handle native cut⟧(#handle-native-cut)
 in parts
+  Initialize the additional editing attributes from [[Input Events]]
+  Initialize the base ⟦`Event`⟧(dom#event) attributes:
   Initialize the following historical attributes
+  Initialize the following historical attributes:
+  Initialize the following internal state
+  Initialize the following proposed internal state
   Initialize the following public attributes
+  Initialize the following public attributes:
+  Set the following historical attributes
+  Set the following public attributes
+  Update global modifier key state
+let $a = #agentRecord().[[composition candidate string]]
+  Let _$a_ = the current composition candidate string
+let $a = #agentRecord().[[text on the clipboard]]
+  Let _$a_ = the text on the clipboard being pasted
+let $a = CreateAnEvent(TheInterface("$b"), eventTarget.[[Realm]])
+  Let _$a_ = the result of ⟦creating a new event⟧(dom#concept-event-create) using `$b`
+let $a = CreateAnEvent(TheInterface("CompositionEvent"), eventTarget.[[Realm]])
+  Let _$a_ = the result of ⟦creating a new event⟧(dom#concept-event-create) using ⟦`CompositionEvent`⟧(#compositionevent)
+let $a = CreateAnEvent(TheInterface("InputEvent"), eventTarget.[[Realm]])
+  Let _$a_ = the result of ⟦creating a new event⟧(dom#concept-event-create) using ⟦`InputEvent`⟧(#inputevent)
+let $a = CreateAnEvent(TheInterface("KeyboardEvent"), eventTarget.[[Realm]])
+  Let _$a_ = the result of ⟦creating a new event⟧(dom#concept-event-create) using ⟦`KeyboardEvent`⟧(#keyboardevent)
+let $a = TheTargetOfTheEvents()
+  Let _$a_ = ⟦currently focused area of a top-level browsing context⟧(html#currently-focused-area-of-a-top-level-browsing-context)
+let $a = TheTextThatIsSelectedIn(TheTargetOfTheEvents())
+  Let _$a_ = currently selected text
+let $a = true
+  Let _$a_ to true.
+let $b = $a
+  Let _$b_ = $a
+  Let _$b_ be $a.
+let $b = $a.[[key]]
+  Let _$b_ = extract info from $a
+let $c = CreateACompositionEvent($a, $b)
+  Let _$c_ = result of ⟦create a CompositionEvent⟧(#create-a-compositionevent) with $a, $b
+let $c = CreateAKeyboardEvent($a, $b)
+  Let _$c_ = result of ⟦create a KeyboardEvent⟧(#create-a-keyboardevent) with $a, $b
+let $c = CreateATextEvent($a, $b)
+  Let _$c_ = result of ⟦create a TextEvent⟧(#create-a-textevent①) with $a, $b
+let $c = CreateAnInputEvent($a, $b)
+  Let _$c_ = result of ⟦create an InputEvent⟧(#create-an-inputevent) with $a, $b
+let $c = DispatchAKeyEvent($a, $b)
+  Let _$c_ = ⟦dispatch⟧(dom#concept-event-dispatch) $a at $b
+let $c = FireATextEvent($a, $b)
+  Set _$c_ = ⟦fire a TextEvent⟧(#fire-a-textevent①) with $a, and $b
+let target = TheTargetOfTheEvents()
+  Let target = ⟦currently focused area of a top-level browsing context⟧(html#currently-focused-area-of-a-top-level-browsing-context)
+perform CloseTheCurrentTab()
+  Close the current tab
+perform CopySelectedTextToTheClipboard(TheTargetOfTheEvents())
+  Copy selected text to clipboard
+  Update clipboard with current selection
+perform CreateANewTab()
+  Create a new tab
+perform DispatchAKeyEvent($a, $b)
+  ⟦dispatch⟧(dom#concept-event-dispatch) $a at $b
+perform EndComposition()
+  ⟦End composition⟧(#end-composition)
+perform EndComposition(); return ~unused~
+  ...
+perform FireACompositionEvent($a, $b)
+  ⟦Fire a CompositionEvent⟧(#fire-a-compositionevent) with $a and $b
+  ⟦fire a CompositionEvent⟧(#fire-a-compositionevent) with $a and $b
+perform FireAnInputEvent($a, $b, $c)
+  ⟦Fire an InputEvent⟧(#fire-an-inputevent) with $a, $b and $c
+perform FireKeypressAndKeyInputEvents(nativeKey, $a, $b)
+  ⟦Fire key input events⟧(#fire-key-input-events) with $a and $b
+perform HandleCompositionKey()
+  ⟦Handle composition key⟧(#handle-composition-key)
+  ⟦Handle composition key⟧(#handle-composition-key) with _nativeKey_
+perform HandleNativeKeyPress($a)
+  Call ⟦handle native key press⟧(#handle-native-key-press) with $a
+perform InitializeACompositionEvent($a, $b, $c)
+  ⟦Initialize a CompositionEvent⟧(#initialize-a-compositionevent) with $a, $b and $c
+perform InitializeAKeyboardEvent($a, $b, $c)
+  ⟦Initialize a KeyboardEvent⟧(#initialize-a-keyboardevent) with $a, $b and $c
+perform InitializeATextEvent($a, $b, $c)
+  ⟦Initialize a TextEvent⟧(#initialize-a-textevent①) with $a, $b and $c
+perform InitializeAUIEvent($a, $b, $c)
+  ⟦Initialize a UIEvent⟧(#initialize-a-uievent) with $a, $b and $c
 perform InitializeAUIEvent(thisObject, $a, null)
   ⟦Initialize a UIEvent⟧(#initialize-a-uievent) with ⟦this⟧(webidl#this), $a and _eventTarget_
+perform InitializeAnInputEvent($a, $b, $c)
+  ⟦Initialize an InputEvent⟧(#initialize-an-inputevent) with $a, $b and $c
+perform InitializeEvent($a, $b, $c, $d)
+  ⟦Initialize an Event⟧(dom#concept-event-initialize) with $a, $b, $c and $d
 perform InitializeEvent($a, $b, false, false); set $a.[[target]] = $c
   ⟦Initialize an Event⟧(#initialize-an-event) with $a, $b and $c
+perform SetEventModifiers($a)
+  ⟦set event modifiers⟧(#set-event-modifiers) with $a
+perform SetKeyboardEventAttributes($a, $b)
+  ⟦set KeyboardEvent attributes⟧(#set-keyboardevent-attributes) with $a, $b
+perform SetTheModifierFlag($a, $b)
+  Set $a's ⟦alt flag⟧(#keyboardevent-alt-flag) if ⟦key modifier state⟧(#key-modifier-state) includes $b, unset it otherwise
+  Set $a's ⟦altgraph flag⟧(#keyboardevent-altgraph-flag) if ⟦key modifier state⟧(#key-modifier-state) includes $b, unset it otherwise
+  Set $a's ⟦capslock flag⟧(#keyboardevent-capslock-flag) if ⟦key modifier state⟧(#key-modifier-state) includes $b, unset it otherwise
+  Set $a's ⟦control flag⟧(#keyboardevent-control-flag) if ⟦key modifier state⟧(#key-modifier-state) includes $b, unset it otherwise
+  Set $a's ⟦meta flag⟧(#keyboardevent-meta-flag) if ⟦key modifier state⟧(#key-modifier-state) includes $b, unset it otherwise
+  Set $a's ⟦numlock flag⟧(#keyboardevent-numlock-flag) if ⟦key modifier state⟧(#key-modifier-state) includes $b, unset it otherwise
+  Set $a's ⟦shift flag⟧(#keyboardevent-shift-flag) if ⟦key modifier state⟧(#key-modifier-state) includes $b, unset it otherwise
+perform TheInputMethodEdits(TheTargetOfTheEvents(), data)
+  Update the DOM with the composition text
+perform TheInputMethodTakesTheKey(nativeKey); return ~unused~
+  ⟦handle composition key⟧(#handle-composition-key) and exit
+perform UpdateTheDOMAndTellOfIt(target, $a, $b)
+  ⟦Fire an InputEvent⟧(#fire-an-inputevent) with *"input"*, $a and $b
+return #agentRecord().[[keyboard lock enable flag]]
+  Return ⟦keyboard lock enable flag⟧(#keyboard-lock-enable-flag)
+return $a
+  Return $a
+  return $a
+return DispatchAsItsTableHasIt($a, $b)
+  Return the result of ⟦dispatch⟧(dom#concept-event-dispatch) $a at $b
+return true
+  And then return true
+return ~unused~
+  Exit
+  Exit (because CHAR event will trigger ⟦handle native key press⟧(#handle-native-key-press))
+  Exit (since the keydown was canceled)
+  exit
+set #agentRecord().[[composition mode flag]] = false
+  Unset the ⟦composition mode flag⟧(#composition-mode-flag)
+set #agentRecord().[[composition mode flag]] = true
+  Set the ⟦composition mode flag⟧(#composition-mode-flag)
+set #agentRecord().[[in composition flag]] = false
+  Unset the ⟦in composition flag⟧(#in-composition-flag)
+set #agentRecord().[[in composition flag]] = true
+  Set ⟦in composition flag⟧(#in-composition-flag)
+set #agentRecord().[[suppress key input events flag]] = false
+  Unset the ⟦suppress key input events flag⟧(#suppress-key-input-events-flag)
+set #agentRecord().[[suppress key input events flag]] = true
+  Set the ⟦suppress key input events flag⟧(#suppress-key-input-events-flag)
+set $a = #stringConcat("", <0x000A LINE FEED>)
+  Set $a to *"\\n"*.
+set $a = TheInputTypeOf(key, target)
+  $a = *"insertText"*
+set $a = false
+  Unset $a
 set $a = true
   Set $a
+set $a.[[$c]] = $b
+  Set $a.`$c` = $b
+set $a.[[altKey]] = false
+  Set $a.⟦`altKey`⟧(#dom-keyboardevent-altkey) = false
+set $a.[[bubbles]] = true
+  Set $a.⟦`bubbles`⟧(dom#dom-event-bubbles) = true
+set $a.[[cancelable]] = true
+  Set $a.⟦`cancelable`⟧(dom#dom-event-cancelable) = true
+set $a.[[canceled flag]] = false
+  Set $a.⟦`defaultPrevented`⟧(dom#dom-event-defaultprevented) = false
+set $a.[[charCode]] = 0
+  Set $a.⟦`charCode`⟧(#dom-keyboardevent-charcode) = 0
+set $a.[[charCode]] = TheCharCodeFor($a)
+  Set $a.⟦`charCode`⟧(#dom-keyboardevent-charcode) = ???
+set $a.[[code]] = $b
+  Set $a.⟦`code`⟧(#dom-keyboardevent-code) = $b
+set $a.[[code]] = nativeKey.[[code]]
+  Set $a.⟦`code`⟧(#dom-keyboardevent-code) = the key code attribute value corresponding to the physical key that was pressed.
+set $a.[[composed flag]] = false
+  Set $a.⟦`composed`⟧(dom#dom-event-composed) = false // See COMPAT note for mouseenter and mouseleave
+set $a.[[ctrlKey]] = IsTheModifierActive($a, "Control")
+  Set $a.⟦`ctrlKey`⟧(#dom-keyboardevent-ctrlkey) = true if the event's ⟦control flag⟧(#keyboardevent-control-flag) is set, false otherwise
+set $a.[[ctrlKey]] = false
+  Set $a.⟦`ctrlKey`⟧(#dom-keyboardevent-ctrlkey) = false
+set $a.[[currentTarget]] = null
+  Set $a.⟦`currentTarget`⟧(dom#dom-event-currenttarget) = null (This will be set appropriately during dispatch)
+set $a.[[dataTransfer]] = null
+  Set $a.dataTransfer = false
+set $a.[[data]] = $b
+  Set $a.⟦`data`⟧(#dom-compositionevent-data) = $b
+  Set $a.⟦`data`⟧(#dom-inputevent-data) = $b
+  Set $a.⟦`data`⟧(#dom-textevent-data) = $b
 set $a.[[detail]] = 0
   Set $a.⟦`detail`⟧(#dom-uievent-detail) = 0
+set $a.[[eventPhase]] = 0
+  Set $a.⟦`eventPhase`⟧(dom#dom-event-eventphase) = ⟦`NONE`⟧(dom#dom-event-none) (This will be set appropriately during dispatch)
+set $a.[[isComposing]] = false
+  Set $a.⟦`isComposing`⟧(#dom-keyboardevent-iscomposing) = false
 set $a.[[isTrusted]] = false
   Set $a.⟦`isTrusted`⟧(dom#dom-event-istrusted) = false
+set $a.[[keyCode]] = 0
+  Set $a.⟦`keyCode`⟧(#dom-keyboardevent-keycode) = 0
+set $a.[[keyCode]] = TheKeyCodeFor($a)
+  Set $a.⟦`keyCode`⟧(#dom-keyboardevent-keycode) = ???
+set $a.[[key]] = $b
+  Set $a.⟦`key`⟧(#dom-keyboardevent-key) = $b
+set $a.[[key]] = nativeKey.[[key]]
+  Set $a.⟦`key`⟧(#dom-keyboardevent-key) = the key attribute value for this key press
+set $a.[[location]] = 0
+  Set $a.⟦`location`⟧(#dom-keyboardevent-location) = ⟦`DOM_KEY_LOCATION_STANDARD`⟧(#dom-keyboardevent-dom_key_location_standard)
+set $a.[[location]] = CalculateKeyLocation($a.[[code]])
+  Set $a.⟦`location`⟧(#dom-keyboardevent-location) = the result of ⟦calculate key location⟧(#calculate-key-location) with $a.code
+set $a.[[metaKey]] = IsTheModifierActive($a, "Meta")
+  Set $a.⟦`metaKey`⟧(#dom-keyboardevent-metakey) = true if the event's ⟦meta flag⟧(#keyboardevent-meta-flag) is set, false otherwise
+set $a.[[metaKey]] = false
+  Set $a.⟦`metaKey`⟧(#dom-keyboardevent-metakey) = false
+set $a.[[repeat]] = false
+  Set $a.⟦`repeat`⟧(#dom-keyboardevent-repeat) = false
+set $a.[[repeat]] = true
+  Set $a.⟦`repeat`⟧(#dom-keyboardevent-repeat)
+set $a.[[shiftKey]] = IsTheModifierActive($a, "Shift")
+  Set $a.⟦`shiftKey`⟧(#dom-keyboardevent-shiftkey) = true if the event's ⟦shift flag⟧(#keyboardevent-shift-flag) is set, false otherwise
+set $a.[[shiftKey]] = false
+  Set $a.⟦`shiftKey`⟧(#dom-keyboardevent-shiftkey) = false
+set $a.[[target ranges]] = « »
+  Set $a.targetRanges = []
+set $a.[[target]] = $b
+  Set $a.srcElement = $b
+  Set $a.⟦`target`⟧(dom#dom-event-target) = $b
+set $a.[[timeStamp]] = TheTimeOfAnEventMadeNow($a)
+  Set $a.⟦`timeStamp`⟧(dom#dom-event-timestamp) = Number of milliseconds relative to the time origin
+set $a.[[type]] = $b
+  Set $a.⟦`type`⟧(dom#dom-event-type) = $b
 set $a.[[view]] = TheWindowOfAnEventTarget($b)
   Set $a.⟦`view`⟧(#dom-uievent-view) = the $b's ⟦node document⟧(dom#concept-node-document)'s ⟦`Window`⟧(html#window) object
+set $a.[[which]] = $a.[[keyCode]]
+  Set $a.⟦`which`⟧(#dom-keyboardevent-which) = ???
 set $a.[[which]] = 0
   Set $a.⟦`which`⟧(#dom-keyboardevent-which) = 0 (used by both ⟦`MouseEvent`⟧(#mouseevent) and ⟦`KeyboardEvent`⟧(#keyboardevent))
+  Set $a.⟦`which`⟧(#dom-uievent-which) = 0 (used by both ⟦`MouseEvent`⟧(pointerevents#dom-mouseevent) and ⟦`KeyboardEvent`⟧(#keyboardevent))
+set e.[[composed flag]] = true
+  Set event.composed = true
+set e.[[data]] = $a
+  Set event.data = $a
+set e.[[data]] = null
+  Set event.data = null
+set e.[[inputType]] = $a
+  Set event.inputType = $a
+set e.[[isComposing]] = false
+  Set event.isComposing = false
 set thisObject.[[bubbles]] = $a
   Set ⟦this⟧(webidl#this).⟦`bubbles`⟧(dom#dom-event-bubbles) = $a
 set thisObject.[[cancelable]] = $a
@@ -52,3 +406,9 @@ set thisObject.[[data]] = $a
   Set ⟦this⟧(webidl#this).⟦`data`⟧(#dom-textevent-data) = $a
 set thisObject.[[view]] = $a
   Set ⟦this⟧(webidl#this).⟦`view`⟧(#dom-uievent-view) = $a
+
+[notes]
+If arrow, then select new candidate
+Set _event_.cancelBubble = alias for stopPropagation
+Set _event_.returnValue = alias for !canceled_flag
+Update global modifier key state

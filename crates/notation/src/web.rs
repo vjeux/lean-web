@@ -4878,6 +4878,32 @@ mod tests {
         assert_eq!(numbers, ["0x00", "0x00", "0x01", "0x02"]);
     }
 
+    /// spec 010 FR1, spec 020 FR1: a quotation mark and a backslash in a String of a web text, which the notation writes with a backslash in front, are in the Lean what the text has. ECMA-262 writes its escape
+    /// sequences out, and there the backslash is meant.
+    #[test]
+    fn a_quotation_mark_in_a_string_is_one() {
+        let alternatives = crate::alternatives::Alternatives::new([]).expect("there are none");
+        let (shorthands, errors) = Default::default();
+        let mut writer = crate::lean::Writer {
+            shorthands,
+            alternatives,
+            errors,
+            types: &[],
+            on_symbols: BTreeSet::new(),
+            web: true,
+            within: Default::default(),
+            scopes: Default::default(),
+        };
+        let written = |writer: &crate::lean::Writer, text: &str| {
+            writer.expr(&Term::node("string", vec![Term::word(text)])).expect("a value").flat(false)
+        };
+        assert_eq!(written(&writer, r#"realm=\""#), r#".lit (.string u%"realm=\"")"#);
+        assert_eq!(written(&writer, r#"\"\\\""#), r#".lit (.string u%"\"\\\"")"#);
+        assert_eq!(written(&writer, r"\|a\n"), r#".lit (.string u%"\\|a\\n")"#);
+        writer.web = false;
+        assert_eq!(written(&writer, r#"\""#), r#".lit (.string u%"\\\"")"#);
+    }
+
     /// spec 020 FR1, spec 002 FR7: the words of one link of a default stay together (DOM §4.4, clone a node: “with default _node_'s node document”), though the shorter value could be read, too.
     #[test]
     fn a_default_ends_where_no_link_does() {

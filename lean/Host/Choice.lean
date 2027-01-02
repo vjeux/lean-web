@@ -37,8 +37,17 @@ inductive UserEvent where
   | click (target : String)
   /-- type `value` into a form control -/
   | input (target : String) (value : String)
-  /-- press a key on the focused element -/
+  /-- press a key on the focused element, and release it -/
   | press (key : String)
+  /-- a key goes down, by what it types, its name or its place (`a`, `Enter`, `ShiftRight`) -/
+  | keyDown (key : String)
+  /-- a key that is down repeats -/
+  | keyHeld (key : String)
+  | keyUp (key : String)
+  /-- an input method shows this text, which is not final yet -/
+  | compose (text : String)
+  /-- the user accepts this text of an input method -/
+  | commit (text : String)
   | focus (target : String)
   | blur
 deriving DecidableEq, Repr, Hashable, Inhabited

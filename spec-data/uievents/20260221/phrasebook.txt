@@ -29,3 +29,331 @@ if IsTheResultOfUserInteraction(event) is true then
   If this event is the result of user interaction, then
 set event.[[isTrusted]] = false
   Set _event_.`isTrusted` = false.
+
+# The keyboard, input methods and the clipboard (the algorithms, §3, §8 to §11, §16 and §17).
+[line]
+set event.[[type]] = eventType
+  Set _event_.`type` = _eventType_.
+set event.[[target]] = eventTarget
+  Set _event_.`target` = _eventTarget_.
+set event.[[currentTarget]] = null
+  Set _event_.`currentTarget` = null (This will be set appropriately during dispatch).
+set event.[[eventPhase]] = 0
+  Set _event_.`eventPhase` = `NONE` (This will be set appropriately during dispatch).
+set event.[[bubbles]] = true
+  Set _event_.`bubbles` = true.
+set event.[[cancelable]] = true
+  Set _event_.`cancelable` = true.
+set event.[[canceled flag]] = false
+  Set _event_.`defaultPrevented` = false.
+set event.[[composed flag]] = false
+  Set _event_.`composed` = false // See COMPAT note for mouseenter and mouseleave.
+set event.[[timeStamp]] = TheTimeOfAnEventMadeNow(event)
+  Set _event_.`timeStamp` = Number of milliseconds relative to the time origin.
+set event.[[target]] = eventTarget
+  Set _event_.srcElement = _eventTarget_.
+in parts
+  Initialize the following internal state.
+in parts
+  Initialize the following proposed internal state.
+in parts
+  Initialize the base `Event` attributes:
+in parts
+  Initialize the following public attributes:
+in parts
+  Initialize the following historical attributes:
+return #agentRecord().[[keyboard lock enable flag]]
+  Return keyboard lock enable flag.
+set event.[[key]] = ""
+  Set _event_.`key` = *""*.
+set event.[[code]] = ""
+  Set _event_.`code` = *""*.
+set event.[[location]] = 0
+  Set _event_.`location` = `DOM_KEY_LOCATION_STANDARD`.
+set event.[[shiftKey]] = false
+  Set _event_.`shiftKey` = false.
+set event.[[ctrlKey]] = false
+  Set _event_.`ctrlKey` = false.
+set event.[[altKey]] = false
+  Set _event_.`altKey` = false.
+set event.[[metaKey]] = false
+  Set _event_.`metaKey` = false.
+set event.[[repeat]] = false
+  Set _event_.`repeat` = false.
+set event.[[repeat]] = true
+  Set _event_.`repeat`.
+set event.[[isComposing]] = false
+  Set _event_.`isComposing` = false.
+set event.[[keyCode]] = 0
+  Set _event_.`keyCode` = 0.
+set event.[[charCode]] = 0
+  Set _event_.`charCode` = 0.
+#remove("Shift", event.[[key modifier state]])
+  Unset _event_'s shift flag.
+#remove("Control", event.[[key modifier state]])
+  Unset _event_'s control flag.
+#remove("Alt", event.[[key modifier state]])
+  Unset _event_'s alt flag.
+#remove("AltGraph", event.[[key modifier state]])
+  Unset _event_'s altgraph flag.
+#remove("Meta", event.[[key modifier state]])
+  Unset _event_'s meta flag.
+#remove("CapsLock", event.[[key modifier state]])
+  Unset _event_'s capslock flag.
+#remove("NumLock", event.[[key modifier state]])
+  Unset _event_'s numlock flag.
+let e = CreateAnEvent(TheInterface("KeyboardEvent"), eventTarget.[[Realm]])
+  Let _e_ = the result of creating a new event using `KeyboardEvent`.
+perform SetTheModifierFlag(event, "Shift")
+  Set _event_'s shift flag if key modifier state includes *"Shift"*, unset it otherwise.
+perform SetTheModifierFlag(event, "Control")
+  Set _event_'s control flag if key modifier state includes *"Control"*, unset it otherwise.
+perform SetTheModifierFlag(event, "Alt")
+  Set _event_'s alt flag if key modifier state includes *"Alt"*, unset it otherwise.
+perform SetTheModifierFlag(event, "AltGraph")
+  Set _event_'s altgraph flag if key modifier state includes *"AltGraph"*, unset it otherwise.
+perform SetTheModifierFlag(event, "Meta")
+  Set _event_'s meta flag if key modifier state includes *"Meta"*, unset it otherwise.
+perform SetTheModifierFlag(event, "CapsLock")
+  Set _event_'s capslock flag if key modifier state includes *"CapsLock"*, unset it otherwise.
+perform SetTheModifierFlag(event, "NumLock")
+  Set _event_'s numlock flag if key modifier state includes *"NumLock"*, unset it otherwise.
+set event.[[shiftKey]] = IsTheModifierActive(event, "Shift")
+  Set _event_.`shiftKey` = true if the event's shift flag is set, false otherwise.
+set event.[[ctrlKey]] = IsTheModifierActive(event, "Control")
+  Set _event_.`ctrlKey` = true if the event's control flag is set, false otherwise.
+if IsTheModifierActive(event, "Alt") is true or IsTheModifierActive(event, "AltGraph") is true then set event.[[altKey]] = true else set event.[[altKey]] = false
+  Set _event_.`altKey` = true if the event's alt flag or altgraph flag is set, false otherwise.
+set event.[[metaKey]] = IsTheModifierActive(event, "Meta")
+  Set _event_.`metaKey` = true if the event's meta flag is set, false otherwise.
+in parts
+  Set the following public attributes.
+set event.[[key]] = nativeKey.[[key]]
+  Set _event_.`key` = the key attribute value for this key press.
+set event.[[code]] = nativeKey.[[code]]
+  Set _event_.`code` = the key code attribute value corresponding to the physical key that was pressed.
+set event.[[location]] = CalculateKeyLocation(event.[[code]])
+  Set _event_.`location` = the result of calculate key location with _event_.code.
+if nativeKey.[[is a repeat]] is true then
+  If _nativeKey_ indicates that this is a repeat key event.
+in parts
+  Set the following historical attributes.
+set event.[[keyCode]] = TheKeyCodeFor(event)
+  Set _event_.`keyCode` = ???
+set event.[[charCode]] = TheCharCodeFor(event)
+  Set _event_.`charCode` = ???
+set event.[[which]] = event.[[keyCode]]
+  Set _event_.`which` = ???
+if code is one of ("AltLeft", "ControlLeft", "MetaLeft", "ShiftLeft") then
+  If _code_ is any of [ *"AltLeft"*, *"ControlLeft"*, *"MetaLeft"*, *"ShiftLeft"*], then
+if code is one of ("AltRight", "ControlRight", "MetaRight", "ShiftRight") then
+  If _code_ is any of [ *"AltRight"*, *"ControlRight"*, *"MetaRight"*, *"ShiftRight"*], then
+if IsInTheNumpadSection(code) is true then
+  If _code_ matches any of the values in the numpad section, then
+if modifier is "Shift" and IsTheModifierActive(event, "Shift") is true then return true
+  If _modifier_ is *"Shift"*, then return true if _event_'s shift flag is set.
+if modifier is "Control" and IsTheModifierActive(event, "Control") is true then return true
+  If _modifier_ is *"Control"*, then return true if _event_'s control flag is set.
+if modifier is "Alt" and IsTheModifierActive(event, "Alt") is true then return true
+  If _modifier_ is *"Alt"*, then return true if _event_'s alt flag is set.
+if modifier is "AltGraph" and IsTheModifierActive(event, "AltGraph") is true then return true
+  If _modifier_ is *"AltGraph"*, then return true if _event_'s altgraph flag is set.
+if modifier is "Meta" and IsTheModifierActive(event, "Meta") is true then return true
+  If _modifier_ is *"Meta"*, then return true if _event_'s meta flag is set.
+if modifier is "CapsLock" and IsTheModifierActive(event, "CapsLock") is true then return true
+  If _modifier_ is *"CapsLock"*, then return true if _event_'s capslock flag is set.
+if modifier is "NumLock" and IsTheModifierActive(event, "NumLock") is true then return true
+  If _modifier_ is *"NumLock"*, then return true if _event_'s numlock flag is set.
+set e.[[data]] = null
+  Set event.data = null.
+set e.[[isComposing]] = false
+  Set event.isComposing = false.
+set e.[[inputType]] = ""
+  Set event.inputType = *""*.
+set e.[[composed flag]] = true
+  Set event.composed = true.
+in parts
+  Initialize the additional editing attributes from [[Input Events]].
+set e.[[dataTransfer]] = null
+  Set _e_.dataTransfer = false.
+set e.[[target ranges]] = « »
+  Set _e_.targetRanges = [].
+let e = CreateAnEvent(TheInterface("InputEvent"), eventTarget.[[Realm]])
+  Let _e_ = the result of creating a new event using `InputEvent`.
+let target = TheTargetOfTheEvents()
+  Let target = currently focused area of a top-level browsing context.
+let target = TheTargetOfTheEvents()
+  Let _target_ = currently focused area of a top-level browsing context.
+if result is true then
+  If _result_ is true, then
+let event = CreateAnInputEvent(eventType, target)
+  Let _event_ = result of create an InputEvent with _eventType_, _target_.
+set event.[[inputType]] = inputType
+  Set _event_.`inputType` = _inputType_.
+set event.[[data]] = data
+  Set _event_.`data` = _data_.
+if #agentRecord().[[suppress key input events flag]] is true then
+  If suppress key input events flag is set, then
+return ~unused~
+  Exit (since the keydown was canceled)
+if key is "Backspace" then set inputType = "deleteContentBackward"
+  If _key_ is *"Backspace"*, then _inputType_ = *"deleteContentBackward"*.
+if key is "Delete" then set inputType = "deleteContentForward"
+  If _key_ is *"Delete"*, then _inputType_ = *"deleteContentForward"*.
+set inputType = TheInputTypeOf(key, target)
+  _inputType_ = *"insertText"*
+if inputType is "insertText" then set data = key
+  _data_ = _key_
+if inputType is not null then
+  If _inputType_ is not null, then
+let shouldFireTextInput = true
+  Let _shouldFireTextInput_ to true.
+set textInputData = #stringConcat("", <0x000A LINE FEED>)
+  Set _textInputData_ to *"\n"*.
+if inputType is not one of ("insertText", "insertParagraph", "insertLineBreak") then set shouldFireTextInput = false
+  If _inputType_ is not one of *"insertText"*, *"insertParagraph"* or *"insertLineBreak"*, then set _shouldFireTextInput_ to false.
+let result = FireATextEvent("textInput", textInputData)
+  Set _result_ = fire a TextEvent with *"textInput"*, and _textInputData_.
+let result = FireATextEvent("textInput", data)
+  Set _result_ = fire a TextEvent with *"textInput"*, and _data_.
+perform UpdateTheDOMAndTellOfIt(target, inputType, data)
+  Fire an InputEvent with *"input"*, _inputType_ and _data_.
+set e.[[data]] = ""
+  Set event.data = *""*.
+let e = CreateAnEvent(TheInterface("TextEvent"), eventTarget.[[Realm]])
+  Let _e_ = the result of creating a new event using `TextEvent`.
+let event = CreateATextEvent(eventType, target)
+  Let _event_ = result of create a TextEvent with _eventType_, _target_.
+return DispatchAsItsTableHasIt(event, target)
+  Return the result of dispatch _event_ at _target_.
+if IsKeyboardLockEnabled() is true then return false
+  If Keyboard Lock is enabled, then return false.
+if IsTheShortcutTo(key, "create a new tab") is true then
+  If _key_ is the shortcut to create a new tab, then
+perform CreateANewTab()
+  Create a new tab.
+if IsTheShortcutTo(key, "close a window") is true then
+  If _key_ is the shortcut to close a window, then
+perform CloseTheCurrentTab()
+  Close the current tab.
+if IsAShortcutForTheClipboard(key) is true then
+  If _key_ is:
+if key.[[key]] is one of ("x", "X") then perform HandleNativeCut()
+  The shortcut to cut (e.g., ctrl-x), then Handle native cut.
+if key.[[key]] is one of ("c", "C") then perform HandleNativeCopy()
+  The shortcut to copy (e.g., ctrl-c), then Handle native copy.
+if key.[[key]] is one of ("v", "V") then perform HandleNativePaste()
+  The shortcut to paste (e.g., ctrl-v), then Handle native paste.
+return true
+  And then return true.
+if nativeKey.[[key]] is "Shift" then perform AddAModifier("Shift")
+  If _nativeKey_ is left or right Shift key, then add *"Shift"* to key modifier state.
+if nativeKey.[[key]] is "Control" then perform AddAModifier("Control")
+  If _nativeKey_ is left or right Control key, then add *"Control"* to key modifier state.
+if nativeKey.[[key]] is "Alt" then perform AddAModifier("Alt")
+  If _nativeKey_ is left or right Alt key, then add *"Alt"* to key modifier state.
+if nativeKey.[[key]] is "AltGraph" then perform AddAModifier("AltGraph")
+  If _nativeKey_ is AltGraph key, then add *"AltGraph"* to key modifier state.
+if nativeKey.[[key]] is "Meta" then perform AddAModifier("Meta")
+  If _nativeKey_ is left or right Meta key, then add *"Meta"* to key modifier state.
+if HandlePreBrowserKey(nativeKey) is true then
+  If handle pre browser key with _nativeKey_, then
+return ~unused~
+  exit
+let event = CreateAKeyboardEvent("keydown", target)
+  Let _event_ = result of create a KeyboardEvent with *"keydown"*, _target_.
+let result = DispatchAKeyEvent(event, target)
+  Let _result_ = dispatch _event_ at _target_.
+if #agentRecord().[[in composition flag]] is true then
+  If the in composition flag is set, then
+perform TheInputMethodTakesTheKey(nativeKey); return ~unused~
+  handle composition key and exit
+set #agentRecord().[[suppress key input events flag]] = false
+  Unset the suppress key input events flag.
+if result is false then
+  If _result_ = false, then
+set #agentRecord().[[suppress key input events flag]] = true
+  Set the suppress key input events flag.
+if DoesTheSystemSendCharactersApart() is true then
+  If native platform has separate CHAR event, then
+return ~unused~
+  Exit (because CHAR event will trigger handle native key press).
+in parts
+  Update global modifier key state.
+if nativeKey.[[key]] is "Shift" then #remove("Shift", TheKeyModifierState())
+  If _nativeKey_ is left or right Shift key, then remove *"Shift"* to key modifier state.
+if nativeKey.[[key]] is "Control" then #remove("Control", TheKeyModifierState())
+  If _nativeKey_ is left or right Control key, then remove *"Control"* to key modifier state.
+if nativeKey.[[key]] is "Alt" then #remove("Alt", TheKeyModifierState())
+  If _nativeKey_ is left or right Alt key, then remove *"Alt"* to key modifier state.
+if nativeKey.[[key]] is "AltGraph" then #remove("AltGraph", TheKeyModifierState())
+  If _nativeKey_ is AltGraph key, then remove *"AltGraph"* to key modifier state.
+if nativeKey.[[key]] is "Meta" then #remove("Meta", TheKeyModifierState())
+  If _nativeKey_ is left or right Meta key, then remove *"Meta"* to key modifier state.
+let event = CreateAKeyboardEvent("keyup", target)
+  Let _event_ = result of create a KeyboardEvent with *"keyup"*, _target_.
+perform DispatchAKeyEvent(event, target)
+  Dispatch _event_ at _target_.
+if #agentRecord().[[composition mode flag]] is true then
+  If composition mode flag is set, then
+perform HandleCompositionKey()
+  Handle composition key with _nativeKey_.
+return ~unused~
+  Exit.
+if #agentRecord().[[suppress key input events flag]] is false and HandlePostBrowserKey(nativeKey) is true then return ~unused~
+  If handle post browser key, then exit.
+let key = nativeKey.[[key]]
+  Let _key_ = extract info from _nativeKey_.
+perform FireKeypressAndKeyInputEvents(nativeKey, key, target)
+  Fire key input events with _key_ and _target_.
+let e = CreateAnEvent(TheInterface("CompositionEvent"), eventTarget.[[Realm]])
+  Let _e_ = the result of creating a new event using `CompositionEvent`.
+let event = CreateACompositionEvent(eventType, target)
+  Let _event_ = result of create a CompositionEvent with _eventType_, _target_.
+set #agentRecord().[[composition mode flag]] = true
+  Set the composition mode flag.
+set #agentRecord().[[composition mode flag]] = false
+  Unset the composition mode flag.
+if IsItASpecialKeyOfTheInputMethod() is true then
+  If special IME key, then
+if #agentRecord().[[accepts the candidate]] is true then
+  If enter, then accept the current candidate, run end composition and exit.
+perform EndComposition(); return ~unused~
+  ...
+let data = #agentRecord().[[composition candidate string]]
+  Let _data_ = the current composition candidate string.
+perform TheInputMethodEdits(TheTargetOfTheEvents(), data)
+  Update the DOM with the composition text.
+if #agentRecord().[[in composition flag]] is true then return ~unused~
+  If in composition flag, then exit.
+let data = TheTextThatIsSelectedIn(TheTargetOfTheEvents())
+  Let _data_ = currently selected text.
+set #agentRecord().[[in composition flag]] = true
+  Set in composition flag.
+if #agentRecord().[[in composition flag]] is false then return ~unused~
+  If in composition flag is not set, then exit.
+if #agentRecord().[[user agent]] is "Firefox" then
+  If Firefox:
+set #agentRecord().[[in composition flag]] = false
+  Unset the in composition flag.
+perform CopySelectedTextToTheClipboard(TheTargetOfTheEvents())
+  Copy selected text to clipboard.
+if TheUserEdits(TheTargetOfTheEvents(), "deleteByCut", null) is false then return ~unused~
+  Remove selected text from DOM target element.
+perform CopySelectedTextToTheClipboard(TheTargetOfTheEvents())
+  Update clipboard with current selection.
+let data = #agentRecord().[[text on the clipboard]]
+  Let _data_ = the text on the clipboard being pasted.
+if TheUserEdits(TheTargetOfTheEvents(), "insertFromPaste", data) is false then return ~unused~
+  Paste clipboard contents into DOM target element.
+
+[tables]
+fixed-virtual-key-codes/table-1: 1 2
+optionally-fixed-virtual-key-codes/table-1: 1 2 3
+
+# What only names something that DOM has under another name, and what an input method does by itself.
+[notes]
+Set _event_.cancelBubble = alias for stopPropagation.
+Set _event_.returnValue = alias for !canceled_flag.
+Update global modifier key state.
+If arrow, then select new candidate.

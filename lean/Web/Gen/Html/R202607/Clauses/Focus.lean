@@ -1111,11 +1111,12 @@ def «WaitsForAChangeEvent» : Alg :=
         .if_ 0x01
           (.and
             [
-              .isA (.var n%"entry") (.withSlot n%"HTMLInputElement"),
-              .not
-                (.is (.field (.var n%"entry") n%"value that the user has not committed")
-                  (.lit .null))]) [.return_ 0x0100 (.lit (.bool true))] [],
-        .return_ 0x02 (.lit (.bool false))] }
+              .not (.isA (.var n%"entry") (.withSlot n%"HTMLInputElement")),
+              .not (.isA (.var n%"entry") (.withSlot n%"HTMLTextAreaElement"))])
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .let_ 0x02 n%"isChanged" (.call n%"HasTheUserChangedTheValue" [.var n%"entry"]),
+        .set 0x03 (.field (.var n%"entry") n%"value that the user has not committed") (.lit .null),
+        .return_ 0x04 (.var n%"isChanged")] }
 
 def «ApplyTheConventionsForFocusing» : Alg :=
   { id := n%"ApplyTheConventionsForFocusing",
@@ -1914,14 +1915,20 @@ def «IsAnActivationTriggeringInputEvent» : Alg :=
                   .is (.field (.var n%"event") n%"is a shortcut of the user agent")
                     (.lit (.bool true))]) [.return_ 0x020000 (.lit (.bool false))]
               [.return_ 0x020000 (.lit (.bool true))]] [],
-        .if_ 0x03 (.is (.field (.var n%"event") n%"type") (.lit (.string u%"pointerdown")))
-          [
-            .if_ 0x0300 (.is (.field (.var n%"event") n%"pointerType") (.lit (.string u%"mouse")))
-              [.return_ 0x030000 (.lit (.bool true))] [.return_ 0x030000 (.lit (.bool false))]] [],
-        .if_ 0x04 (.is (.field (.var n%"event") n%"type") (.lit (.string u%"pointerup")))
-          [
-            .if_ 0x0400 (.is (.field (.var n%"event") n%"pointerType") (.lit (.string u%"mouse")))
-              [.return_ 0x040000 (.lit (.bool false))] [.return_ 0x040000 (.lit (.bool true))]] [],
+        .if_ 0x03
+          (.and
+            [
+              .isA (.var n%"event") (.withSlot n%"PointerEvent"),
+              .is (.field (.var n%"event") n%"type") (.lit (.string u%"pointerdown")),
+              .is (.field (.var n%"event") n%"pointerType") (.lit (.string u%"mouse"))])
+          [.return_ 0x0300 (.lit (.bool true))] [],
+        .if_ 0x04
+          (.and
+            [
+              .isA (.var n%"event") (.withSlot n%"PointerEvent"),
+              .is (.field (.var n%"event") n%"type") (.lit (.string u%"pointerup")),
+              .not (.is (.field (.var n%"event") n%"pointerType") (.lit (.string u%"mouse")))])
+          [.return_ 0x0400 (.lit (.bool true))] [],
         .if_ 0x05
           (.isOneOf (.field (.var n%"event") n%"type")
             [.lit (.string u%"mousedown"), .lit (.string u%"touchend")])
@@ -2001,7 +2008,11 @@ def «RouteAKeyEvent» : Alg :=
                   .not (.is (.call n%"DocumentElement" [.var n%"targetNode"]) (.lit .null))])
               [.set 0x0400 (.var n%"targetNode") (.call n%"DocumentElement" [.var n%"targetNode"])]
               []],
-        .if_ 0x05 (.is (.call n%"IsInert" [.var n%"targetNode"]) (.lit (.bool false)))
+        .if_ 0x05
+          (.or
+            [
+              .is (.call n%"IsInert" [.var n%"targetNode"]) (.lit (.bool false)),
+              .not (.is (.var n%"targetNode") (.call n%"TheDOMAnchorOf" [.var n%"targetArea"]))])
           [
             .let_ 0x0501 n%"canHandle" (.call n%"Dispatch" [.var n%"event", .var n%"targetNode"]),
             .if_ 0x0502 (.is (.var n%"canHandle") (.lit (.bool true)))
@@ -2009,39 +2020,6 @@ def «RouteAKeyEvent» : Alg :=
                 .perform 0x050200
                   (.call n%"HandleTheKeyEvent" [.var n%"targetArea", .var n%"event"])] []] [],
         .return_ 0x06 (.lit (.enum n%"unused"))] }
-
-def «HandleTheKeyEvent» : Alg :=
-  { id := n%"HandleTheKeyEvent",
-    clause := n%"focus-processing-model:top-level-traversable#5.2",
-    params := [{ name := n%"targetArea" }, { name := n%"event" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"element" (.call n%"TheElementOf" [.var n%"targetArea"]),
-        .if_ 0x02 (.not (.isA (.var n%"element") (.withSlot n%"HTMLElement")))
-          [.return_ 0x0200 (.lit (.enum n%"unused"))] [],
-        .if_ 0x03
-          (.and
-            [
-              .is (.field (.var n%"event") n%"type") (.lit (.string u%"keydown")),
-              .is (.field (.var n%"event") n%"key") (.lit (.string u%"Enter")),
-              .is (.call n%"IsActivatedByEnter" [.var n%"element"]) (.lit (.bool true))])
-          [
-            .perform 0x0300
-              (.call n%"FireASyntheticPointerEvent"
-                [.lit (.string u%"click"), .var n%"element", .lit (.bool false)])]
-          [
-            .if_ 0x04
-              (.and
-                [
-                  .is (.field (.var n%"event") n%"type") (.lit (.string u%"keyup")),
-                  .is (.field (.var n%"event") n%"key") (.lit (.string u%" ")),
-                  .is (.call n%"IsActivatedByTheSpaceKey" [.var n%"element"]) (.lit (.bool true))])
-              [
-                .perform 0x0400
-                  (.call n%"FireASyntheticPointerEvent"
-                    [.lit (.string u%"click"), .var n%"element", .lit (.bool false)])] []],
-        .return_ 0x05 (.lit (.enum n%"unused"))] }
 
 def «IsActivatedByEnter» : Alg :=
   { id := n%"IsActivatedByEnter",
@@ -2183,7 +2161,7 @@ def «HasTheUserBegunToType» : Alg :=
           (.exists_ n%"one" (.call n%"Descendants" [.var n%"document"])
             (.and
               [
-                .isA (.var n%"one") (.withSlot n%"HTMLInputElement"),
+                .is (.call n%"HasTextThatCanBeSelected" [.var n%"one"]) (.lit (.bool true)),
                 .not
                   (.is (.field (.var n%"one") n%"value that the user has not committed")
                     (.lit .null))])) [.return_ 0x0100 (.lit (.bool true))] [],

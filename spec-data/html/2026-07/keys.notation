@@ -1,0 +1,266 @@
+# What a key of a user does in a page (§6.6.4, §6.7, §6.8.1, §6.10.1, §4.10.5.5, §4.10.22.2), behind the events that UI Events has for it. `RouteAKeyEvent` and the focus are in focus.notation, the events in UI Events' keyboard.notation.
+
+# One act of the user: a key goes down, is held, or goes up.
+
+helper focus-processing-model:top-level-traversable: what somebody who sits before the page does, in a task of the user interaction task source: a key goes down, is held or goes up, by its name, or an input method composes a text or accepts one
+
+  operation TheUserDoes(act, name)
+    let traversable = TheTraversableInFront()
+    assert traversable is not null
+    perform QueueAGlobalTask(~user interaction task source~, ActiveDocument(traversable).[[Realm]].[[GlobalObject]], closure())
+      if act is "down" then perform HandleNativeKeyDown(TheNativeKey(name, false))
+      if act is "repeat" then perform HandleNativeKeyDown(TheNativeKey(name, true))
+      if act is "up" then perform HandleNativeKeyUp(TheNativeKey(name, false))
+      if act is "compose" then perform TheInputMethodComposes(name)
+      if act is "commit" then perform TheInputMethodAccepts(name)
+
+helper focus-processing-model:top-level-traversable: a user presses a key and releases it, which is two things that go on by themselves: the second one comes at any time behind the first
+
+  operation TheUserPresses(name)
+    let traversable = TheTraversableInFront()
+    assert traversable is not null
+    perform QueueAGlobalTask(~user interaction task source~, ActiveDocument(traversable).[[Realm]].[[GlobalObject]], closure())
+      perform TheUserGoesOn(closure())
+        perform TheUserDoes("up", name)
+      perform HandleNativeKeyDown(TheNativeKey(name, false))
+
+helper currently-focused-area-of-a-top-level-traversable: the top-level traversable whose window has the focus of the system
+
+  operation TheTraversableInFront()
+    for each navigable in #agentRecord().[[navigables]]
+      if navigable.[[parent]] is null and navigable.[[system focus]] is true then return navigable
+    return null
+
+helper focus-processing-model:top-level-traversable: “Let _targetArea_ be the currently focused area of the top-level traversable”, and “_targetNode_” by the steps of `RouteAKeyEvent`: what an event of a key goes to
+
+  operation TheTargetOfKeys()
+    let traversable = TheTraversableInFront()
+    let targetNode = TheDOMAnchorOf(CurrentlyFocusedArea(traversable))
+    if targetNode is an Object with slot [[Document]] and TheBodyElement(targetNode) is not null then return TheBodyElement(targetNode)
+    if targetNode is an Object with slot [[Document]] and DocumentElement(targetNode) is not null then return DocumentElement(targetNode)
+    return targetNode
+
+helper focus-processing-model:top-level-traversable: a key event goes its way through the traversable, and the answer is whether nobody has canceled it. A `keydown` is an activation triggering input event (§6.4.2), but for Escape, which is a close request (§6.10.1)
+
+  operation DispatchAKeyEvent(event, target)
+    perform AsItsTableHasIt(event)
+    set event.[[isComposing]] = #agentRecord().[[in composition flag]]
+    if event.[[type]] is "keydown" and event.[[key]] is "Escape" then perform CloseRequestSteps(target.[[node document]], TheEventsOfEscape(event))
+    else
+      if IsAnActivationTriggeringInputEvent(event) is true then perform ActivationNotification(target.[[node document]])
+      perform RouteAKeyEvent(TheTraversableInFront(), event)
+    if event.[[canceled flag]] is true then return false else return true
+
+helper close-requests: “the "relevant events" that are fired must be the single `keydown` event”, which goes its way like any other
+
+  operation TheEventsOfEscape(event)
+    return closure()
+      perform RouteAKeyEvent(TheTraversableInFront(), event)
+      return « event »
+
+# What the focused element does with a key (§6.6.4, step 5.2).
+
+helper focus-processing-model:top-level-traversable#5.2: “let _targetArea_ handle the key event. This might include firing a `click` event at _targetNode_”: what a key does besides typing, event by event. Links follow Enter where it goes down, and buttons where its character comes (`keypress`), as in two of three browsers and in all; the space key activates where it goes up
+
+  operation HandleTheKeyEvent(targetArea, event)
+    let element = TheElementOf(targetArea)
+    if event.[[type]] is "keydown" then perform HandleTheKeyGoingDown(element, event)
+    if event.[[type]] is "keypress" then perform HandleTheCharacter(element, event)
+    if event.[[type]] is "keyup" then perform HandleTheKeyGoingUp(element, event)
+
+helper focus-processing-model:top-level-traversable#5.2: when it goes down: Tab moves the focus (§6.6.5), Enter follows a link, the arrows go through the radio buttons of a group and through a text. While an input method composes, its keys are its own
+
+  operation HandleTheKeyGoingDown(element, event)
+    set #agentRecord().[[space key went down on]] = null
+    if event.[[isComposing]] is true then return ~unused~
+    if event.[[key]] is "Tab" and IsWithoutACommandKey(event) is true then
+      if event.[[shiftKey]] is true then perform MoveTheFocusSequentially(TheTraversableInFront(), ~the previous control~, true) else perform MoveTheFocusSequentially(TheTraversableInFront(), ~the next control~, true)
+      return ~unused~
+    if element is not an Object with slot [[HTMLElement]] then return ~unused~
+    if event.[[key]] is " " then set #agentRecord().[[space key went down on]] = element
+    if event.[[key]] is "Enter" and IsALinkThatIsFollowed(element) is true then perform FireASyntheticPointerEvent("click", element, false)
+    else if IsAnInputInOneOfTheseStates(element, « "radio" ») is true and event.[[key]] is one of ("ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft") then perform GoThroughTheRadioButtonGroup(element, event.[[key]])
+    else if HasATextThatIsShown(element) is true then perform MoveTheCursor(element, event)
+
+helper focus-processing-model:top-level-traversable#5.2: whether an event of a key has none of the modifiers with which it is a command
+
+  operation IsWithoutACommandKey(event)
+    if event.[[ctrlKey]] is true or event.[[altKey]] is true or event.[[metaKey]] is true then return false else return true
+
+helper activation: the links that Enter follows: `a` and `area` with an address (§4.6.4)
+
+  operation IsALinkThatIsFollowed(element)
+    if IsAnHTMLElementNamedOneOf(element, « "a", "area" ») is true then return HasContentAttribute(element, "href")
+    return false
+
+helper activation: when its character comes: Enter activates a button, a `summary` and the controls that open a picker. In another control it submits the form, and there a user has committed before what they typed (§4.10.5.5)
+
+  operation HandleTheCharacter(element, event)
+    if event.[[key]] is not "Enter" or element is not an Object with slot [[HTMLElement]] or IsWithoutACommandKey(event) is false then return ~unused~
+    if IsALinkThatIsFollowed(element) is true then return ~unused~
+    if IsActivatedByEnter(element) is true then perform FireASyntheticPointerEvent("click", element, false)
+    else if IsAnHTMLElementNamed(element, "input") is true and HasATextThatIsShown(element) is false or HasATextThatIsShown(element) is true and IsAnHTMLElementNamed(element, "input") is true and IsMutable(element) is false then perform TheUserCommitsTheChangeAndSubmits(element)
+
+helper activation: when it goes up: the space key activates what it went down on
+
+  operation HandleTheKeyGoingUp(element, event)
+    let pressed = #agentRecord().[[space key went down on]]
+    set #agentRecord().[[space key went down on]] = null
+    if event.[[key]] is " " and pressed is not null and pressed is element and IsActivatedByTheSpaceKey(element) is true then perform FireASyntheticPointerEvent("click", element, false)
+
+helper activation: the element that had the focus when the space key went down, until another key goes down or this one goes up
+
+  fields agent
+    [[space key went down on]]: (null | Object with slot [[HTMLElement]]) default null
+
+helper radio-button-group: the arrow keys in a group of radio buttons, of which no sentence says what they do (docs/open-points.md): the next radio button of the group in tree order that is not disabled, or the one in front of it, gets the focus and a `click`, and behind the last one comes the first one, as in all browsers
+
+  operation GoThroughTheRadioButtonGroup(element, key)
+    let group = all one in InclusiveDescendants(Root(element)) satisfying (RadioButtonGroup(element) contains one and (one is element or IsAFocusableArea(one) is true))
+    let count = #listLength(group)
+    if count = 1 then return ~unused~
+    if key is one of ("ArrowDown", "ArrowRight") then let step = 1 else let step = count - 1
+    let next = group[(TheIndexOf(element, group) + step) modulo count]
+    perform FocusingSteps(next)
+    perform FireASyntheticPointerEvent("click", next, false)
+
+# What a user can edit (§6.8.1, §4.10.5.1, §4.10.11).
+
+helper concept-fe-mutable: the fields whose value is a text that somebody writes letter by letter: a `textarea`, and an `input` whose control is one for text (§4.10.5, the table of states)
+
+  operation HasATextThatIsShown(element)
+    if IsAnHTMLElementNamed(element, "textarea") is true then return true
+    return IsAnInputInOneOfTheseStates(element, « "text", "search", "tel", "url", "email", "password", "number" »)
+
+helper concept-fe-mutable: “If the element is mutable, its value should be editable by the user.” (§4.10.5.1.2), “When a `textarea` is mutable, its raw value should be editable by the user” (§4.10.11), and an editing host (§6.8.1)
+
+  operation MayTheUserEdit(target)
+    if HasATextThatIsShown(target) is true then return IsMutable(target)
+    if IsAnEditingHost(target) is true or IsEditable(target) is true then return true else return false
+
+helper concept-fe-mutable: the user edits a target by one of the input types of Input Events (§6.1.2, the table): what it says of the DOM is done. Whether something has changed is the answer
+
+  operation TheUserEdits(target, inputType, data)
+    if MayTheUserEdit(target) is false then return false
+    if HasATextThatIsShown(target) is true then return TheUserEditsAField(target, inputType, data)
+    return TheUserEditsTheDOM(target, inputType, data)
+
+helper concept-fe-mutable: an input method shows its candidate string in the text while it composes: each time in the place of the one before
+
+  operation TheInputMethodEdits(target, text)
+    if HasATextThatIsShown(target) is false then
+      perform TheUserEditsTheDOM(target, "insertCompositionText", text)
+      return ~unused~
+    let range = #agentRecord().[[composition range]]
+    if range is not null then perform SelectTheCodeUnits(target, range.[[start]], range.[[end]])
+    let start = TheStartOfTheSelectionOf(target)
+    perform TheUserEditsAField(target, "insertCompositionText", text)
+    set #agentRecord().[[composition range]] = Record { [[start]]: start, [[end]]: TheEndOfTheSelectionOf(target) }
+
+helper concept-fe-mutable: where the candidate string stands in the text
+
+  fields agent
+    [[composition range]]: (null | Record { [[start]]: integer, [[end]]: integer }) default null
+
+helper concept-fe-mutable: an input type in a text control, at its selection: “insert typed plain text”, “insert a line break”, “delete the content directly before the caret position and this intention is not covered by another `inputType` or delete the selection with the selection collapsing to its start after the deletion”, and the same for the others. “User agents must not allow users to insert U+000A LINE FEED (LF) or U+000D CARRIAGE RETURN (CR) characters into the element's value.” (§4.10.5.1.2), and nobody can type more than `maxlength` has room for (§4.10.19.3)
+
+  operation TheUserEditsAField(element, inputType, data)
+    let value = RelevantValue(element)
+    let start = TheStartOfTheSelectionOf(element)
+    let end = TheEndOfTheSelectionOf(element)
+    let text = ""
+    if inputType is one of ("insertText", "insertFromPaste", "insertCompositionText") then set text = TheTextThatHasRoom(element, TheTextWithoutLines(element, data), #stringLength(value) - (end - start))
+    if inputType is "insertLineBreak" then
+      if IsAnHTMLElementNamed(element, "input") is true then
+        perform TheUserCommitsTheChangeAndSubmits(element)
+        return false
+      set text = TheTextThatHasRoom(element, #stringConcat("", <0x000A LINE FEED>), #stringLength(value) - (end - start))
+    if inputType is "deleteContentBackward" and start = end then set start = TheBoundaryBefore(value, start)
+    if inputType is "deleteContentForward" and start = end then set end = TheBoundaryBehind(value, end)
+    if text is "" and start = end then return false
+    perform TheUserChangesTheValue(element, #stringConcat(#substring(value, 0, start), text, #substringFrom(value, end)), start + #stringLength(text))
+    return true
+
+helper implicit-submission: Enter in a field: what was typed is committed, and the form of the field is submitted, if it has one
+
+  operation TheUserCommitsTheChangeAndSubmits(element)
+    perform TheUserCommitsTheChange(element)
+    if element.[[form owner]] is not null then perform Completion(SubmitTheFormImplicitly(element.[[form owner]]))
+
+prose text-(type=text)-state-and-search-state-(type=search): User agents must not allow users to insert U+000A LINE FEED (LF) or U+000D CARRIAGE RETURN (CR) characters into the element's value.
+
+  operation TheTextWithoutLines(element, data)
+    if IsAnHTMLElementNamed(element, "textarea") is true then return NormalizeNewlines(data) else return StripNewlines(data)
+
+prose limiting-user-input-length:-the-maxlength-attribute: User agents may prevent the user from causing the element's API value to be set to a value whose length is greater than the element's maximum allowed value length.
+
+  operation TheTextThatHasRoom(element, text, others)
+    let maximum = AttributeValue(element, "maxlength")
+    if maximum is null then return text
+    let most = RulesForParsingNonNegativeIntegers(maximum)
+    if most is ~error~ or others + #stringLength(text) <= most then return text
+    if most <= others then return "" else return #substring(text, 0, most - others)
+
+helper concept-textarea/input-cursor: the keys that move the cursor in a text or what is selected, of which no sentence says what they do (docs/open-points.md): by a character, to an end of the line, and the whole text with Control and A. With Control they go by words and to the ends of the text, and words are the language's
+
+  operation MoveTheCursor(element, event)
+    let key = event.[[key]]
+    let length = #stringLength(RelevantValue(element))
+    if key is one of ("a", "A") and event.[[ctrlKey]] is true and event.[[altKey]] is false and event.[[metaKey]] is false then
+      perform SetTheSelectionRange(element, 0, length)
+      return ~unused~
+    if key is not one of ("ArrowLeft", "ArrowRight", "Home", "End") or event.[[altKey]] is true or event.[[metaKey]] is true then return ~unused~
+    let start = TheStartOfTheSelectionOf(element)
+    let end = TheEndOfTheSelectionOf(element)
+    if element.[[selection direction]] is "backward" then let focus = start else let focus = end
+    if element.[[selection direction]] is "backward" then let anchor = end else let anchor = start
+    let to = WhereAKeyLeads(element, event, focus)
+    if event.[[shiftKey]] is true then
+      if to < anchor then perform SetTheSelectionRange(element, to, anchor, "backward") else perform SetTheSelectionRange(element, anchor, to, "forward")
+      return ~unused~
+    if start < end and key is "ArrowLeft" then set to = start
+    if start < end and key is "ArrowRight" then set to = end
+    perform SetTheSelectionRange(element, to, to)
+
+helper concept-textarea/input-cursor: the offset to which such a key leads from another one
+
+  operation WhereAKeyLeads(element, event, offset)
+    let text = RelevantValue(element)
+    if event.[[ctrlKey]] is true then
+      if event.[[key]] is "Home" then return 0
+      if event.[[key]] is "End" then return #stringLength(text)
+      return WhereTheNextWordIs(text, offset, event.[[key]])
+    if event.[[key]] is "ArrowLeft" then return TheBoundaryBefore(text, offset)
+    if event.[[key]] is "ArrowRight" then return TheBoundaryBehind(text, offset)
+    return TheEndOfTheLine(element, offset, event.[[key]])
+
+helper concept-textarea/input-cursor: where a line of a text begins or ends, by its line breaks. Lines that the layout makes are not known here
+
+  operation TheEndOfTheLine(element, offset, key)
+    let value = RelevantValue(element)
+    let at = offset
+    if key is "Home" then
+      while at > 0 and #codeUnitAt(value, at - 1) is not <0x000A LINE FEED> do set at = at - 1
+    else
+      while at < #stringLength(value) and #codeUnitAt(value, at) is not <0x000A LINE FEED> do set at = at + 1
+    return at
+
+helper concept-textarea/input-cursor: the text that is selected in a field, or in the page around an element
+
+  operation TheTextThatIsSelectedIn(target)
+    if HasATextThatIsShown(target) is true then return #substring(RelevantValue(target), TheStartOfTheSelectionOf(target), TheEndOfTheSelectionOf(target))
+    return TheTextOfTheSelectionAround(target)
+
+# Characters, as somebody sees them.
+
+helper concept-textarea/input-cursor: what one key deletes or passes, of which no sentence says what it is (docs/open-points.md): a character as somebody sees it, an extended grapheme cluster (UAX #29 §3)
+
+  operation TheBoundaryBefore(text, offset)
+    if offset = 0 then return 0
+    return TheGraphemeClusterBoundaryBefore(text, offset)
+
+helper concept-textarea/input-cursor: the same of the next one
+
+  operation TheBoundaryBehind(text, offset)
+    if offset >= #stringLength(text) then return #stringLength(text)
+    return TheGraphemeClusterBoundaryAfter(text, offset)

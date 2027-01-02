@@ -1,0 +1,5 @@
+# What the keys of a user need that no step gives (keys.notation).
+
+[host]
+concept-textarea/input-cursor: host operation TheGraphemeClusterBoundaryBefore(text, offset)
+concept-textarea/input-cursor: host operation TheGraphemeClusterBoundaryAfter(text, offset)

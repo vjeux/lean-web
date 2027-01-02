@@ -161,11 +161,11 @@ set_option exponentiation.threshold 16777216 in
 def «css-counter-styles-3-properties:1:5» : List (Lit × Lit) :=
   [
     (.string u%"descdef-counter-style-system", .string u%"symbolic"),
-    (.string u%"descdef-counter-style-negative", .string u%"\\\"\\\\2D\\\" (\\\"-\\\" hyphen-minus)"),
-    (.string u%"descdef-counter-style-prefix", .string u%"\\\"\\\" (the empty string)"),
-    (.string u%"descdef-counter-style-suffix", .string u%"\\\"\\\\2E\\\\20\\\" (\\\".\\\" full stop followed by a space)"),
+    (.string u%"descdef-counter-style-negative", .string u%"\"\\2D\" (\"-\" hyphen-minus)"),
+    (.string u%"descdef-counter-style-prefix", .string u%"\"\" (the empty string)"),
+    (.string u%"descdef-counter-style-suffix", .string u%"\"\\2E\\20\" (\".\" full stop followed by a space)"),
     (.string u%"descdef-counter-style-range", .string u%"auto"),
-    (.string u%"descdef-counter-style-pad", .string u%"0 \\\"\\\""),
+    (.string u%"descdef-counter-style-pad", .string u%"0 \"\""),
     (.string u%"descdef-counter-style-fallback", .string u%"decimal"),
     (.string u%"descdef-counter-style-symbols", .string u%"n/a"),
     (.string u%"descdef-counter-style-additive-symbols", .string u%"n/a"),
@@ -230,11 +230,11 @@ set_option exponentiation.threshold 16777216 in
 def «css-counter-styles-3-properties:2:5» : List (Lit × Lit) :=
   [
     (.string u%"system", .string u%"symbolic"),
-    (.string u%"negative", .string u%"\\\"\\\\2D\\\" (\\\"-\\\" hyphen-minus)"),
-    (.string u%"prefix", .string u%"\\\"\\\" (the empty string)"),
-    (.string u%"suffix", .string u%"\\\"\\\\2E\\\\20\\\" (\\\".\\\" full stop followed by a space)"),
+    (.string u%"negative", .string u%"\"\\2D\" (\"-\" hyphen-minus)"),
+    (.string u%"prefix", .string u%"\"\" (the empty string)"),
+    (.string u%"suffix", .string u%"\"\\2E\\20\" (\".\" full stop followed by a space)"),
     (.string u%"range", .string u%"auto"),
-    (.string u%"pad", .string u%"0 \\\"\\\""),
+    (.string u%"pad", .string u%"0 \"\""),
     (.string u%"fallback", .string u%"decimal"),
     (.string u%"symbols", .string u%"n/a"),
     (.string u%"additive-symbols", .string u%"n/a"),

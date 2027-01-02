@@ -1,5 +1,5 @@
 import EcmaParse.Es2026.AnnexB.Next.Later.Parser
-import Run.Interfaces
+import Run.User
 
 /-!
 # A page that is opened from files
@@ -192,8 +192,9 @@ def printAll : Alg := { Host.Test.function n%"Page.print" [n%"all"] [
 /-- “Create any host-defined global object properties” (ECMA-262 §9.3.1, step 17): `print`, and the document of the window. -/
 def defineGlobalProperties : Alg := operation n%"HostDefineGlobalProperties" [n%"global"] [
   Host.Test.defineGlobal 1 u%"print" (Host.Test.newFunction printAll u%"print"),
-  .perform 2 (.call n%"Idl.GiveADocument" [var n%"global"]),
-  .return_ 3 unused]
+  Host.Test.defineGlobal 2 u%"act" (Host.Test.newFunction User.act u%"act"),
+  .perform 3 (.call n%"Idl.GiveADocument" [var n%"global"]),
+  .return_ 4 unused]
 
 /-- How large the window is that shows the page, in CSS pixels: 800 to 600, as a test of WPT has it at least. -/
 def theSizeOfTheWindow : Alg := operation n%"TheSizeOfTheWindow" [] [.return_ 1 (.list [.lit (.math 800 1), .lit (.math 600 1)])]
@@ -217,7 +218,7 @@ def eachTime : Alg := operation n%"OnceForEachText" [n%"name", n%"text", n%"step
 def allRules : Alg := operation n%"TheRulesThatCanApplyTo" [n%"element", n%"sheet"] [.return_ 1 (.field (var n%"sheet") n%"rules")]
 
 /-- What it has besides: the steps above, and what of its host nobody else names. -/
-def besideTheTexts : List Alg := [printAll, taintARequest, checkAnAnswer, filterAResponse, refuseATypeOfAResponse, takeTheAnswer, openAPage, theTreeOfThePage, readTheStyleSheets, theSizeOfTheWindow, theTopLevelTraversable, noFocus, moduleRequestsEqual, atomic n%"WaitForAnAnswer" [n%"method", n%"url", n%"steps"]]
+def besideTheTexts : List Alg := [printAll, taintARequest, checkAnAnswer, filterAResponse, refuseATypeOfAResponse, takeTheAnswer, openAPage, theTreeOfThePage, readTheStyleSheets, theSizeOfTheWindow, theTopLevelTraversable, noFocus, moduleRequestsEqual, atomic n%"WaitForAnAnswer" [n%"method", n%"url", n%"steps"]] ++ User.algorithms
 
 /-- The language of a page: ES2026 with the texts that came after it, as browsers have it. WebAssembly's modules in a graph are written for it: they ask for the source of a module (Source Phase Imports) and for a namespace whose module runs later
 (Deferred Imports Evaluation). -/
@@ -265,7 +266,7 @@ def missingRoutes (s : Web.State M) : List Web.Route :=
 
 /-- The choices of a run that nobody else makes: what goes next is `theNext`, the clock begins at noon of Jan 1 2027 (UTC), stands still while a task runs (`Interfaces.still`) and goes on when a timer's time comes, and each random number is another one. Nothing is collected. -/
 def first (live : Web.State M) (drawn : Nat) : Web.Need → Option Host.Choice
-  | .work => theNext live
+  | .work => User.chosen live <|> theNext live
   | .time => still .time live
   | .clock => still .clock live
   | .random => some (.random (UInt64.ofNat (drawn * 0x9E3779B97F4A7C15 % 2 ^ 64)))
@@ -315,6 +316,12 @@ def takeTurns (R : Ready) (budget : Nat) (watched : Bool) : Nat → Live → Ope
   | 0, live => { live, over := some { why := "out of turns", stop := some (.limit n%"turns"), printed := live.state.printed.reverse } }
   | most + 1, live =>
     let live := { live with state := { live.state with page := { live.state.page with server := live.state.page.server ++ missingRoutes live.state.page } } }
+    match User.turn? live.state with
+    | some (.tells state) => match perform R { live with state } n%"User.Tell" [] budget watched with
+      | .ok (_, live) => takeTurns R budget watched most live
+      | .error over => { live, over := some over }
+    | next =>
+    let live := match next with | some (.does state) => { live with state } | _ => live
     if live.state.page.offers.isEmpty then { live } else
     match perform R live n%"Idl.GoOnOnce" [] budget watched with
     | .ok (_, live) => takeTurns R budget watched most live

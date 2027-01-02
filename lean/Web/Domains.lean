@@ -1,5 +1,6 @@
 import Ecma.Machine.Prim.Text
 import Unicode.Idna.Processing
+import Unicode.Segmentation.Clusters
 
 /-!
 # The domains of URLs
@@ -37,5 +38,19 @@ def nameOfType : Unicode.BidiClass → Ecma.Name
 
 /-- The bidirectional character type of a code point, by its name. -/
 def typeOf (codePoint : Nat) : Ecma.Name := nameOfType (reference.bidiClass codePoint)
+
+/-! ## Characters as somebody sees them -/
+
+/-- The offset in code units at which the extended grapheme cluster in front of `offset` begins (UAX #29, §3.1.1): what one key deletes or passes. -/
+def clusterBefore (units : List Nat) (offset : Nat) : Nat :=
+  let before := (Ecma.Machine.Prim.codePointsOf (units.take offset)).reverse
+  offset - (unitsOf (before.take (Unicode.Segmentation.lastCluster reference before))).length
+
+/-- The offset in code units at which the cluster behind `offset` ends. -/
+def clusterAfter (units : List Nat) (offset : Nat) : Nat := match Ecma.Machine.Prim.codePointsOf (units.drop offset) with
+  | [] => offset
+  | c :: rest =>
+    let before := (Ecma.Machine.Prim.codePointsOf (units.take offset)).reverse
+    offset + (unitsOf (c :: rest.take (Unicode.Segmentation.nextCluster reference (c :: before) rest))).length
 
 end Web.Domains

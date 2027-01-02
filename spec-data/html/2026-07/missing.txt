@@ -141,7 +141,10 @@ TheResultOfReading: CreateAnImageBitmap
 TheSerializedFormOf: get CanvasTextDrawingStyles.letterSpacing, get CanvasTextDrawingStyles.wordSpacing
 TheSettingsObjectsOf: IsAWorkerEventLoop, PerformAMicrotaskCheckpoint, SameLoopWindows
 TheTaskQueueOfAnotherAgent: TaskQueueOf
+TheTextOfTheSelectionAround: TheTextThatIsSelectedIn
 TheTypeOfAPluginForThePath: DetermineWhatTheObjectElementRepresents
+TheUserEditsTheDOM: TheInputMethodEdits, TheUserEdits
+TheUserGoesOn: TheUserPresses
 TheWorkerOf: ReportAnException
 TheXMLSerializationOf: FragmentSerializingAlgorithmSteps, XMLSerializer.serializeToString
 URLAndHistoryUpdateSteps: DocumentOpenSteps
@@ -149,6 +152,7 @@ UpdateTheImageData: CountAsARelevantMutation
 UpdateThePseudoClassesOfLinks: RespondToBaseURLChanges
 WaitBeforeTheSpeculationRules: ProcessTheSpeculationRulesHeader
 WaitInParallelUntil: FetchWithAModuleResponsesMap
+WhereTheNextWordIs: WhereAKeyLeads
 WindowOpenSteps: Document.open#2
 XMLFragmentParsingAlgorithm: FragmentParsingAlgorithmSteps
 a new prefetch record: InnerConsiderSpeculativeLoadsSteps

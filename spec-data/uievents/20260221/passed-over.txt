@@ -1,0 +1,8 @@
+# Why a meaning here does not call what a link in its words leads to (spec 020 FR1): each reason stands before the meanings that it is true of.
+
+HandleNativeKeyPress: the words say what happens on a system that tells of characters apart: then whoever gets that event calls it, and this step ends before
+  return ~unused~
+EndComposition: what the words ask for is under them, in the step that the text leaves as “...”
+  if #agentRecord().[[accepts the candidate]] is true then
+InitializeAnEventFor: the older initializers of a program ask for these steps, too, with DOM's own ones (§2.5, initialize): two of three browsers keep `composed`, none gives the event another time, and the text says of `initUIEvent()` that it “has the same behavior as `initEvent()`” (§6.1.1)
+  perform InitializeEvent($a, $b, false, false); set $a.[[target]] = $c

@@ -206,10 +206,16 @@ interface-focusevent/prose-2 reader
   #2c75d28c10f88da9
 interface-focusevent/requirement-1 text dom#concept-event-constructor
   #9a845333bc0c94d1
+idl-focusevent/requirement-1 text html#focus-update-steps
+  #8439aa411881e3a7
 idl-focusevent/requirement-2 text dom#event-relatedtarget
   #682bd3fee670f987
+idl-focuseventinit/requirement-1 text html#focus-update-steps
+  #63a40726883543c1
 events-focusevent-event-order/prose-1 head
   #92ca4d4cde307411
+events-focusevent-event-order/table-1 text html#focus-update-steps
+  #5e4667fa9929a66c
 events-focusevent-doc-focus/prose-1 head
   #94ed2709d5e4a6ba
 events-focusevent-doc-focus/requirement-1 reader
@@ -218,12 +224,34 @@ events-focusevent-doc-focus/prose-2 reader
   #ba0f3f4dacd9cde5
 events-focusevent-doc-focus/prose-3 reader
   #e7357ddd38133869
+events-focusevent-doc-focus/requirement-2 text html#focus-update-steps
+  #ab1f3ba844df3273
+events-focusevent-doc-focus/requirement-3 text html#focus-update-steps
+  #8982339642a8e261
 events-focus-types/prose-1 head
   #a11e63b69ecdf1b1
+event-type-blur/table-1 text html#focus-update-steps
+  #702ffd2f22ec0f5d
+event-type-blur/requirement-1 text html#focus-update-steps
+  #bd6d993049824c24
+event-type-focus/table-1 text html#focus-update-steps
+  #35ff9a36c070d458
+event-type-focus/requirement-1 text html#focus-update-steps
+  #73474332d4f954a4
+event-type-focusin/table-1 text html#focus-update-steps
+  #196e640f4f16f88f
+event-type-focusin/requirement-1 text html#focus-update-steps
+  #690a59bd8011b76f
+event-type-focusout/table-1 text html#focus-update-steps
+  #c2c1e6442300e2ac
+event-type-focusout/requirement-1 text html#focus-update-steps
+  #426087dd70e1deac
 events-inputevents/prose-1 reader
   #87d5e1c3ba995b82
 idl-inputevent/prose-1 reader
   #b0990cde73df6642
+idl-inputevent/requirement-1 steps fire-an-inputevent, fire-a-compositionevent
+  #e34fe9e7886e2e25
 idl-inputevent/prose-4 text input-events-2#interface-InputEvent-Attributes
   #f5f2778c6097e424
 idl-inputeventinit/prose-1 text dom#inner-event-creation-steps
@@ -232,6 +260,18 @@ idl-inputeventinit/prose-2 text dom#inner-event-creation-steps
   #600283c18c1a77b7
 idl-inputeventinit/prose-3 text dom#inner-event-creation-steps
   #0ba19a58c64b596a
+events-inputevent-event-order/requirement-1 steps helper:UpdateTheDOMAndTellOfIt, fire-key-input-events
+  #2cdd6775e55cb7a5
+events-inputevent-event-order/table-1 steps helper:UpdateTheDOMAndTellOfIt, fire-key-input-events
+  #01284279340e1fc6
+event-type-beforeinput/table-1 steps helper:AsItsTableHasIt, helper:DispatchAsItsTableHasIt, fire-an-inputevent
+  #3dc47626b6f949e1
+event-type-beforeinput/requirement-1 steps helper:UpdateTheDOMAndTellOfIt, fire-key-input-events
+  #face5204c196c1ba
+event-type-input/table-1 steps helper:AsItsTableHasIt, helper:DispatchAsItsTableHasIt, fire-an-inputevent
+  #a3357792904f475e
+event-type-input/requirement-1 steps helper:UpdateTheDOMAndTellOfIt, fire-key-input-events
+  #5fdb4b48a6ee1927
 events-keyboardevents/prose-1 reader
   #b6e6b42486aeac51
 interface-keyboardevent/prose-1 reader
@@ -242,6 +282,12 @@ interface-keyboardevent/prose-3 steps helper:TheMembersForModifiers, event-modif
   #8a912c35743a98f6
 interface-keyboardevent/requirement-1 text dom#concept-event-constructor
   #26329cec9cb76876
+idl-keyboardevent/requirement-5 steps calculate-key-location
+  #7307aa228ec5e068
+idl-keyboardevent/requirement-6 steps calculate-key-location
+  #12d6bce14af07d1e
+idl-keyboardevent/requirement-12 steps handle-native-key-down, handle-native-key-up
+  #66d7cd239e36baf4
 idl-keyboardevent/prose-11 head
   #946b68ed47c6ab4b
 idl-keyboardevent/prose-14 text uievents-key#keys-modifier
@@ -274,6 +320,10 @@ events-keyboard-key-location/prose-1 reader
   #4ff3f21eb5b5efcf
 events-keyboard-key-location/prose-2 head
   #015039858087f17f
+events-keyboard-key-location/table-1 steps calculate-key-location
+  #c1fcfd995a6b2dd2
+events-keyboard-key-location/requirement-1 steps calculate-key-location
+  #3831cc72f277d94e
 event-modifier-initializers/prose-1 reader
   #bc0631b04c7543ed
 event-modifier-initializers/prose-2 text dom#inner-event-creation-steps
@@ -314,24 +364,100 @@ keyboardevent-global-ua/requirement-1 head
   #59fcb5032de52743
 events-keyboard-event-order/prose-1 head
   #2f565209e618bb9c
+events-keyboard-event-order/table-1 steps handle-native-key-down, handle-native-key-up
+  #b4b6d3f266100f9a
+events-keyboard-event-order/requirement-1 steps handle-native-key-down, handle-native-key-up
+  #0b2979025692b3f2
+events-keyboard-event-order/table-2 steps handle-native-key-down, handle-native-key-up
+  #2949406c794be7e3
+events-keyboard-event-order/requirement-2 text html#focus-processing-model:top-level-traversable
+  #fbe2369ee3cb6b2f
+event-type-keydown/table-1 steps helper:AsItsTableHasIt, set-keyboardevent-attributes
+  #5366307f65d8b8c2
+event-type-keydown/requirement-1 steps handle-native-key-down, handle-native-key-up
+  #1fed68afa0be093d
 event-type-keydown/prose-1 head
   #9132eb8e895d0d9d
+event-type-keydown/requirement-2 steps handle-native-key-down, handle-native-key-up
+  #2c34023bf7097488
+event-type-keydown/requirement-3 steps handle-native-key-down, handle-native-key-up
+  #dd00e2731222ba3d
+event-type-keydown/requirement-4 text html#focus-processing-model:top-level-traversable
+  #ad5c17b57609bf42
+event-type-keydown/requirement-5 text html#focus-processing-model:top-level-traversable
+  #9a4fd99484a521f1
+event-type-keydown/requirement-6 steps handle-native-key-down, handle-native-key-up
+  #cc663644cf649e93
+event-type-keyup/table-1 steps helper:AsItsTableHasIt, set-keyboardevent-attributes
+  #e2ada5f85443aa3f
+event-type-keyup/requirement-1 steps handle-native-key-down, handle-native-key-up
+  #c298ea92f9450351
 events-compositionevents/prose-1 reader
   #ee554f6008053027
 events-compositionevents/prose-2 reader
   #05567313c1a540bf
+events-compositionevents/requirement-1 steps fire-a-compositionevent, handle-composition-key, begin-composition, end-composition
+  #d9a98e62b9c688ee
 interface-compositionevent/prose-1 reader
   #a66fef2728549832
 interface-compositionevent/prose-2 reader
   #50fdeff9c2231ff9
 interface-compositionevent/requirement-1 text dom#concept-event-constructor
   #cef12e4074c7e9db
+idl-compositionevent/requirement-1 steps fire-an-inputevent, fire-a-compositionevent
+  #10a4b90cb2be2894
 idl-compositioneventinit/prose-1 text dom#inner-event-creation-steps
   #fcc7c17d467a90de
+events-composition-order/requirement-1 steps fire-a-compositionevent, handle-composition-key, begin-composition, end-composition
+  #0ede93548b5eb9ce
+events-composition-order/table-1 steps fire-a-compositionevent, handle-composition-key, begin-composition, end-composition
+  #b24e5f3fc8577c24
 events-composition-handwriting/prose-1 reader
   #c56c660885a1e53d
 events-composition-handwriting/table-1 reader
   #6cd62b93f538b641
+events-composition-canceling/requirement-1 steps handle-native-key-down, handle-native-key-up
+  #0c447f31b45d9b7a
+events-composition-canceling/table-1 steps handle-native-key-down, handle-native-key-up
+  #f51b5ad82c37e288
+events-composition-canceling/requirement-2 steps fire-a-compositionevent, handle-composition-key, begin-composition, end-composition
+  #7794f97c30aebfe6
+events-composition-canceling/table-2 steps fire-a-compositionevent, handle-composition-key, begin-composition, end-composition
+  #edb29b5bd9ee04cc
+events-composition-key-events/requirement-1 steps fire-a-compositionevent, handle-composition-key, begin-composition, end-composition
+  #9ee47792d375d56f
+events-composition-key-events/table-1 steps fire-a-compositionevent, handle-composition-key, begin-composition, end-composition
+  #bad6fcf21addbab5
+events-composition-input-events/requirement-1 steps fire-a-compositionevent, handle-composition-key, begin-composition, end-composition
+  #7d8ffae98e490c19
+events-composition-input-events/table-1 steps fire-a-compositionevent, handle-composition-key, begin-composition, end-composition
+  #e632bb556efdca79
+events-composition-input-events/requirement-2 steps fire-a-compositionevent, handle-composition-key, begin-composition, end-composition
+  #2ba590094b9affc1
+events-composition-input-events/table-2 steps fire-a-compositionevent, handle-composition-key, begin-composition, end-composition
+  #8b2533ee19e003f9
+event-type-compositionstart/table-1 steps helper:AsItsTableHasIt, create-a-compositionevent
+  #4a789185df4c7d08
+event-type-compositionstart/requirement-1 steps fire-a-compositionevent, handle-composition-key, begin-composition, end-composition
+  #70fbaed670de0181
+event-type-compositionstart/requirement-2 steps fire-a-compositionevent, handle-composition-key, begin-composition, end-composition
+  #eb9a95fdb1f4950b
+event-type-compositionupdate/table-1 steps helper:AsItsTableHasIt, create-a-compositionevent
+  #93747cc079b301da
+event-type-compositionupdate/requirement-1 steps fire-a-compositionevent, handle-composition-key, begin-composition, end-composition
+  #2aec5e84c30acc46
+event-type-compositionupdate/requirement-2 steps fire-a-compositionevent, handle-composition-key, begin-composition, end-composition
+  #0f131cee3a5d8536
+event-type-compositionupdate/prose-1 out nothing that a browser or Node does reaches it
+  #b8bd38ec20725f3a
+event-type-compositionupdate/prose-2 steps fire-a-compositionevent, handle-composition-key, begin-composition, end-composition
+  #07370800fe243d25
+event-type-compositionend/table-1 steps helper:AsItsTableHasIt, create-a-compositionevent
+  #cc6614ce8505601c
+event-type-compositionend/requirement-1 steps fire-a-compositionevent, handle-composition-key, begin-composition, end-composition
+  #a136b9ac05e7aa1b
+event-type-compositionend/prose-1 steps fire-a-compositionevent, handle-composition-key, begin-composition, end-composition
+  #0a3f0e5f6554fedf
 keys/prose-1 head
   #b1edc276c27c105d
 keys/prose-2 reader
@@ -356,6 +482,10 @@ relationship-between-key-code/prose-2 reader
   #d9a029cee0944810
 relationship-between-key-code/prose-4 reader
   #edad3ad70bc6dcb3
+code-virtual-keyboards/requirement-1 out nothing that a browser or Node does reaches it
+  #bd6c2fc5de11236b
+code-virtual-keyboards/requirement-2 out nothing that a browser or Node does reaches it
+  #f0b3b16264b44fa3
 keys-keyvalues/requirement-1 reader
   #77323a65b73c6a5c
 keys-keyvalues/prose-1 text uievents-key#named-key-attribute-values
@@ -390,6 +520,12 @@ keys-IME-keys/requirement-1 out it is about a user interface, which no program c
   #070d57997c1b5bea
 keys-IME-keys/prose-1 reader
   #80eb4559a57657a8
+keys-cancelable-keys/requirement-1 steps handle-native-key-down, handle-native-key-up
+  #7501a578a94bcef7
+keys-cancelable-keys/requirement-2 steps handle-native-key-down, handle-native-key-up
+  #cc02aca0bc9fc51f
+keys-cancelable-keys/requirement-3 steps handle-native-key-down, handle-native-key-up
+  #ef642b60f2dd5da8
 external-algorithms/requirement-1 head
   #6d744eeada24b965
 external-algorithms/requirement-2 reader
@@ -414,6 +550,8 @@ legacy-event-initializers/requirement-2 reader
   #bd2db4f4991a9fc4
 legacy-event-initializers/requirement-3 reader
   #2fa4a1fca162931e
+legacy-interface-KeyboardEvent/requirement-1 steps determine-keydown-keyup-keyCode, determine-keypress-keyCode
+  #e2732f7510f0b038
 legacy-event-types/requirement-1 head
   #a4f6cd5dde2d1e2a
 legacy-event-types/prose-1 reader
@@ -436,6 +574,8 @@ legacy-uievent-event-order/table-1 steps event-type-DOMActivate/requirement-1; t
   #576d72d6ecb54927
 legacy-uievent-event-order/prose-1 head
   #47f0ecbd3264874f
+legacy-uievent-event-order/table-2 text html#focus-processing-model:top-level-traversable
+  #38d2a1e29ce52fad
 event-type-DOMFocusIn/table-1 choice legacy-event-types
   #c0bbf4db741054fd
 event-type-DOMFocusIn/requirement-1 choice legacy-event-types
@@ -456,10 +596,20 @@ legacy-keyboardevent-events/prose-1 reader
   #4d5a6526025f93b3
 legacy-keyboardevent-events/prose-2 reader
   #23077fb36f2eab08
+event-type-keypress/table-1 steps helper:AsItsTableHasIt, set-keyboardevent-attributes
+  #e0ec0a4d46f1ee35
+event-type-keypress/requirement-2 steps handle-native-key-down; issue keypress-before-beforeinput
+  #95a11fff6bea4f7b
+event-type-keypress/requirement-3 steps handle-native-key-down; issue keypress-before-beforeinput
+  #c0da333b24d9a377
 event-type-keypress/requirement-4 out it asks something of authors, and nothing of who reads what they make
   #b2aabef7520e081f
 event-type-keypress/prose-1 reader
   #0c9cf7464b2eb38f
+keypress-event-order/requirement-1 steps handle-native-key-down; issue keypress-before-beforeinput
+  #285a3356f65bbbe8
+keypress-event-order/requirement-2 steps handle-native-key-down; issue keypress-before-beforeinput
+  #7c9618c1d70f0be8
 keypress-event-order/prose-1 head
   #db050d0c7d904797
 security-considerations/requirement-1 out it says what others may consider

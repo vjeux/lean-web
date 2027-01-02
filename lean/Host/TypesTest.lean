@@ -32,7 +32,7 @@ def everyChoice : List Choice :=
    .response 1 (.response { status := 500, body := notUtf8 }),
    .response 2 .networkError,
    .userEvent (.click "#go"), .userEvent (.input "input[name=\"q\"]" hardText),
-   .userEvent (.press "Enter"), .userEvent (.focus "#go"), .userEvent .blur,
+   .userEvent (.press "Enter"), .userEvent (.keyDown "a"), .userEvent (.keyHeld "a"), .userEvent (.keyUp "a"), .userEvent (.compose "k"), .userEvent (.commit hardText), .userEvent (.focus "#go"), .userEvent .blur,
    .now 0, .now 1798420872000000001, .random 0, .random 0xffffffffffffffff,
    .collect [], .collect [4, 0, 17], .openPoint 12 1, .interleave 1,
    .io 3 (.ok notUtf8), .io 4 (.ok "text".toUTF8), .io 5 (.error "ENOENT")]

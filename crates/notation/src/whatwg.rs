@@ -1084,6 +1084,19 @@ fn texts(nodes: &[Node]) -> Vec<Text> {
     item_steps(nodes).into_iter().map(|step| step.text).filter(|text| !text.is_empty()).collect()
 }
 
+/// The steps of a list in which a condition has the steps behind it for its own: “If _result_ is true, then”, with an empty line under it and the steps that it is about as the next items of the same list (UI Events' algorithms, §11.7 and §17.1).
+fn under_an_open_condition(mut steps: Vec<Step>) -> Vec<Step> {
+    let is_open =
+        |step: &Step| step.body.is_empty() && step.text.starts_with("If ") && step.text.ends_with(", then");
+    if let Some(at) = steps.iter().position(is_open)
+        && at + 1 < steps.len()
+    {
+        let rest = steps.split_off(at + 1);
+        steps[at].body = under_an_open_condition(rest);
+    }
+    steps
+}
+
 /// The steps of a list. The items of a `<ul>` under a step are part of its line, each after a `•`.
 fn steps(list: &Element) -> Vec<Step> {
     let mut out = Vec::new();
@@ -1095,7 +1108,7 @@ fn steps(list: &Element) -> Vec<Step> {
             with_its_mark(item, out.get_mut(first));
         }
     }
-    out
+    under_an_open_condition(out)
 }
 
 /// What has to be so keeps the mark of its point (`timelines.rs`).
@@ -3747,6 +3760,31 @@ mod tests {
             others,
             ["A month string is:", "Four ASCII digits.", "A U+002D HYPHEN-MINUS character (-).", "To do it:"]
         );
+    }
+
+    /// spec 004 FR25, spec 020 FR1: where a condition ends in “then” and has nothing under it, what it is about stands behind it in the same list, as in the algorithms beside UI Events (§11.7): those steps are its own.
+    /// One that has steps under it, and one that says what is done, leave the next step where it is.
+    #[test]
+    fn steps_behind_an_open_condition_are_its_own() {
+        let of = |items: &str| {
+            let page = page(&format!("<p>To <dfn id=x>do it</dfn>:<ol>{items}</ol>")).expect("a page");
+            let page = Standard::of(page);
+            let steps = &page.lists()[0].algorithm.steps;
+            steps.iter().map(|step| format!("{} {}", step.text, step.body.len())).collect::<Vec<_>>()
+        };
+        assert_eq!(
+            of("<li>Ask.<li>If it is so, then<li>Do it.<li>Say it."),
+            ["Ask. 0", "If it is so, then 2"]
+        );
+        assert_eq!(
+            of("<li>If it is so, then<ol><li>Do it.</ol><li>Say it."),
+            ["If it is so, then 1", "Say it. 0"]
+        );
+        assert_eq!(
+            of("<li>If it is so, then do it.<li>Say it."),
+            ["If it is so, then do it. 0", "Say it. 0"]
+        );
+        assert_eq!(of("<li>Ask.<li>If it is so, then"), ["Ask. 0", "If it is so, then 0"]);
     }
 
     /// spec 020 FR1: something is replaced wherever links start or end in it, and what starts there starts before what takes its place. For every short text it is

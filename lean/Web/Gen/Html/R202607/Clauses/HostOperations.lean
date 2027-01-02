@@ -33,6 +33,20 @@ def «LogAnError» : Alg :=
     quantities := true,
     body := .hostDefined }
 
+def «TheGraphemeClusterBoundaryBefore» : Alg :=
+  { id := n%"TheGraphemeClusterBoundaryBefore",
+    clause := n%"concept-textarea/input-cursor",
+    params := [{ name := n%"text" }, { name := n%"offset" }],
+    quantities := true,
+    body := .hostDefined }
+
+def «TheGraphemeClusterBoundaryAfter» : Alg :=
+  { id := n%"TheGraphemeClusterBoundaryAfter",
+    clause := n%"concept-textarea/input-cursor",
+    params := [{ name := n%"text" }, { name := n%"offset" }],
+    quantities := true,
+    body := .hostDefined }
+
 def «TheBidirectionalCharacterType» : Alg :=
   { id := n%"TheBidirectionalCharacterType",
     clause := n%"text-node-directionality",

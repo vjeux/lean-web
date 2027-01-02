@@ -986,3 +986,15 @@ correction elements-before-they-are-on-the-stack
     set parser.[[element that it inserts]] = element
     if onlyAddToElementStack is false then perform InsertAnElementAtTheAdjustedInsertionLocation(element)
     set parser.[[element that it inserts]] = null
+
+# The `body` or the root of an inert page hears of the keys all the same, as in every browser.
+correction keys-of-an-inert-page
+  in focus-processing-model:top-level-traversable RouteAKeyEvent
+  step 5
+    if IsInert(targetNode) is false then
+      let canHandle = Dispatch(event, targetNode)
+      if canHandle is true then perform HandleTheKeyEvent(targetArea, event)
+  becomes
+    if IsInert(targetNode) is false or targetNode is not TheDOMAnchorOf(targetArea) then
+      let canHandle = Dispatch(event, targetNode)
+      if canHandle is true then perform HandleTheKeyEvent(targetArea, event)

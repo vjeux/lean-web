@@ -654,6 +654,15 @@ What it says of canvases and pictures stands under [Pictures and geometry](#pict
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: none yet: a load that lasts is nothing that a page of ours can have.
 
+### `change` of a `textarea` (HTML §4.10.11; §6.6.4, the focus update steps, step 2.1)
+
+- **The reference**: a `change` event comes in front of `blur` where a user has changed an `input`.
+- **Here** ([change-of-a-textarea](docs/spec-issues/change-of-a-textarea.md)): where a user has changed a `textarea` as well.
+- **Why**: without it a `textarea` has no `change` at all, and every browser fires it.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, where somebody typed on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027: where all browsers agree against a standard, they are followed.
+- **Tests**: `html/the-textarea-element/requirement-3/3` of the suite `examples`.
+
 ### Line breaks in a list of email addresses (HTML §4.10.5.1.5, with `multiple`)
 
 - **The reference**: the value is split on commas, and a line break inside of an address stays in it.
@@ -662,6 +671,42 @@ What it says of canvases and pictures stands under [Pictures and geometry](#pict
 - **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 2 2027.
 - **Approval**: vjeux, Jan 1 2027: where all browsers agree against a standard, they are followed.
 - **Tests**: `html/email-state-(type=email):email-state-(type=email)-2/4` of the suite `examples`.
+
+### The keys of a page whose `body` is inert (HTML §6.6.4, “When a key event is to be routed”, step 5)
+
+- **The reference**: a key event whose target is inert is not dispatched, also where that is the `body` because nothing has the focus.
+- **Here** ([keys-of-an-inert-page](docs/spec-issues/keys-of-an-inert-page.md)): the `body`, or the root of a page without one, gets it. An inert element that has the focus itself gets none, as the text says. The correction is in `spec-data/html/2026-07/corrections.txt`, and holds in every profile.
+- **Why**: a page that is inert while it waits hears of Escape in every browser.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, where somebody pressed F2 on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027: where all browsers agree against a standard, they are followed.
+- **Tests**: `html/focus-processing-model:top-level-traversable/2` of the suite `examples`.
+
+### `keypress` comes before `beforeinput` (UI Events §8.3.2)
+
+- **The reference**: `keypress` comes behind `beforeinput` and in front of `input`.
+- **Here** ([keypress-before-beforeinput](docs/spec-issues/keypress-before-beforeinput.md)): in front of both, where the algorithms that are published beside UI Events have a note for it.
+- **Why**: the two texts contradict each other, and all browsers do as the algorithms say.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, where somebody pressed a key on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027: where all browsers agree against a standard, they are followed.
+- **Tests**: `uievents/keypress-event-order/requirement-2/1` of the suite `examples`.
+
+### `compositionupdate` comes before `beforeinput` (UI Events §3.6.6)
+
+- **The reference**: `compositionupdate` comes behind `beforeinput` and in front of `input`. The algorithms that are published beside it have it in front of both.
+- **Here** ([compositionupdate-before-beforeinput](docs/spec-issues/compositionupdate-before-beforeinput.md)): in front of both, by the algorithms.
+- **Why**: two texts of one standard say it differently, and one of them is what browsers do.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, where something was composed on Jan 2 2027; an input method can't be asked for in Playwright's build of WebKit.
+- **Approval**: vjeux, Jan 1 2027: where all browsers agree against a standard, they are followed.
+- **Tests**: `uievents/events-composition-input-events/requirement-1/1` of the suite `examples`.
+
+### The text of `textInput` when a composition ends (“UI Events Algorithms” §11.9, step 2)
+
+- **The reference**: the event has _data_, which gets its value two steps later.
+- **Here** ([text-of-an-accepted-composition](docs/spec-issues/text-of-an-accepted-composition.md)): it has the text that the user accepts. The correction is in `spec-data/uievents/20260221/corrections.txt`, and holds in every profile.
+- **Why**: a step can't use what nobody has set.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, with an input method on Jan 2 2027.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `uievents/event-type-compositionend/table-1/1` of the suite `examples`.
 
 ### Which elements can have the focus, and what `focus()` and `blur()` do (HTML §6.6.2; §6.6.4, the unfocusing steps, steps 2 and 6; §6.6.6, `activeElement`, step 1, `focus()`, step 2, and `Window`'s `focus()`, step 4)
 

@@ -6214,8 +6214,12 @@ text-(type=text)-state-and-search-state-(type=search)/prose-1 head
   When an `input` element's `type` attribute is in the Text state or the
 text-(type=text)-state-and-search-state-(type=search)/prose-2 reader
   The `input` element represents a one line plain text edit control for the
+text-(type=text)-state-and-search-state-(type=search)/requirement-1 steps concept-fe-mutable
+  #50ccf29ca4d82310
 text-(type=text)-state-and-search-state-(type=search)/requirement-2 out it asks something of authors, and nothing of who reads what they make
   The `value` attribute, if specified, must have a value that contains no
+text-(type=text)-state-and-search-state-(type=search)/prose-4 steps dom-input-value
+  #1700077e40ebd51f
 telephone-state-(type=tel) head
   4.10.5.1.3 Telephone state (`type=tel`)
 telephone-state-(type=tel)/prose-1 head
@@ -6322,8 +6326,22 @@ radio-button-state-(type=radio)/prose-1 head
   When an `input` element's `type` attribute is in the Radio Button state,
 radio-button-state-(type=radio)/prose-2 reader
   The `input` element represents a control that, when used in conjunction
+radio-button-state-(type=radio)/prose-3 steps radio-button-group
+  #8b8ae19fe962b666
+radio-button-state-(type=radio)/prose-4 steps radio-button-group
+  #0a9b92fc3d252484
+radio-button-state-(type=radio)/prose-5 steps radio-button-group
+  #381a8b5b3922f462
+radio-button-state-(type=radio)/prose-6 steps radio-button-group
+  #6a29d0f4423e3f7d
 radio-button-state-(type=radio)/requirement-1 out it asks something of authors, and nothing of who reads what they make
   A tree must not contain an `input` element whose radio button group
+radio-button-state-(type=radio)/prose-8 steps radio-button-group
+  #983e789c90ca3b5c
+radio-button-state-(type=radio)/prose-10 steps radio-button-group
+  #41435cac6f520445
+radio-button-state-(type=radio)/prose-12 steps dom-input-value
+  #597f547d2ccb8ea5
 file-upload-state-(type=file)/prose-1 head
   When an `input` element's `type` attribute is in the File Upload state,
 file-upload-state-(type=file)/requirement-5 out it asks something of authors, and nothing of who reads what they make
@@ -6400,8 +6418,30 @@ the-list-attribute/requirement-3 out it is about a user interface, which no prog
   User agents are encouraged to filter the suggestions represented by the
 the-placeholder-attribute/requirement-1 out it asks something of authors, and nothing of who reads what they make
   The `placeholder` attribute should not be used as an alternative to a
+common-input-element-apis/prose-1 steps dom-input-value
+  #7ce4fd9430e80cea
+common-input-element-apis/prose-2 steps dom-input-value
+  #00b4a870d284d889
+common-input-element-apis/prose-3 steps dom-input-value
+  #f57adb29b90544e7
+common-input-element-apis/prose-4 steps dom-input-value
+  #5ce59ab9f9b3bfa5
+common-input-element-apis/prose-5 steps dom-input-value
+  #415637caef1cc769
+common-input-element-apis/prose-6 steps dom-input-value
+  #5ce59ab9f9b3bfa5
+common-input-element-apis/prose-7 steps dom-input-value
+  #5717a5922d4b07a1
+common-input-element-apis/prose-8 steps dom-input-value
+  #fd16c32b6410f394
 common-input-element-events/prose-1 reader
   When the `input` and `change` events apply (which is the case for all
+common-input-element-events/requirement-2 steps concept-fe-mutable, focus-update-steps
+  #c2583b7327a55419
+common-input-element-events/requirement-3 steps concept-fe-mutable
+  #b57897fa1120bc3a
+common-input-element-events/requirement-4 out it is about a user interface, which no program can see
+  #cffe343c66df9a28
 the-button-element/prose-1 head
   Categories:
 the-button-element/prose-2 out it asks something of authors, and nothing of who reads what they make
@@ -6712,6 +6752,18 @@ the-textarea-element/prose-30 head
   Sanitization:
 the-textarea-element/prose-32 head
   DOM interface:
+the-textarea-element/prose-34 steps concept-fe-mutable
+  #c29b9e8c0e5e86ff
+the-textarea-element/requirement-3 steps concept-fe-mutable
+  #eb5f181070e5bf69
+the-textarea-element/requirement-4 steps concept-textarea/input-relevant-value
+  #7bd60dc020d9f53a
+the-textarea-element/prose-35 steps the-template-element:concept-node-clone-ext
+  #7cd6705e78e6b0ea
+the-textarea-element/requirement-7 out it is about a user interface, which no program can see
+  #ad46a38565227dc0
+the-textarea-element/requirement-8 out it is about a user interface, which no program can see
+  #f4137618bd898697
 the-textarea-element/requirement-9 out it asks something of authors, and nothing of who reads what they make
   If the element's `wrap` attribute is in the Hard state, the `cols`
 the-textarea-element/prose-38 reader
@@ -6720,6 +6772,10 @@ the-textarea-element/requirement-10 out it asks something of authors, and nothin
   If the `textarea` element has a maximum allowed value length, then the
 the-textarea-element/requirement-12 out it asks something of authors, and nothing of who reads what they make
   The `placeholder` attribute should not be used as an alternative to a
+the-textarea-element/requirement-13 out it is about a user interface, which no program can see
+  #7ab74d6dce963a58
+the-textarea-element/requirement-14 out it is about a user interface, which no program can see
+  #2504d6d8f1c2abc3
 the-textarea-element/prose-40 reader
   The `name` attribute represents the element's name. The `dirname`
 the-textarea-element/prose-41 reader
@@ -9206,6 +9262,8 @@ user-activation-user-agent-automation/requirement-1 head
   #63893ec7bb8f31ff
 activation/prose-1 steps helper:HasAnActivationBehavior; text dom#concept-event-dispatch
   #2232c268a2f08a3a
+activation/requirement-1 steps focus-processing-model:top-level-traversable
+  #2922345e410e6310
 the-toggleevent-interface/requirement-1 out it says how standards are to be written
   DOM standard issue #1328 tracks how to better standardize associated
 the-commandevent-interface/requirement-1 out it says how standards are to be written
@@ -9288,6 +9346,8 @@ the-tabindex-attribute/prose-20 steps tabindex-ordered-focus-navigation-scope, h
   #5c4a4cee081a3590
 the-tabindex-attribute/prose-21 steps tabindex-ordered-focus-navigation-scope, helper:WithAnAreaInItsPlace
   #4d0e11edf53acf14
+focus-processing-model/requirement-1 steps focus-processing-model:top-level-traversable
+  #54fb6b61d621f3f5
 sequential-focus-navigation steps sequential-focus-navigation:currently-focused-area-of-a-top-level-traversable
   #66477b900541a08b
 sequential-focus-navigation/prose-1 reader

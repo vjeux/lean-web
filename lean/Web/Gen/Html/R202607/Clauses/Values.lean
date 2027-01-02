@@ -52,9 +52,9 @@ def «get HTMLInputElement.value» : Alg :=
                   (.prim .stringConcat
                     [
                       .lit (.string u%"C:"),
-                      .lit (.codePoint 0x005C),
+                      .lit (.codeUnit 0x005C),
                       .lit (.string u%"fakepath"),
-                      .lit (.codePoint 0x005C),
+                      .lit (.codeUnit 0x005C),
                       .field (.prim .first [.field (.var n%"thisObject") n%"selected files"])
                         n%"name"])]] [],
         .if_ 0x04

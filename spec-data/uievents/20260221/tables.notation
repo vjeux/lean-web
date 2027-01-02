@@ -1,6 +1,54 @@
 # The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
 # `notation web lists` writes them from the page, and `gen --check` compares them with it.
 
+data fixed-virtual-key-codes/table-1: what the text says of each in its table
+
+  table fixed-virtual-key-codes/table-1 ("Key", "Virtual Key Code")
+    "Backspace" => "8"
+    "Tab" => "9"
+    "Enter" => "13"
+    "Shift" => "16"
+    "Control" => "17"
+    "Alt" => "18"
+    "CapsLock" => "20"
+    "Escape" => "27"
+    "Space" => "32"
+    "PageUp" => "33"
+    "PageDown" => "34"
+    "End" => "35"
+    "Home" => "36"
+    "ArrowLeft" => "37"
+    "ArrowUp" => "38"
+    "ArrowRight" => "39"
+    "ArrowDown" => "40"
+    "Delete" => "46"
+
+data optionally-fixed-virtual-key-codes/table-1: what the text says of each in its table
+
+  table optionally-fixed-virtual-key-codes/table-1 ("Key", "Character", "Virtual Key Code")
+    "Semicolon" => "\";\"" => "186"
+    "Colon" => "\":\"" => "186"
+    "Equals sign" => "\"=\"" => "187"
+    "Plus" => "\"+\"" => "187"
+    "Comma" => "\",\"" => "188"
+    "Less than sign" => "\"<\"" => "188"
+    "Minus" => "\"-\"" => "189"
+    "Underscore" => "\"_\"" => "189"
+    "Period" => "\".\"" => "190"
+    "Greater than sign" => "\">\"" => "190"
+    "Forward slash" => "\"/\"" => "191"
+    "Question mark" => "\"?\"" => "191"
+    "Backtick" => "\"`\"" => "192"
+    "Tilde" => "\"~\"" => "192"
+    "Opening squace bracket" => "\"[\"" => "219"
+    "Opening curly brace" => "\"{\"" => "219"
+    "Backslash" => "\"\\\"" => "220"
+    "Pipe" => "\"|\"" => "220"
+    "Closing square bracket" => "\"]\"" => "221"
+    "Closing curly brace" => "\"}\"" => "221"
+    "Single quote" => "\"'\"" => "222"
+    "Double quote" => "\"\"\"" => "222"
+
 data uievents-constants: what the text says of each in its table
 
   table uievents-constants ("Id", "Interface", "Name", "Meaning")

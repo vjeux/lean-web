@@ -119,7 +119,7 @@ def «TheRealmOfAChallenge» : Alg :=
           (.call n%"StringIndexOf"
             [
               .call n%"AsciiLowercase" [.var n%"input"],
-              .lit (.string u%"realm=\\\""),
+              .lit (.string u%"realm=\""),
               .lit (.math 0 1)]),
         .if_ 0x05 (.is (.var n%"at") (.lit (.enum n%"not-found")))
           [.return_ 0x0500 (.lit (.string u%""))] [],

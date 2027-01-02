@@ -1,0 +1,9 @@
+# What is generated differently from how UI Events and the algorithms beside it write it, because the text names something that is not there, or because what it says is not what every browser does (spec 010 FR7). Each has a page in
+# docs/spec-issues/ and an entry in DIFFERENCES.md. The transcription itself says what the text says.
+
+correction text-of-an-accepted-composition
+  in end-composition EndComposition
+  step 2
+    let result = FireATextEvent("textInput", data)
+  becomes
+    let result = FireATextEvent("textInput", #agentRecord().[[composition candidate string]])

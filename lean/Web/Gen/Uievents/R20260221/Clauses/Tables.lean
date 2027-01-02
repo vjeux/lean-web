@@ -7,6 +7,292 @@ namespace Web.Gen.Uievents.R20260221
 
 open Ecma Ecma.Notation
 
+def «fixed-virtual-key-codes/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"Backspace", .string u%"8"),
+    (.string u%"Tab", .string u%"9"),
+    (.string u%"Enter", .string u%"13"),
+    (.string u%"Shift", .string u%"16"),
+    (.string u%"Control", .string u%"17"),
+    (.string u%"Alt", .string u%"18"),
+    (.string u%"CapsLock", .string u%"20"),
+    (.string u%"Escape", .string u%"27"),
+    (.string u%"Space", .string u%"32"),
+    (.string u%"PageUp", .string u%"33"),
+    (.string u%"PageDown", .string u%"34"),
+    (.string u%"End", .string u%"35"),
+    (.string u%"Home", .string u%"36"),
+    (.string u%"ArrowLeft", .string u%"37"),
+    (.string u%"ArrowUp", .string u%"38"),
+    (.string u%"ArrowRight", .string u%"39"),
+    (.string u%"ArrowDown", .string u%"40"),
+    (.string u%"Delete", .string u%"46")]
+
+def «fixed-virtual-key-codes/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"Backspace", .string u%"8"),
+    (.string u%"Tab", .string u%"9"),
+    (.string u%"Enter", .string u%"13"),
+    (.string u%"Shift", .string u%"16"),
+    (.string u%"Control", .string u%"17"),
+    (.string u%"Alt", .string u%"18"),
+    (.string u%"CapsLock", .string u%"20"),
+    (.string u%"Escape", .string u%"27"),
+    (.string u%"Space", .string u%"32"),
+    (.string u%"PageUp", .string u%"33"),
+    (.string u%"PageDown", .string u%"34"),
+    (.string u%"End", .string u%"35"),
+    (.string u%"Home", .string u%"36"),
+    (.string u%"ArrowLeft", .string u%"37"),
+    (.string u%"ArrowUp", .string u%"38"),
+    (.string u%"ArrowRight", .string u%"39"),
+    (.string u%"ArrowDown", .string u%"40"),
+    (.string u%"Delete", .string u%"46")]
+
+def «fixed-virtual-key-codes/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"Backspace", .string u%"8"),
+    (.string u%"Tab", .string u%"9"),
+    (.string u%"Enter", .string u%"13"),
+    (.string u%"Shift", .string u%"16"),
+    (.string u%"Control", .string u%"17"),
+    (.string u%"Alt", .string u%"18"),
+    (.string u%"CapsLock", .string u%"20"),
+    (.string u%"Escape", .string u%"27"),
+    (.string u%"Space", .string u%"32"),
+    (.string u%"PageUp", .string u%"33"),
+    (.string u%"PageDown", .string u%"34"),
+    (.string u%"End", .string u%"35"),
+    (.string u%"Home", .string u%"36"),
+    (.string u%"ArrowLeft", .string u%"37"),
+    (.string u%"ArrowUp", .string u%"38"),
+    (.string u%"ArrowRight", .string u%"39"),
+    (.string u%"ArrowDown", .string u%"40"),
+    (.string u%"Delete", .string u%"46")]
+
+def «fixed-virtual-key-codes/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"8", .string u%"Backspace"),
+    (.string u%"9", .string u%"Tab"),
+    (.string u%"13", .string u%"Enter"),
+    (.string u%"16", .string u%"Shift"),
+    (.string u%"17", .string u%"Control"),
+    (.string u%"18", .string u%"Alt"),
+    (.string u%"20", .string u%"CapsLock"),
+    (.string u%"27", .string u%"Escape"),
+    (.string u%"32", .string u%"Space"),
+    (.string u%"33", .string u%"PageUp"),
+    (.string u%"34", .string u%"PageDown"),
+    (.string u%"35", .string u%"End"),
+    (.string u%"36", .string u%"Home"),
+    (.string u%"37", .string u%"ArrowLeft"),
+    (.string u%"38", .string u%"ArrowUp"),
+    (.string u%"39", .string u%"ArrowRight"),
+    (.string u%"40", .string u%"ArrowDown"),
+    (.string u%"46", .string u%"Delete")]
+
+def «fixed-virtual-key-codes/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"8", .string u%"Backspace"),
+    (.string u%"9", .string u%"Tab"),
+    (.string u%"13", .string u%"Enter"),
+    (.string u%"16", .string u%"Shift"),
+    (.string u%"17", .string u%"Control"),
+    (.string u%"18", .string u%"Alt"),
+    (.string u%"20", .string u%"CapsLock"),
+    (.string u%"27", .string u%"Escape"),
+    (.string u%"32", .string u%"Space"),
+    (.string u%"33", .string u%"PageUp"),
+    (.string u%"34", .string u%"PageDown"),
+    (.string u%"35", .string u%"End"),
+    (.string u%"36", .string u%"Home"),
+    (.string u%"37", .string u%"ArrowLeft"),
+    (.string u%"38", .string u%"ArrowUp"),
+    (.string u%"39", .string u%"ArrowRight"),
+    (.string u%"40", .string u%"ArrowDown"),
+    (.string u%"46", .string u%"Delete")]
+
+set_option exponentiation.threshold 16777216 in
+def «optionally-fixed-virtual-key-codes/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"Semicolon", .string u%"\";\""),
+    (.string u%"Colon", .string u%"\":\""),
+    (.string u%"Equals sign", .string u%"\"=\""),
+    (.string u%"Plus", .string u%"\"+\""),
+    (.string u%"Comma", .string u%"\",\""),
+    (.string u%"Less than sign", .string u%"\"<\""),
+    (.string u%"Minus", .string u%"\"-\""),
+    (.string u%"Underscore", .string u%"\"_\""),
+    (.string u%"Period", .string u%"\".\""),
+    (.string u%"Greater than sign", .string u%"\">\""),
+    (.string u%"Forward slash", .string u%"\"/\""),
+    (.string u%"Question mark", .string u%"\"?\""),
+    (.string u%"Backtick", .string u%"\"`\""),
+    (.string u%"Tilde", .string u%"\"~\""),
+    (.string u%"Opening squace bracket", .string u%"\"[\""),
+    (.string u%"Opening curly brace", .string u%"\"{\""),
+    (.string u%"Backslash", .string u%"\"\\\""),
+    (.string u%"Pipe", .string u%"\"|\""),
+    (.string u%"Closing square bracket", .string u%"\"]\""),
+    (.string u%"Closing curly brace", .string u%"\"}\""),
+    (.string u%"Single quote", .string u%"\"'\""),
+    (.string u%"Double quote", .string u%"\"\"\"")]
+
+set_option exponentiation.threshold 16777216 in
+def «optionally-fixed-virtual-key-codes/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"Semicolon", .string u%"\";\""),
+    (.string u%"Colon", .string u%"\":\""),
+    (.string u%"Equals sign", .string u%"\"=\""),
+    (.string u%"Plus", .string u%"\"+\""),
+    (.string u%"Comma", .string u%"\",\""),
+    (.string u%"Less than sign", .string u%"\"<\""),
+    (.string u%"Minus", .string u%"\"-\""),
+    (.string u%"Underscore", .string u%"\"_\""),
+    (.string u%"Period", .string u%"\".\""),
+    (.string u%"Greater than sign", .string u%"\">\""),
+    (.string u%"Forward slash", .string u%"\"/\""),
+    (.string u%"Question mark", .string u%"\"?\""),
+    (.string u%"Backtick", .string u%"\"`\""),
+    (.string u%"Tilde", .string u%"\"~\""),
+    (.string u%"Opening squace bracket", .string u%"\"[\""),
+    (.string u%"Opening curly brace", .string u%"\"{\""),
+    (.string u%"Backslash", .string u%"\"\\\""),
+    (.string u%"Pipe", .string u%"\"|\""),
+    (.string u%"Closing square bracket", .string u%"\"]\""),
+    (.string u%"Closing curly brace", .string u%"\"}\""),
+    (.string u%"Single quote", .string u%"\"'\""),
+    (.string u%"Double quote", .string u%"\"\"\"")]
+
+set_option exponentiation.threshold 16777216 in
+def «optionally-fixed-virtual-key-codes/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"Semicolon", .string u%"\";\""),
+    (.string u%"Colon", .string u%"\":\""),
+    (.string u%"Equals sign", .string u%"\"=\""),
+    (.string u%"Plus", .string u%"\"+\""),
+    (.string u%"Comma", .string u%"\",\""),
+    (.string u%"Less than sign", .string u%"\"<\""),
+    (.string u%"Minus", .string u%"\"-\""),
+    (.string u%"Underscore", .string u%"\"_\""),
+    (.string u%"Period", .string u%"\".\""),
+    (.string u%"Greater than sign", .string u%"\">\""),
+    (.string u%"Forward slash", .string u%"\"/\""),
+    (.string u%"Question mark", .string u%"\"?\""),
+    (.string u%"Backtick", .string u%"\"`\""),
+    (.string u%"Tilde", .string u%"\"~\""),
+    (.string u%"Opening squace bracket", .string u%"\"[\""),
+    (.string u%"Opening curly brace", .string u%"\"{\""),
+    (.string u%"Backslash", .string u%"\"\\\""),
+    (.string u%"Pipe", .string u%"\"|\""),
+    (.string u%"Closing square bracket", .string u%"\"]\""),
+    (.string u%"Closing curly brace", .string u%"\"}\""),
+    (.string u%"Single quote", .string u%"\"'\""),
+    (.string u%"Double quote", .string u%"\"\"\"")]
+
+set_option exponentiation.threshold 16777216 in
+def «optionally-fixed-virtual-key-codes/table-1:1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"Semicolon", .string u%"186"),
+    (.string u%"Colon", .string u%"186"),
+    (.string u%"Equals sign", .string u%"187"),
+    (.string u%"Plus", .string u%"187"),
+    (.string u%"Comma", .string u%"188"),
+    (.string u%"Less than sign", .string u%"188"),
+    (.string u%"Minus", .string u%"189"),
+    (.string u%"Underscore", .string u%"189"),
+    (.string u%"Period", .string u%"190"),
+    (.string u%"Greater than sign", .string u%"190"),
+    (.string u%"Forward slash", .string u%"191"),
+    (.string u%"Question mark", .string u%"191"),
+    (.string u%"Backtick", .string u%"192"),
+    (.string u%"Tilde", .string u%"192"),
+    (.string u%"Opening squace bracket", .string u%"219"),
+    (.string u%"Opening curly brace", .string u%"219"),
+    (.string u%"Backslash", .string u%"220"),
+    (.string u%"Pipe", .string u%"220"),
+    (.string u%"Closing square bracket", .string u%"221"),
+    (.string u%"Closing curly brace", .string u%"221"),
+    (.string u%"Single quote", .string u%"222"),
+    (.string u%"Double quote", .string u%"222")]
+
+set_option exponentiation.threshold 16777216 in
+def «optionally-fixed-virtual-key-codes/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"\";\"", .string u%"Semicolon"),
+    (.string u%"\":\"", .string u%"Colon"),
+    (.string u%"\"=\"", .string u%"Equals sign"),
+    (.string u%"\"+\"", .string u%"Plus"),
+    (.string u%"\",\"", .string u%"Comma"),
+    (.string u%"\"<\"", .string u%"Less than sign"),
+    (.string u%"\"-\"", .string u%"Minus"),
+    (.string u%"\"_\"", .string u%"Underscore"),
+    (.string u%"\".\"", .string u%"Period"),
+    (.string u%"\">\"", .string u%"Greater than sign"),
+    (.string u%"\"/\"", .string u%"Forward slash"),
+    (.string u%"\"?\"", .string u%"Question mark"),
+    (.string u%"\"`\"", .string u%"Backtick"),
+    (.string u%"\"~\"", .string u%"Tilde"),
+    (.string u%"\"[\"", .string u%"Opening squace bracket"),
+    (.string u%"\"{\"", .string u%"Opening curly brace"),
+    (.string u%"\"\\\"", .string u%"Backslash"),
+    (.string u%"\"|\"", .string u%"Pipe"),
+    (.string u%"\"]\"", .string u%"Closing square bracket"),
+    (.string u%"\"}\"", .string u%"Closing curly brace"),
+    (.string u%"\"'\"", .string u%"Single quote"),
+    (.string u%"\"\"\"", .string u%"Double quote")]
+
+set_option exponentiation.threshold 16777216 in
+def «optionally-fixed-virtual-key-codes/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"\";\"", .string u%"Semicolon"),
+    (.string u%"\":\"", .string u%"Colon"),
+    (.string u%"\"=\"", .string u%"Equals sign"),
+    (.string u%"\"+\"", .string u%"Plus"),
+    (.string u%"\",\"", .string u%"Comma"),
+    (.string u%"\"<\"", .string u%"Less than sign"),
+    (.string u%"\"-\"", .string u%"Minus"),
+    (.string u%"\"_\"", .string u%"Underscore"),
+    (.string u%"\".\"", .string u%"Period"),
+    (.string u%"\">\"", .string u%"Greater than sign"),
+    (.string u%"\"/\"", .string u%"Forward slash"),
+    (.string u%"\"?\"", .string u%"Question mark"),
+    (.string u%"\"`\"", .string u%"Backtick"),
+    (.string u%"\"~\"", .string u%"Tilde"),
+    (.string u%"\"[\"", .string u%"Opening squace bracket"),
+    (.string u%"\"{\"", .string u%"Opening curly brace"),
+    (.string u%"\"\\\"", .string u%"Backslash"),
+    (.string u%"\"|\"", .string u%"Pipe"),
+    (.string u%"\"]\"", .string u%"Closing square bracket"),
+    (.string u%"\"}\"", .string u%"Closing curly brace"),
+    (.string u%"\"'\"", .string u%"Single quote"),
+    (.string u%"\"\"\"", .string u%"Double quote")]
+
+def «optionally-fixed-virtual-key-codes/table-1:2:3» : List (Lit × Lit) :=
+  [
+    (.string u%"\";\"", .string u%"186"),
+    (.string u%"\":\"", .string u%"186"),
+    (.string u%"\"=\"", .string u%"187"),
+    (.string u%"\"+\"", .string u%"187"),
+    (.string u%"\",\"", .string u%"188"),
+    (.string u%"\"<\"", .string u%"188"),
+    (.string u%"\"-\"", .string u%"189"),
+    (.string u%"\"_\"", .string u%"189"),
+    (.string u%"\".\"", .string u%"190"),
+    (.string u%"\">\"", .string u%"190"),
+    (.string u%"\"/\"", .string u%"191"),
+    (.string u%"\"?\"", .string u%"191"),
+    (.string u%"\"`\"", .string u%"192"),
+    (.string u%"\"~\"", .string u%"192"),
+    (.string u%"\"[\"", .string u%"219"),
+    (.string u%"\"{\"", .string u%"219"),
+    (.string u%"\"\\\"", .string u%"220"),
+    (.string u%"\"|\"", .string u%"220"),
+    (.string u%"\"]\"", .string u%"221"),
+    (.string u%"\"}\"", .string u%"221"),
+    (.string u%"\"'\"", .string u%"222"),
+    (.string u%"\"\"\"", .string u%"222")]
+
 set_option exponentiation.threshold 16777216 in
 def «uievents-constants» : List (Lit × Lit) :=
   [

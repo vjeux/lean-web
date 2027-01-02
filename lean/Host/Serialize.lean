@@ -58,6 +58,11 @@ def Choice.toJson : Choice → Json
   | .userEvent (.click t) => node "userEvent" [.str "click", .str t]
   | .userEvent (.input t v) => node "userEvent" [.str "input", .str t, .str v]
   | .userEvent (.press k) => node "userEvent" [.str "press", .str k]
+  | .userEvent (.keyDown k) => node "userEvent" [.str "keyDown", .str k]
+  | .userEvent (.keyHeld k) => node "userEvent" [.str "keyHeld", .str k]
+  | .userEvent (.keyUp k) => node "userEvent" [.str "keyUp", .str k]
+  | .userEvent (.compose text) => node "userEvent" [.str "compose", .str text]
+  | .userEvent (.commit text) => node "userEvent" [.str "commit", .str text]
   | .userEvent (.focus t) => node "userEvent" [.str "focus", .str t]
   | .userEvent .blur => node "userEvent" [.str "blur"]
   | .now ns => node "now" [nat ns]
@@ -72,6 +77,11 @@ def UserEvent.ofJson : List Json → Except String UserEvent
   | [.str "click", .str t] => .ok (.click t)
   | [.str "input", .str t, .str v] => .ok (.input t v)
   | [.str "press", .str k] => .ok (.press k)
+  | [.str "keyDown", .str k] => .ok (.keyDown k)
+  | [.str "keyHeld", .str k] => .ok (.keyHeld k)
+  | [.str "keyUp", .str k] => .ok (.keyUp k)
+  | [.str "compose", .str text] => .ok (.compose text)
+  | [.str "commit", .str text] => .ok (.commit text)
   | [.str "focus", .str t] => .ok (.focus t)
   | [.str "blur"] => .ok .blur
   | _ => .error "unknown user event"

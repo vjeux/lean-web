@@ -145,6 +145,11 @@ def userEvent : UserEvent → Value M
   | .click target => .closure n%"TheUserClicks" [str target]
   | .input target value => .closure n%"TheUserTypes" [str target, str value]
   | .press key => .closure n%"TheUserPresses" [str key]
+  | .keyDown key => .closure n%"TheUserDoes" [.str (M.strLit u%"down"), str key]
+  | .keyHeld key => .closure n%"TheUserDoes" [.str (M.strLit u%"repeat"), str key]
+  | .keyUp key => .closure n%"TheUserDoes" [.str (M.strLit u%"up"), str key]
+  | .compose text => .closure n%"TheUserDoes" [.str (M.strLit u%"compose"), str text]
+  | .commit text => .closure n%"TheUserDoes" [.str (M.strLit u%"commit"), str text]
   | .focus target => .closure n%"TheUserFocuses" [str target]
   | .blur => .closure n%"TheUserLeavesTheFocus" []
 
@@ -550,6 +555,12 @@ def matchesByExtendedFiltering (tag range : M.Str) : Op M (State M) := fun _ σ 
 /-- `TheBidirectionalCharacterType ( codePoint )`: “bidirectional character type” (HTML §3.2.6.4), the property Bidi_Class of the Unicode Character Database, by its short name. -/
 def theBidirectionalCharacterType (codePoint : Nat) : Op M (State M) := fun _ σ s => .value (.enum (Domains.typeOf codePoint)) σ s
 
+/-- `TheGraphemeClusterBoundaryBefore ( text, offset )` and `TheGraphemeClusterBoundaryAfter ( text, offset )`: where the character that somebody sees on one side of an offset begins or ends, in code units (UAX #29, §3.1.1). -/
+def theGraphemeClusterBoundaryBefore (string : M.Str) (offset : Nat) : Op M (State M) := fun _ σ s =>
+  .value (.math (.int (.ofNat (Domains.clusterBefore (M.strUnits string) offset)))) σ s
+def theGraphemeClusterBoundaryAfter (string : M.Str) (offset : Nat) : Op M (State M) := fun _ σ s =>
+  .value (.math (.int (.ofNat (Domains.clusterAfter (M.strUnits string) offset)))) σ s
+
 /-- `PublicSuffixByTheList ( host )`: “the public suffix determined by running the Public Suffix List algorithm with _host_ as domain” (URL §3.2, `Web.Suffixes`). -/
 def publicSuffixByTheList (host : M.Str) : Op M (State M) := fun _ σ s => .value (.str (M.strOfUnits (Suffixes.publicSuffix (M.strUnits host)))) σ s
 
@@ -666,6 +677,9 @@ def own (alg : AlgId) (args : List (Value M)) : Option (Op M (State M)) :=
   | [] => named alg noArgs
   | [a] => named alg (oneArg a)
   | [.str tag, .str range] => named alg [(n%"MatchesByExtendedFiltering", matchesByExtendedFiltering tag range)]
+  | [.str string, .math (.int (.ofNat offset))] =>
+    named alg [(n%"TheGraphemeClusterBoundaryBefore", theGraphemeClusterBoundaryBefore string offset),
+      (n%"TheGraphemeClusterBoundaryAfter", theGraphemeClusterBoundaryAfter string offset)]
   | [.enum source, a] => named alg [(n%"AppendToTaskQueue", appendToTaskQueue source a), (n%"InParallel", inParallel source a)]
   | [.str destination, .str initiator, method, .str url] =>
     named alg [(n%"LogARequest", logARequest destination initiator method url)]
