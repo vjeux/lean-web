@@ -77,6 +77,8 @@ GLSL_ES_3.00,_1.3/23
     text {"open":[0],"out":[2]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){bool a=true;int b=0;if(a)b+=1;else b+=2;o=b;}"]}
     text {"out":[1]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){bool a;int b=0;if(a)b+=1;else b+=2;o=b==3?1:0;}"]}
+    text {"open":[0],"out":[0]}
 GLSL_ES_3.00,_1.3/27
   {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;float a=3; void main(){}"]}
     text {"error":"refused"}
@@ -8616,11 +8618,15 @@ GLSL_ES_3.00,_8.9/11
     text {"out":[0]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){float a=dFdx(gl_FragCoord.x*gl_FragCoord.x);o=a>2.0*gl_FragCoord.x?1:0;}"]}
     text {"open":[0],"out":[1]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){float a=dFdx(gl_FragCoord.x*gl_FragCoord.x);float b=2.0*gl_FragCoord.x;o=a>b-1.01&&a<b+1.01&&b>6.9&&b<7.1?1:0;}"],"pixel":[3,2]}
+    text {"out":[1]}
 GLSL_ES_3.00,_8.9/14
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=abs(dFdy(gl_FragCoord.y*3.0)-3.0)<0.01?1:0;}"]}
     text {"out":[1]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(dFdy(gl_FragCoord.x*3.0));}"]}
     text {"out":[0]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){float a=dFdy(gl_FragCoord.y*gl_FragCoord.y);float b=2.0*gl_FragCoord.y;o=a>b-1.01&&a<b+1.01&&b>4.9&&b<5.1?1:0;}"],"pixel":[3,2]}
+    text {"out":[1]}
 GLSL_ES_3.00,_8.9/18
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(dFdx(dFdx(gl_FragCoord.x*gl_FragCoord.x)));}"]}
     text {"open":[0],"out":[0]}
@@ -8632,6 +8638,13 @@ GLSL_ES_3.00,_8.9/21
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){float a=2.0;if(gl_FragCoord.y<1.0){a=dFdy(gl_FragCoord.x);}o=int(a);}"]}
     text {"open":[0],"out":[0]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){float a=dFdy(gl_FragCoord.y);if(gl_FragCoord.x<1.0){a+=0.0;}o=abs(a-1.0)<0.01?1:0;}"]}
+    text {"out":[1]}
+GLSL_ES_3.00,_8.9/23
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(dFdx(gl_FragCoord.x*gl_FragCoord.x)+0.5);}"],"pixel":[1,0]}
+    text {"open":[0],"out":[2]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(dFdx(gl_FragCoord.x*gl_FragCoord.x)+0.5);}"],"pixel":[2,0]}
+    text {"open":[0],"out":[6]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(dFdx(gl_FragCoord.x)+0.5);}"],"pixel":[2,0]}
     text {"out":[1]}
 GLSL_ES_3.00,_8.9/31
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){o=int(dFdx(dFdy(gl_FragCoord.x*gl_FragCoord.y)));}"]}
@@ -9817,6 +9830,8 @@ GLSL_ES_3.00,_12.34/19
     text {"open":[0],"out":[0]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;int f(int a){if(a>0)return 7;} void main(){o=f(2);}"]}
     text {"out":[7]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;int f(int a){int b=a;} void main(){o=f(-2);}"]}
+    text {"open":[0],"out":[0]}
 GLSL_ES_3.00,_12.35/6 none: a resolution to have a table, which is §4.5.1's
 GLSL_ES_3.00,_12.36/5 none: a resolution to have a list, which is §5.11's
 GLSL_ES_3.00,_12.37/4
