@@ -7,15 +7,15 @@
 //! - `with` has tags that it has besides, `without` names of some that it has not, and `tags` those that it has in the place of the matrix and the curves.
 //! - The data of a tag are words: `'mpet'` is four characters, `s0.5` an `s15Fixed16Number`, `f0.5` a `float32Number`, and all others are hexadecimal digits, `00*4` four times.
 //!
-//! What is asked is whether it is `right`, and with `colors` what becomes of these, in parts of `most`, or of 10,000: X, Y and Z of a color of the device, or with `from` the other way round. `named` is what the colors with
-//! names are. What is said of a color is in parts of 10,000. `md5` has other profiles, each with the `sum` of its bytes. All other requests are as the program reads them.
+//! What is asked is whether it is `right`, and with `colors` what becomes of these, in parts of `most`, or of 10,000: X, Y and Z of a color of the device, or with `from` the other way round. `named` is where the colors with
+//! names are, and `devices` what their device has for them. What is said of a color is in parts of 10,000. `md5` has other profiles, each with the `sum` of its bytes. All other requests are as the program reads them.
 
 use std::borrow::Cow;
 
 use anyhow::{Context as _, Result, bail, ensure};
 use conformance::examples::{self, is_same};
 use conformance::{Case, Inputs, Suite, Verdict};
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
 /// What the numbers of a color are parts of, where an example doesn't say it, and in an answer.
 const PARTS: i64 = 10_000;
@@ -59,13 +59,8 @@ impl Suite for Examples {
                 if is_right { json!({ "right": true }) } else { json!({ "problems": answer["problems"] }) }
             }
             expected if expected.get("colors").is_some() => json!({ "colors": in_parts(&answer["colors"]) }),
-            expected if expected.get("named").is_some() => {
-                let all = answer["named"].as_array().into_iter().flatten();
-                let all = all.map(|own| {
-                    (own["name"].as_str().unwrap_or_default().to_string(), in_parts(&own["place"]))
-                });
-                json!({ "named": all.collect::<serde_json::Map<_, _>>() })
-            }
+            expected if expected.get("named").is_some() => json!({ "named": of_names(answer, "place") }),
+            expected if expected.get("devices").is_some() => json!({ "devices": of_names(answer, "device") }),
             _ => answer.clone(),
         };
         if is_same(&case.expected, &ours) {
@@ -86,6 +81,12 @@ fn in_parts(own: &Value) -> Value {
         }),
         other => other.clone(),
     }
+}
+
+/// What is said of each color with a name.
+fn of_names(answer: &Value, what: &str) -> Map<String, Value> {
+    let all = answer["named"].as_array().into_iter().flatten();
+    all.map(|own| (own["name"].as_str().unwrap_or_default().to_string(), in_parts(&own[what]))).collect()
 }
 
 fn digits(own: &[u8]) -> String {

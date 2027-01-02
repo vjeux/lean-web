@@ -51,7 +51,8 @@ def profileAnswer (data : ByteArray) (other? : Option ByteArray) (request : Json
         own.device? digits intent (x, y, z)
       else numbersOf <$> own.connected? digits intent (color.map (Real.ofRat digits))
   let tags := own.tags.map fun tag => Json.obj [("name", .str (characters tag.signature)), ("type", .str (characters (own.typeOf tag))), ("offset", .num tag.offset), ("size", .num tag.size)]
-  let named := (own.named?.getD []).map fun color => Json.obj [("name", .str color.name), ("place", .arr (((own.placeOf? color digits).map numbersOf).getD [] |>.map billionths))]
+  let named := (own.named?.getD []).map fun color => Json.obj [("name", .str color.name), ("place", .arr (((own.placeOf? color digits).map numbersOf).getD [] |>.map billionths)),
+    ("device", .arr (color.device.map fun q => billionths (Real.ofRat digits q)))]
   return .obj <| [
     ("read", .bool true), ("header", headerOf own.header), ("tags", .arr tags), ("problems", .arr (own.problems.map fun one => .str (nameOf one))),
     ("colors", .arr (colors.map fun color => (one color).elim .null fun all => .arr (all.map billionths)))] ++
