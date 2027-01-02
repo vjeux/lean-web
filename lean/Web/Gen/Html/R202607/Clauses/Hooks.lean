@@ -452,8 +452,9 @@ def «children changed steps of html» : Alg :=
                 (.lit (.bool true)),
               .is (.field (.var n%"node") n%"dirty value flag") (.lit (.bool false))])
           [
-            .set 0x0200 (.field (.var n%"node") n%"raw value")
-              (.call n%"ChildTextContent" [.var n%"node"])] [],
+            .perform 0x0200
+              (.call n%"SetTheRelevantValue"
+                [.var n%"node", .call n%"ChildTextContent" [.var n%"node"]])] [],
         .if_ 0x03
           (.and
             [

@@ -174,8 +174,13 @@ const OPEN: &[&str] = &[
     // HTML §4.10.4.
     "should match the platform",
     "with the constraint that this is to be consistent",
+    // HTML §4.10.20, about the direction of a selection.
+    "if the platform supports that direction",
     // HTML §6.6.4, and §6.6.6 about `Window.focus()`.
     "platform-specific conventions",
+    // The algorithms beside UI Events, §10.9 and §10.11.
+    "defined by the User Agent",
+    "If native platform has ",
     "user agents are encouraged",
 ];
 

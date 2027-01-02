@@ -203,3 +203,11 @@ TheLegacyPreActivationBehaviorOf: the values from before it was run are in a Rec
   if TheStateOfAnInput(element) is "radio" then if IsStillInItsRadioButtonGroup(element, WhatWasBeforeTheActivation(element).[[reference]]) is true then perform SetTheCheckedness(WhatWasBeforeTheActivation(element).[[reference]], true) else set element.[[checkedness]] = false
 UncheckTheOthersOfItsRadioButtonGroup: the link leads to the section on the state that the `type` attribute is in, and nothing is checked here
   if IsMutable($a) is false and TheStateOfAnInput($a) is not one of ("checkbox", "radio") then return ~unused~
+RelevantValue: the offsets that a selection keeps are offsets into the relevant value, and the steps that keep them have looked at its length
+  if thisObject.[[selection]] is null then return thisObject.[[text entry cursor position]]
+  return thisObject.[[selection]].[[start]]
+  return thisObject.[[selection]].[[end]]
+StringLength: `SelectTheCodeUnits` has all that the sentence says of the selection, and asks for the length there
+  let before = WhatIsSelectedIn(element); perform SelectTheCodeUnits(element, $a, $b)
+RemoveItemsThat: a list without the items that are empty is the same as the one from which they were removed: nobody else holds it
+  set $a.[[groups]] = all group in $a.[[groups]] satisfying (not #isEmpty(group))

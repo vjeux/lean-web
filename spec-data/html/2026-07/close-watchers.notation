@@ -1,0 +1,187 @@
+# Close requests, and what watches for them (§6.10).
+
+clause close-request-steps: Whenever the user agent receives a potential close request targeted at a `Document` _document_, it must queue a global task on the user interaction task source given _document_'s relevant global object to perform the following close request steps:
+
+  operation CloseRequestSteps(document, fireTheEvents)
+    if TheFullscreenElementOf(document) is not null then
+      perform FullyExitFullscreen(ActiveDocument(TopLevelTraversableOfANavigable(NodeNavigable(document))))
+      return ~unused~
+    if DoesTheUserAgentSkipToAlternativeProcessing(document) is true then jump to "alternative processing"
+    let events = fireTheEvents.()
+    if #isEmpty(events) then let event = null else let event = #last(events)
+    if event is not null and event.[[canceled flag]] is true then return ~unused~
+    if IsFullyActive(document) is false then return ~unused~
+    let closedSomething = ProcessCloseWatchers(document.[[Realm]].[[GlobalObject]])
+    if closedSomething is true then return ~unused~
+    [alternative processing] perform MayInterpretTheInteractionAsAnotherAction(document)
+
+helper close-request-steps#1: “_document_'s fullscreen element”: “the topmost element in the document's top layer whose fullscreen flag is set, if any, and null otherwise” (Fullscreen §2), whose steps put it into the document's [[fullscreen element]]. No program here can ask for one yet
+
+  operation TheFullscreenElementOf(document)
+    if document has field [[fullscreen element]] then return document.[[fullscreen element]] else return null
+
+open close-request-steps#2: Optionally, skip to the step labeled alternative processing.
+  chosen: it never does: a page keeps what it watches for, however often the user asks
+
+  operation DoesTheUserAgentSkipToAlternativeProcessing(document)
+    return false
+
+open close-request-steps#9: The user agent may instead interpret this interaction as some other action, instead of interpreting it as a close request.
+  chosen: none: a key that closes nothing does nothing
+
+  operation MayInterpretTheInteractionAsAnotherAction(document)
+    return ~unused~
+
+# The close watcher manager of a window (§6.10.2).
+
+prose close-watcher-manager: Each `Window` has a close watcher manager, which is a struct with the following items:
+
+  operation CloseWatcherManagerOf(window)
+    if window.[[close watcher manager]] is null then set window.[[close watcher manager]] = new close watcher manager { }
+    return window.[[close watcher manager]]
+
+helper close-watcher-manager: it is made when it is first asked for, which no program can tell from one that was there
+
+  fields Window
+    [[close watcher manager]]: (null | close watcher manager) default null
+
+prose close-watcher-manager-groups: Groups, a list of lists of close watchers, initially empty.
+
+  fields close watcher manager
+    [[groups]]: List of List of close watcher default « »
+
+prose close-watcher-manager-allowed-number-of-groups: Allowed number of groups, a number, initially 1.
+
+  fields close watcher manager
+    [[allowed number of groups]]: integer default 1
+
+prose close-watcher-manager-next: Next user interaction allows a new group, a boolean, initially true.
+
+  fields close watcher manager
+    [[next user interaction allows a new group]]: Boolean default true
+
+clause notify-the-close-watcher-manager-about-user-activation: To notify the close watcher manager about user activation given a `Window` _window_:
+
+  operation NotifyTheCloseWatcherManagerAboutUserActivation(window)
+    let manager = CloseWatcherManagerOf(window)
+    if manager.[[next user interaction allows a new group]] is true then set manager.[[allowed number of groups]] = manager.[[allowed number of groups]] + 1
+    set manager.[[next user interaction allows a new group]] = false
+
+# A close watcher.
+
+prose close-watcher-active: A close watcher _closeWatcher_ is active if _closeWatcher_'s window's close watcher manager contains any list which contains _closeWatcher_.
+
+  operation IsTheCloseWatcherActive(closeWatcher)
+    for each group in CloseWatcherManagerOf(closeWatcher.[[window]]).[[groups]]
+      if group contains closeWatcher then return true
+    return false
+
+clause establish-a-close-watcher: To establish a close watcher given a `Window` _window_, a list of steps _cancelAction_, a list of steps _closeAction_, and an algorithm that returns a boolean _getEnabledState_:
+
+  operation EstablishACloseWatcher(window, cancelAction, closeAction, getEnabledState)
+    assert IsFullyActive(window.[[associated Document]]) is true
+    let closeWatcher = close watcher { [[window]]: window, [[cancel action]]: cancelAction, [[close action]]: closeAction, [[is running cancel action]]: false, [[get enabled state]]: getEnabledState }
+    let manager = CloseWatcherManagerOf(window)
+    if #listLength(manager.[[groups]]) < manager.[[allowed number of groups]] then #append(« closeWatcher », manager.[[groups]])
+    else
+      assert #listLength(manager.[[groups]]) >= 1
+      #append(closeWatcher, #last(manager.[[groups]]))
+    set manager.[[next user interaction allows a new group]] = true
+    return closeWatcher
+
+clause close-watcher-request-close: To request to close a close watcher _closeWatcher_ with boolean _requireHistoryActionActivation_:
+
+  operation RequestToClose(closeWatcher, requireHistoryActionActivation)
+    if IsTheCloseWatcherActive(closeWatcher) is false then return true
+    if closeWatcher.[[get enabled state]].() is false then return true
+    if closeWatcher.[[is running cancel action]] is true then return true
+    let window = closeWatcher.[[window]]
+    if IsFullyActive(window.[[associated Document]]) is false then return true
+    if requireHistoryActionActivation is false or #listLength(CloseWatcherManagerOf(window).[[groups]]) < CloseWatcherManagerOf(window).[[allowed number of groups]] and HasHistoryActionActivation(window) is true then let canPreventClose = true else let canPreventClose = false
+    set closeWatcher.[[is running cancel action]] = true
+    let shouldContinue = closeWatcher.[[cancel action]].(canPreventClose)
+    set closeWatcher.[[is running cancel action]] = false
+    if shouldContinue is false then
+      assert canPreventClose is true
+      perform ConsumeHistoryActionUserActivation(window)
+      return false
+    perform CloseACloseWatcher(closeWatcher)
+    return true
+
+clause close-watcher-close: To close a close watcher _closeWatcher_:
+
+  operation CloseACloseWatcher(closeWatcher)
+    if IsTheCloseWatcherActive(closeWatcher) is false then return ~unused~
+    if closeWatcher.[[get enabled state]].() is false then return ~unused~
+    if IsFullyActive(closeWatcher.[[window]].[[associated Document]]) is false then return ~unused~
+    perform DestroyACloseWatcher(closeWatcher)
+    perform closeWatcher.[[close action]].()
+
+clause close-watcher-destroy: To destroy a close watcher _closeWatcher_:
+
+  operation DestroyACloseWatcher(closeWatcher)
+    let manager = CloseWatcherManagerOf(closeWatcher.[[window]])
+    for each group in manager.[[groups]]
+      #remove(closeWatcher, group)
+    set manager.[[groups]] = all group in manager.[[groups]] satisfying (not #isEmpty(group))
+
+clause process-close-watchers: To process close watchers given a `Window` _window_:
+
+  operation ProcessCloseWatchers(window)
+    let processedACloseWatcher = false
+    if not #isEmpty(CloseWatcherManagerOf(window).[[groups]]) then
+      let group = #last(CloseWatcherManagerOf(window).[[groups]])
+      for each closeWatcher in #reverse(group)
+        if closeWatcher.[[get enabled state]].() is true then set processedACloseWatcher = true
+        let shouldProceed = RequestToClose(closeWatcher, true)
+        if shouldProceed is false then break
+    if CloseWatcherManagerOf(window).[[allowed number of groups]] > 1 then set CloseWatcherManagerOf(window).[[allowed number of groups]] = CloseWatcherManagerOf(window).[[allowed number of groups]] - 1
+    return processedACloseWatcher
+
+# The interface (§6.10.3).
+
+prose internal-close-watcher: Each `CloseWatcher` instance has an internal close watcher, which is a close watcher.
+
+  fields CloseWatcher
+    [[internal close watcher]]: (null | close watcher) default null
+
+clause dom-closewatcher: The `new` `CloseWatcher`(_options_) constructor steps are:
+
+  operation new CloseWatcher(thisObject, options): normal | throw
+    if IsFullyActive(thisObject.[[Realm]].[[GlobalObject]].[[associated Document]]) is false then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    let closeWatcher = EstablishACloseWatcher(thisObject.[[Realm]].[[GlobalObject]], TheCancelActionOf(thisObject), TheCloseActionOf(thisObject), WhatIsAlwaysEnabled())
+    if Exists(options, "signal") is true then
+      if IsAborted(options["signal"]) is true then perform DestroyACloseWatcher(closeWatcher)
+      perform AddAnAbortAlgorithm(closure(), options["signal"])
+        perform DestroyACloseWatcher(closeWatcher)
+    set thisObject.[[internal close watcher]] = closeWatcher
+
+helper dom-closewatcher#2: “cancelAction given _canPreventClose_ being to return the result of firing an event named `cancel` at this, with the `cancelable` attribute initialized to _canPreventClose_.” It stands by itself since the steps of a closure return Completion Records where the operation around them does
+
+  operation TheCancelActionOf(object)
+    return steps(given canPreventClose: return FireAnEvent("cancel", object, TheInterface("Event"), Record { [[cancelable]]: canPreventClose }))
+
+helper dom-closewatcher#2: “closeAction being to fire an event named `close` at this.”
+
+  operation TheCloseActionOf(object)
+    return steps(perform FireAnEvent("close", object, TheInterface("Event"), Record { }))
+
+helper dom-closewatcher#2: “getEnabledState being to return true.”
+
+  operation WhatIsAlwaysEnabled()
+    return steps(return true)
+
+prose dom-closewatcher-requestclose: The `requestClose()` method steps are to request to close this's internal close watcher with false.
+
+  operation CloseWatcher.requestClose(thisObject)
+    perform RequestToClose(thisObject.[[internal close watcher]], false)
+
+prose dom-closewatcher-close: The `close()` method steps are to close this's internal close watcher.
+
+  operation CloseWatcher.close(thisObject)
+    perform CloseACloseWatcher(thisObject.[[internal close watcher]])
+
+prose dom-closewatcher-destroy: The `destroy()` method steps are to destroy this's internal close watcher.
+
+  operation CloseWatcher.destroy(thisObject)
+    perform DestroyACloseWatcher(thisObject.[[internal close watcher]])

@@ -963,9 +963,6 @@ skip: unsupported: get HTMLButtonElement.type
 skip: unsupported: get HTMLFormElement.elements
   expressions/controls/20
 
-skip: unsupported: get HTMLInputElement.selectionStart
-  expressions/controls/14
-
 skip: unsupported: get HTMLInputElement.value
   expressions/controls/1
   expressions/controls/2

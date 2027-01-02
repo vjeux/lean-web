@@ -76,3 +76,7 @@
   focus-processing-model:top-level-traversable/2 fail: prints ["throws ReferenceError"], and ["0"] is right; uncaught: []
   activation-notification/1 fail: prints ["not yet","throws ReferenceError"], and ["true","true true"] is right; uncaught: []
   activation-notification/2 fail: prints ["throws ReferenceError"], and ["true"] is right; uncaught: []
+
+61b538d7d370fdf1: 3 of 3 passed
+  textFieldSelection:concept-textarea/input-relevant-value-2/5 textFieldSelection:concept-textarea/input-relevant-value-2/6
+  textFieldSelection:concept-textarea/input-relevant-value-2/7

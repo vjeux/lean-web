@@ -63,6 +63,23 @@ def «a new classic script» : Alg :=
           [.set 0x0400 (.field (.var n%"given") n%"muted errors") (.lit (.bool false))] [],
         .return_ 0x05 (.var n%"given")] }
 
+def «a new close watcher manager» : Alg :=
+  { id := n%"a new close watcher manager",
+    clause := n%"close-watcher-manager-groups",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.hasField (.var n%"given") n%"groups"))
+          [.set 0x0100 (.field (.var n%"given") n%"groups") (.list [])] [],
+        .if_ 0x02 (.not (.hasField (.var n%"given") n%"allowed number of groups"))
+          [.set 0x0200 (.field (.var n%"given") n%"allowed number of groups") (.lit (.math 1 1))] [],
+        .if_ 0x03 (.not (.hasField (.var n%"given") n%"next user interaction allows a new group"))
+          [
+            .set 0x0300 (.field (.var n%"given") n%"next user interaction allows a new group")
+              (.lit (.bool true))] [],
+        .return_ 0x04 (.var n%"given")] }
+
 def «a new cross origin prefetch IP anonymization policy» : Alg :=
   { id := n%"a new cross origin prefetch IP anonymization policy",
     clause := n%"cross-origin-prefetch-ip-anonymization-policy",

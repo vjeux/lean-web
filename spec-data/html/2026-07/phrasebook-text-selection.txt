@@ -1,0 +1,103 @@
+# The words of the selection of a text control and of a user's changes in one (HTML §4.10.5.5, §4.10.20, §4.10.22.2).
+
+[line]
+if element.[[selection]] is not null then
+  If the element has a selection:
+if element.[[selection]].[[start]] > #stringLength(RelevantValue(element)) then set element.[[selection]].[[start]] = #stringLength(RelevantValue(element))
+  If the start of the selection is now past the end of the relevant value, set it to the end of the relevant value.
+if element.[[selection]].[[end]] > #stringLength(RelevantValue(element)) then set element.[[selection]].[[end]] = #stringLength(RelevantValue(element))
+  If the end of the selection is now past the end of the relevant value, set it to the end of the relevant value.
+if DoesTheUserAgentSupportEmptySelection() is false and IsTheSelectionAtTheEnd(element) is true then set element.[[text entry cursor position]] = #stringLength(RelevantValue(element)); set element.[[selection]] = null
+  If the user agent does not support empty selection, and both the start and end of the selection are now pointing to the end of the relevant value, then instead set the element's text entry cursor position to the end of the relevant value, removing any selection.
+else if element.[[text entry cursor position]] > #stringLength(RelevantValue(element)) then set element.[[text entry cursor position]] = #stringLength(RelevantValue(element))
+  Otherwise, the element must have a text entry cursor position position. If it is now past the end of the relevant value, set it to the end of the relevant value.
+if HasTextThatCanBeSelected(thisObject) is false then return ~unused~
+  If this element is an `input` element, and either `select()` does not apply to this element or the corresponding control has no selectable text, return.
+perform SetTheSelectionRange(thisObject, 0, +∞)
+  Set the selection range with 0 and infinity.
+if HasASelectionForPrograms(thisObject) is false then return null
+  If this element is an `input` element, and `selectionStart` does not apply to this element, return null.
+if thisObject.[[selection]] is null then return thisObject.[[text entry cursor position]]
+  If there is no selection, return the code unit offset within the relevant value to the character that immediately follows the text entry cursor.
+return thisObject.[[selection]].[[start]]
+  Return the code unit offset within the relevant value to the character that immediately follows the start of the selection.
+if HasASelectionForPrograms(thisObject) is false then return ThrowCompletion(NewDOMException("InvalidStateError"))
+  If this element is an `input` element, and `selectionStart` does not apply to this element, throw an *"InvalidStateError"* `DOMException`.
+let end = TheEndOfTheSelectionOf(thisObject)
+  Let _end_ be the value of this element's `selectionEnd` attribute.
+if end < AnOffsetOf(givenValue) then set end = AnOffsetOf(givenValue)
+  If _end_ is less than the given value, set _end_ to the given value.
+perform SetTheSelectionRange(thisObject, givenValue, end, thisObject.[[selection direction]])
+  Set the selection range with the given value, _end_, and the value of this element's `selectionDirection` attribute.
+if HasASelectionForPrograms(thisObject) is false then return null
+  If this element is an `input` element, and `selectionEnd` does not apply to this element, return null.
+return thisObject.[[selection]].[[end]]
+  Return the code unit offset within the relevant value to the character that immediately follows the end of the selection.
+if HasASelectionForPrograms(thisObject) is false then return ThrowCompletion(NewDOMException("InvalidStateError"))
+  If this element is an `input` element, and `selectionEnd` does not apply to this element, throw an *"InvalidStateError"* `DOMException`.
+perform SetTheSelectionRange(thisObject, TheStartOfTheSelectionOf(thisObject), givenValue, thisObject.[[selection direction]])
+  Set the selection range with the value of this element's `selectionStart` attribute, the given value, and the value of this element's `selectionDirection` attribute.
+if HasASelectionForPrograms(thisObject) is false then return null
+  If this element is an `input` element, and `selectionDirection` does not apply to this element, return null.
+if HasASelectionForPrograms(thisObject) is false then return ThrowCompletion(NewDOMException("InvalidStateError"))
+  If this element is an `input` element, and `selectionDirection` does not apply to this element, throw an *"InvalidStateError"* `DOMException`.
+perform SetTheSelectionRange(thisObject, TheStartOfTheSelectionOf(thisObject), TheEndOfTheSelectionOf(thisObject), givenValue)
+  Set the selection range with the value of this element's `selectionStart` attribute, the value of this element's `selectionEnd` attribute, and the given value.
+if HasASelectionForPrograms(thisObject) is false then return ThrowCompletion(NewDOMException("InvalidStateError"))
+  If this element is an `input` element, and `setSelectionRange()` does not apply to this element, throw an *"InvalidStateError"* `DOMException`.
+perform SetTheSelectionRange(thisObject, start, end, direction)
+  Set the selection range with _start_, _end_, and _direction_.
+if start is null then set start = 0
+  If _start_ is null, let _start_ be 0.
+if end is null then set end = 0
+  If _end_ is null, let _end_ be 0.
+let before = WhatIsSelectedIn(element); perform SelectTheCodeUnits(element, start, end)
+  Set the selection of the text control to the sequence of code units within the relevant value starting with the code unit at the _start_th position (in logical order) and ending with the code unit at the (_end_-1)th position. Arguments greater than the length of the relevant value of the text control (including the special value infinity) must be treated as pointing at the end of the text control. If _end_ is less than or equal to _start_, then the start of the selection and the end of the selection must both be placed immediately before the character with offset _end_. In UAs where there is no concept of an empty selection, this must set the cursor to be just before the character with offset _end_.
+if direction is not present or direction is not one of ("backward", "forward") then set direction = "none"
+  If _direction_ is not identical to either *"backward"* or *"forward"*, or if the _direction_ argument was not given, set _direction_ to *"none"*.
+perform SetTheSelectionDirection(element, direction)
+  Set the selection direction of the text control to _direction_.
+if IsTheSameSelection(before, WhatIsSelectedIn(element)) is false then perform QueueAnElementTask(~user interaction task source~, element, steps(perform FireAnEvent("select", element, TheInterface("Event"), Record { [[bubbles]]: true })))
+  If the previous steps caused the selection of the text control to be modified (in either extent or direction), then queue an element task on the user interaction task source given the element to fire an event named `select` at the element, with the `bubbles` attribute initialized to true.
+if HasASelectionForPrograms(thisObject) is false then return ThrowCompletion(NewDOMException("InvalidStateError"))
+  If this element is an `input` element, and `setRangeText()` does not apply to this element, throw an *"InvalidStateError"* `DOMException`.
+if start is not present then set start = TheStartOfTheSelectionOf(thisObject); set end = TheEndOfTheSelectionOf(thisObject); set selectMode = "preserve"
+  If the method has only one argument, then let _start_ and _end_ have the values of the `selectionStart` attribute and the `selectionEnd` attribute respectively. Otherwise, let _start_, _end_ have the values of the second and third arguments respectively.
+if start > #stringLength(RelevantValue(thisObject)) then set start = #stringLength(RelevantValue(thisObject))
+  If _start_ is greater than the length of the relevant value of the text control, then set it to the length of the relevant value of the text control.
+if end > #stringLength(RelevantValue(thisObject)) then set end = #stringLength(RelevantValue(thisObject))
+  If _end_ is greater than the length of the relevant value of the text control, then set it to the length of the relevant value of the text control.
+let selectionStart = TheStartOfTheSelectionOf(thisObject)
+  Let _selectionStart_ be the current value of the `selectionStart` attribute.
+let selectionEnd = TheEndOfTheSelectionOf(thisObject)
+  Let _selectionEnd_ be the current value of the `selectionEnd` attribute.
+if start < end then perform SetTheRelevantValue(thisObject, #stringConcat(#substring(RelevantValue(thisObject), 0, start), #substringFrom(RelevantValue(thisObject), end)))
+  If _start_ is less than _end_, delete the sequence of code units within the element's relevant value starting with the code unit at the _start_th position and ending with the code unit at the (_end_-1)th position.
+perform SetTheRelevantValue(thisObject, #stringConcat(#substring(RelevantValue(thisObject), 0, start), replacement, #substringFrom(RelevantValue(thisObject), start)))
+  Insert the value of the first argument into the text of the relevant value of the text control, immediately before the _start_th code unit.
+let newLength = #stringLength(replacement)
+  Let _newLength_ be the length of the value of the first argument.
+if selectMode is "select" then
+  If the fourth argument's value is *"select"*:
+set selectionStart = start; set selectionEnd = newEnd
+  Let _selectionStart_ be _start_. Let _selectionEnd_ be _newEnd_.
+else if selectMode is "start" then
+  Otherwise, if the fourth argument's value is *"start"*:
+set selectionStart = start; set selectionEnd = start
+  Let _selectionStart_ and _selectionEnd_ be _start_.
+else if selectMode is "end" then
+  Otherwise, if the fourth argument's value is *"end"*:
+set selectionStart = newEnd; set selectionEnd = newEnd
+  Let _selectionStart_ and _selectionEnd_ be _newEnd_.
+else
+  Otherwise, if the fourth argument's value is *"preserve"*, or if the method has only one argument:
+if selectionStart > end then set selectionStart = selectionStart + delta else set selectionStart = TheSnappedStart(selectionStart, start)
+  If _selectionStart_ is greater than _end_, then increment it by _delta_. (If _delta_ is negative, i.e. the new text is shorter than the old text, then this will decrease the value of _selectionStart_.) Otherwise: if _selectionStart_ is greater than _start_, then set it to _start_. (This snaps the start of the selection to the start of the new text if it was in the middle of the text that it replaced.)
+if selectionEnd > end then set selectionEnd = selectionEnd + delta else set selectionEnd = TheSnappedEnd(selectionEnd, start, newEnd)
+  If _selectionEnd_ is greater than _end_, then increment it by _delta_ in the same way. Otherwise: if _selectionEnd_ is greater than _start_, then set it to _newEnd_. (This snaps the end of the selection to the end of the new text if it was in the middle of the text that it replaced.)
+perform SetTheSelectionRange(thisObject, selectionStart, selectionEnd)
+  Set the selection range with _selectionStart_ and _selectionEnd_.
+if #listLength(all node in InclusiveDescendants(Root(form)) satisfying (IsAFieldThatBlocksImplicitSubmission(node, form) is true)) > 1 then return ~unused~
+  If the form has more than one field that blocks implicit submission, then return.
+perform ? SubmitAFormElement(form, form, false, "activation")
+  Submit the `form` element from the `form` element itself with userInvolvement set to *"activation"*.

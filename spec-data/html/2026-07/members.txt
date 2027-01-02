@@ -9,6 +9,11 @@ CanvasImageData.createImageData#2: CanvasImageData.createImageDataOfDomContext2d
 CanvasImageData.putImageData#2: CanvasImageData.putImageDataWithADirtyRectangle
 CanvasTransform.setTransform#2: CanvasTransform.setTransformOfDomContext2dSettransformMatrix
 CanvasUserInterface.drawFocusIfNeeded#2: CanvasUserInterface.drawFocusIfNeededOfDomContext2dDrawfocusifneededPathElement
+HTMLInputElement.setRangeText#2: HTMLInputElement.setRangeText
+HTMLTextAreaElement.select: HTMLInputElement.select
+HTMLTextAreaElement.setRangeText: HTMLInputElement.setRangeText
+HTMLTextAreaElement.setRangeText#2: HTMLInputElement.setRangeText
+HTMLTextAreaElement.setSelectionRange: HTMLInputElement.setSelectionRange
 MessagePort.postMessage#2: MessagePort.postMessageWithOptions
 Window.postMessage#2: Window.postMessageWithOptions
 WindowOrWorkerGlobalScope.createImageBitmap: CreateAnImageBitmap
@@ -29,11 +34,17 @@ get HTMLSelectElement.form: get HTMLButtonElement.form
 get HTMLSelectElement.labels: get HTMLButtonElement.labels
 get HTMLTextAreaElement.form: get HTMLButtonElement.form
 get HTMLTextAreaElement.labels: get HTMLButtonElement.labels
+get HTMLTextAreaElement.selectionDirection: get HTMLInputElement.selectionDirection
+get HTMLTextAreaElement.selectionEnd: get HTMLInputElement.selectionEnd
+get HTMLTextAreaElement.selectionStart: get HTMLInputElement.selectionStart
 new ImageData#2: new ImageDataOfDomImagedataWithData
 serialization steps of ImageBitmap: TheImageBitmapInterfaceSerializationSteps
 serialization steps of ImageData: TheImageDataInterfaceSerializationSteps
 set HTMLInputElement.formEnctype: set HTMLButtonElement.formEnctype
 set HTMLInputElement.formMethod: set HTMLButtonElement.formMethod
+set HTMLTextAreaElement.selectionDirection: set HTMLInputElement.selectionDirection
+set HTMLTextAreaElement.selectionEnd: set HTMLInputElement.selectionEnd
+set HTMLTextAreaElement.selectionStart: set HTMLInputElement.selectionStart
 transfer steps of ImageBitmap: TheImageBitmapInterfaceTransferSteps
 transfer steps of MessagePort: TransferStepsOfMessagePort
 transfer steps of OffscreenCanvas: TheTransferStepsOfOffscreenCanvas

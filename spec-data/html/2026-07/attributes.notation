@@ -22,6 +22,7 @@ helper concept-element-attributes-change-ext: what the sections of the elements 
     if IsAnHTMLElementNamed(element, "input") is true and localName is "value" and element.[[dirty value flag]] is false then
       if value is null then set element.[[value]] = "" else set element.[[value]] = value
       perform ValueSanitizationAlgorithm(element)
+      perform WhenTheRelevantValueChanges(element)
     if IsAnHTMLElementNamed(element, "input") is true and localName is "checked" and element.[[dirty checkedness flag]] is false then
       if oldValue is null then perform SetTheCheckedness(element, true)
       if value is null then perform SetTheCheckedness(element, false)

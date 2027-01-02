@@ -148,7 +148,8 @@ def «WhatTheAttributeDoes» : Alg :=
             .if_ 0x0101 (.is (.var n%"value") (.lit .null))
               [.set 0x010100 (.field (.var n%"element") n%"value") (.lit (.string u%""))]
               [.set 0x010100 (.field (.var n%"element") n%"value") (.var n%"value")],
-            .perform 0x0102 (.call n%"ValueSanitizationAlgorithm" [.var n%"element"])] [],
+            .perform 0x0102 (.call n%"ValueSanitizationAlgorithm" [.var n%"element"]),
+            .perform 0x0103 (.call n%"WhenTheRelevantValueChanges" [.var n%"element"])] [],
         .if_ 0x02
           (.and
             [

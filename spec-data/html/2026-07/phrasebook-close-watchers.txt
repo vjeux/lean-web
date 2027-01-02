@@ -1,0 +1,71 @@
+# The words of close requests and close watchers (HTML §6.10).
+
+[line]
+if TheFullscreenElementOf(document) is not null then
+  If _document_'s fullscreen element is not null:
+if DoesTheUserAgentSkipToAlternativeProcessing(document) is true then jump to "alternative processing"
+  Optionally, skip to the step labeled alternative processing.
+let events = fireTheEvents.()
+  Fire any relevant events, per UI Events or other relevant specifications.
+if #isEmpty(events) then let event = null else let event = #last(events)
+  Let _event_ be null if no such events are fired, or the `Event` object representing one of the fired events otherwise. If multiple events are fired, which one is chosen is implementation-defined.
+let manager = CloseWatcherManagerOf(window)
+  Let _manager_ be _window_'s close watcher manager.
+let closeWatcher = close watcher { [[window]]: window, [[cancel action]]: cancelAction, [[close action]]: closeAction, [[is running cancel action]]: false, [[get enabled state]]: getEnabledState }
+  Let _closeWatcher_ be a new close watcher, with { window → _window_ ⁏ cancel action → _cancelAction_ ⁏ close action → _closeAction_ ⁏ is running cancel action → false ⁏ get enabled state → _getEnabledState_ }.
+assert #listLength(manager.[[groups]]) >= 1
+  Assert: _manager_'s groups's size is at least 1 in this branch, since _manager_'s allowed number of groups is always at least 1.
+if IsTheCloseWatcherActive(closeWatcher) is false then return true
+  If _closeWatcher_ is not active, then return true.
+if closeWatcher.[[get enabled state]].() is false then return true
+  If the result of running _closeWatcher_'s get enabled state is false, then return true.
+if requireHistoryActionActivation is false or #listLength(CloseWatcherManagerOf(window).[[groups]]) < CloseWatcherManagerOf(window).[[allowed number of groups]] and HasHistoryActionActivation(window) is true then let canPreventClose = true else let canPreventClose = false
+  Let _canPreventClose_ be true if _requireHistoryActionActivation_ is false, or if _window_'s close watcher manager's groups's size is less than _window_'s close watcher manager's allowed number of groups, and _window_ has history-action activation; otherwise false.
+let shouldContinue = closeWatcher.[[cancel action]].(canPreventClose)
+  Let _shouldContinue_ be the result of running _closeWatcher_'s cancel action given _canPreventClose_.
+if IsTheCloseWatcherActive(closeWatcher) is false then return ~unused~
+  If _closeWatcher_ is not active, then return.
+if closeWatcher.[[get enabled state]].() is false then return ~unused~
+  If the result of running _closeWatcher_'s get enabled state is false, then return.
+let manager = CloseWatcherManagerOf(closeWatcher.[[window]])
+  Let _manager_ be _closeWatcher_'s window's close watcher manager.
+set manager.[[groups]] = all group in manager.[[groups]] satisfying (not #isEmpty(group))
+  Remove any item from _manager_'s groups that is empty.
+if not #isEmpty(CloseWatcherManagerOf(window).[[groups]]) then
+  If _window_'s close watcher manager's groups is not empty:
+let group = #last(CloseWatcherManagerOf(window).[[groups]])
+  Let _group_ be the last item in _window_'s close watcher manager's groups.
+if closeWatcher.[[get enabled state]].() is true then set processedACloseWatcher = true
+  If the result of running _closeWatcher_'s get enabled state is true, set _processedACloseWatcher_ to true.
+if CloseWatcherManagerOf(window).[[allowed number of groups]] > 1 then set CloseWatcherManagerOf(window).[[allowed number of groups]] = CloseWatcherManagerOf(window).[[allowed number of groups]] - 1
+  If _window_'s close watcher manager's allowed number of groups is greater than 1, decrement it by 1.
+let closeWatcher = EstablishACloseWatcher(thisObject.[[Realm]].[[GlobalObject]], TheCancelActionOf(thisObject), TheCloseActionOf(thisObject), WhatIsAlwaysEnabled())
+  Let _closeWatcher_ be the result of establishing a close watcher given this's relevant global object, with: • cancelAction given _canPreventClose_ being to return the result of firing an event named `cancel` at this, with the `cancelable` attribute initialized to _canPreventClose_. • closeAction being to fire an event named `close` at this. • getEnabledState being to return true.
+perform AddAnAbortAlgorithm(closure(), options["signal"])
+  Add the following steps to _options_[*"signal"*]:
+perform MayInterpretTheInteractionAsAnotherAction(document)
+  Otherwise, there was nothing watching for a close request. The user agent may instead interpret this interaction as some other action, instead of interpreting it as a close request.
+perform closeWatcher.[[close action]].()
+  Run _closeWatcher_'s close action.
+
+
+[definitions]
+close-watcher: thing close watcher
+close-watcher-window: field window
+close-watcher-cancel-action: called cancel action
+close-watcher-close-action: called close action
+close-watcher-get-enabled-state: called get enabled state
+close-watcher-is-running-cancel: field is running cancel action
+close-watcher-active: condition IsTheCloseWatcherActive(closeWatcher)
+close-watcher-manager: operation CloseWatcherManagerOf(window)
+close-watcher-manager-groups: field groups
+close-watcher-manager-allowed-number-of-groups: field allowed number of groups
+close-watcher-manager-next: field next user interaction allows a new group
+internal-close-watcher: field internal close watcher
+establish-a-close-watcher: operation EstablishACloseWatcher(window, cancelAction, closeAction, getEnabledState)
+close-watcher-request-close: operation RequestToClose(closeWatcher, requireHistoryActionActivation)
+close-watcher-close: operation CloseACloseWatcher(closeWatcher)
+close-watcher-destroy: operation DestroyACloseWatcher(closeWatcher)
+process-close-watchers: operation ProcessCloseWatchers(window)
+notify-the-close-watcher-manager-about-user-activation: operation NotifyTheCloseWatcherManagerAboutUserActivation(window)
+close-request-steps: operation CloseRequestSteps(document, fireTheEvents)

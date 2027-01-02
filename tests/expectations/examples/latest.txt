@@ -15,7 +15,7 @@
 run html
 run uievents
 
-fail: prints ["not yet","throws ReferenceError"], and ["true","true true"] is right; uncaught: []
+fail: prints ["not yet","throws ReferenceError"], and ["not yet","true true"] is right; uncaught: []
   html/activation-notification/1
 
 fail: prints ["throws ReferenceError"], and ["0"] is right; uncaught: []
@@ -26,6 +26,9 @@ fail: prints ["throws ReferenceError"], and ["1","2"] is right; uncaught: []
 
 fail: prints ["throws ReferenceError"], and ["13 13 13","32 32 32"] is right; uncaught: []
   uievents/determine-keypress-keyCode/prose-2/2
+
+fail: prints ["throws ReferenceError"], and ["4","\"ax\" 2"] is right; uncaught: []
+  html/the-textarea-element/requirement-3/1
 
 fail: prints ["throws ReferenceError"], and ["5 0","5 3","Enter 0","Enter 3","ArrowDown 0"] is right; uncaught: []
   uievents/events-keyboard-key-location/table-1/2
@@ -60,8 +63,14 @@ fail: prints ["throws ReferenceError"], and ["Control true false true false","Al
 fail: prints ["throws ReferenceError"], and ["InputEvent true false true true 0 a false"] is right; uncaught: []
   uievents/event-type-input/table-1/1
 
+fail: prints ["throws ReferenceError"], and ["InputEvent true false true true 0 null false"] is right; uncaught: []
+  uievents/event-type-input/table-1/2
+
 fail: prints ["throws ReferenceError"], and ["InputEvent true true true true 0 a false"] is right; uncaught: []
   uievents/event-type-beforeinput/table-1/1
+
+fail: prints ["throws ReferenceError"], and ["InputEvent true true true true 0 null false"] is right; uncaught: []
+  uievents/event-type-beforeinput/table-1/2
 
 fail: prints ["throws ReferenceError"], and ["KeyboardEvent true true true true true 0 a KeyA 0 false false"] is right; uncaught: []
   uievents/event-type-keydown/table-1/1
@@ -92,17 +101,45 @@ fail: prints ["throws ReferenceError"], and ["Shift true","q false","q"] is righ
 fail: prints ["throws ReferenceError"], and ["\"\"","\"k\"","over","\"k\"","\"k\""] is right; uncaught: []
   uievents/events-composition-input-events/requirement-1/2
 
+fail: prints ["throws ReferenceError"], and ["\"bc\"","akd"] is right; uncaught: []
+  uievents/event-type-compositionstart/table-1/2
+
 fail: prints ["throws ReferenceError"], and ["a 0","Escape 0","F2 0","  0"] is right; uncaught: []
   uievents/events-keyboard-key-location/requirement-1/1
 
+fail: prints ["throws ReferenceError"], and ["a","over"] is right; uncaught: []
+  html/close-watcher-destroy/1
+
+fail: prints ["throws ReferenceError"], and ["ab"] is right; uncaught: []
+  html/the-input-element/requirement-3/1
+  html/the-textarea-element/requirement-4/1
+
+fail: prints ["throws ReferenceError"], and ["b","a","over"] is right; uncaught: []
+  html/establish-a-close-watcher/1
+
+fail: prints ["throws ReferenceError"], and ["b","over","a","over"] is right; uncaught: []
+  html/establish-a-close-watcher/2
+
 fail: prints ["throws ReferenceError"], and ["beforeinput \"\"","input \"a\""] is right; uncaught: []
   uievents/events-inputevent-event-order/table-1/1
+
+fail: prints ["throws ReferenceError"], and ["beforeinput \"b\"","input \"\""] is right; uncaught: []
+  uievents/events-inputevent-event-order/table-1/2
+
+fail: prints ["throws ReferenceError"], and ["beforeinput i deleteByCut/null, input i deleteByCut/null","ad 1","abcd"] is right; uncaught: []
+  uievents/handle-native-cut/1
+
+fail: prints ["throws ReferenceError"], and ["beforeinput i deleteContentForward/null, input i deleteContentForward/null","a","beforeinput i deleteContentBackward/null, input i deleteContentBackward/null","…
+  uievents/fire-key-input-events/1
 
 fail: prints ["throws ReferenceError"], and ["beforeinput i insertCompositionText/k, compositionupdate i \"k\", input i insertCompositionText/k"] is right; uncaught: []
   uievents/events-composition-input-events/requirement-1/1
 
 fail: prints ["throws ReferenceError"], and ["beforeinput i insertCompositionText/k, input i insertCompositionText/k"] is right; uncaught: []
   uievents/events-composition-input-events/requirement-2/2
+
+fail: prints ["throws ReferenceError"], and ["beforeinput i insertFromPaste/ab, textInput i \"ab\", input i insertFromPaste/ab","abab 4"] is right; uncaught: []
+  uievents/handle-native-paste/1
 
 fail: prints ["throws ReferenceError"], and ["beforeinput i insertLineBreak/null, textInput i \"\\n\", input i insertLineBreak/null","\"\\n\""] is right; uncaught: []
   uievents/fire-key-input-events/4
@@ -120,6 +157,9 @@ fail: prints ["throws ReferenceError"], and ["c"] is right; uncaught: []
   html/the-input-element/requirement-3/2
   html/the-textarea-element/requirement-4/2
 
+fail: prints ["throws ReferenceError"], and ["cancel false","close","over"] is right; uncaught: []
+  html/close-watcher-request-close/3
+
 fail: prints ["throws ReferenceError"], and ["cancel true","over","cancel false","close","over"] is right; uncaught: []
   html/close-watcher-request-close/4
 
@@ -132,6 +172,12 @@ fail: prints ["throws ReferenceError"], and ["click b, input b Event, change b",
 fail: prints ["throws ReferenceError"], and ["click b, submit f"] is right; uncaught: []
   html/implicit-submission/requirement-1/1
 
+fail: prints ["throws ReferenceError"], and ["close","down","up"] is right; uncaught: []
+  html/close-requests/requirement-1/1
+
+fail: prints ["throws ReferenceError"], and ["close","over"] is right; uncaught: []
+  html/close-request-steps/1
+
 fail: prints ["throws ReferenceError"], and ["compositionend i \"k\"","k"] is right; uncaught: []
   uievents/events-composition-input-events/requirement-2/1
 
@@ -143,6 +189,9 @@ fail: prints ["throws ReferenceError"], and ["compositionstart i \"\", compositi
 
 fail: prints ["throws ReferenceError"], and ["compositionstart i \"\", compositionupdate i \"k\", compositionupdate i \"か\", compositionend i \"か\"","か"] is right; uncaught: []
   uievents/events-composition-order/table-1/1
+
+fail: prints ["throws ReferenceError"], and ["down","up"] is right; uncaught: []
+  html/close-requests/requirement-1/2
 
 fail: prints ["throws ReferenceError"], and ["false true"] is right; uncaught: []
   uievents/idl-keyboardevent/requirement-5/2
@@ -282,6 +331,18 @@ fail: prints ["throws ReferenceError"], and ["nothing \"\""] is right; uncaught:
 fail: prints ["throws ReferenceError"], and ["nothing","\"\""] is right; uncaught: []
   uievents/fire-key-input-events/5
 
+fail: prints ["throws ReferenceError"], and ["nothing","\"ab\""] is right; uncaught: []
+  html/the-textarea-element/requirement-3/2
+
+fail: prints ["throws ReferenceError"], and ["nothing","ab"] is right; uncaught: []
+  uievents/handle-native-paste/2
+
+fail: prints ["throws ReferenceError"], and ["nothing","abcd"] is right; uncaught: []
+  uievents/handle-native-cut/2
+
+fail: prints ["throws ReferenceError"], and ["nothing","abcdbc"] is right; uncaught: []
+  uievents/handle-native-copy/1
+
 fail: prints ["throws ReferenceError"], and ["nothing","k"] is right; uncaught: []
   uievents/events-composition-order/table-1/2
 
@@ -295,9 +356,12 @@ fail: prints ["throws ReferenceError"], and ["nothing"] is right; uncaught: []
   html/implicit-submission:concept-submit-button-2/2
   uievents/event-type-keydown/requirement-6/2
   uievents/event-type-keypress/requirement-1/2
+  uievents/handle-native-copy/2
   uievents/keypress-event-order/requirement-2/2
 
 fail: prints ["throws ReferenceError"], and ["over"] is right; uncaught: []
+  html/close-request-steps/2
+  html/close-watcher-destroy/2
   uievents/event-type-compositionend/requirement-1/2
 
 fail: prints ["throws ReferenceError"], and ["start \"\"","\"k\""] is right; uncaught: []
@@ -319,88 +383,9 @@ fail: prints ["throws ReferenceError"], and ["true"] is right; uncaught: []
 fail: prints ["throws ReferenceError"], and ["truetrue","true"] is right; uncaught: []
   uievents/events-composition-input-events/table-2/1
 
-skip: unsupported: HTMLInputElement.select
-  html/dom-textarea/input-select/1
-  html/dom-textarea/input-select/2
-
-skip: unsupported: HTMLInputElement.setRangeText
-  html/dom-textarea/input-setrangetext/5
-
-skip: unsupported: HTMLInputElement.setRangeText#2
-  html/dom-textarea/input-setrangetext/4
-
-skip: unsupported: HTMLInputElement.setSelectionRange
-  html/concept-textarea/input-selection/2
-  html/dom-textarea/input-selectiondirection/1
-  html/dom-textarea/input-selectiondirection/2
-  html/dom-textarea/input-selectionend/1
-  html/dom-textarea/input-selectionend/2
-  html/dom-textarea/input-selectionstart/1
-  html/dom-textarea/input-selectionstart/2
+skip: unsupported: get HTMLInputElement.value
   html/dom-textarea/input-setrangetext/1
   html/dom-textarea/input-setrangetext/3
-  html/dom-textarea/input-setselectionrange/1
-  html/dom-textarea/input-setselectionrange/2
-  html/set-the-selection-direction/1
-  html/set-the-selection-range/1
-  html/set-the-selection-range/2
-  html/textFieldSelection/requirement-1/2
-  html/textFieldSelection:concept-textarea/input-relevant-value-2/4
-  html/textFieldSelection:dom-textarea/input-selectiondirection-4/1
-  html/textFieldSelection:dom-textarea/input-selectionend-3/1
-  html/textFieldSelection:dom-textarea/input-selectionstart-2/1
-  html/the-input-element/requirement-3/1
-  uievents/event-type-beforeinput/table-1/2
-  uievents/event-type-compositionstart/table-1/2
-  uievents/event-type-input/table-1/2
-  uievents/fire-key-input-events/1
-  uievents/handle-native-copy/1
-  uievents/handle-native-copy/2
-  uievents/handle-native-cut/1
-  uievents/handle-native-cut/2
-  uievents/handle-native-paste/1
-  uievents/handle-native-paste/2
-
-skip: unsupported: HTMLTextAreaElement.setSelectionRange
-  html/textFieldSelection:concept-textarea/input-relevant-value-2/1
-  html/textFieldSelection:concept-textarea/input-relevant-value-2/2
-  html/textFieldSelection:concept-textarea/input-relevant-value-2/3
-  html/the-textarea-element/requirement-3/1
-  html/the-textarea-element/requirement-3/2
-  html/the-textarea-element/requirement-4/1
-  uievents/events-inputevent-event-order/table-1/2
-
-skip: unsupported: get HTMLInputElement.selectionDirection
-  html/textFieldSelection/requirement-1/1
-
-skip: unsupported: get HTMLInputElement.selectionStart
-  html/concept-textarea/input-selection/1
-
-skip: unsupported: new CloseWatcher
-  html/close-request-steps/1
-  html/close-request-steps/2
-  html/close-requests/requirement-1/1
-  html/close-requests/requirement-1/2
-  html/close-watcher-close/1
-  html/close-watcher-close/2
-  html/close-watcher-destroy/1
-  html/close-watcher-destroy/2
-  html/close-watcher-request-close/1
-  html/close-watcher-request-close/2
-  html/close-watcher-request-close/3
-  html/dom-closewatcher/ (3 runs)
-  html/establish-a-close-watcher/1
-  html/establish-a-close-watcher/2
-
-skip: unsupported: set HTMLInputElement.selectionDirection
-  html/set-the-selection-direction/2
-  html/textFieldSelection:dom-textarea/input-selectiondirection-4/2
-
-skip: unsupported: set HTMLInputElement.selectionEnd
-  html/textFieldSelection:dom-textarea/input-selectionend-3/2
-
-skip: unsupported: set HTMLInputElement.selectionStart
-  html/textFieldSelection:dom-textarea/input-selectionstart-2/2
 
 skip: unsupported: set HTMLInputElement.value
   html/concept-textarea/input-relevant-value/2

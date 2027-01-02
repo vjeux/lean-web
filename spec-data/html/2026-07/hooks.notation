@@ -97,7 +97,7 @@ helper children-changed-steps: the children changed steps of `script` (§4.12.1.
 
   operation children changed steps of html(node)
     if IsAnHTMLElementNamed(node, "script") is true and IsConnected(node) is true then perform PostConnectionStepsOfAScriptElement(node)
-    if IsAnHTMLElementNamed(node, "textarea") is true and node.[[dirty value flag]] is false then set node.[[raw value]] = ChildTextContent(node)
+    if IsAnHTMLElementNamed(node, "textarea") is true and node.[[dirty value flag]] is false then perform SetTheRelevantValue(node, ChildTextContent(node))
     if IsAnHTMLElementNamed(node, "style") is true and IsOnAStackOfOpenElements(node) is false then perform UpdateAStyleBlock(node)
 
 helper template-adopting-steps: only templates have adopting steps

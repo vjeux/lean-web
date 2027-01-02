@@ -1,0 +1,293 @@
+# The selection of a text control (§4.10.20), the events that a user makes in a control (§4.10.5.5, §4.10.11), and the submission of a form without its button (§4.10.22.2).
+
+# What is selected.
+
+prose concept-textarea/input-relevant-value: For `input` elements, these APIs must operate on the element's value. For `textarea` elements, these APIs must operate on the element's API value. In the below algorithms, we call the value string being operated on the relevant value.
+
+  operation RelevantValue(element)
+    if IsAnHTMLElementNamed(element, "textarea") is true then return TheAPIValueOf(element)
+    return element.[[value]]
+
+prose the-textarea-element: The algorithm for obtaining the element's API value is to return the element's raw value, with newlines normalized.
+
+  operation TheAPIValueOf(element)
+    return NormalizeNewlines(element.[[raw value]])
+
+prose concept-textarea/input-selection: All `input` elements to which these APIs apply, and all `textarea` elements, have either a selection or a text entry cursor position at all times (even for elements that are not being rendered), measured in offsets into the code units of the control's relevant value. The initial state must consist of a text entry cursor at the beginning of the control.
+
+  fields HTMLInputElement
+    [[selection]]: (null | text selection) default null
+
+prose concept-textarea/input-selection: All `input` elements to which these APIs apply, and all `textarea` elements, have either a selection or a text entry cursor position at all times (even for elements that are not being rendered), measured in offsets into the code units of the control's relevant value. The initial state must consist of a text entry cursor at the beginning of the control.
+
+  fields HTMLTextAreaElement
+    [[selection]]: (null | text selection) default null
+
+prose concept-textarea/input-cursor: All `input` elements to which these APIs apply, and all `textarea` elements, have either a selection or a text entry cursor position at all times (even for elements that are not being rendered), measured in offsets into the code units of the control's relevant value. The initial state must consist of a text entry cursor at the beginning of the control.
+
+  fields HTMLInputElement
+    [[text entry cursor position]]: integer default 0
+
+prose concept-textarea/input-cursor: All `input` elements to which these APIs apply, and all `textarea` elements, have either a selection or a text entry cursor position at all times (even for elements that are not being rendered), measured in offsets into the code units of the control's relevant value. The initial state must consist of a text entry cursor at the beginning of the control.
+
+  fields HTMLTextAreaElement
+    [[text entry cursor position]]: integer default 0
+
+prose textFieldSelection: The selections of `input` and `textarea` elements have a selection direction, which is either *"forward"*, *"backward"*, or *"none"*. The exact meaning of the selection direction depends on the platform. This direction is set when the user manipulates the selection. The initial selection direction must be *"none"* if the platform supports that direction, or *"forward"* otherwise.
+
+  fields HTMLInputElement
+    [[selection direction]]: String default "forward"
+
+prose textFieldSelection: The selections of `input` and `textarea` elements have a selection direction, which is either *"forward"*, *"backward"*, or *"none"*. The exact meaning of the selection direction depends on the platform. This direction is set when the user manipulates the selection. The initial selection direction must be *"none"* if the platform supports that direction, or *"forward"* otherwise.
+
+  fields HTMLTextAreaElement
+    [[selection direction]]: String default "forward"
+
+prose set-the-selection-direction: To set the selection direction of an element to a given direction, update the element's selection direction to the given direction, unless the direction is *"none"* and the platform does not support that direction; in that case, update the element's selection direction to *"forward"*.
+
+  operation SetTheSelectionDirection(element, direction)
+    if direction is "none" and DoesThePlatformHaveTheDirectionNone() is false then set element.[[selection direction]] = "forward" else set element.[[selection direction]] = direction
+
+open selection-direction: The initial selection direction must be *"none"* if the platform supports that direction, or *"forward"* otherwise.
+  chosen: it has no direction "none", as in all three browsers on Linux
+
+  operation DoesThePlatformHaveTheDirectionNone()
+    return false
+
+open textFieldSelection:concept-textarea/input-relevant-value-2#1.3: If the user agent does not support empty selection, and both the start and end of the selection are now pointing to the end of the relevant value, then instead set the element's text entry cursor position to the end of the relevant value, removing any selection.
+  chosen: it has none: where nothing is selected there is a cursor, and no program can tell the two apart
+
+  operation DoesTheUserAgentSupportEmptySelection()
+    return false
+
+clause textFieldSelection:concept-textarea/input-relevant-value-2: Whenever the relevant value changes for an element to which these APIs apply, run these steps:
+
+  operation WhenTheRelevantValueChanges(element)
+    if element.[[selection]] is not null then
+      if element.[[selection]].[[start]] > #stringLength(RelevantValue(element)) then set element.[[selection]].[[start]] = #stringLength(RelevantValue(element))
+      if element.[[selection]].[[end]] > #stringLength(RelevantValue(element)) then set element.[[selection]].[[end]] = #stringLength(RelevantValue(element))
+      if DoesTheUserAgentSupportEmptySelection() is false and IsTheSelectionAtTheEnd(element) is true then set element.[[text entry cursor position]] = #stringLength(RelevantValue(element)); set element.[[selection]] = null
+    else if element.[[text entry cursor position]] > #stringLength(RelevantValue(element)) then set element.[[text entry cursor position]] = #stringLength(RelevantValue(element))
+
+helper textFieldSelection:concept-textarea/input-relevant-value-2#1.3: “both the start and end of the selection are now pointing to the end of the relevant value”
+
+  operation IsTheSelectionAtTheEnd(element)
+    if element.[[selection]].[[start]] = #stringLength(RelevantValue(element)) and element.[[selection]].[[end]] = #stringLength(RelevantValue(element)) then return true else return false
+
+# What a program asks and changes.
+
+helper concept-input-apply: whether these members apply to a control (§4.10.5, the table of IDL attributes and methods): a `textarea` has them all, and an `input` in the states Text, Search, Telephone, URL and Password
+
+  operation HasASelectionForPrograms(element)
+    if IsAnHTMLElementNamed(element, "textarea") is true then return true
+    return IsAnInputInOneOfTheseStates(element, « "text", "search", "tel", "url", "password" »)
+
+helper dom-textarea/input-select#1: “either `select()` does not apply to this element or the corresponding control has no selectable text”. It applies to the fields of text, and to those of dates, numbers, colors and files, whose text a program can't see (the note † of the table in §4.10.5)
+
+  operation HasTextThatCanBeSelected(element)
+    if IsAnHTMLElementNamed(element, "textarea") is true then return true
+    return IsAnInputInOneOfTheseStates(element, « "text", "search", "tel", "url", "email", "password", "number" »)
+
+clause dom-textarea/input-select: The `select()` method, when invoked, must run the following steps:
+
+  operation HTMLInputElement.select(thisObject)
+    where also("HTMLTextAreaElement")
+    if HasTextThatCanBeSelected(thisObject) is false then return ~unused~
+    perform SetTheSelectionRange(thisObject, 0, +∞)
+
+clause dom-textarea/input-selectionstart: The `selectionStart` attribute's getter must run the following steps:
+
+  operation get HTMLInputElement.selectionStart(thisObject)
+    where also("HTMLTextAreaElement")
+    if HasASelectionForPrograms(thisObject) is false then return null
+    if thisObject.[[selection]] is null then return thisObject.[[text entry cursor position]]
+    return thisObject.[[selection]].[[start]]
+
+clause textFieldSelection:dom-textarea/input-selectionstart-2: The `selectionStart` attribute's setter must run the following steps:
+
+  operation set HTMLInputElement.selectionStart(thisObject, givenValue): normal | throw
+    where also("HTMLTextAreaElement")
+    if HasASelectionForPrograms(thisObject) is false then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    let end = TheEndOfTheSelectionOf(thisObject)
+    if end < AnOffsetOf(givenValue) then set end = AnOffsetOf(givenValue)
+    perform SetTheSelectionRange(thisObject, givenValue, end, thisObject.[[selection direction]])
+
+helper textFieldSelection:dom-textarea/input-selectionstart-2#3: “the given value” as a number: *null* is 0, as in “set the selection range”, step 1
+
+  operation AnOffsetOf(value)
+    if value is null then return 0 else return value
+
+clause dom-textarea/input-selectionend: The `selectionEnd` attribute's getter must run the following steps:
+
+  operation get HTMLInputElement.selectionEnd(thisObject)
+    where also("HTMLTextAreaElement")
+    if HasASelectionForPrograms(thisObject) is false then return null
+    if thisObject.[[selection]] is null then return thisObject.[[text entry cursor position]]
+    return thisObject.[[selection]].[[end]]
+
+helper textFieldSelection:dom-textarea/input-selectionstart-2#2: “the value of this element's `selectionStart` attribute” and that of `selectionEnd`, for an element that has them
+
+  operation TheStartOfTheSelectionOf(element)
+    if element.[[selection]] is null then return element.[[text entry cursor position]]
+    return element.[[selection]].[[start]]
+
+helper textFieldSelection:dom-textarea/input-selectionstart-2#2: the same of the end
+
+  operation TheEndOfTheSelectionOf(element)
+    if element.[[selection]] is null then return element.[[text entry cursor position]]
+    return element.[[selection]].[[end]]
+
+clause textFieldSelection:dom-textarea/input-selectionend-3: The `selectionEnd` attribute's setter must run the following steps:
+
+  operation set HTMLInputElement.selectionEnd(thisObject, givenValue): normal | throw
+    where also("HTMLTextAreaElement")
+    if HasASelectionForPrograms(thisObject) is false then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    perform SetTheSelectionRange(thisObject, TheStartOfTheSelectionOf(thisObject), givenValue, thisObject.[[selection direction]])
+
+clause dom-textarea/input-selectiondirection: The `selectionDirection` attribute's getter must run the following steps:
+
+  operation get HTMLInputElement.selectionDirection(thisObject)
+    where also("HTMLTextAreaElement")
+    if HasASelectionForPrograms(thisObject) is false then return null
+    return thisObject.[[selection direction]]
+
+clause textFieldSelection:dom-textarea/input-selectiondirection-4: The `selectionDirection` attribute's setter must run the following steps:
+
+  operation set HTMLInputElement.selectionDirection(thisObject, givenValue): normal | throw
+    where also("HTMLTextAreaElement")
+    if HasASelectionForPrograms(thisObject) is false then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    perform SetTheSelectionRange(thisObject, TheStartOfTheSelectionOf(thisObject), TheEndOfTheSelectionOf(thisObject), givenValue)
+
+clause dom-textarea/input-setselectionrange: The `setSelectionRange`(_start_, _end_, _direction_) method, when invoked, must run the following steps:
+
+  operation HTMLInputElement.setSelectionRange(thisObject, start, end, optional direction): normal | throw
+    where also("HTMLTextAreaElement")
+    if HasASelectionForPrograms(thisObject) is false then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    perform SetTheSelectionRange(thisObject, start, end, direction)
+
+clause set-the-selection-range: To set the selection range with an integer or null _start_, an integer or null or the special value infinity _end_, and optionally a string _direction_, run the following steps:
+
+  operation SetTheSelectionRange(element, start, end, optional direction)
+    if start is null then set start = 0
+    if end is null then set end = 0
+    let before = WhatIsSelectedIn(element); perform SelectTheCodeUnits(element, start, end)
+    if direction is not present or direction is not one of ("backward", "forward") then set direction = "none"
+    perform SetTheSelectionDirection(element, direction)
+    if IsTheSameSelection(before, WhatIsSelectedIn(element)) is false then perform QueueAnElementTask(~user interaction task source~, element, steps(perform FireAnEvent("select", element, TheInterface("Event"), Record { [[bubbles]]: true })))
+
+helper set-the-selection-range#3: “Set the selection of the text control to the sequence of code units within the relevant value starting with the code unit at the _start_th position … and ending with the code unit at the (_end_-1)th position”, with the arguments that are too great at the end of the control. Where it is empty there is a cursor in front of the character at _end_
+
+  operation SelectTheCodeUnits(element, start, end)
+    let length = #stringLength(RelevantValue(element))
+    if start > length then set start = length
+    if end > length then set end = length
+    if end <= start then set element.[[selection]] = null; set element.[[text entry cursor position]] = end
+    else set element.[[selection]] = text selection { [[start]]: start, [[end]]: end }
+
+helper set-the-selection-range#6: “If the previous steps caused the selection of the text control to be modified (in either extent or direction)”: the extent and the direction at some time
+
+  operation WhatIsSelectedIn(element)
+    return Record { [[start]]: TheStartOfTheSelectionOf(element), [[end]]: TheEndOfTheSelectionOf(element), [[direction]]: element.[[selection direction]] }
+
+helper set-the-selection-range#6: whether two of them are the same
+
+  operation IsTheSameSelection(one, other)
+    if one.[[start]] = other.[[start]] and one.[[end]] = other.[[end]] and one.[[direction]] is other.[[direction]] then return true else return false
+
+clause dom-textarea/input-setrangetext: The `setRangeText`(_replacement_, _start_, _end_, _selectMode_) method, when invoked, must run the following steps:
+
+  operation HTMLInputElement.setRangeText(thisObject, replacement, optional start, optional end, optional selectMode): normal | throw
+    where also("HTMLTextAreaElement")
+    if HasASelectionForPrograms(thisObject) is false then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    set thisObject.[[dirty value flag]] = true
+    if start is not present then set start = TheStartOfTheSelectionOf(thisObject); set end = TheEndOfTheSelectionOf(thisObject); set selectMode = "preserve"
+    if start > end then return ThrowCompletion(NewDOMException("IndexSizeError"))
+    if start > #stringLength(RelevantValue(thisObject)) then set start = #stringLength(RelevantValue(thisObject))
+    if end > #stringLength(RelevantValue(thisObject)) then set end = #stringLength(RelevantValue(thisObject))
+    let selectionStart = TheStartOfTheSelectionOf(thisObject)
+    let selectionEnd = TheEndOfTheSelectionOf(thisObject)
+    if start < end then perform SetTheRelevantValue(thisObject, #stringConcat(#substring(RelevantValue(thisObject), 0, start), #substringFrom(RelevantValue(thisObject), end)))
+    perform SetTheRelevantValue(thisObject, #stringConcat(#substring(RelevantValue(thisObject), 0, start), replacement, #substringFrom(RelevantValue(thisObject), start)))
+    let newLength = #stringLength(replacement)
+    let newEnd = start + newLength
+    in parts
+      if selectMode is "select" then
+        set selectionStart = start; set selectionEnd = newEnd
+      else if selectMode is "start" then
+        set selectionStart = start; set selectionEnd = start
+      else if selectMode is "end" then
+        set selectionStart = newEnd; set selectionEnd = newEnd
+      else
+        let oldLength = end - start
+        let delta = newLength - oldLength
+        if selectionStart > end then set selectionStart = selectionStart + delta else set selectionStart = TheSnappedStart(selectionStart, start)
+        if selectionEnd > end then set selectionEnd = selectionEnd + delta else set selectionEnd = TheSnappedEnd(selectionEnd, start, newEnd)
+    perform SetTheSelectionRange(thisObject, selectionStart, selectionEnd)
+
+helper dom-textarea/input-setrangetext#13: “if _selectionStart_ is greater than _start_, then set it to _start_. (This snaps the start of the selection to the start of the new text if it was in the middle of the text that it replaced.)”, and the same of its end with the end of the new text
+
+  operation TheSnappedStart(selectionStart, start)
+    if selectionStart > start then return start else return selectionStart
+
+helper dom-textarea/input-setrangetext#13: the same of its end
+
+  operation TheSnappedEnd(selectionEnd, start, newEnd)
+    if selectionEnd > start then return newEnd else return selectionEnd
+
+helper dom-textarea/input-setrangetext#10: “delete the sequence of code units within the element's relevant value” and “Insert the value of the first argument into the text of the relevant value”: the value of an `input`, or the raw value of a `textarea`, with the steps for a relevant value that changes
+
+  operation SetTheRelevantValue(element, value)
+    if IsAnHTMLElementNamed(element, "textarea") is true then set element.[[raw value]] = value else set element.[[value]] = value
+    perform WhenTheRelevantValueChanges(element)
+
+# What a user does in a control.
+
+prose the-input-element: An `input` element's dirty value flag must be set to true whenever the user interacts with the control in a way that changes the value. (It is also set to true when the value is programmatically changed, as described in the definition of the `value` IDL attribute.)
+
+  operation TheUserChangesTheValue(element, value, cursor)
+    if element.[[value that the user has not committed]] is null then set element.[[value that the user has not committed]] = RelevantValue(element)
+    set element.[[dirty value flag]] = true
+    perform SetTheRelevantValue(element, value)
+    perform PutTheCursorAt(element, cursor)
+
+helper concept-textarea/input-cursor: nothing is selected any more, and the cursor stands at an offset
+
+  operation PutTheCursorAt(element, offset)
+    set element.[[selection]] = null
+    set element.[[text entry cursor position]] = offset
+    perform SetTheSelectionDirection(element, "none")
+
+helper focus-update-steps#2.1: what a control had when the user began to change it, until the change is committed: a user who comes back to it has changed nothing
+
+  operation HasTheUserChangedTheValue(element)
+    if element.[[value that the user has not committed]] is null or element.[[value that the user has not committed]] is RelevantValue(element) then return false else return true
+
+prose common-input-element-events: For `input` elements without a defined input activation behavior, but to which these events apply, and for which the user interface involves both interactive manipulation and an explicit commit action, then when the user changes the element's value, the user agent must queue an element task on the user interaction task source given the `input` element to fire an event named `input` at the `input` element, with the `bubbles` and `composed` attributes initialized to true, and any time the user commits the change, the user agent must queue an element task on the user interaction task source given the `input` element to set its user validity to true and fire an event named `change` at the `input` element, with the `bubbles` attribute initialized to true.
+
+  operation TheUserCommitsTheChange(element)
+    let isChanged = HasTheUserChangedTheValue(element)
+    set element.[[value that the user has not committed]] = null
+    if isChanged is false then return ~unused~
+    set element.[[user validity]] = true
+    perform FireAnEvent("change", element, TheInterface("Event"), Record { [[bubbles]]: true })
+
+# The submission of a form by the Enter key (§4.10.22.2).
+
+prose implicit-submission: If the user agent supports letting the user submit a form implicitly (for example, on some platforms hitting the *"enter"* key while a text control is focused implicitly submits the form), then doing so for a form, whose default button has activation behavior and is not disabled, must cause the user agent to fire a `click` event at that default button.
+
+  operation SubmitTheFormImplicitly(form): normal | throw
+    let button = DefaultButton(form)
+    if button is null then return ? SubmitAFormWithoutAButton(form)
+    if IsADisabledFormControl(button) is false then perform FireASyntheticPointerEvent("click", button)
+
+clause implicit-submission:concept-submit-button-2: If the form has no submit button, then the implicit submission mechanism must perform the following steps:
+
+  operation SubmitAFormWithoutAButton(form): normal | throw
+    if #listLength(all node in InclusiveDescendants(Root(form)) satisfying (IsAFieldThatBlocksImplicitSubmission(node, form) is true)) > 1 then return ~unused~
+    perform ? SubmitAFormElement(form, form, false, "activation")
+
+prose implicit-submission: For the purpose of the previous paragraph, an element is a field that blocks implicit submission of a `form` element if it is an `input` element whose form owner is that `form` element and whose `type` attribute is in one of the following states: Text, Search, Telephone, URL, Email, Password, Date, Month, Week, Time, Local Date and Time, Number
+
+  operation IsAFieldThatBlocksImplicitSubmission(element, form)
+    if IsAnInputInOneOfTheseStates(element, « "text", "search", "tel", "url", "email", "password", "date", "month", "week", "time", "datetime-local", "number" ») is false then return false
+    return IsTheFormOwnerOf(form, element)
