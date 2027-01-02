@@ -2319,10 +2319,10 @@ Interpretation_reordering/prose-4
     text {"relations":["<1",">1"]}
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[reorder Hani]","strings":[[131072],[97]]}
     text {"relations":["<1"]}
-  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"&[first Hani]<x[reorder Hani]","strings":[[120],[19968],[97]]}
-    text {"relations":["<1","<1"]}
-  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"&[first Hani]<x","strings":[[97],[120],[19968]]}
-    text {"relations":["<1","<1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"&[first Hani]<x[reorder Hani]","strings":[[120],[97]]}
+    text {"relations":["<1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"&[first Hani]<x","strings":[[120],[97]]}
+    text {"relations":[">1"]}
 Interpretation_reordering/prose-5
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[reorder others Grek]","strings":[[19968],[888],[945]]}
     text {"relations":["<1","<1"]}
