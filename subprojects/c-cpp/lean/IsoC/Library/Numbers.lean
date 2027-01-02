@@ -215,6 +215,9 @@ def hexadecimal (format : Format) (direction : Direction) (isNegative : Bool) (c
       | some precision =>
         if precision < behind then (roundedQuotient direction isNegative c (16 ^ (behind - precision)), precision) else (c * 16 ^ (precision - behind), precision)
       | none => (c, behind)
+    -- Rounding can carry into a second digit in front of the point, where there is room for one only: then all digits but the first one are 0, and the number is the same with an exponent that is greater by four.
+    let hasCarried := 16 ≤ n / 16 ^ count
+    let (n, q) := if hasCarried then (n / 16, q + 4) else (n, q)
     let first := n / 16 ^ count
     let digits := padded (digitsIn 16 isUpper (n % 16 ^ count)) count
     let digits := if precision.isNone then withoutZeros digits else digits

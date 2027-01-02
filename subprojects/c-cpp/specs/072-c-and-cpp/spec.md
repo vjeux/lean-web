@@ -104,7 +104,7 @@ Beside them, to compare and never to decide (DEC-2), stand the drafts next to th
 | FR17 | `TODO differences_from_c17_are_listed` | unit |
 | FR18 | `suite c-cpp/programs` (a program that stops for what nobody has written counts as skipped); `TODO what_is_open_stops_with_its_place` | conformance, unit |
 | FR19 | `TODO` the theorems of its list, each by its name here when it is there | proof |
-| FR20 | `TODO suite c-cpp/llvm`; `TODO suite c-cpp/clang`; `TODO suite c-cpp/libcxx`; `TODO suite c-cpp/gcc`; `TODO xtask differential c-cpp/gcc`; `TODO xtask differential c-cpp/clang` | conformance, differential |
+| FR20 | `suite c-cpp/programs`; `suite c-cpp/examples`; `TODO suite c-cpp/llvm`; `TODO suite c-cpp/clang`; `TODO suite c-cpp/libcxx`; `TODO suite c-cpp/gcc`; `TODO xtask differential c-cpp/gcc`; `TODO xtask differential c-cpp/clang` | conformance, differential |
 | FR21 | `TODO forms_have_their_place_in_the_core` | unit |
 | FR22 | `xtask readmes` | integration |
 

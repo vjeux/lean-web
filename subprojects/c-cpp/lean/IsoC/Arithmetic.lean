@@ -376,7 +376,7 @@ def floatingToInteger (profile : Profile) (type : IntegerType) (isDecimal : Bool
   if isDecimal || profile.floating.isIec60559 then return (none, { invalid := true }) else undefined "6.3.2.4" 1
 
 /-- A value of an arithmetic type in another one (C23 6.3.2.2 to 6.3.2.7, G.4). None where nobody knows which value it is (C23 6.3.1p2, 6.3.2.4p3/1, 6.3.2.4p3/3, 6.3.2.6p1, 6.3.2.7p1, 6.3.2.7p2, F.4p1/1, G.4.1p1, G.4.2p1, G.4.2p2, G.4.3p1,
-G.4.3p2, H.4.4p1/2, H.4.2p2/1). -/
+G.4.3p2, H.4.4p1/2, H.4.2p2/1, F.3p1/40). -/
 def convertArithmetic (profile : Profile) (tags : Tags) (direction : Floating.Direction) (from_ to : Ty) (x : Value) : Except Stop (Option Value × Exceptions) := do
   let mode := profile.mode direction
   let format (type : Ty) : Format := (type.correspondingReal.map profile.format).getD .binary64

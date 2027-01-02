@@ -33,7 +33,7 @@ def readAt (own : Encoding) (encptr : Pointer) : Lib Number := do
 def writeAt (own : Encoding) (encptr : Pointer) (x : Number) : Lib Unit := do
   writeCharacters encptr ((← profile).ordered (toBytes (own.width / 8) (Floating.encode own.format own.width own.isPacked x)))
 
-/-- C23 7.12.17.2, 7.12.17.4 and H.11.4.2.2, 7.12.17.2p2/1 to 7.12.17.2p2/4, 7.12.17.2p3, 7.12.17.4p2/1 to 7.12.17.4p2/4, 7.12.17.4p3, H.11.4.2.2p2/1 to H.11.4.2.2p2/4, H.11.4.2.2p3 -/
+/-- C23 7.12.17.2, 7.12.17.4 and H.11.4.2.2, 7.12.17.2p2/1 to 7.12.17.2p2/4, 7.12.17.2p3, 7.12.17.4p2/1 to 7.12.17.4p2/4, 7.12.17.4p3, H.11.4.2.2p2/1 to H.11.4.2.2p2/4, H.11.4.2.2p3, 5.3.5.3.4p11/26 -/
 def encodeFrom (own : Encoding) (type : FloatingType) (encptr xptr : Pointer) : Lib Unit := do
   let .floating x ← load xptr (.floating type) | unsupported "7.12.17.1" 1
   writeAt own encptr x

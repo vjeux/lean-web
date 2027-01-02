@@ -249,11 +249,9 @@ def convertOne (isWide : Bool) (own : Specification) : Print Unit := do
         | none => failed
     else if own.modifier = "" then
       let .integer n ← argument .int | unsupported here 8
-      let byte := (n % 256).toNat
-      if !isWide then emit own [] [byte] false
-      else match (← (localeOf .ctype : Lib Locale)).decode [UInt8.ofNat byte] with
-        | .complete wide _ => emit own [] [wide] false
-        | _ => failed
+      if !isWide then emit own [] [(n % 256).toNat] false
+      -- C23 7.31.2.2p8/45: `WEOF`, too, where there is no such character.
+      else emit own [] [codeOf (← (btowc n : Lib Int))] false
     else undefined here 7
   | 's' =>
     if own.modifier = "l" then

@@ -277,7 +277,7 @@ def sqrt (type : FloatingType) (x : Number) : Lib Number := do
 /-! ## Whole numbers near one -/
 
 /-- C23 7.12.10.1 to 7.12.10.4, 7.12.10.6, 7.12.10.8 and 7.12.10.9: only `rint` says that something was lost (C23 F.10.7.4p1, 7.12.10.1p2, 7.12.10.1p3, 7.12.10.2p2, 7.12.10.2p3, 7.12.10.3p2, 7.12.10.3p3, 7.12.10.4p2, 7.12.10.4p3,
-7.12.10.6p2, 7.12.10.6p3, 7.12.10.8p2, 7.12.10.8p3, 7.12.10.9p2, 7.12.10.9p3, F.3p1/5 to F.3p1/9, F.3p8, F.10.7.1p1/1, F.10.7.1p1/2, F.10.7.1p2, F.10.7.2p1/1, F.10.7.2p1/2, F.10.7.2p2, F.10.7.3p1/1 to F.10.7.3p1/4, F.10.7.6p1/1,
+7.12.10.6p2, 7.12.10.6p3, 7.12.10.8p2, 7.12.10.8p3, 7.12.10.9p2, 7.12.10.9p3, F.3p1/5 to F.3p1/10, F.3p8, F.10.7.1p1/1, F.10.7.1p1/2, F.10.7.1p2, F.10.7.2p1/1, F.10.7.2p1/2, F.10.7.2p2, F.10.7.3p1/1 to F.10.7.3p1/4, F.10.7.6p1/1,
 F.10.7.6p1/2, F.10.7.6p2, F.10.7.8p1/1, F.10.7.8p1/2, F.10.7.8p2, F.10.7.9p1/1 to F.10.7.9p1/3, F.10.7.9p2). -/
 def integral (direction : Option Direction) (isLoud : Bool) (type : FloatingType) (x : Number) : Lib Number := do
   let place ← placeOf type
@@ -736,7 +736,7 @@ def setModes (rounding decimalRounding : Direction) : Lib Unit := do
   if rounding ≠ (← profile).floating.usual || decimalRounding ≠ .toNearest then checkAccess
   onThread (Machine.modifyThread fun thread => { thread with environment := { thread.environment with rounding, decimalRounding, isFound := false } })
 
-/-- C23 7.6.6.5, 7.6.6.5p2/1, 7.6.6.5p2/3, 7.6.6.5p2/4, F.3p1/99 -/
+/-- C23 7.6.6.5, 7.6.6.5p2/1, 7.6.6.5p2/3, 7.6.6.5p2/4, F.3p1/98, F.3p1/99 -/
 def fesetmode (modep : Pointer) : Lib Int := do
   let (rounding, decimalRounding) ← if isDefault modep then pure ((← profile).floating.usual, .toNearest) else loadModes modep "__iso_modes" "7.6.6.5"
   setModes rounding decimalRounding
