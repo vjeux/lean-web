@@ -2331,3 +2331,81 @@ expr.literal.float.inference-error/1
     text {"verdict":"ok"}
   {"edition":"2024","check":"fn f(a: f32, b: f64) { let x = 1.5; let y = [x, a]; let z = [x, b]; }"}
     text {"error":["expr.literal.float.inference-error","types-and-traits.fls_dhksyjrvx9a"]}
+
+# How a pattern binds behind references, what needs `unsafe`, and repeated arrays: written from the sentences on Jan 2 2027, before there was any Lean for them and before this program or `rustc` was asked.
+
+patterns.ident.binding.move/1
+  {"edition":"2024","check":"fn f(x: (u8, u8)) -> u8 { match x { (a, _) => a } }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: (u8, u8)) -> &'static u8 { match x { (a, _) => a } }"}
+    text {"error":["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_paoh0wttde2z"]}
+
+patterns.ident.binding.auto-deref/1
+  {"edition":"2024","check":"fn f(x: &(u8, bool)) -> &bool { match x { (1, a) => a, (_, b) => b } }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: &(u8, bool)) { match x { (_, 1) => {} _ => {} } }"}
+    text {"error":["types-and-traits.fls_7IsrfUoPXSZU","expr.match.scrutinee-constraint"]}
+
+patterns.ident.binding.ref/1
+  {"edition":"2024","check":"fn f(x: &(u8, u8)) -> &u8 { let (a, b) = x; b }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: &(u8, bool)) { let (a, b) = x; let c: &mut bool = b; }"}
+    text {"error":"types-and-traits.fls_paoh0wttde2z"}
+
+patterns.ident.binding.ref-mut/1
+  {"edition":"2024","check":"fn f(x: &mut (u8, u8)) -> &mut u8 { let (a, b) = x; b }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: &mut (u8, u8)) -> u8 { let (a, b) = x; b }"}
+    text {"error":["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_paoh0wttde2z"]}
+  {"edition":"2024","check":"fn f(x: &(u8, &mut (bool, u8))) { let (_, (a, _)) = x; let c: &mut bool = a; }"}
+    text {"error":"types-and-traits.fls_paoh0wttde2z"}
+
+patterns.ident.binding.nested-references/1
+  {"edition":"2024","check":"fn f<'a>(x: &'a &'a (u8, u8)) -> &'a u8 { let (a, b) = x; b }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: &&(u8, u8)) -> u8 { let (a, b) = x; b }"}
+    text {"error":["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_paoh0wttde2z"]}
+
+expr.deref.safety/1
+  {"edition":"2024","check":"fn f(x: *const u8) -> u8 { unsafe { *x } }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: *const u8) -> u8 { *x }"}
+    text {"error":"expr.deref.safety"}
+
+items.union.fields.read-safety/1
+  {"edition":"2024","check":"union U { a: u8, b: bool } fn f(u: U) -> u8 { unsafe { u.a } }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"union U { a: u8, b: bool } fn f(u: U) -> u8 { u.a }"}
+    text {"error":"items.union.fields.read-safety"}
+
+expr.operator.borrow.result/1
+  {"edition":"2024","check":"fn f(x: &u8) { let y: &&u8 = &x; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: u8) { let y: u8 = &x; }"}
+    text {"error":["types-and-traits.fls_paoh0wttde2z","types-and-traits.fls_dhksyjrvx9a"]}
+
+expr.array.repeat-behavior/1
+  {"edition":"2024","check":"const A: [u8; 3] = [7; 3]; const _: () = if A[2] != 7 { [()][1] };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"const A: [u8; 3] = [7; 2];"}
+    text {"error":"types-and-traits.fls_k9dag68qpe93"}
+  {"edition":"2024","check":"const A: u8 = [7; 3][3];"}
+    text {"error":"const-eval.const-expr.error"}
+
+expr.array.repeat-behavior/2
+  {"edition":"2024","check":"fn f(x: u8) { let y: [u8; 2] = [x; 2]; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: u8) { let y: [u16; 2] = [x; 2]; }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+expr.array.array-behavior/1
+  {"edition":"2024","check":"const _: () = if [1, 2, 3][0] != 1 || [1, 2, 3][2] != 3 { [()][1] };"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"const _: () = if [1, 2, 3][1] == 2 { [()][1] };"}
+    text {"error":"const-eval.const-expr.error"}
+
+coerce.site.repeat/2
+  {"edition":"2024","check":"fn f(x: &'static u8) { let y: [*const u8; 2] = [x; 2]; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"fn f(x: &'static u8) { let y: [*const u16; 2] = [x; 2]; }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}

@@ -376,3 +376,189 @@ types-and-traits.fls_ZFQhOxO3jpby/1
     text {"verdict":"ok"}
   {"edition":"2024","check":"const fn g<A: Copy>(a: A) -> usize { core::mem::size_of::<A>() } const _: () = if g(0.5) == 8 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+
+# Which trait each operator asks of its left operand, and what an unsafe call needs: written from the sentences on Jan 2 2027, before there was any Lean for them and before this program or `rustc` was asked.
+
+expressions.fls_8imzo7agyx0k/1
+  {"edition":"2024","check":"struct S; impl core::ops::Add for S { type Output = u8; fn add(self, other: S) -> u8 { 1 } } fn f(a: S, b: S) { a + b; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(a: S, b: S) { a + b; }"}
+    text {"error":"expressions.fls_8imzo7agyx0k"}
+
+expressions.fls_f1puss9t4btz/1
+  {"edition":"2024","check":"struct S; impl core::ops::Div for S { type Output = u8; fn div(self, other: S) -> u8 { 1 } } fn f(a: S, b: S) { a / b; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(a: S, b: S) { a / b; }"}
+    text {"error":"expressions.fls_f1puss9t4btz"}
+
+expressions.fls_hrml95g2txcj/1
+  {"edition":"2024","check":"struct S; impl core::ops::Mul for S { type Output = u8; fn mul(self, other: S) -> u8 { 1 } } fn f(a: S, b: S) { a * b; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(a: S, b: S) { a * b; }"}
+    text {"error":"expressions.fls_hrml95g2txcj"}
+
+expressions.fls_8fbhreyynhid/1
+  {"edition":"2024","check":"struct S; impl core::ops::Rem for S { type Output = u8; fn rem(self, other: S) -> u8 { 1 } } fn f(a: S, b: S) { a % b; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(a: S, b: S) { a % b; }"}
+    text {"error":"expressions.fls_8fbhreyynhid"}
+
+expressions.fls_fjcv1nm8tlgf/1
+  {"edition":"2024","check":"struct S; impl core::ops::Sub for S { type Output = u8; fn sub(self, other: S) -> u8 { 1 } } fn f(a: S, b: S) { a - b; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(a: S, b: S) { a - b; }"}
+    text {"error":"expressions.fls_fjcv1nm8tlgf"}
+
+expressions.fls_cmowpfrcelke/1
+  {"edition":"2024","check":"struct S; impl core::ops::BitAnd for S { type Output = u8; fn bitand(self, other: S) -> u8 { 1 } } fn f(a: S, b: S) { a & b; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(a: S, b: S) { a & b; }"}
+    text {"error":"expressions.fls_cmowpfrcelke"}
+
+expressions.fls_oo2ynd8e1ys6/1
+  {"edition":"2024","check":"struct S; impl core::ops::BitOr for S { type Output = u8; fn bitor(self, other: S) -> u8 { 1 } } fn f(a: S, b: S) { a | b; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(a: S, b: S) { a | b; }"}
+    text {"error":"expressions.fls_oo2ynd8e1ys6"}
+
+expressions.fls_fnywefl9nty2/1
+  {"edition":"2024","check":"struct S; impl core::ops::BitXor for S { type Output = u8; fn bitxor(self, other: S) -> u8 { 1 } } fn f(a: S, b: S) { a ^ b; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(a: S, b: S) { a ^ b; }"}
+    text {"error":"expressions.fls_fnywefl9nty2"}
+
+expressions.fls_1f4pc612f2a8/1
+  {"edition":"2024","check":"struct S; impl core::ops::Shl for S { type Output = u8; fn shl(self, other: S) -> u8 { 1 } } fn f(a: S, b: S) { a << b; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(a: S, b: S) { a << b; }"}
+    text {"error":"expressions.fls_1f4pc612f2a8"}
+
+expressions.fls_onutb0b9p9zj/1
+  {"edition":"2024","check":"struct S; impl core::ops::Shr for S { type Output = u8; fn shr(self, other: S) -> u8 { 1 } } fn f(a: S, b: S) { a >> b; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(a: S, b: S) { a >> b; }"}
+    text {"error":"expressions.fls_onutb0b9p9zj"}
+
+expressions.fls_657knnsobdyu/1
+  {"edition":"2024","check":"struct S; impl core::ops::AddAssign for S { fn add_assign(&mut self, other: S) {} } fn f(mut a: S, b: S) { a += b; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(mut a: S, b: S) { a += b; }"}
+    text {"error":"expressions.fls_657knnsobdyu"}
+
+expressions.fls_m942dwwmr2cl/1
+  {"edition":"2024","check":"struct S; impl core::ops::BitAndAssign for S { fn bitand_assign(&mut self, other: S) {} } fn f(mut a: S, b: S) { a &= b; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(mut a: S, b: S) { a &= b; }"}
+    text {"error":"expressions.fls_m942dwwmr2cl"}
+
+expressions.fls_np33oqrz33mp/1
+  {"edition":"2024","check":"struct S; impl core::ops::BitOrAssign for S { fn bitor_assign(&mut self, other: S) {} } fn f(mut a: S, b: S) { a |= b; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(mut a: S, b: S) { a |= b; }"}
+    text {"error":"expressions.fls_np33oqrz33mp"}
+
+expressions.fls_atdpr8be2o2r/1
+  {"edition":"2024","check":"struct S; impl core::ops::BitXorAssign for S { fn bitxor_assign(&mut self, other: S) {} } fn f(mut a: S, b: S) { a ^= b; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(mut a: S, b: S) { a ^= b; }"}
+    text {"error":"expressions.fls_atdpr8be2o2r"}
+
+expressions.fls_fbgwb3pdfgz/1
+  {"edition":"2024","check":"struct S; impl core::ops::DivAssign for S { fn div_assign(&mut self, other: S) {} } fn f(mut a: S, b: S) { a /= b; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(mut a: S, b: S) { a /= b; }"}
+    text {"error":"expressions.fls_fbgwb3pdfgz"}
+
+expressions.fls_8tbxq95x06yt/1
+  {"edition":"2024","check":"struct S; impl core::ops::MulAssign for S { fn mul_assign(&mut self, other: S) {} } fn f(mut a: S, b: S) { a *= b; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(mut a: S, b: S) { a *= b; }"}
+    text {"error":"expressions.fls_8tbxq95x06yt"}
+
+expressions.fls_9oy9zo3x3fy3/1
+  {"edition":"2024","check":"struct S; impl core::ops::RemAssign for S { fn rem_assign(&mut self, other: S) {} } fn f(mut a: S, b: S) { a %= b; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(mut a: S, b: S) { a %= b; }"}
+    text {"error":"expressions.fls_9oy9zo3x3fy3"}
+
+expressions.fls_pdgj2xekdead/1
+  {"edition":"2024","check":"struct S; impl core::ops::ShlAssign for S { fn shl_assign(&mut self, other: S) {} } fn f(mut a: S, b: S) { a <<= b; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(mut a: S, b: S) { a <<= b; }"}
+    text {"error":"expressions.fls_pdgj2xekdead"}
+
+expressions.fls_4uoi6k8r7mvc/1
+  {"edition":"2024","check":"struct S; impl core::ops::ShrAssign for S { fn shr_assign(&mut self, other: S) {} } fn f(mut a: S, b: S) { a >>= b; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(mut a: S, b: S) { a >>= b; }"}
+    text {"error":"expressions.fls_4uoi6k8r7mvc"}
+
+expressions.fls_fjaz4m90cagr/1
+  {"edition":"2024","check":"struct S; impl core::ops::SubAssign for S { fn sub_assign(&mut self, other: S) {} } fn f(mut a: S, b: S) { a -= b; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(mut a: S, b: S) { a -= b; }"}
+    text {"error":"expressions.fls_fjaz4m90cagr"}
+
+expressions.fls_plcut8vzdwox/1
+  {"edition":"2024","check":"struct S; impl core::ops::Not for S { type Output = u8; fn not(self) -> u8 { 1 } } fn f(a: S) { !a; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(a: S) { !a; }"}
+    text {"error":"expressions.fls_plcut8vzdwox"}
+
+expressions.fls_3m4mgqnzqhri/1
+  {"edition":"2024","check":"struct S; impl core::ops::Neg for S { type Output = u8; fn neg(self) -> u8 { 1 } } fn f(a: S) { -a; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(a: S) { -a; }"}
+    text {"error":"expressions.fls_3m4mgqnzqhri"}
+
+expressions.fls_8echqk9po1cf/1
+  {"edition":"2024","check":"struct S; impl PartialEq for S { fn eq(&self, other: &S) -> bool { true } } fn f(a: S, b: S) -> bool { a == b }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(a: S, b: S) -> bool { a == b }"}
+    text {"error":"expressions.fls_8echqk9po1cf"}
+
+expressions.fls_qzo1torhv5i3/1
+  {"edition":"2024","check":"struct S; impl PartialEq for S { fn eq(&self, other: &S) -> bool { true } } fn f(a: S, b: S) -> bool { a != b }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; fn f(a: S, b: S) -> bool { a != b }"}
+    text {"error":"expressions.fls_qzo1torhv5i3"}
+
+expressions.fls_x2s6ydvj5zyd/1
+  {"edition":"2024","check":"struct S; impl PartialEq for S { fn eq(&self, other: &S) -> bool { true } } impl PartialOrd for S { fn partial_cmp(&self, other: &S) -> Option<core::cmp::Ordering> { None } } fn f(a: S, b: S) -> bool { a > b }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; impl PartialEq for S { fn eq(&self, other: &S) -> bool { true } } fn f(a: S, b: S) -> bool { a > b }"}
+    text {"error":"expressions.fls_x2s6ydvj5zyd"}
+
+expressions.fls_hholzcbp5u3n/1
+  {"edition":"2024","check":"struct S; impl PartialEq for S { fn eq(&self, other: &S) -> bool { true } } impl PartialOrd for S { fn partial_cmp(&self, other: &S) -> Option<core::cmp::Ordering> { None } } fn f(a: S, b: S) -> bool { a >= b }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; impl PartialEq for S { fn eq(&self, other: &S) -> bool { true } } fn f(a: S, b: S) -> bool { a >= b }"}
+    text {"error":"expressions.fls_hholzcbp5u3n"}
+
+expressions.fls_ynibdcke3etb/1
+  {"edition":"2024","check":"struct S; impl PartialEq for S { fn eq(&self, other: &S) -> bool { true } } impl PartialOrd for S { fn partial_cmp(&self, other: &S) -> Option<core::cmp::Ordering> { None } } fn f(a: S, b: S) -> bool { a < b }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; impl PartialEq for S { fn eq(&self, other: &S) -> bool { true } } fn f(a: S, b: S) -> bool { a < b }"}
+    text {"error":"expressions.fls_ynibdcke3etb"}
+
+expressions.fls_6dgfieyxdan0/1
+  {"edition":"2024","check":"struct S; impl PartialEq for S { fn eq(&self, other: &S) -> bool { true } } impl PartialOrd for S { fn partial_cmp(&self, other: &S) -> Option<core::cmp::Ordering> { None } } fn f(a: S, b: S) -> bool { a <= b }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; impl PartialEq for S { fn eq(&self, other: &S) -> bool { true } } fn f(a: S, b: S) -> bool { a <= b }"}
+    text {"error":"expressions.fls_6dgfieyxdan0"}
+
+types-and-traits.fls_Nbdth8N0PSRq/1
+  {"edition":"2024","check":"trait T {} struct S; impl T for S {} fn g<A: T>(a: A) {} fn f() { g(S) }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"trait T {} struct S; fn g<A: T>(a: A) {} fn f() { g(S) }"}
+    text {"error":["bound.satisfaction","types-and-traits.fls_Nbdth8N0PSRq"]}
+
+expressions.fls_8ljrgdept7s8/1
+  {"edition":"2024","check":"unsafe fn g() {} fn f() { unsafe { g() } }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"unsafe fn g() {} fn f() { g() }"}
+    text {"error":"expressions.fls_8ljrgdept7s8"}
+  {"edition":"2024","check":"unsafe extern \"C\" { fn g(); } fn f() { g() }"}
+    text {"error":"expressions.fls_8ljrgdept7s8"}
+  {"edition":"2024","check":"unsafe extern \"C\" { safe fn g(); } fn f() { g() }"}
+    text {"verdict":"ok"}
