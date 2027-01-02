@@ -22,3 +22,6 @@ fail (DIFFERENCES.md): stdout: line 1 is `array ERR_INVALID_PACKAGE_CONFIG`, and
 
 fail (spec 021 FR10): stdout: line 3 is `[Object: null prototype] {} [Map(1): null prototype] { 1 => 2 } [Array(1): null prototype] [ 1 ]`, and the release has `[Bar: null prototype] {} [Map(1): null prototype] { 1 => 2 } [Array(1): null prototype] [ 1 ]`
   programs/prototypes
+
+skip (spec 021 FR25): unsupported: PEM_read_bio_X509
+  programs/globals

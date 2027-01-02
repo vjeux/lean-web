@@ -173,6 +173,20 @@ mod tests {
 
     use super::*;
 
+    /// spec 021 FR25: one of the programs loads every module that the release has, so that the suite sees what stops a start with all of them, as each of Node's own tests makes it.
+    #[test]
+    fn one_program_loads_every_module() {
+        let programs = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/node/programs");
+        let loads_all = |text: &str| {
+            let names = text.contains("{ builtinModules } = require('node:module')");
+            names && text.contains("for (const name of builtinModules)") && text.contains("require(name)")
+        };
+        let all = std::fs::read_dir(programs).unwrap().map(|entry| entry.unwrap().path());
+        let found: Vec<PathBuf> =
+            all.filter(|path| path.is_file() && loads_all(&std::fs::read_to_string(path).unwrap())).collect();
+        assert!(!found.is_empty(), "no program loads every module");
+    }
+
     /// spec 004 FR3: a run passes that ends and writes as the release does, and each other one says what is otherwise.
     #[test]
     fn a_process_is_held_to_the_release() {
