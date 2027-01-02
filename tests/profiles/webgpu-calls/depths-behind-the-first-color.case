@@ -1,0 +1,9 @@
+# not yet: firefox
+# The color attachments of a pass have formats of colors, or `finish()` makes an error (WebGPU §17.1.1). Firefox ends at `finish()` with the exit status 11 where a texture with a depth or a stencil stands behind the first color. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 1 2027.
+
+{"features":[],"calls":[["color","device","createTexture",[{"format":"rgba8unorm","size":[1],"usage":16}]],["depth","device","createTexture",[{"format":"depth24plus","size":[1],"usage":16}]],["encoder","device","createCommandEncoder",[]],["pass","encoder","beginRenderPass",[{"colorAttachments":[{"loadOp":"clear","storeOp":"store","view":{"$":"color"}},{"loadOp":"clear","storeOp":"store","view":{"$":"depth"}}]}]],["_","pass","end",[]],["commands","encoder","finish",[]]]}
+
+standard, chromium:
+{"error":"GPUValidationError","gives":{"is":"GPUCommandBuffer","label":""}}
+firefox:
+{"ends":"exit status: 11"}

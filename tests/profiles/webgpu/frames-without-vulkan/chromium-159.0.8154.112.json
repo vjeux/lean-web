@@ -1,0 +1,6 @@
+{
+  "an external texture": "[object GPUExternalTexture]",
+  "its error": "OperationError: Instance dropped in popErrorScope",
+  "the device": "lost, destroyed: Device was destroyed.",
+  "another adapter": "[object GPUAdapter]"
+}

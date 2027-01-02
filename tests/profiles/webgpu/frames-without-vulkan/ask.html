@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8">
+<title>What becomes of a device of WebGPU that imports a frame of a video</title>
+<body><script>
+(async () => {
+  const say = {};
+  const device = await (await navigator.gpu.requestAdapter()).requestDevice();
+  const source = new VideoFrame(new Uint8Array(4), { format: "RGBA", codedWidth: 1, codedHeight: 1, timestamp: 0 });
+  device.pushErrorScope("validation");
+  try { say["an external texture"] = String(device.importExternalTexture({ source })); } catch (error) { say["an external texture"] = error.name; }
+  say["its error"] = await device.popErrorScope().then((error) => error && error.constructor.name, (error) => `${error.name}: ${error.message}`);
+  const lost = await Promise.race([device.lost, device.queue.onSubmittedWorkDone()]);
+  say["the device"] = lost ? `lost, ${lost.reason}: ${lost.message}` : "goes on";
+  say["another adapter"] = String(await navigator.gpu.requestAdapter());
+  document.body.appendChild(document.createElement("pre")).textContent = JSON.stringify(say);
+})();
+</script>

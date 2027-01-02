@@ -138,6 +138,10 @@ pub fn all(root: &Path) -> Result<Vec<(String, Given)>> {
         let folder = root.join(folder);
         for entry in std::fs::read_dir(&folder).with_context(|| format!("reading {}", folder.display()))? {
             let path = entry?.path();
+            // A page that asks a browser has a directory, with what each one answered.
+            if path.is_dir() {
+                continue;
+            }
             let name = path.file_stem().and_then(|name| name.to_str()).context("a file has a name")?;
             ensure!(path.extension().is_some_and(|ending| ending == GIVEN), "{} is no case", path.display());
             let given = Given::read(&std::fs::read_to_string(&path)?).with_context(|| name.to_string())?;

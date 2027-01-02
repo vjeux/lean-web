@@ -2347,6 +2347,9 @@ What the browsers do otherwise than WebGPU's Candidate Recommendation Draft of N
 | Case | What the text says | Chromium | Firefox | WebKit | Not yet here |
 |---|---|---|---|---|---|
 | `webgpu/alpha-of-a-frame` | `importExternalTexture()` gives colors “with unpremultiplied alpha” (§6.4.1; [the page](spec-issues/webgpu-alpha-of-external-textures.md)) | multiplied by their alpha, which the conformance suite wants too | has no such function | not run | `chromium`, `firefox` |
+| – | `importExternalTexture()` of a frame of a video gives a texture (§6.4.1; the page is `tests/profiles/webgpu/frames-without-vulkan/ask.html`). A device may be lost at any time (§3.5.2), for the reason "unknown": "destroyed" is for a program that called `destroy()` (§4.4). And `popErrorScope()` gives null then (§22.3). Ours has no frame of a video yet, which comes with WebCodecs | 159.0.8154.112 without a graphics card, started with `--enable-unsafe-webgpu --use-webgpu-adapter=swiftshader --use-angle=swiftshader`: the device is lost, `device.lost` says "destroyed", and the promise of `popErrorScope()` is rejected with an `OperationError`. The GPU process goes on, and gives another adapter. With `--enable-features=Vulkan --use-vulkan=swiftshader` besides, the device goes on | has no such function | not run | `chromium` |
+| `webgpu-calls/depths-behind-the-first-color` | a pass with a depth texture for its second color makes an error at `finish()` of its encoder (§17.1.1) | as the text says | its process ends there, with the status 11 | not run | `firefox` |
+| `webgpu-calls/resolving-into-three-dimensions` | a pass that resolves a color into a texture of three dimensions makes an error at `finish()` of its encoder (§17.1.1.1) | as the text says | its process ends there, with the status 11 | not run | `firefox` |
 
 ## Modules of ASN.1
 

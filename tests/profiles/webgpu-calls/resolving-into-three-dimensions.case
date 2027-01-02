@@ -1,0 +1,9 @@
+# not yet: firefox
+# A texture of three dimensions is no target to resolve to, and `finish()` makes an error for its pass (WebGPU §17.1.1.1). Firefox ends there, with the exit status 11. Chromium 159.0.8154.112 and Firefox 162.0.2, on SwiftShader, Jan 2 2027.
+
+{"features":[],"calls":[["many","device","createTexture",[{"size":[1],"format":"rgba8unorm","usage":16,"sampleCount":4}]],["deep","device","createTexture",[{"size":[1],"format":"rgba8unorm","usage":16,"dimension":"3d"}]],["encoder","device","createCommandEncoder",[]],["pass","encoder","beginRenderPass",[{"colorAttachments":[{"loadOp":"clear","storeOp":"store","view":{"$":"many"},"resolveTarget":{"$":"deep"}}]}]],["_","pass","end",[]],["_","encoder","finish",[]]]}
+
+standard, chromium:
+{"error":"GPUValidationError","gives":{"is":"GPUCommandBuffer","label":""}}
+firefox:
+{"ends":"exit status: 11"}
