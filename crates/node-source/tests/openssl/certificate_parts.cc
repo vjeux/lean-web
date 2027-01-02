@@ -531,6 +531,79 @@ void MoreLetters() {
   }
 }
 
+// Values of any type that are not well formed (X.690, 8.2 to 8.19), as the parameters of an algorithm and as the value of an attribute: a BOOLEAN of no octet or of two, whole numbers with octets too many or none, a NULL with something in
+// it, bits without the first octet, with more than seven left over, and left over of a string that has none (8.6.2.3), identifiers that don't end, and half a
+// character. Then strings in pieces: each piece is an OCTET STRING (8.7.3.2), or a BIT STRING (8.6.4.1), and the bits of all pieces are those of the whole.
+void Odd() {
+  for (const char* value : {"0100", "01020101", "020a", "02020001", "0202ff80", "0200", "0a00", "050100", "0300", "03020861", "030104", "0600", "060180", "06022a80", "06032a8001", "1e0161", "1c03000061", "2403040178", "2c030c0178", "2c03040178",
+                            "23080302000103020002", "2303040178", "23080302070103020002", "28800000", "1f8f8f8f8f7f00", "2480248004017800000000"}) {
+    char inside[200];
+    char outer[200];
+    Fields own;
+    snprintf(inside, sizeof inside, "06032a0304%s", value);
+    Wrap(outer, sizeof outer, "30", inside);
+    own.outer = outer;
+    extensions[0] = 0;
+    X509* certificate = Certificate(own);
+    S(value);
+    N(certificate != nullptr);
+    X509_free(certificate);
+    ERR_clear_error();
+    Fields other;
+    char pair[200];
+    snprintf(inside, sizeof inside, "0603550403%s", value);
+    Wrap(pair, sizeof pair, "30", inside);
+    Wrap(outer, sizeof outer, "31", pair);
+    other.subject = outer;
+    certificate = Certificate(other);
+    N(certificate != nullptr);
+    X509_free(certificate);
+    Line();
+    End();
+  }
+}
+
+// The bits of a signature in two pieces.
+void Pieces() {
+  Fields own;
+  own.signature = "23080302001203020034";
+  extensions[0] = 0;
+  X509* certificate = Certificate(own);
+  N(certificate != nullptr);
+  const ASN1_BIT_STRING* bits = nullptr;
+  X509_get0_signature(&bits, nullptr, certificate);
+  Text(bits);
+  Line();
+  End();
+  X509_free(certificate);
+}
+
+// An identifier of 590 octets, which OBJ_obj2txt(3) has no answer for.
+void Long() {
+  static char id[1300];
+  static char inside[1400];
+  static char algorithm[1400];
+  int n = 0;
+  n += snprintf(id, sizeof id, "0682024e2a");
+  for (int i = 0; i < 588; i++) n += snprintf(id + n, sizeof id - n, "81");
+  n += snprintf(id + n, sizeof id - n, "01");
+  Wrap(algorithm, sizeof algorithm, "30", id);
+  Fields own;
+  own.outer = algorithm;
+  extensions[0] = 0;
+  X509* certificate = Certificate(own);
+  N(certificate != nullptr);
+  Line();
+  const X509_ALGOR* outer = nullptr;
+  X509_get0_signature(nullptr, &outer, certificate);
+  const ASN1_OBJECT* object = nullptr;
+  X509_ALGOR_get0(&object, nullptr, nullptr, outer);
+  N(OBJ_obj2txt(inside, sizeof inside, object, 1));
+  N(OBJ_length(object));
+  End();
+  X509_free(certificate);
+}
+
 // Values in a BIO that are no certificate: X.690, 8.1.2.4 for a number above 30, 8.1.3.2 and 8.1.3.5 for lengths, 8.1.5 for the end of contents. The last one is a certificate that says no length, with an empty value of the class
 // context-specific and the number 0 in it, which is no end of contents.
 void Values() {
@@ -591,4 +664,7 @@ void calls() {
   Letters();
   MoreLetters();
   Values();
+  Odd();
+  Pieces();
+  Long();
 }
