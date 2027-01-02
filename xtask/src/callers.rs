@@ -25,7 +25,7 @@ use units::marks::{Mark, marks};
 
 use crate::citations::{Citation, Item, citations};
 use crate::cli::{Args, Verdict};
-use crate::coverage::{self, Listed, State, THEOREM, Texts, USER};
+use crate::coverage::{self, AllUndone, Listed, State, THEOREM, Texts, USER};
 use crate::modules::Module;
 use crate::repo::{self, Repo};
 use crate::specs::{self, Entry};
@@ -1047,14 +1047,38 @@ fn refused_since(repo: &Repo, base: &str, found: &Found) -> Result<Vec<Finding>>
             gone.join(", ")
         );
     }
-    let before = before.filter(|_| gone.is_empty());
-    let messages = commits::since(repo, base)?.into_iter().map(|commit| commit.message);
+    let before = before.filter(|_| gone.is_empty()).as_ref().map(Unused::of);
+    let messages: Vec<String> =
+        commits::since(repo, base)?.into_iter().map(|commit| commit.message).collect();
     let recounted: Vec<String> =
-        messages.flat_map(|message| commits::labelled(&message, "Recounted:")).collect();
+        messages.iter().flat_map(|message| commits::labelled(message, "Recounted:")).collect();
     let is_recounted = |text: &str| {
         recounted.iter().filter_map(|line| line.split_once(':')).any(|(own, _)| own == text || own == "*")
     };
-    Ok(refused(found, &was_written, before.as_ref().map(Unused::of).as_ref(), &is_recounted))
+    let takes_out = AllUndone::of(messages.iter().map(String::as_str)).takes_out();
+    let (left, said) = with_what_goes_out(found, &was_written, before.as_ref(), &is_recounted, takes_out);
+    for lost in said {
+        println!("said, and not refused, for a commit takes Lean out (`Undone:`): {lost}");
+    }
+    Ok(left)
+}
+
+/// What is refused, and what is only said, where Lean goes out that no sentence had asked for (spec 006 DEC-27): that can have been all that used something else, which counts from then on as what nothing uses. Nobody keeps what is wrong for it, and nobody has to write something new in
+/// its place first.
+fn with_what_goes_out(
+    found: &Found,
+    was_written: &BTreeSet<(&str, &str)>,
+    before: Option<&Unused>,
+    is_recounted: &dyn Fn(&str) -> bool,
+    takes_out: bool,
+) -> (Vec<Finding>, Vec<Finding>) {
+    let all = refused(found, was_written, before, is_recounted);
+    if !takes_out {
+        return (all, Vec::new());
+    }
+    let left = refused(found, was_written, None, is_recounted);
+    let said = all.into_iter().filter(|own| !left.contains(own)).collect();
+    (left, said)
 }
 
 /// Where what a commit has is kept, by its tree.
@@ -1607,8 +1631,9 @@ end P
         let was_written = [("one", "1"), ("one", "6")].into();
         let before =
             Unused::of(&Found { unasked: vec![unasked("one:1", Lacks::Caller)], ..Found::default() });
+        let found_all = found;
         let of = |before: Option<&Unused>, recounted: &str| -> Vec<String> {
-            let found = refused(&found, &was_written, before, &|text| text == recounted);
+            let found = refused(&found_all, &was_written, before, &|text| text == recounted);
             found.into_iter().map(|own| format!("{}: {}", own.path, own.message)).collect()
         };
         let found = of(Some(&before), "");
@@ -1620,6 +1645,15 @@ end P
         ];
         assert_eq!(found.len(), expected.len(), "{found:#?}");
         assert!(expected.iter().zip(&found).all(|(expected, own)| own.starts_with(expected)), "{found:#?}");
+        // Where Lean goes out, what it alone had used is said, and what is new is refused as ever.
+        let of_both = |takes_out: bool| {
+            let (left, said) =
+                with_what_goes_out(&found_all, &was_written, Some(&before), &|_| false, takes_out);
+            (left.len(), said.into_iter().map(|own| own.message).collect::<Vec<_>>())
+        };
+        assert_eq!(of_both(false), (4, vec![]));
+        let (left, said) = of_both(true);
+        assert!(left == 3 && said.len() == 1 && said[0].contains("any more: 6 (A.dead)"), "{said:?}");
         // Where nobody knows what nothing used, only what is new is refused.
         assert_eq!(of(None, "two").len(), 2);
         assert_eq!(of(Some(&before), "one").len(), 1);

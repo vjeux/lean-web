@@ -438,6 +438,14 @@ impl State {
     pub fn is_unread(&self) -> bool {
         matches!(self, State::ReadOnce | State::NothingYet | State::Unused { is_read: false, .. })
     }
+
+    /// How much is there of it: nothing, what waits for its caller in another text, or all of it, whether something uses it or not.
+    fn how_written(&self) -> u8 {
+        match self {
+            State::Done | State::ReadOnce | State::Unused { .. } => 2,
+            _ => u8::from(self.is_to_come()),
+        }
+    }
 }
 
 impl Unit {
@@ -1454,7 +1462,7 @@ const COUNTS: &str = "target/coverage/counts";
 
 /// `coverage --check`: every unit that is transcribed or closed at the base is still written, whatever else is done, and every reader finds all units
 /// that it found. One that waits for its second reader again is named, and holds nothing up: it is read on `main` (spec 006 DEC-23). The base is counted in its own tree by its own program and its own readers, so that nothing of a change is held to itself. A
-/// commit says which units were found wrong, `Undone: <text>:<unit>: <why>`, and a decision can give one up: such units are put back before
+/// commit says which units were found wrong, `Undone: <text>:<unit>: <why>`, or of a whole part of a text whose Lean goes out how many, `Undone: <text>:types.*: 412 units: <why>`, and a decision can give one up: such units are put back before
 /// the two are compared, with what they take from others. `Recounted: <text>: <change>: <why>` is for a change of a reader, or of this program,
 /// that counts in another way: then the base is counted by this checkout too, and what that changes, with everything else as it was, has to be
 /// what the line says. It is also for another version of a text, whose units are held to those of the old one by their names: when one that
@@ -1504,14 +1512,20 @@ pub fn check(repo: &Repo, base: &str) -> Result<Verdict> {
     };
     findings.extend(said.recount(&mut before, &now.done, &again));
     findings.extend(not_known(&before, &now));
-    findings.extend(said.wrong(&before.done, &now.done));
+    let opened = Opened::between(
+        &before.states.as_ref().map(units_of).unwrap_or_default(),
+        &counted.listed().collect::<Vec<_>>(),
+    );
+    findings.extend(said.wrong(&before.done, &now.done, &opened));
+    let (says, wrong) = said.parts(&before.done, &opened);
+    findings.extend(wrong);
     // What waits for nothing but its second reader again is written as before, and is read on `main`.
-    let put_back = counted.with(&said.undone, &before.done).as_written();
+    let put_back = counted.with(&said.all_undone(&opened), &before.done).as_written();
     findings.extend(fewer(&before.done, &Tally { done: put_back.done(&known.versions)?, ..now.clone() }));
     let verdict = tree::report("coverage --check", &mut findings);
     // What is shown is what the base has by itself, whatever a commit says of it.
     let before = at_base;
-    for line in counted.open_again(&before.done) {
+    for line in says.into_iter().chain(counted.open_again(&before.done)) {
         println!("{line}");
     }
     for line in counted.given_up(&before.done).into_iter().chain(newer_ones(&before, &now.done)) {
@@ -1595,8 +1609,8 @@ fn fewer(before: &AllDone, now: &Tally) -> Vec<Finding> {
         {
             if let Some((count, some)) = lost(old, new) {
                 find(format!(
-                    "{count} units are not {what} any more: {some}. What is done stays done, unless a commit says \
-                     `Undone: <text>:<unit>: <why>` (spec 004 FR25)"
+                    "{count} units are not {what} any more: {some}. What is done stays done, unless a commit says {} (spec 004 FR25)",
+                    Undone::FORM
                 ));
             }
         }
@@ -1668,15 +1682,128 @@ fn not_known(before: &Tally, now: &Tally) -> Vec<Finding> {
     before.gone.iter().filter(|name| !now.gone.contains(*name)).map(of).collect()
 }
 
-/// The units that these messages call undone, by text and name: a commit has found them wrong (`Undone: <text>:<unit>: <why>`).
-pub fn undone<'a>(messages: impl Iterator<Item = &'a str>) -> BTreeSet<(String, String)> {
-    let mut found = BTreeSet::new();
-    for line in messages.flat_map(|message| commits::labelled(message, "Undone:")) {
-        if let Some((unit, _)) = Said::undone(&line) {
-            found.insert(unit);
+/// What a line `Undone:` says is open again: one unit that was found wrong, or all of a part of a text that were written there, by how their names begin and with how many they are. That is for Lean which goes out as a whole: on Jan 2 2027
+/// whole sections were found to be made of what a program answers, with no sentence behind them, and nobody can name thousands of units.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Undone {
+    pub text: String,
+    /// The unit, or how the names of all begin.
+    name: String,
+    /// How many, of those that begin so.
+    count: Option<usize>,
+    why: String,
+}
+
+impl Undone {
+    pub const FORM: &str = "`Undone: <text>:<unit>: <why>`, or for a whole part of a text `Undone: <text>:<how the names begin>*: <how many> units: <why>`";
+
+    pub fn of(line: &str) -> Option<Undone> {
+        let (text, rest) = line.split_once(':')?;
+        let (name, why) = rest.split_once(": ")?;
+        let of = |name: &str, count, why: &str| {
+            let whole = [text, why].iter().all(|part| !part.trim().is_empty());
+            (whole && (count != Some(0))).then(|| Undone {
+                text: text.trim().to_string(),
+                name: name.to_string(),
+                count,
+                why: why.trim().to_string(),
+            })
+        };
+        // A star is the end of some names, too, `attr-aria-*` of HTML: what follows is a number only where all are meant that begin so.
+        let all = name.trim().strip_suffix('*').and_then(|start| {
+            let (count, why) = why.split_once(": ")?;
+            let count = count.trim().trim_end_matches("units").trim_end_matches("unit").trim_end();
+            Some((start, count.replace(',', "").parse().ok()?, why))
+        });
+        match all {
+            Some((start, count, why)) => of(start, Some(count), why),
+            None if name.trim().is_empty() => None,
+            None => of(name.trim(), None, why),
         }
     }
-    found
+
+    /// Whether it is about this unit, or about all whose names begin as its own does.
+    fn is_about(&self, unit: &str) -> bool {
+        if self.count.is_some() { unit.starts_with(&self.name) } else { unit == self.name }
+    }
+
+    /// As it stands in the message.
+    fn place(&self) -> String {
+        format!("{}:{}{}", self.text, self.name, if self.count.is_some() { "*" } else { "" })
+    }
+}
+
+/// What some commits have opened again.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct AllUndone {
+    named: BTreeSet<(String, String)>,
+    parts: Vec<Undone>,
+}
+
+impl AllUndone {
+    pub fn of<'a>(messages: impl Iterator<Item = &'a str>) -> AllUndone {
+        let mut found = AllUndone::default();
+        let lines = messages.flat_map(|message| commits::labelled(message, "Undone:"));
+        for own in lines.filter_map(|line| Undone::of(&line)) {
+            if own.count.is_some() {
+                found.parts.push(own);
+            } else {
+                found.named.insert((own.text, own.name));
+            }
+        }
+        found
+    }
+
+    /// Whether the whole of a part of a text goes out.
+    pub fn takes_out(&self) -> bool {
+        !self.parts.is_empty()
+    }
+
+    /// Whether a unit is among them: one that is named, or one of a part of a text.
+    pub fn has(&self, unit: &Listed) -> bool {
+        self.named.contains(&(unit.text.clone(), unit.unit.clone()))
+            || self.parts.iter().any(|part| part.text == unit.text && part.is_about(&unit.unit))
+    }
+
+    /// The same of one that was so far before: a part of a text has lost nothing that nobody had written.
+    pub fn has_opened(&self, unit: &Listed, was: Option<&State>) -> bool {
+        self.named.contains(&(unit.text.clone(), unit.unit.clone()))
+            || was.is_some_and(|was| was.how_written() > 0) && self.has(unit)
+    }
+}
+
+/// The units that were written at a commit, by their texts, and those of them of which less is there at another one: nobody has written them any more, or somebody says now that they ask for nothing.
+#[derive(Debug, Default)]
+pub struct Opened {
+    written: BTreeMap<String, BTreeSet<String>>,
+    open: BTreeMap<String, BTreeSet<String>>,
+}
+
+impl Opened {
+    pub fn between(before: &[Listed], now: &[Listed]) -> Opened {
+        let name = |unit: &'_ Listed| (unit.text.clone(), unit.unit.clone());
+        let now: BTreeMap<(String, String), u8> =
+            now.iter().map(|unit| (name(unit), unit.state.how_written())).collect();
+        let mut found = Opened::default();
+        for unit in before.iter().filter(|unit| unit.state.how_written() > 0) {
+            found.written.entry(unit.text.clone()).or_default().insert(unit.unit.clone());
+            // What its reader does not find any more is not open.
+            if now.get(&name(unit)).is_some_and(|now| *now < unit.state.how_written()) {
+                found.open.entry(unit.text.clone()).or_default().insert(unit.unit.clone());
+            }
+        }
+        found
+    }
+
+    /// Those that a line is about.
+    pub fn of<'a>(&'a self, said: &'a Undone) -> impl Iterator<Item = &'a String> {
+        self.open.get(&said.text).into_iter().flatten().filter(|unit| said.is_about(unit))
+    }
+
+    /// How many were written of those that a line is about.
+    fn written(&self, said: &Undone) -> usize {
+        self.written.get(&said.text).into_iter().flatten().filter(|unit| said.is_about(unit)).count()
+    }
 }
 
 /// What a line `Recounted: *: …` is about: all texts that a new way to count takes apart in another way.
@@ -1687,26 +1814,24 @@ pub const EVERY: &str = "*";
 struct Said {
     /// The units that were found wrong, by text and name, each with why.
     undone: BTreeMap<(String, String), String>,
+    /// The parts of texts whose Lean is gone.
+    parts: Vec<Undone>,
     /// The texts that are counted in another way, each with what that changes and why.
     recounted: BTreeMap<String, (String, String)>,
 }
 
 impl Said {
-    /// The unit of a line `Undone: <text>:<unit>: <why>`, and why.
-    fn undone(line: &str) -> Option<((String, String), String)> {
-        let (text, rest) = line.split_once(':')?;
-        let (unit, why) = rest.split_once(": ")?;
-        let is_whole = [text, unit, why].iter().all(|part| !part.trim().is_empty());
-        is_whole.then(|| ((text.trim().to_string(), unit.trim().to_string()), why.to_string()))
-    }
-
     fn read(messages: &[String]) -> Result<Said> {
         let mut said = Said::default();
         for message in messages {
             for line in commits::labelled(message, "Undone:") {
-                let (unit, why) = Said::undone(&line)
-                    .with_context(|| format!("`Undone: {line}` is not `Undone: <text>:<unit>: <why>`"))?;
-                said.undone.insert(unit, why);
+                let own =
+                    Undone::of(&line).with_context(|| format!("`Undone: {line}` is not {}", Undone::FORM))?;
+                if own.count.is_some() {
+                    said.parts.push(own);
+                } else {
+                    said.undone.insert((own.text, own.name), own.why);
+                }
             }
             for line in commits::labelled(message, "Recounted:") {
                 let parsed = line.split_once(": ").and_then(|(text, rest)| {
@@ -1780,9 +1905,55 @@ impl Said {
         findings
     }
 
-    /// The units that a commit calls undone and that were not done at the base, or have lost nothing: one can have been corrected, and call
+    /// All units that commits call undone, each with why: those that they name, and those of the parts of texts whose Lean is gone.
+    fn all_undone(&self, opened: &Opened) -> BTreeMap<(String, String), String> {
+        let of = |part: &Undone| {
+            let own = opened.of(part).map(|unit| ((part.text.clone(), unit.clone()), part.why.clone()));
+            own.collect::<Vec<_>>()
+        };
+        self.parts.iter().flat_map(of).chain(self.undone.clone()).collect()
+    }
+
+    /// What there is to say of the parts of texts whose Lean is gone, and which lines are not so. No more units may fall than such a line says, so that nobody takes back more than he has looked at; and it says no more than were written. That
+    /// fewer have fallen is right: another commit of the same landing can have written some again. Where several commits have a line for the same units, all of these count, and so does a line for one unit.
+    fn parts(&self, before: &AllDone, opened: &Opened) -> (Vec<String>, Vec<Finding>) {
+        let had = transcribed(before);
+        let (mut says, mut findings) = (Vec::new(), Vec::new());
+        for part in &self.parts {
+            let count = part.count.unwrap_or_default();
+            let open: Vec<&String> = opened.of(part).collect();
+            let read = open.iter().filter(|unit| had.contains(&(part.text.as_str(), unit.as_str()))).count();
+            let is_named = |unit: &&&String| self.undone.contains_key(&(part.text.clone(), unit.to_string()));
+            let is_of_both = |other: &&Undone| {
+                let (one, other_one) = (&part.name, &other.name);
+                other.text == part.text && (one.starts_with(other_one) || other_one.starts_with(one))
+            };
+            let of_lines: usize = self.parts.iter().filter(is_of_both).filter_map(|other| other.count).sum();
+            let all = of_lines + open.iter().filter(is_named).count();
+            let what = format!(
+                "{} of its units were written and {} of these are not any more, of which somebody had read {}",
+                grouped(opened.written(part)),
+                grouped(open.len()),
+                grouped(read)
+            );
+            if open.is_empty() || open.len() > all || count > opened.written(part) {
+                let message = format!(
+                    "is said to lose {} units. {what}: `Undone: {}: {} units: <why>` (spec 004 FR25)",
+                    grouped(count),
+                    part.place(),
+                    grouped(open.len())
+                );
+                findings.push(Finding::new(&part.place(), 0, message));
+            } else {
+                says.push(format!("{}: {what}: {}", part.place(), part.why));
+            }
+        }
+        (says, findings)
+    }
+
+    /// The units that a commit calls undone and that were not written at the base, or have lost nothing: one can have been corrected, and call
     /// something now that is open.
-    fn wrong(&self, before: &AllDone, now: &AllDone) -> Vec<Finding> {
+    fn wrong(&self, before: &AllDone, now: &AllDone, opened: &Opened) -> Vec<Finding> {
         // 0, or 1 for one that is transcribed, or 2 for one that is closed.
         let how_far = |all: &AllDone, (text, unit): &(String, String)| {
             let own = all.iter().filter(|(name, _)| text_of(name) == text).map(|(_, done)| {
@@ -1790,10 +1961,30 @@ impl Said {
             });
             own.max().unwrap_or(0)
         };
-        let wrong = self.undone.keys().filter(|unit| how_far(before, unit) <= how_far(now, unit));
-        let message =
-            "is said to be undone, and was not done at the base, or is as far as it was (spec 004 FR25)";
-        wrong.map(|(text, unit)| Finding::new(&format!("{text}:{unit}"), 0, message)).collect()
+        // One that nobody had read was written as well.
+        let is_open =
+            |(text, unit): &(String, String)| opened.open.get(text).is_some_and(|own| own.contains(unit));
+        let wrong =
+            self.undone.keys().filter(|unit| how_far(before, unit) <= how_far(now, unit) && !is_open(unit));
+        let message = |(text, unit): &(String, String)| {
+            let all = unit.strip_suffix('*').map(|start| Undone {
+                text: text.clone(),
+                name: start.to_string(),
+                count: Some(1),
+                why: String::new(),
+            });
+            let some = all.as_ref().map(|all| (all, opened.of(all).count())).filter(|(_, count)| *count > 0);
+            match some {
+                Some((all, count)) => format!(
+                    "is no unit. All that begin so are open with their number: `Undone: {}: {} units: <why>` (spec 004 FR25)",
+                    all.place(),
+                    grouped(count)
+                ),
+                None => "is said to be undone, and was not written at the base, or is as far as it was (spec 004 FR25)"
+                    .to_string(),
+            }
+        };
+        wrong.map(|own| Finding::new(&format!("{}:{}", own.0, own.1), 0, message(own))).collect()
     }
 }
 
@@ -4199,6 +4390,92 @@ mod tests {
         (counted, versions)
     }
 
+    /// spec 004 FR25, spec 006 DEC-27: when the Lean of a whole part of a text goes out, one line says so with how many of its units are not written any more, whether somebody had read them or not. The number is held to the counts, so that nobody takes back more than he knows
+    /// of; and what is not in that part stays as it was.
+    #[test]
+    fn a_part_of_a_text_goes_out_by_one_line() {
+        let (counted, versions) = changed(&[]);
+        let before = counted.done(&versions).unwrap();
+        let listed = |counted: &Counted| counted.listed().collect::<Vec<_>>();
+        let gone = |units: &[&str]| {
+            let (mut now, _) = changed(&[]);
+            for (_, unit) in now.units.iter_mut().filter(|(_, unit)| units.contains(&unit.unit.as_str())) {
+                unit.waits = vec!["a table".to_string()];
+            }
+            let is_closed = closed(&now.units);
+            now.of_units(now.units.clone(), is_closed)
+        };
+        // What is refused of these units with this message: the lines of it, and what is less.
+        let of = |units: &[&str], lines: &str| {
+            let now = gone(units);
+            let said = Said::read(&[format!("Take it out\n\n{lines}")]).unwrap();
+            let opened = Opened::between(&listed(&counted), &listed(&now));
+            let (says, mut wrong) = said.parts(&before, &opened);
+            wrong.extend(said.wrong(&before, &now.done(&versions).unwrap(), &opened));
+            let put_back = now.with(&said.all_undone(&opened), &before).as_written().done(&versions).unwrap();
+            let less = fewer(&before, &Tally { done: put_back, ..Tally::default() });
+            (says, wrong.into_iter().map(|own| own.to_string()).collect::<Vec<_>>(), less.len())
+        };
+        let why = "it came from what a program answers";
+        // Two that somebody had read, and one that nobody had.
+        let three = ["3.1", "3.2", "3.3"];
+        assert_eq!(of(&three, "").2, 1);
+        for place in ["3.*", "3*", "*"] {
+            let (says, wrong, less) = of(&three, &format!("Undone: one:{place}: 3 units: {why}"));
+            assert_eq!((wrong, less), (vec![], 0), "{place}");
+            let written = if place == "*" { 5 } else { 3 };
+            let expected = format!(
+                "one:{place}: {written} of its units were written and 3 of these are not any more, of which somebody had read 2: {why}"
+            );
+            assert_eq!(says, [expected]);
+        }
+        // Another number is told the right one.
+        for count in ["2", "4", "1,003"] {
+            let (_, wrong, _) = of(&three, &format!("Undone: one:3.*: {count} units: {why}"));
+            assert_eq!(wrong.len(), 1);
+            assert!(
+                wrong[0].starts_with(&format!(
+                    "one:3.*: is said to lose {count} units. 3 of its units were written and 3"
+                )) && wrong[0].contains("`Undone: one:3.*: 3 units: <why>`"),
+                "{wrong:?}"
+            );
+        }
+        // Without a number it would be a name, and here there is none such.
+        let (_, wrong, _) = of(&three, &format!("Undone: one:3.*: {why}"));
+        assert!(
+            wrong[0].contains(
+                "is no unit. All that begin so are open with their number: `Undone: one:3.*: 3 units"
+            )
+        );
+        // Nothing of the part has gone, or something beside it has.
+        assert_eq!(of(&three, &format!("Undone: one:4.*: 1 unit: {why}")).1.len(), 1);
+        let (_, wrong, less) = of(&["3.1", "3.2", "3.3", "5"], &format!("Undone: one:3.*: 3 units: {why}"));
+        assert_eq!((wrong, less), (vec![], 2));
+        // Several commits of one landing: their lines count together, and so does one for a unit by its name, which nobody has to have read.
+        for lines in [
+            format!("Undone: one:3.*: 2 units: {why}\nUndone: one:3.3: {why}"),
+            format!("Undone: one:3.*: 2 units: {why}\nUndone: one:3.1*: 1 unit: {why}"),
+        ] {
+            let (_, wrong, less) = of(&three, &lines);
+            assert_eq!((wrong, less), (vec![], 0), "{lines}");
+        }
+        // Another commit has written one again.
+        assert_eq!(of(&["3.1", "3.2"], &format!("Undone: one:3.*: 3 units: {why}")).1, [""; 0]);
+        for (line, count) in [
+            ("html:attr-aria-*: it has another type", None),
+            ("html:attr-aria-*: 5 of its pages say so: all do", None),
+            ("rust-reference:types.*: 1,412 units: it came from a program", Some(1412)),
+            ("rust-reference:*: 1 unit: it came from a program", Some(1)),
+            ("rust-reference:*: 3: it came from a program", Some(3)),
+        ] {
+            assert_eq!(Undone::of(line).unwrap().count, count, "{line}");
+        }
+        for wrong in ["one:3.*: 0 units: none", "one:3.*: 3 units: ", "one: all of it", ":3.*: 3 units: all"]
+        {
+            assert_eq!(Undone::of(wrong), None, "{wrong}");
+        }
+    }
+
     /// spec 004 FR25, spec 002 FR18: a landing with fewer units transcribed or closed in a text than at the base is refused, also when another
     /// text has more, but for a unit that a commit calls undone, with those that call it, and for one that a decision gives up.
     #[test]
@@ -4245,16 +4522,25 @@ mod tests {
         let said = |message: &str| Said::read(&[message.to_string()]);
         let undone = said("A fix\n\nUndone: one:4.1: it left out a step").unwrap();
         assert_eq!(refused(&with(&counted, &undone.undone)), 0);
-        assert!(undone.wrong(&before, &now).is_empty());
+        assert!(undone.wrong(&before, &now, &Opened::default()).is_empty());
         // What is said has to be so.
-        assert_eq!(undone.wrong(&before, &before).len(), 1);
-        assert_eq!(said("Undone: one:3.3: it is wrong").unwrap().wrong(&before, &now).len(), 1);
+        assert_eq!(undone.wrong(&before, &before, &Opened::default()).len(), 1);
+        assert_eq!(
+            said("Undone: one:3.3: it is wrong").unwrap().wrong(&before, &now, &Opened::default()).len(),
+            1
+        );
         // One that was corrected, and calls something open now: it is transcribed as before, and not closed.
         let (corrected, _) = changed(&[(r#""uses":["4.1"]"#, r#""uses":["4.1","3.3"]"#)]);
         let calls = corrected.done(&versions).unwrap();
         assert_eq!(refused(&calls), 1);
         let undone = said("Undone: one:5: it calls 3.3 too").unwrap();
-        assert_eq!((refused(&with(&corrected, &undone.undone)), undone.wrong(&before, &calls).len()), (0, 0));
+        assert_eq!(
+            (
+                refused(&with(&corrected, &undone.undone)),
+                undone.wrong(&before, &calls, &Opened::default()).len()
+            ),
+            (0, 0)
+        );
         for wrong in [
             "Undone: one:4.1",
             "Undone: one: it is wrong",
@@ -4405,7 +4691,7 @@ mod tests {
         let undone =
             ["5", "4.1"].map(|unit| format!("Undone: one:{unit}: it says something else now\n")).concat();
         let undone = Said::read(&[undone]).unwrap();
-        assert_eq!(undone.wrong(&before.done, &with(&next)).len(), 0);
+        assert_eq!(undone.wrong(&before.done, &with(&next), &Opened::default()).len(), 0);
     }
 
     /// spec 004 FR25, FR10: a text that has got its first marks since the base is counted there again, and a landing keeps room for that; marks that are other ones, or that

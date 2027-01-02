@@ -20,7 +20,7 @@ use units::scope;
 use crate::branches::{self, OfBranch, Ours};
 use crate::callers::Unused;
 use crate::cli::{Args, Verdict};
-use crate::coverage::{self, AllStates, Listed, State, THEOREM, Texts, UNSEEN, what_does_nothing};
+use crate::coverage::{self, AllStates, AllUndone, Listed, State, THEOREM, Texts, UNSEEN, what_does_nothing};
 use crate::landed::{Landed, OnMain};
 use crate::lanes::{self, Lanes, Part, Step};
 use crate::repo::{self, Repo};
@@ -61,8 +61,8 @@ struct Branch {
     changed: Vec<Change>,
     /// The texts that it takes apart in another way.
     cut: BTreeMap<String, Cut>,
-    /// The units that main has opened again since (`Undone:`): what an older branch has of these says nothing.
-    opened: BTreeSet<(String, String)>,
+    /// The units that main has opened again since (`Undone:`): what an older branch has of these says nothing. Of a part of a text that is so for all of it, for who has the Lean that main has thrown away has it from before.
+    opened: AllUndone,
     /// The texts that its own readers count too.
     by_its_own: BTreeSet<String>,
 }
@@ -108,7 +108,7 @@ impl Owners {
 
 impl Branch {
     /// What a commit has changed since the one at which its branch left main. `undone` are the units that commits of it call wrong.
-    fn compare(&mut self, then: &[Listed], now: Vec<Listed>, undone: &BTreeSet<(String, String)>) {
+    fn compare(&mut self, then: &[Listed], now: Vec<Listed>, undone: &AllUndone) {
         let old = by_name(then);
         let mut names: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
         for unit in then {
@@ -123,7 +123,7 @@ impl Branch {
             for unit in &units {
                 let was = old.get(&name(unit)).copied();
                 if was != Some(&unit.state) {
-                    let is_said = undone.contains(&(unit.text.clone(), unit.unit.clone()));
+                    let is_said = undone.has_opened(unit, was);
                     self.changed.push(Change {
                         was: was.cloned(),
                         is_undone: is_said && is_open(&unit.state),
@@ -175,8 +175,7 @@ fn joined<'a>(
             let has_moved = of_main.get(&name(&change.unit)).is_some_and(|own| {
                 Some(&own.state) != change.was.as_ref() && !is_open(&own.state) && !change.is_undone
             });
-            let key = (change.unit.text.clone(), change.unit.unit.clone());
-            if !has_moved && !branch.opened.contains(&key) {
+            if !has_moved && !branch.opened.has(&change.unit) {
                 said.entry(name(&change.unit)).or_default().push((i, change));
             }
         }
@@ -662,9 +661,9 @@ fn count(
             })?;
         let time = git(repo, &["show", "--no-patch", "--format=%ct", &commit])?.parse()?;
         let left = left_main(repo, main, &commit)?;
-        let undone = |from: &str, to: &str| -> Result<BTreeSet<(String, String)>> {
+        let undone = |from: &str, to: &str| -> Result<AllUndone> {
             let log = git(repo, &["log", "--format=%B%x01", &format!("{from}..{to}")])?;
-            Ok(coverage::undone(log.split('\u{1}')))
+            Ok(AllUndone::of(log.split('\u{1}')))
         };
         let mut branch = Branch {
             lane: own.lane.clone(),
@@ -1464,12 +1463,20 @@ mod tests {
             time,
             changed: Vec::new(),
             cut: BTreeMap::new(),
-            opened: BTreeSet::new(),
+            opened: AllUndone::default(),
             by_its_own: BTreeSet::new(),
         };
-        let undone = undone.iter().map(|(text, unit)| (text.to_string(), unit.to_string())).collect();
-        own.compare(&units(then), units(now), &undone);
+        own.compare(&units(then), units(now), &wrong(undone));
         own
+    }
+
+    /// What a commit opens again that says so of these units: `1`, or `2.*` for all whose names begin so.
+    fn wrong(undone: &[(&str, &str)]) -> AllUndone {
+        let of = |(text, unit): &(&str, &str)| {
+            let count = if unit.ends_with('*') { "1 unit: " } else { "" };
+            format!("Take it out\n\nUndone: {text}:{unit}: {count}a program made it\n")
+        };
+        AllUndone::of(undone.iter().map(of).collect::<Vec<_>>().iter().map(String::as_str))
     }
 
     /// What all have together, as `units` reads it, each with the lane that says so.
@@ -1524,11 +1531,16 @@ mod tests {
             together(&["av1:1 done", "av1:2 a table"], &[old.clone()]),
             ["av1:1 done main", "av1:2 once media"]
         );
-        old.opened = [("av1".to_string(), "2".to_string())].into();
-        assert_eq!(
-            together(&["av1:1 done", "av1:2 a table"], &[old]),
-            ["av1:1 done main", "av1:2 a table main"]
-        );
+        for opened in ["2", "2*", "*"] {
+            old.opened = wrong(&[("av1", opened)]);
+            assert_eq!(
+                together(&["av1:1 done", "av1:2 a table"], &[old.clone()]),
+                ["av1:1 done main", "av1:2 a table main"],
+                "{opened}"
+            );
+        }
+        old.opened = wrong(&[("av1", "1*"), ("html", "*")]);
+        assert_eq!(together(&["av1:1 done", "av1:2 a table"], &[old])[1], "av1:2 once media");
         // Two branches: the text is media's, and html what two lanes write.
         let said = |media: (u64, &str), net: (u64, &str), undone: &[(&str, &str)]| {
             let of = |lane: &str, (time, state): (u64, &str), undone: &[(&str, &str)]| {
@@ -1554,7 +1566,16 @@ mod tests {
             together(&["av1:1 done"], &[own])[0].clone()
         };
         assert_eq!(opens("net", &[]), "av1:1 done main");
-        assert_eq!(opens("net", &[("av1", "1")]), "av1:1 a table net");
+        for undone in ["1", "1*", "*"] {
+            assert_eq!(opens("net", &[("av1", undone)]), "av1:1 a table net", "{undone}");
+        }
+        assert_eq!(opens("net", &[("av1", "2*"), ("html", "*")]), "av1:1 done main");
+        // What nobody had written there was not taken back: another lane has written it since.
+        let of_both = [
+            branch("net", 2, &["av1:1 a table"], &["av1:1 a figure"], &[("av1", "*")]),
+            branch("parser", 1, &["av1:1 a table"], &["av1:1 once"], &[]),
+        ];
+        assert_eq!(together(&["av1:1 a table"], &of_both), ["av1:1 once parser"]);
         assert_eq!(opens("media", &[]), "av1:1 a table media");
     }
 

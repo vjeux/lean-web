@@ -13,7 +13,7 @@ use crate::callers::Unused;
 use crate::citations::{self, Item};
 use crate::cli::{Args, Verdict};
 use crate::commits::{self, Commit};
-use crate::coverage::{self, Listed, Listing, State, Texts};
+use crate::coverage::{self, Listed, Listing, Opened, State, Texts, Undone};
 use crate::lanes::{self, At, Lacks, Lane, Lanes, Part, Step};
 use crate::layout;
 use crate::measures::{self, Lack, Measures, Progress};
@@ -83,7 +83,11 @@ pub fn units_first(repo: &Repo, args: &Args) -> Result<Verdict> {
         .collect();
     let own = texts.names().filter(|(text, subsystem)| steps.iter().any(|step| step.is_for(text, subsystem)));
     let waited_for = entries.waited_for(own);
-    let read = |way: Way| if let Way::SecondReading(text) = way { Some(text) } else { None };
+    let read = |way: Way| match way {
+        Way::SecondReading(text) => Some(text),
+        Way::Undone(undone) => Some(undone.text),
+        _ => None,
+    };
     let read: BTreeSet<String> =
         commits.iter().flat_map(|commit| Way::of(&commit.message).0).filter_map(read).collect();
     // What is said of an entry, or recorded of it, is about each of its texts. And so is what a lane measures of a text that others write: a landing has counted everything, and sees what comes further there.
@@ -302,7 +306,7 @@ pub fn check_named(repo: &Repo, base: &str, commits: &[Commit]) -> Result<Vec<Fi
     Ok(of_lanes.into_iter().chain(without_a_form(commits)).collect())
 }
 
-/// The lines `Repair:`, `Unlocks:` and `Second-reading:` that don't have their form.
+/// The lines `Repair:`, `Unlocks:`, `Undone:` and `Second-reading:` that don't have their form.
 fn without_a_form(commits: &[Commit]) -> Vec<Finding> {
     let of = |commit: &Commit| {
         Way::of(&commit.message).1.into_iter().map(|what| found(commit, what)).collect::<Vec<_>>()
@@ -350,6 +354,8 @@ enum Way {
     /// It counts a text in another way, `<text>: <change>: <why>`: `coverage --check` holds the change to the counts. Units that are cut in another way have other
     /// names, and nobody can say of them what was written.
     Recounted(String),
+    /// It takes back what was written and is not what the text says: one unit, or the whole of a part of a text whose Lean came from elsewhere (spec 006 DEC-27). `coverage --check` holds the number to the counts.
+    Undone(Undone),
 }
 
 impl Way {
@@ -379,6 +385,12 @@ impl Way {
         ways.extend(
             recounted.iter().filter_map(|line| Some(Way::Recounted(line.split_once(": ")?.0.trim().into()))),
         );
+        for line in commits::labelled(message, "Undone:") {
+            match Undone::of(&line) {
+                Some(undone) => ways.push(Way::Undone(undone)),
+                None => wrong.push(format!("`Undone: {line}` is not {}", Undone::FORM)),
+            }
+        }
         for line in commits::labelled(message, "Second-reading:") {
             match line.split_whitespace().collect::<Vec<_>>()[..] {
                 [text] => ways.push(Way::SecondReading(text.into())),
@@ -586,9 +598,11 @@ impl<'a> Measuring<'a> {
         lacks.iter().flat_map(Lacks::by_name).collect()
     }
 
-    /// What has come further.
+    /// What has come further. A text whose units are open again is not measured now, and nothing of it has come further by that.
     fn further(&self) -> Vec<String> {
-        further(&Self::by_name(&self.old), &Self::by_name(&self.new))
+        let mut old = Self::by_name(&self.old);
+        old.retain(|(entry, name), _| !self.new.iter().any(|own| own.is_begun(entry, name)));
+        further(&old, &Self::by_name(&self.new))
     }
 
     fn lacked(&self, entry: &str, what: &str) -> bool {
@@ -713,7 +727,8 @@ impl Judge<'_> {
                     format!(
                         "{count}: {name} writes {step}, of which {left} are to be written. `cargo xtask next {name}` shows them. Tests, comparisons \
                          and speed come when none is left. What else can land has a line that says so: `Unlocks: <text>: <what its units wait for>`, \
-                         `Repair: <what was asked> gave <what came>; <text>, <section> says <what>`, or `Second-reading: <text>` (spec 006 FR14)"
+                         `Repair: <what was asked> gave <what came>; <text>, <section> says <what>`, `Second-reading: <text>`, or {} for what is taken out (spec 006 FR14)",
+                        Undone::FORM
                     ),
                 ));
             }
@@ -747,7 +762,7 @@ impl Judge<'_> {
             for way in ways {
                 let wrong = match way {
                     Way::Repair => None,
-                    Way::SecondReading(_) | Way::Recounted(_) => {
+                    Way::SecondReading(_) | Way::Recounted(_) | Way::Undone(_) => {
                         self.is_not_so(way, &units, None, &mut BTreeSet::new())?
                     }
                     Way::Unlocks(entry, what) => measuring.is_not_so(entry, what, earlier)?,
@@ -823,6 +838,15 @@ impl Judge<'_> {
     ) -> Result<Option<String>> {
         Ok(match way {
             Way::Repair => None,
+            Way::Undone(undone) => {
+                let opened = Opened::between(&self.before.units, &self.now.units);
+                opened.of(undone).next().is_none().then(|| {
+                    format!(
+                        "says that units of {} are not written any more, and all of these that were written still are",
+                        undone.text
+                    )
+                })
+            }
             Way::Recounted(text) => {
                 // `*` is every text that is counted in another way, and `coverage --check` holds the line to them.
                 let is_there = step.iter().any(|unit| unit.text == *text || text == coverage::EVERY);
@@ -1139,6 +1163,40 @@ mod tests {
         }
     }
 
+    /// spec 006 FR14, DEC-27: Lean that came from elsewhere than its text goes out at any time, and its units are open again. Such a commit says so and needs nothing else beside it, in the middle of a text as at its end, and whoever reads it can hold that to the counts. What was
+    /// never written cannot be taken back.
+    #[test]
+    fn what_is_taken_back_lands_by_itself() {
+        let lanes = Lanes::read(ORDER).unwrap();
+        let subsystems = BTreeMap::from([("av1", vec!["Codecs"])]);
+        let of = |before: &[&str], now: &[&str], line: &str| {
+            let gate = measures::gate_of(&[], &measures::suite(100, 2));
+            let with = |units: &[&str]| {
+                let all = listing(units);
+                Listing { measured: gate.all(&all.units), ..all }
+            };
+            let lane = lanes.lane("media").unwrap();
+            let (name, before, now) = ("media", &with(before), &with(now));
+            let judge = Judge { name, lane, lanes: &lanes, before, now, subsystems: &subsystems };
+            let own = commit("1", &format!("Take it out\n\n{line}"), &[]);
+            judge.judge(&[&own], &|_, _| Ok(None)).unwrap().findings.len()
+        };
+        let at_its_end = ["av1:1 done", "av1:2 read once", "vp8:1 done", "opus:1 done"];
+        let opened = ["av1:1 a table", "av1:2 a table", "vp8:1 done", "opus:1 done"];
+        let all = "Undone: av1:*: 2 units: its Lean came from what a program answers";
+        for (before, now) in [(&BEFORE[..], &with("av1:2 a formula")[..]), (&at_its_end, &opened)] {
+            assert_eq!(of(before, now, "Read-by: nobody yet"), 1);
+            for line in [all, "Undone: av1:2: it came from what a program answers"] {
+                assert_eq!(of(before, now, line), 0, "{line}");
+                assert_eq!(of(before, before, line), 1, "{line}");
+            }
+            assert_eq!(of(before, now, "Undone: vp8:*: 1 unit: it came from elsewhere"), 1);
+            for line in ["Undone: av1:1", "Undone: av1:*: 0 units: none"] {
+                assert_eq!(of(before, now, line), 2, "{line}");
+            }
+        }
+    }
+
     /// spec 006 FR14, spec 002 FR14: how something is done is decided before it is done, and such a commit lands by itself, in the middle of a text as at its end: it changes specs, and what the decision leaves open, and names the decision. One that changes anything else, or names
     /// a requirement only, is work like any other.
     #[test]
@@ -1394,6 +1452,11 @@ mod tests {
         assert_eq!(found.0.len(), 1);
         assert!(found.1.iter().all(|says| !says.contains("further")), "{:?}", found.1);
         assert!(!has_read_mutations("av1", &with(4), &others));
+        // Nor is one whose text is open again, so that nobody measures it now.
+        let mut open = with(4);
+        open.units = listing(&["av1:1 a table", "av1:2 read once", "vp8:1 a table", "opus:1 a table"]).units;
+        let found = judged(&with(4), &open, &[tests], None);
+        assert!(found.0.len() == 1 && found.1.iter().all(|says| !says.contains("further")), "{found:?}");
         let mut brings = commit("1", says, &["tests/measured/vp8/mutations.toml", "docs/a.md"]);
         assert_eq!(entries_of(std::slice::from_ref(&brings)), ["av1", "vp8"].map(str::to_string).into());
         brings.changed = vec!["tests/measured/opus/codecs/libopus.toml".into()];
@@ -1771,8 +1834,14 @@ mod tests {
             commit("1", "A\n\nRepair: a stream gave 3; av1, 7.2 says 4\nUnlocks: av1: a formula", &[]),
             commit("2", "B\n\nRepair: a stream was 3, and is 4", &[]),
             commit("3", "C\n\nSecond-reading: svg2, 202 units by machine", &[]),
+            commit(
+                "4",
+                "D\n\nUndone: av1:7.2: it was guessed\nUndone: av1:7.*: 1,204 units: they were guessed",
+                &[],
+            ),
+            commit("5", "E\n\nUndone: av1: all of it was guessed", &[]),
         ];
         let wrong: Vec<String> = without_a_form(&commits).into_iter().map(|own| own.path).collect();
-        assert_eq!(wrong, ["commit 2", "commit 3"]);
+        assert_eq!(wrong, ["commit 2", "commit 3", "commit 5"]);
     }
 }

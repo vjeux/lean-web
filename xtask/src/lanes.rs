@@ -331,6 +331,8 @@ pub struct Lacks {
     /// How many units of each text are written and do nothing, and nobody has said when they will (spec 006 FR17): that is part of what finishes a text, and does not hold back the next one of
     /// the same subsystem.
     unused: BTreeMap<String, usize>,
+    /// The entries that nobody measures yet, for a unit of their texts is not written. One that was written before and is not any more lacks nothing by that.
+    begun: BTreeSet<String>,
 }
 
 /// What these units lack, as the name of a thing that comes further.
@@ -356,7 +358,11 @@ impl Lacks {
         for unit in step.units(all).iter().filter(|unit| unit.state.is_unused() && unit.state.is_to_do()) {
             *lacks.unused.entry(unit.text.clone()).or_default() += 1;
         }
-        for (measured, _) in own.iter().filter(|(measured, _)| !is_begun(&measured.entry)) {
+        for (measured, _) in &own {
+            if is_begun(&measured.entry) {
+                lacks.begun.insert(measured.entry.clone());
+                continue;
+            }
             let (mine, others) = measured.of_lane(lane);
             let entry = &measured.entry;
             lacks.others.extend(others.into_iter().map(|(lack, whose)| (entry.clone(), lack.clone(), whose)));
@@ -399,11 +405,12 @@ impl Lacks {
     ) -> Lacks {
         let mut lacks = Lacks::default();
         for step in lane.steps.iter().filter(|step| !but.contains(step)) {
-            let own = Lacks::of(name, step, &all.units, &all.measured).of.into_iter();
+            let own = Lacks::of(name, step, &all.units, &all.measured);
+            lacks.begun.extend(own.begun);
             let is_it = |(entry, own): &(String, Measured)| {
                 own.mutations.is_some() && entries.contains(entry.as_str())
             };
-            lacks.of.extend(own.filter(is_it).map(|(entry, own)| {
+            lacks.of.extend(own.of.into_iter().filter(is_it).map(|(entry, own)| {
                 let only = Measured { entry: own.entry, mutations: own.mutations, ..Measured::default() };
                 (entry, only)
             }));
@@ -425,6 +432,11 @@ impl Lacks {
         of_measures
             .chain(self.unused.iter().map(|(text, units)| ((text.as_str(), USED), less(*units))))
             .collect()
+    }
+
+    /// Whether nobody measures this of an entry yet, so that nothing is known of it.
+    pub fn is_begun(&self, entry: &str, name: &str) -> bool {
+        name != USED && self.begun.contains(entry)
     }
 
     /// How many suites, comparisons and mutations are lacking.
